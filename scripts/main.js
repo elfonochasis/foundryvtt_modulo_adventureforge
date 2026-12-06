@@ -1,0 +1,245 @@
+/**
+ * Adventure Forge · Forja de Aventuras
+ * Módulo agnóstico al sistema para Foundry VTT v13+, con adaptadores para dnd5e, pf2e,
+ * La Marca del Este, Vieja Escuela e Hitos.
+ */
+import { MODULE_ID, t, tpl, isForge, refreshApps, resolveActor, promptQty } from "./core/utils.js";
+import { registerSettings } from "./core/settings.js";
+import { initSocket, isResponsibleGM, call } from "./core/socket.js";
+import { enabled } from "./core/features.js";
+import { collectAdapters, registerAdapter, adapter, GenericAdapter } from "./adapters/index.js";
+import { ForgeActorData, QuestData } from "./models/models.js";
+import {
+  createForgeActor, placeToken, forgeData, convertActor, giveItem, takeItem, priceFor
+} from "./features/forge.js";
+import { clientCheckout } from "./features/shops.js";
+import { clientSearch } from "./features/containers.js";
+import { drawLoot, generateLoot, onCombatEnd, convertTokenToLoot, bindNeedGreed, distributeContainer } from "./features/loot.js";
+import {
+  QUEST_TYPE, getQuests, getQuest, upsertQuest, newQuest, setStatus, progressObjective, checkTriggers, invalidateMarkers
+} from "./features/quests.js";
+import { toggleAchievement, changeRep } from "./features/social.js";
+import { travel } from "./features/travel.js";
+import { startTrade } from "./features/trade.js";
+import { onWorldTime } from "./features/time.js";
+import { registerRegionBehaviors } from "./features/regions.js";
+import { onRenderTokenHUD, drawMarker, refreshMarkers, actorContextOptions } from "./features/token-ui.js";
+import { migrate, exportData, importData, createFromPreset } from "./features/io.js";
+import { ForgeActorSheet } from "./apps/forge-sheet.js";
+import { ForgeHub } from "./apps/hub.js";
+import { QuestLog } from "./apps/diary.js";
+import { QuestEditor } from "./apps/quest-editor.js";
+import { TableBuilder } from "./apps/table-builder.js";
+import { QuestTracker } from "./apps/quest-tracker.js";
+import { ForgeConfig } from "./apps/config.js";
+import { registerQuestPageSheet } from "./apps/quest-page-sheet.js";
+
+const openHub = () => (foundry.applications.instances.get("af-hub") ?? new ForgeHub()).render({ force: true });
+
+/* ================= init ================= */
+
+Hooks.once("init", () => {
+  collectAdapters();
+  registerSettings();
+
+  game.settings.registerMenu(MODULE_ID, "config", {
+    name: "AF.Config.Title",
+    label: "AF.Config.Open",
+    hint: "AF.Config.Hint",
+    icon: "fa-solid fa-sliders",
+    type: ForgeConfig,
+    restricted: true
+  });
+
+  // Subtipos propios del módulo (declarados en module.json)
+  CONFIG.Actor.dataModels[`${MODULE_ID}.forge`] = ForgeActorData;
+  CONFIG.JournalEntryPage.dataModels[QUEST_TYPE] = QuestData;
+  if (enabled("regions")) registerRegionBehaviors();
+
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, MODULE_ID, ForgeActorSheet, { label: "AF.SheetLabel", makeDefault: false });
+  registerQuestPageSheet();
+
+  foundry.applications.handlebars.loadTemplates({
+    "af-check": tpl("partials/check"),
+    "af-custom-edit": tpl("partials/custom-edit"),
+    "af-collection": tpl("partials/collection")
+  });
+
+  game.keybindings.register(MODULE_ID, "openLog", {
+    name: "AF.Keys.OpenLog",
+    editable: [{ key: "KeyJ", modifiers: ["Shift"] }],
+    onDown: () => { QuestLog.open(); return true; }
+  });
+  game.keybindings.register(MODULE_ID, "openHub", {
+    name: "AF.Keys.OpenHub",
+    editable: [{ key: "KeyH", modifiers: ["Shift"] }],
+    restricted: true,
+    onDown: () => { openHub(); return true; }
+  });
+  game.keybindings.register(MODULE_ID, "search", {
+    name: "AF.Keys.Search",
+    editable: [{ key: "KeyB", modifiers: ["Shift"] }],
+    onDown: () => { if (enabled("containers")) clientSearch(); return true; }
+  });
+
+  // API pública para macros y otros módulos
+  game.modules.get(MODULE_ID).api = {
+    adapter: () => adapter(),
+    registerAdapter,
+    GenericAdapter,
+    openHub,
+    openQuestLog: id => QuestLog.open(id),
+    openQuestEditor: questId => new QuestEditor({ questId }).render({ force: true }),
+    openTableBuilder: tableUuid => new TableBuilder({ tableUuid }).render({ force: true }),
+    createShop: opts => createForgeActor("shop", opts),
+    createContainer: opts => createForgeActor("container", opts),
+    createBoard: opts => createForgeActor("board", opts),
+    createFromPreset,
+    convertActor,
+    placeToken,
+    forgeData,
+    priceFor,
+    giveItem,
+    takeItem,
+    drawLoot,
+    generateLoot,
+    convertTokenToLoot,
+    distributeContainer,
+    quests: { getAll: getQuests, get: getQuest, create: async (data = {}) => upsertQuest({ ...newQuest(data), ...data, id: null }), setStatus, progressObjective, checkTriggers },
+    awardAchievement: toggleAchievement,
+    changeReputation: changeRep,
+    travel,
+    startTrade,
+    search: clientSearch,
+    exportData,
+    importData
+  };
+});
+
+/* ================= ready ================= */
+
+Hooks.once("ready", async () => {
+  initSocket();
+  if (game.user.isGM) {
+    try { await migrate(); } catch (err) { console.error("Adventure Forge | migración", err); }
+  }
+  if (enabled("tracker")) {
+    await QuestTracker.autoTrack();
+    QuestTracker.render();
+  }
+  if (enabled("markers")) refreshMarkers();
+  Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
+  console.log(`${MODULE_ID} | ${t("Ready")} (${adapter().constructor.id})`);
+});
+
+/* ================= Misiones: cambios en las páginas ================= */
+
+function onQuestPage(page) {
+  if (page.type !== QUEST_TYPE) return;
+  refreshApps("quests");
+  Hooks.callAll(`${MODULE_ID}.questsChanged`);
+}
+for (const h of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage"]) Hooks.on(h, onQuestPage);
+
+Hooks.on(`${MODULE_ID}.questsChanged`, async () => {
+  invalidateMarkers();
+  if (enabled("tracker")) {
+    await QuestTracker.autoTrack();
+    QuestTracker.render();
+  }
+  if (enabled("markers")) refreshMarkers();
+});
+
+/* ================= Controles de escena ================= */
+
+Hooks.on("getSceneControlButtons", controls => {
+  const group = controls.tokens ?? controls.token;
+  if (!group?.tools) return;
+  let order = Object.keys(group.tools).length;
+  const add = (name, title, icon, visible, onChange) => {
+    group.tools[name] = { name, order: ++order, title, icon, button: true, visible, onChange };
+  };
+  if (enabled("quests")) add("afQuestLog", "AF.Log.Title", "fa-solid fa-book-open", true, () => QuestLog.open());
+  add("afHub", "AF.Hub.Title", "fa-solid fa-hammer", game.user.isGM, () => openHub());
+  if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
+  if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());
+});
+
+/* ================= Directorio de diarios ================= */
+
+Hooks.on("renderJournalDirectory", (app, html) => {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const actions = root?.querySelector(".header-actions");
+  if (!actions || actions.querySelector(".af-open-log")) return;
+  const mk = (cls, icon, label, fn) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = cls;
+    btn.innerHTML = `<i class="${icon}"></i> ${label}`;
+    btn.addEventListener("click", fn);
+    actions.append(btn);
+  };
+  mk("af-open-log", "fa-solid fa-book-open", t("Log.Title"), () => QuestLog.open());
+  if (game.user.isGM) mk("af-open-hub", "fa-solid fa-hammer", t("Hub.Title"), () => openHub());
+});
+
+/* ================= Chat ================= */
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  html.querySelectorAll?.("[data-af-open-quest]").forEach(b => b.addEventListener("click", () => QuestLog.open(b.dataset.afOpenQuest)));
+  bindNeedGreed(message, html);
+});
+
+/* ================= Actores, tablas y tiempo ================= */
+
+for (const hook of ["createActor", "updateActor", "deleteActor"]) {
+  Hooks.on(hook, actor => { if (isForge(actor) || actor.hasPlayerOwner) refreshApps("forge"); });
+}
+Hooks.on("createRollTable", () => refreshApps("forge"));
+Hooks.on("deleteRollTable", () => refreshApps("forge"));
+Hooks.on("updateWorldTime", () => onWorldTime());
+
+Hooks.on("deleteCombat", combat => {
+  if (enabled("loot") && isResponsibleGM()) onCombatEnd(combat);
+});
+
+/* Disparadores automáticos de objetivos */
+Hooks.on("updateCombatant", (combatant, change) => {
+  if (!enabled("quests") || !isResponsibleGM() || change.defeated !== true) return;
+  checkTriggers("kill", combatant.actor?.name ?? combatant.name);
+});
+Hooks.on("createItem", item => {
+  if (!enabled("quests") || !isResponsibleGM() || !item.parent?.hasPlayerOwner || isForge(item.parent)) return;
+  checkTriggers("item", item.name, adapter().getQuantity(item));
+});
+
+/* ================= Lienzo ================= */
+
+Hooks.on("renderTokenHUD", onRenderTokenHUD);
+Hooks.on("drawToken", token => { if (enabled("markers")) drawMarker(token); });
+Hooks.on("canvasReady", () => { if (enabled("markers")) refreshMarkers(); });
+
+Hooks.on("getActorContextOptions", actorContextOptions);
+Hooks.on("getActorDirectoryEntryContext", (html, options) => actorContextOptions(null, options));
+
+/* ================= Arrastrar de una tienda/contenedor a la ficha ================= */
+
+Hooks.on("dropActorSheetData", (actor, sheet, data) => {
+  if (data?.type !== "AdventureForgeEntry" || isForge(actor)) return;
+  (async () => {
+    const source = await resolveActor(data.forgeUuid);
+    const kind = isForge(source);
+    const entry = source ? forgeData(source)?.entries.find(e => e.id === data.entryId) : null;
+    if (!entry) return;
+    if (kind === "shop") {
+      const qty = entry.qty === 1 ? 1 : await promptQty({ title: t("Shop.BuyTitle", { item: entry.name }), max: entry.qty > 0 ? entry.qty : null });
+      if (qty) await clientCheckout(source, actor, new Map([[entry.id, qty]]));
+    } else if (kind === "container") {
+      const qty = entry.qty > 1 ? await promptQty({ title: t("Container.TakeTitle", { item: entry.name }), max: entry.qty }) : 1;
+      if (qty) await call("take", { containerUuid: source.uuid, entryId: entry.id, qty, actorUuid: actor.uuid });
+    }
+  })();
+  return false;
+});
+
+

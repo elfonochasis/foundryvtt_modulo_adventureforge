@@ -1,0 +1,95 @@
+<section class="af-tb">
+  <header class="af-tb-head">
+    <img class="af-hero-img small" src="{{s.img}}" alt="" data-action="editImage" data-tooltip="AF.Common.ChangeImage">
+    <div class="af-tb-meta">
+      <div class="af-row">
+        <input class="af-title-input" type="text" value="{{s.name}}" data-state="name" aria-label="{{localize 'AF.Common.Name'}}">
+        <select data-load-table data-tooltip="AF.Tables.Load"><option value="">{{localize "AF.Tables.LoadExisting"}}</option>{{#each tables}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <button type="button" data-action="newTable" data-tooltip="AF.Tables.New"><i class="fa-solid fa-file"></i></button>
+      </div>
+      <div class="af-row">
+        <label>{{localize "AF.Common.Formula"}} <input type="text" value="{{s.formula}}" data-state="formula" placeholder="{{autoFormula}}"></label>
+        <label class="af-check"><input type="checkbox" data-state="replacement" {{checked s.replacement}}> {{localize "AF.Tables.Replacement"}}</label>
+        <label class="af-check"><input type="checkbox" data-state="displayRoll" {{checked s.displayRoll}}> {{localize "AF.Tables.DisplayRoll"}}</label>
+      </div>
+      <input type="text" value="{{s.description}}" data-state="description" placeholder="{{localize 'AF.Common.Description'}}" aria-label="{{localize 'AF.Common.Description'}}">
+    </div>
+  </header>
+
+  <div class="af-tb-body">
+    <div class="af-tb-left">
+      <div class="af-tb-toolbar">
+        <button type="button" data-action="addText"><i class="fa-solid fa-font"></i> {{localize "AF.Tables.AddText"}}</button>
+        <button type="button" data-action="addCurrency"><i class="fa-solid fa-coins"></i> {{localize "AF.Tables.AddCurrency"}}</button>
+        <button type="button" data-action="equalWeights" data-tooltip="AF.Tables.EqualWeightsHint"><i class="fa-solid fa-equals"></i></button>
+        <button type="button" data-action="weightByPrice" data-tooltip="AF.Tables.WeightByPriceHint"><i class="fa-solid fa-scale-unbalanced"></i></button>
+        <button type="button" data-action="weightByRarity" data-tooltip="AF.Tables.WeightByRarityHint"><i class="fa-solid fa-gem"></i></button>
+        <button type="button" data-action="sortEntries" data-tooltip="AF.Tables.Sort"><i class="fa-solid fa-arrow-down-wide-short"></i></button>
+        <button type="button" data-action="simulate" data-tooltip="AF.Tables.SimulateHint"><i class="fa-solid fa-chart-column"></i> {{localize "AF.Tables.Simulate"}}</button>
+        <button type="button" data-action="clearEntries" data-tooltip="AF.Common.ClearAll"><i class="fa-solid fa-broom"></i></button>
+      </div>
+      <div class="af-tb-entries af-dropzone af-dropzone-large">
+        <table>
+          <thead><tr>
+            <th></th><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Tables.Weight"}}</th><th>{{localize "AF.Tables.Range"}}</th><th>%</th>
+            {{#if hasSim}}<th data-tooltip="AF.Tables.SimulateHint">Sim.</th>{{/if}}
+            <th data-tooltip="AF.Tables.QtyHint">{{localize "AF.Common.Quantity"}}</th>
+            <th>{{localize "AF.Rarity.Label"}}</th><th data-tooltip="AF.Tables.ConditionHint">{{localize "AF.Tables.Condition"}}</th><th></th>
+          </tr></thead>
+          <tbody>
+            {{#each entries}}
+            <tr data-entry-id="{{id}}" class="{{#if rarity}}af-rarity-{{rarity}}{{/if}}">
+              <td><img src="{{img}}" alt=""></td>
+              <td><input type="text" value="{{name}}" data-entry-field="name" aria-label="{{localize 'AF.Common.Name'}}"><small>{{typeLabel}}{{#if priceText}} · {{priceText}}{{/if}}</small></td>
+              <td><input class="af-num" type="number" min="0" value="{{weight}}" data-entry-field="weight" aria-label="{{localize 'AF.Tables.Weight'}}"></td>
+              <td class="af-center">{{range}}</td>
+              <td class="af-center">{{pct}}</td>
+              {{#if ../hasSim}}<td class="af-center"><span class="af-sim-bar" style="--w: {{simPct}}%">{{simPct}}</span></td>{{/if}}
+              <td>{{#if currency}}<input class="af-formula" type="text" value="{{currency}}" data-entry-field="currency" data-tooltip="AF.Tables.CurrencyHint">{{else}}<input class="af-formula" type="text" value="{{qty}}" data-entry-field="qty" placeholder="1">{{/if}}</td>
+              <td><select data-entry-field="rarity" aria-label="{{localize 'AF.Rarity.Label'}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+              <td><input class="af-formula" type="text" value="{{condition}}" data-entry-field="condition" placeholder="@level >= 5"></td>
+              <td><a data-action="removeEntry" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-trash"></i></a></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="10" class="af-empty"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Tables.DropHint"}}</td></tr>
+            {{/each}}
+          </tbody>
+          {{#if entries.length}}<tfoot><tr><td></td><td>{{localize "AF.Tables.Total"}} · {{localize "AF.Tables.Expected"}}: {{expected}}</td><td class="af-center">{{total}}</td><td class="af-center">{{autoFormula}}</td><td colspan="6"></td></tr></tfoot>{{/if}}
+        </table>
+      </div>
+      <footer class="af-footer">
+        <label class="af-inline-label">{{localize "AF.Loot.Budget"}} <input class="af-num" type="number" min="0" value="{{budget}}" data-budget data-tooltip="AF.Tables.BudgetHint"></label>
+        <small class="af-hint">{{localize "AF.Tables.PartyLevel" level=partyLevel}}</small>
+        <button type="button" data-action="previewBudget"><i class="fa-solid fa-sack-dollar"></i> {{localize "AF.Tables.Preview"}}</button>
+        <button type="button" data-action="testRoll"><i class="fa-solid fa-dice-d20"></i> {{localize "AF.Tables.Test"}}</button>
+        <button type="button" class="af-primary" data-action="save"><i class="fa-solid fa-floppy-disk"></i> {{#if s.uuid}}{{localize "AF.Tables.Update"}}{{else}}{{localize "AF.Tables.Create"}}{{/if}}</button>
+      </footer>
+    </div>
+
+    <aside class="af-tb-right">
+      <h3><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Tables.Import"}}</h3>
+      <label>{{localize "AF.Tables.Source"}}
+        <select data-query="pack">{{#each sources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "AF.Common.Type"}}
+        <select data-query="type"><option value="">{{localize "AF.Common.AllTypes"}}</option>{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "AF.Common.Name"}} <input type="text" data-query="name" value="{{query.name}}"></label>
+      <div class="af-row">
+        <label>{{localize "AF.Tables.MinPrice"}} <input type="number" data-query="min" value="{{query.min}}"></label>
+        <label>{{localize "AF.Tables.MaxPrice"}} <input type="number" data-query="max" value="{{query.max}}"></label>
+        <label>{{localize "AF.Tables.Limit"}} <input type="number" data-query="limit" value="{{query.limit}}"></label>
+      </div>
+      <button type="button" data-action="search"><i class="fa-solid fa-filter"></i> {{localize "AF.Common.Search"}}</button>
+      <div class="af-tb-results">
+        {{#if results.length}}
+        <div class="af-row af-between"><a data-action="toggleAllResults">{{localize "AF.Tables.ToggleAll"}}</a><span>{{results.length}}</span></div>
+        <ul>
+          {{#each results}}
+          <li><label><input type="checkbox" data-result-check value="{{uuid}}"><img src="{{img}}" alt=""><span>{{name}}<small>{{typeLabel}}{{#if priceText}} · {{priceText}}{{/if}}</small></span></label></li>
+          {{/each}}
+        </ul>
+        <button type="button" class="af-primary" data-action="addSelected"><i class="fa-solid fa-plus"></i> {{localize "AF.Tables.AddSelected"}}</button>
+        {{else}}<p class="af-hint">{{localize "AF.Tables.SearchHint"}}</p>{{/if}}
+      </div>
+    </aside>
+  </div>
+</section>

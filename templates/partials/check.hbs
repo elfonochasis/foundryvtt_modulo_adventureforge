@@ -1,0 +1,13 @@
+<span class="af-check-picker">
+  <select data-check-picker>
+    <option value="" {{#if isDefault}}selected{{/if}}>{{localize "AF.Checks.Default"}} ({{defaultLabel}})</option>
+    <option value="auto" {{#if isAuto}}selected{{/if}}>{{localize "AF.Checks.Auto"}}</option>
+    {{#if allowNone}}<option value="none" {{#if isNone}}selected{{/if}}>{{localize "AF.Checks.None"}}</option>{{/if}}
+    {{#each groups}}
+    <optgroup label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>
+    {{/each}}
+    <option value="__formula" {{#if isFormula}}selected{{/if}}>{{localize "AF.Checks.Formula"}}</option>
+  </select>
+  <input type="text" class="af-check-formula" value="{{value}}" {{{attrs}}} {{#unless isFormula}}hidden{{/unless}} placeholder="1d20 + @…">
+  {{#if dcHint}}<i class="fa-solid fa-circle-info af-dc-hint" data-tooltip="{{dcHint}}"></i>{{/if}}
+</span>

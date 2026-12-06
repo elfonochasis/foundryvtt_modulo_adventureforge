@@ -1,0 +1,48 @@
+<section class="af-forge af-board">
+  <header class="af-hero">
+    <img class="af-hero-img" src="{{forge.img}}" alt="" {{#if isGM}}data-action="editImage" data-target="img"{{/if}}>
+    <div class="af-hero-body">
+      {{#if isGM}}<input class="af-title-input" type="text" value="{{forge.name}}" data-name-field aria-label="{{localize 'AF.Common.Name'}}">
+      {{else}}<h1>{{forge.name}}</h1>{{/if}}
+      <p class="af-sub"><i class="fa-solid fa-thumbtack"></i> {{localize "AF.Board.Subtitle"}}</p>
+    </div>
+    {{#if realGM}}
+    <div class="af-gm-tools">
+      <button type="button" data-action="togglePreview" class="{{#if preview}}active{{/if}}" data-tooltip="AF.Common.PreviewPlayer"><i class="fa-solid fa-user-secret"></i></button>
+      <button type="button" data-action="placeToken" data-tooltip="AF.Common.PlaceToken"><i class="fa-solid fa-location-dot"></i></button>
+      <button type="button" data-action="showPlayers" data-tooltip="AF.Common.ShowPlayers"><i class="fa-solid fa-eye"></i></button>
+    </div>
+    {{/if}}
+  </header>
+
+  {{#if isGM}}
+  <div class="af-filter-bar">
+    <select data-pin-quest aria-label="{{localize 'AF.Board.Pin'}}">
+      <option value="">{{localize "AF.Board.Pin"}}…</option>
+      {{#each unpinned}}<option value="{{id}}">{{title}}</option>{{/each}}
+    </select>
+    <label class="af-check"><input type="checkbox" data-field="allowAccept" {{checked d.allowAccept}}> {{localize "AF.Board.AllowAccept"}}</label>
+  </div>
+  <label class="af-block">{{localize "AF.Common.Description"}} <textarea data-field="description" rows="2">{{d.description}}</textarea></label>
+  {{else}}
+    {{#if d.description}}<div class="af-description">{{{descriptionHTML}}}</div>{{/if}}
+    <div class="af-buyer-bar"><label><i class="fa-solid fa-user"></i>
+      <select data-select-actor>{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label></div>
+  {{/if}}
+
+  <div class="af-scroll">
+    <ul class="af-board-notes">
+      {{#each quests}}
+      <li class="af-note af-status-{{status}}" data-quest-id="{{id}}">
+        <img src="{{img}}" alt="">
+        <div class="af-grow">
+          <h3 data-action="openQuest">{{title}}</h3>
+          <small><i class="fa-solid {{icon}}"></i> {{statusLabel}}{{#if category}} · {{category}}{{/if}}{{#if level}} · {{level}}{{/if}}</small>
+        </div>
+        {{#if canAccept}}{{#unless ../isGM}}<button type="button" class="af-primary" data-action="acceptQuest"><i class="fa-solid fa-hand-point-up"></i> {{localize "AF.Board.Accept"}}</button>{{/unless}}{{/if}}
+        {{#if ../isGM}}<a data-action="unpinQuest" data-tooltip="AF.Board.Unpin"><i class="fa-solid fa-thumbtack-slash"></i></a>{{/if}}
+      </li>
+      {{else}}<li class="af-empty">{{localize "AF.Board.Empty"}}</li>{{/each}}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+<section class="af-trade-wrap">
+  <div class="af-trade-sides">
+    <div class="af-trade-side mine {{#if me.ready}}ready{{/if}} af-dropzone">
+      <header><img src="{{me.img}}" alt=""><strong>{{me.name}}</strong> <small>{{localize "AF.Trade.Offer"}}</small></header>
+      <ul>
+        {{#each me.items}}<li data-uuid="{{uuid}}"><img src="{{img}}" alt=""> {{name}} <input type="number" min="1" max="{{max}}" value="{{qty}}" data-trade-qty="{{uuid}}" aria-label="{{localize 'AF.Common.Quantity'}}"> <a data-action="removeItem"><i class="fa-solid fa-xmark"></i></a></li>
+        {{else}}<li class="af-hint">{{localize "AF.Trade.DropHint"}}</li>{{/each}}
+      </ul>
+      <label>{{localize "AF.Trade.Money"}} ({{currency}}) <input type="number" min="0" step="0.01" value="{{me.money}}" data-trade-money></label>
+    </div>
+    <div class="af-trade-arrows"><i class="fa-solid fa-right-left fa-2x"></i></div>
+    <div class="af-trade-side theirs {{#if them.ready}}ready{{/if}}">
+      <header><img src="{{them.img}}" alt=""><strong>{{them.name}}</strong> <small>{{localize "AF.Trade.Their"}}</small></header>
+      <ul>
+        {{#each them.items}}<li><img src="{{img}}" alt=""> {{qty}}× {{name}}</li>{{else}}<li class="af-hint">—</li>{{/each}}
+      </ul>
+      <p>{{localize "AF.Trade.Money"}}: <strong>{{them.moneyText}}</strong></p>
+      {{#if them.ready}}<p class="af-success"><i class="fa-solid fa-check"></i> {{localize "AF.Trade.Ready"}}</p>{{/if}}
+    </div>
+  </div>
+  <footer class="af-footer">
+    <button type="button" data-action="cancel"><i class="fa-solid fa-xmark"></i> {{localize "AF.Trade.Cancel"}}</button>
+    <button type="button" class="af-primary {{#if me.ready}}active{{/if}}" data-action="toggleReady"><i class="fa-solid fa-handshake"></i> {{localize "AF.Trade.Ready"}}</button>
+  </footer>
+</section>

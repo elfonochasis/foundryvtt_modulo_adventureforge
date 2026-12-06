@@ -1,0 +1,46 @@
+<div class="af-collection" data-coll-key="{{key}}">
+  <div class="af-hub-actions"><button type="button" class="af-primary" data-action="collAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</button></div>
+  {{#each items}}
+  <div class="af-coll-card" data-coll-id="{{id}}" data-search-row>
+    <header>
+      {{#if img}}<img src="{{img}}" alt="" data-action="collImage" data-tooltip="AF.Common.ChangeImage">{{else}}<i class="fa-solid {{../icon}} af-coll-icon"></i>{{/if}}
+      <strong class="af-grow">{{title}}</strong>
+      <a data-action="collRemove" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+    </header>
+    <div class="af-coll-fields">
+      {{#each fields}}
+      <label class="{{#if wide}}af-wide{{/if}} {{#if is_checkbox}}af-check{{/if}}" {{#if hint}}data-tooltip="{{hint}}"{{/if}}>
+        {{#if is_checkbox}}<input type="checkbox" data-coll-field="{{name}}" {{checked value}}> {{label}}
+        {{else}}<span>{{label}}</span>
+          {{#if is_text}}<input type="text" value="{{value}}" data-coll-field="{{name}}">{{/if}}
+          {{#if is_textarea}}<textarea rows="2" data-coll-field="{{name}}">{{value}}</textarea>{{/if}}
+          {{#if is_number}}<input type="number" step="{{#if step}}{{step}}{{else}}1{{/if}}" value="{{value}}" data-coll-field="{{name}}">{{/if}}
+          {{#if is_select}}<select data-coll-field="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+          {{#if is_check}}{{> af-check picker}}{{/if}}
+          {{#if is_item}}
+            <span class="af-dropzone af-mini-drop" data-coll-drop="{{name}}">
+              {{#if value}}<span class="af-chip"><img src="{{value.img}}" alt=""> {{value.name}} <a data-action="collClearItem" data-field="{{name}}"><i class="fa-solid fa-xmark"></i></a></span>
+              {{else}}<small>{{localize "AF.Quest.DropItems"}}</small>{{/if}}
+            </span>
+          {{/if}}
+          {{#if is_pairs}}
+            <span class="af-pairs af-dropzone" data-pairs="{{name}}" data-coll-drop="{{name}}" data-pairs-drop>
+              {{#each rows}}<span class="af-pair"><input type="text" value="{{name}}" data-pair-field="name" data-index="{{index}}" aria-label="{{localize 'AF.Common.Name'}}"><input type="number" min="1" value="{{qty}}" data-pair-field="qty" data-index="{{index}}" aria-label="{{localize 'AF.Common.Quantity'}}"><a data-action="pairRemove" data-index="{{index}}"><i class="fa-solid fa-xmark"></i></a></span>{{/each}}
+              <a data-action="pairAdd" data-field="{{name}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</a>
+            </span>
+          {{/if}}
+          {{#if is_actors}}
+            <span class="af-inline-checks">{{#each actors}}<label class="af-check"><input type="checkbox" value="{{id}}" data-coll-actor="{{../name}}" {{checked checked}}> {{name}}</label>{{/each}}</span>
+          {{/if}}
+        {{/if}}
+      </label>
+      {{/each}}
+    </div>
+    {{#if awards}}
+    <div class="af-awards"><span>{{localize "AF.Achievement.AwardTo"}}:</span>
+      {{#each awards}}<button type="button" class="{{#if checked}}active{{/if}}" data-action="award" data-actor-id="{{id}}"><img src="{{img}}" alt=""> {{name}}</button>{{/each}}
+    </div>
+    {{/if}}
+  </div>
+  {{else}}<p class="af-empty">{{localize "AF.Common.Empty"}}</p>{{/each}}
+</div>

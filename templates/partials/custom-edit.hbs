@@ -1,0 +1,9 @@
+<fieldset class="af-settings-grid">
+  <legend><i class="fa-solid fa-sliders"></i> {{localize "AF.Custom.Title"}}</legend>
+  {{#each this}}
+  {{#if isCheckbox}}<label class="af-check"><input type="checkbox" data-custom="{{key}}" {{checked value}}> {{label}}</label>
+  {{else if isNumber}}<label>{{label}} <input type="number" value="{{value}}" data-custom="{{key}}" data-dtype="Number"></label>
+  {{else if isSelect}}<label>{{label}} <select data-custom="{{key}}"><option value=""></option>{{#each choices}}<option value="{{this}}" {{#if (eq this ../value)}}selected{{/if}}>{{this}}</option>{{/each}}</select></label>
+  {{else}}<label class="af-wide">{{label}} <input type="text" value="{{value}}" data-custom="{{key}}"></label>{{/if}}
+  {{/each}}
+</fieldset>

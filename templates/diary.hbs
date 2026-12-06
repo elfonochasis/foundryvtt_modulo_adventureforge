@@ -1,0 +1,229 @@
+<section class="af-log">
+  <nav class="af-tabs">
+    {{#each tabs}}
+    <a class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
+    {{/each}}
+    {{#if canTrade}}<a class="af-tabs-right" data-action="trade"><i class="fa-solid fa-handshake"></i> <span>{{localize "AF.Trade.Title"}}</span></a>{{/if}}
+  </nav>
+
+  {{#if (eq tab "quests")}}
+  <div class="af-log-body">
+    <aside class="af-quest-sidebar">
+      <div class="af-filter-bar">
+        <input type="search" data-quest-search value="{{search}}" placeholder="{{localize 'AF.Common.Search'}}" aria-label="{{localize 'AF.Common.Search'}}">
+        {{#if isGM}}<button type="button" data-action="newQuest" data-tooltip="AF.Quest.New"><i class="fa-solid fa-plus"></i></button>{{/if}}
+      </div>
+      <div class="af-quest-list">
+        {{#each groups}}
+        <div class="af-quest-group">
+          <h4 data-action="toggleStatusFilter" data-status="{{status}}" class="af-status-{{status}}">
+            <i class="fa-solid {{icon}}"></i> {{label}} <span class="af-count">{{quests.length}}</span>
+            <i class="fa-solid {{#if collapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}} af-chevron"></i>
+          </h4>
+          {{#unless collapsed}}
+          <ol>
+            {{#each quests}}
+            <li class="af-quest-row {{#if selected}}selected{{/if}}" data-quest-row data-quest-id="{{id}}" data-search="{{searchKey}}" data-action="select">
+              <img src="{{img}}" alt="">
+              <div><span class="af-quest-title">{{title}}</span>{{#if category}}<small>{{category}}</small>{{/if}}{{#if deadline}}<small class="af-deadline"><i class="fa-regular fa-hourglass-half"></i> {{deadline}}</small>{{/if}}</div>
+              {{#if tracked}}<i class="fa-solid fa-location-crosshairs af-tracked" data-tooltip="AF.Quest.Tracked"></i>{{/if}}
+            </li>
+            {{/each}}
+          </ol>
+          {{/unless}}
+        </div>
+        {{/each}}
+      </div>
+    </aside>
+
+    <article class="af-quest-detail">
+      {{#if detail}}
+      <header class="af-quest-header">
+        <img src="{{detail.img}}" alt="">
+        <div class="af-quest-heading">
+          <h2>{{detail.title}}</h2>
+          <div class="af-badges">
+            {{#if isGM}}
+              <select data-status-select class="af-status-{{detail.status}}" aria-label="{{localize 'AF.Quest.StatusLabel'}}">{{#each detail.statusOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            {{else}}
+              <span class="af-status af-status-{{detail.status}}"><i class="fa-solid {{detail.statusIcon}}"></i> {{detail.statusLabel}}</span>
+            {{/if}}
+            {{#if detail.outcomeLabel}}<span class="af-badge ok"><i class="fa-solid fa-code-branch"></i> {{detail.outcomeLabel}}</span>{{/if}}
+            {{#if detail.deadline}}<span class="af-badge bad"><i class="fa-regular fa-hourglass-half"></i> {{detail.deadline}}</span>{{/if}}
+            {{#if detail.category}}<span class="af-badge"><i class="fa-solid fa-tag"></i> {{detail.category}}</span>{{/if}}
+            {{#if detail.level}}<span class="af-badge"><i class="fa-solid fa-gauge-high"></i> {{detail.level}}</span>{{/if}}
+            {{#if detail.location}}<span class="af-badge"><i class="fa-solid fa-map-pin"></i> {{detail.location}}</span>{{/if}}
+            {{#if detail.assigneeNames}}<span class="af-badge"><i class="fa-solid fa-user-check"></i> {{detail.assigneeNames}}</span>{{/if}}
+            {{#each detail.custom}}<span class="af-badge">{{label}}: {{value}}</span>{{/each}}
+          </div>
+        </div>
+        <div class="af-gm-tools">
+          <button type="button" data-action="toggleTrack" class="{{#if detail.tracked}}active{{/if}}" data-tooltip="AF.Quest.Track"><i class="fa-solid fa-location-crosshairs"></i></button>
+          {{#if isGM}}
+          <button type="button" data-action="editQuest" data-tooltip="AF.Common.Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+          <button type="button" data-action="share" data-tooltip="AF.Quest.Share"><i class="fa-solid fa-comment"></i></button>
+          <button type="button" data-action="duplicateQuest" data-tooltip="AF.Common.Duplicate"><i class="fa-solid fa-copy"></i></button>
+          <button type="button" data-action="deleteQuest" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>
+          {{/if}}
+        </div>
+      </header>
+
+      {{#if detail.giver}}
+      <div class="af-giver" data-action="openDoc" data-uuid="{{detail.giver.uuid}}">
+        <img src="{{detail.giver.img}}" alt=""> <span>{{localize "AF.Quest.Giver"}}: <strong>{{detail.giver.name}}</strong></span>
+      </div>
+      {{/if}}
+      {{#if isGM}}{{#if detail.requiresNames}}<p class="af-hint"><i class="fa-solid fa-link"></i> {{localize "AF.Quest.Requires"}}: {{detail.requiresNames}}</p>{{/if}}{{/if}}
+
+      <div class="af-description">{{{detail.descriptionHTML}}}</div>
+      {{#if detail.journal}}<p><a class="af-link" data-action="openDoc" data-uuid="{{detail.journal.uuid}}"><i class="fa-solid fa-book"></i> {{detail.journal.name}}</a></p>{{/if}}
+
+      {{#if detail.objectives.length}}
+      <h3><i class="fa-solid fa-list-check"></i> {{localize "AF.Quest.Objectives"}}
+        {{#if (ne detail.progress null)}}<span class="af-progress"><span style="width: {{detail.progress}}%"></span></span>{{/if}}</h3>
+      <ul class="af-objectives">
+        {{#each detail.objectives}}
+        <li class="{{#if done}}done{{/if}} {{#if hidden}}is-hidden{{/if}}" data-objective-id="{{id}}" {{#if ../isGM}}data-action="toggleObjective"{{/if}}>
+          <i class="fa-regular {{#if done}}fa-square-check{{else}}fa-square{{/if}}"></i> {{text}}
+          {{#if counter}}<span class="af-counter">{{counter}}</span>
+            {{#if ../isGM}}<a data-action="stepObjective" data-delta="-1" data-tooltip="−1"><i class="fa-solid fa-minus"></i></a><a data-action="stepObjective" data-delta="1" data-tooltip="+1"><i class="fa-solid fa-plus"></i></a>{{/if}}{{/if}}
+          {{#if hidden}}<i class="fa-solid fa-eye-slash" data-tooltip="AF.Quest.HiddenObjective"></i>{{/if}}
+          {{#if ../isGM}}{{#if trigger.type}}<small class="af-trigger"><i class="fa-solid fa-bolt"></i> {{trigger.type}}: {{trigger.value}}</small>{{/if}}{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+
+      {{#if detail.hasRewards}}
+      <h3><i class="fa-solid fa-gift"></i> {{localize "AF.Quest.Rewards"}}
+        {{#if detail.rewards.choice}}<span class="af-badge">{{localize "AF.Quest.PickOne"}}</span>{{/if}}
+        {{#if detail.rewardsGiven}}<span class="af-badge ok">{{localize "AF.Quest.Given"}}</span>{{/if}}</h3>
+      <ul class="af-rewards">
+        {{#each detail.rewards.items}}<li data-action="openDoc" data-uuid="{{uuid}}"><img src="{{img}}" alt=""> {{#if (gt qty 1)}}{{qty}}× {{/if}}{{name}}</li>{{/each}}
+        {{#if detail.currencyText}}<li><i class="fa-solid fa-coins"></i> {{detail.currencyText}}</li>{{/if}}
+        {{#if detail.rewards.xp}}<li><i class="fa-solid fa-star"></i> {{detail.rewards.xp}} XP</li>{{/if}}
+        {{#each detail.reputation}}<li><i class="fa-solid fa-flag"></i> {{name}} {{#if (gt amount 0)}}+{{/if}}{{amount}}</li>{{/each}}
+        {{#if detail.rewards.other}}<li><i class="fa-solid fa-plus"></i> {{detail.rewards.other}}</li>{{/if}}
+      </ul>
+      {{#if isGM}}<button type="button" data-action="distribute"><i class="fa-solid fa-hand-holding-heart"></i> {{localize "AF.Quest.Distribute"}}</button>{{/if}}
+      {{/if}}
+
+      {{#if isGM}}{{#if detail.gmNotes}}
+      <div class="af-gm-notes"><h4><i class="fa-solid fa-user-secret"></i> {{localize "AF.Quest.GMNotes"}}</h4>{{{detail.gmNotesHTML}}}</div>
+      {{/if}}{{/if}}
+      {{else}}
+      <div class="af-empty-state"><i class="fa-solid fa-feather-pointed fa-3x"></i><p>{{localize "AF.Log.Empty"}}</p></div>
+      {{/if}}
+    </article>
+  </div>
+
+  {{else}}
+  <div class="af-diary-pane">
+    {{#if (or (eq tab "crafting") (eq tab "downtime") (eq tab "bank"))}}
+    <div class="af-buyer-bar">
+      <label><i class="fa-solid fa-user"></i> <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "factions")}}
+    <div class="af-grid-cards">
+      {{#each factions}}
+      <div class="af-faction">
+        <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3>{{#if hidden}}<small><i class="fa-solid fa-eye-slash"></i> {{localize "AF.Common.HiddenFromPlayers"}}</small>{{/if}}</div></header>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <ul class="af-standings">
+          {{#each standings}}
+          <li><img src="{{img}}" alt=""><span>{{name}}</span><span class="af-rep-bar"><span style="width: {{pct}}%; background: {{tier.color}}"></span></span><span class="af-tier" style="color: {{tier.color}}">{{tier.label}} ({{rep}})</span></li>
+          {{/each}}
+        </ul>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-flag fa-3x"></i><p>{{localize "AF.Faction.Empty"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "relations")}}
+    <div class="af-grid-cards">
+      {{#each relations}}
+      <div class="af-faction">
+        <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3>{{#if notes}}<small>{{notes}}</small>{{/if}}</div></header>
+        <ul class="af-standings">
+          {{#each standings}}
+          <li><img src="{{img}}" alt=""><span>{{name}}</span><span class="af-rep-bar"><span style="width: {{pct}}%; background: {{tier.color}}"></span></span><span class="af-tier" style="color: {{tier.color}}">{{tier.label}} ({{rep}})</span></li>
+          {{/each}}
+        </ul>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-people-arrows fa-3x"></i><p>{{localize "AF.Relation.Empty"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "rumors")}}
+    <ul class="af-rumor-list">
+      {{#each rumors}}
+      <li><i class="fa-solid fa-comment-dots"></i> <div class="af-grow"><p>«{{text}}»</p>
+        <small>{{#if location}}<i class="fa-solid fa-map-pin"></i> {{location}}{{/if}}{{#if ../isGM}} · {{truthLabel}}{{/if}}</small></div></li>
+      {{else}}<li class="af-empty">{{localize "AF.Rumor.None"}}</li>{{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if (eq tab "achievements")}}
+    <div class="af-grid-cards">
+      {{#each achievements}}
+      <div class="af-achievement-card {{#if earned}}earned{{/if}}">
+        <img src="{{#if secret}}icons/svg/mystery-man.svg{{else}}{{img}}{{/if}}" alt="">
+        <div><h3>{{#if secret}}???{{else}}{{name}}{{/if}}</h3>{{#unless secret}}<p>{{description}}</p>{{/unless}}{{#if holders}}<small><i class="fa-solid fa-trophy"></i> {{holders}}</small>{{/if}}</div>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-trophy fa-3x"></i><p>{{localize "AF.Achievement.Empty"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "crafting")}}
+    <div class="af-grid-cards">
+      {{#each recipes}}
+      <div class="af-recipe {{#if ready}}ready{{/if}}" data-recipe-id="{{id}}">
+        <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3><small>→ {{resultQty}}× {{resultName}}{{#if hours}} · {{hours}} h{{/if}}</small></div></header>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <ul>
+          {{#each ingredients}}<li class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{name}} {{have}}/{{qty}}</li>{{/each}}
+          {{#each tools}}<li class="{{#if have}}ok{{else}}missing{{/if}}"><i class="fa-solid fa-screwdriver-wrench"></i> {{name}}</li>{{/each}}
+        </ul>
+        <button type="button" class="af-primary" data-action="craft" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "AF.Craft.Do"}}</button>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-hammer fa-3x"></i><p>{{localize "AF.Craft.None"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "downtime")}}
+    <div class="af-grid-cards">
+      {{#each activities}}
+      <div class="af-recipe" data-activity-id="{{id}}">
+        <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3><small>{{localize "AF.Downtime.DaysN" n=days}}</small></div></header>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <button type="button" class="af-primary" data-action="downtime"><i class="fa-solid fa-mug-hot"></i> {{localize "AF.Downtime.Do"}}</button>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Downtime.None"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "bank")}}
+    <div class="af-bank">
+      <div class="af-bank-balance"><i class="fa-solid fa-building-columns"></i> {{localize "AF.Bank.Balance"}}: <strong>{{balance}}</strong>{{#if funds}} · {{localize "AF.Bank.Purse"}}: {{funds}}{{/if}}</div>
+      <div class="af-row" data-bank-row>
+        <input type="number" min="0" step="0.01" value="10" aria-label="{{localize 'AF.Bank.Amount'}}">
+        <button type="button" data-action="bank" data-op="deposit"><i class="fa-solid fa-arrow-down"></i> {{localize "AF.Bank.Deposit"}}</button>
+        <button type="button" data-action="bank" data-op="withdraw"><i class="fa-solid fa-arrow-up"></i> {{localize "AF.Bank.Withdraw"}}</button>
+      </div>
+      {{#if loans.length}}
+      <h3><i class="fa-solid fa-file-contract"></i> {{localize "AF.Bank.Loans"}}</h3>
+      <ul class="af-list">
+        {{#each loans}}
+        <li data-loan-id="{{id}}" data-bank-row><span class="af-grow">{{principalText}} · {{rate}}%</span>
+          <input type="number" min="0" step="0.01" value="10" aria-label="{{localize 'AF.Bank.Amount'}}">
+          <button type="button" data-action="bank" data-op="repay"><i class="fa-solid fa-hand-holding-dollar"></i> {{localize "AF.Bank.Repay"}}</button></li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

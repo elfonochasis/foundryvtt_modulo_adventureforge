@@ -1,0 +1,149 @@
+/**
+ * Definiciones de colecciones editables desde el panel del GM.
+ * Cada campo indica su tipo; el editor genérico (hub) las pinta y guarda sin código adicional.
+ * Tipos: text, textarea, number, checkbox, select, image, check, item, pairs, actors
+ */
+import { t } from "../core/utils.js";
+import { newAchievement } from "../features/social.js";
+import { newRumor } from "../features/rumors.js";
+import { newRecipe, newActivity } from "../features/crafting.js";
+import { newTerrain } from "../features/travel.js";
+import { forgeActors } from "../features/forge.js";
+import { randomId } from "../core/utils.js";
+
+export const COLLECTIONS = {
+  rumors: {
+    feature: "rumors",
+    icon: "fa-ear-listen",
+    create: newRumor,
+    title: r => r.text?.slice(0, 60) || t("Rumor.New"),
+    fields: [
+      { name: "text", type: "textarea", label: "Rumor.Text", wide: true },
+      { name: "truth", type: "select", label: "Rumor.Truth", options: () => ({ true: t("Rumor.TruthTrue"), partial: t("Rumor.TruthPartial"), false: t("Rumor.TruthFalse") }) },
+      { name: "source", type: "select", label: "Rumor.Source", options: () => ({ "": "—", ...Object.fromEntries(forgeActors("shop").map(a => [a.id, a.name])) }) },
+      { name: "price", type: "number", label: "Common.Price" },
+      { name: "check", type: "check", label: "Checks.Check", purpose: "rumor" },
+      { name: "dc", type: "number", label: "Common.DC" },
+      { name: "location", type: "text", label: "Quest.Location" },
+      { name: "public", type: "checkbox", label: "Rumor.Public" },
+      { name: "revealedTo", type: "actors", label: "Rumor.RevealedTo", wide: true }
+    ]
+  },
+  recipes: {
+    feature: "crafting",
+    icon: "fa-hammer",
+    create: newRecipe,
+    title: r => r.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "result", type: "item", label: "Craft.Result" },
+      { name: "resultQty", type: "number", label: "Common.Quantity" },
+      { name: "ingredients", type: "pairs", label: "Craft.Ingredients", wide: true },
+      { name: "tools", type: "text", label: "Craft.Tools", hint: "Craft.ToolsHint" },
+      { name: "check", type: "check", label: "Checks.Check", purpose: "craft" },
+      { name: "dc", type: "number", label: "Common.DC" },
+      { name: "hours", type: "number", label: "Craft.Hours" },
+      { name: "consumeOnFail", type: "checkbox", label: "Craft.ConsumeOnFail" },
+      { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" },
+      { name: "known", type: "actors", label: "Craft.Known", hint: "Craft.KnownHint", wide: true },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  downtime: {
+    feature: "downtime",
+    icon: "fa-mug-hot",
+    create: newActivity,
+    title: a => a.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "enabled", type: "checkbox", label: "Common.Enabled" },
+      { name: "days", type: "number", label: "Downtime.Days" },
+      { name: "check", type: "check", label: "Checks.Check", purpose: "downtime" },
+      { name: "dc", type: "number", label: "Common.DC" },
+      { name: "successMoney", type: "text", label: "Downtime.SuccessMoney", hint: "Downtime.MoneyHint" },
+      { name: "failureMoney", type: "text", label: "Downtime.FailureMoney" },
+      { name: "successText", type: "text", label: "Downtime.SuccessText", wide: true },
+      { name: "failureText", type: "text", label: "Downtime.FailureText", wide: true },
+      { name: "table", type: "select", label: "Common.Table", options: tableOptions },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  achievements: {
+    feature: "achievements",
+    icon: "fa-trophy",
+    create: newAchievement,
+    title: a => a.name,
+    award: true,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "hidden", type: "checkbox", label: "Achievement.Secret" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  terrains: {
+    feature: "travel",
+    icon: "fa-mountain-sun",
+    create: newTerrain,
+    title: x => x.name,
+    fields: [
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "speed", type: "number", label: "Travel.Speed", step: 0.05 },
+      { name: "chance", type: "number", label: "Travel.Chance" },
+      { name: "table", type: "select", label: "Travel.EncounterTable", options: tableOptions }
+    ]
+  },
+  economyEvents: {
+    feature: "economy",
+    icon: "fa-chart-line",
+    create: () => ({ id: randomId(), name: t("Economy.NewName"), active: false, multiplier: 1.25, itemTypes: "", nameContains: "", shopTags: "", description: "" }),
+    title: e => e.name,
+    fields: [
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "active", type: "checkbox", label: "Economy.Active" },
+      { name: "multiplier", type: "number", label: "Economy.Multiplier", step: 0.05 },
+      { name: "itemTypes", type: "text", label: "Economy.ItemTypes", hint: "Economy.ListHint" },
+      { name: "nameContains", type: "text", label: "Economy.NameContains" },
+      { name: "shopTags", type: "text", label: "Economy.ShopTags", hint: "Economy.ListHint" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  customFields: {
+    feature: null,
+    icon: "fa-sliders",
+    create: () => ({ id: randomId(), key: `campo${Math.floor(Math.random() * 1000)}`, label: t("Custom.NewName"), type: "text", target: "quest", options: "", playerVisible: true }),
+    title: c => `${c.label} (${c.target})`,
+    fields: [
+      { name: "label", type: "text", label: "Common.Name" },
+      { name: "key", type: "text", label: "Custom.Key", hint: "Custom.KeyHint" },
+      { name: "type", type: "select", label: "Common.Type", options: () => ({ text: t("Custom.Types.text"), number: t("Custom.Types.number"), checkbox: t("Custom.Types.checkbox"), select: t("Custom.Types.select") }) },
+      { name: "target", type: "select", label: "Custom.Target", options: () => ({ quest: t("Log.Quests"), shop: t("Hub.Tab.shops"), container: t("Hub.Tab.containers") }) },
+      { name: "options", type: "text", label: "Custom.Options", hint: "Economy.ListHint" },
+      { name: "playerVisible", type: "checkbox", label: "Custom.PlayerVisible" }
+    ]
+  }
+};
+
+function tableOptions() {
+  return { "": "—", ...Object.fromEntries(game.tables.map(tb => [tb.uuid, tb.name])) };
+}
+
+/** Campos personalizados para un destino (quest | shop | container). */
+export function customFieldsFor(target) {
+  const list = game.settings.get("adventure-forge", "customFields") ?? [];
+  return list.filter(c => c.target === target && c.key).map(c => ({
+    ...c,
+    choices: String(c.options ?? "").split(",").map(s => s.trim()).filter(Boolean)
+  }));
+}
+
+/** Prepara los campos personalizados con sus valores para una plantilla. */
+export function customContext(target, values = {}, { forPlayer = false } = {}) {
+  return customFieldsFor(target).filter(c => !forPlayer || c.playerVisible).map(c => ({
+    ...c,
+    value: values?.[c.key] ?? (c.type === "checkbox" ? false : ""),
+    isText: c.type === "text", isNumber: c.type === "number", isCheckbox: c.type === "checkbox", isSelect: c.type === "select"
+  }));
+}

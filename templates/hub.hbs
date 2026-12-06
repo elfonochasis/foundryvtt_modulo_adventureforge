@@ -1,0 +1,211 @@
+<section class="af-hub-wrap">
+  <nav class="af-tabs af-tabs-vertical" aria-label="{{localize 'AF.Hub.Title'}}">
+    {{#each tabs}}
+    <a class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
+    {{/each}}
+    <a class="af-tabs-bottom" data-action="openConfig"><i class="fa-solid fa-sliders"></i> <span>{{localize "AF.Config.Title"}}</span></a>
+    <a data-action="openSettings"><i class="fa-solid fa-gears"></i> <span>{{localize "AF.Hub.Settings"}}</span></a>
+  </nav>
+
+  <div class="af-hub-content">
+    <div class="af-hub-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" data-hub-search value="{{search}}" placeholder="{{localize 'AF.Common.Search'}}" aria-label="{{localize 'AF.Common.Search'}}"></div>
+
+    {{#if kind}}
+      <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2>
+        <div class="af-hub-actions">
+          {{#if presets.length}}
+          <select data-preset="{{kind}}" aria-label="{{localize 'AF.Hub.Preset'}}">{{#each presets}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+          <button type="button" data-action="fromPreset" data-kind="{{kind}}"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Hub.FromPreset"}}</button>
+          {{/if}}
+          <button type="button" class="af-primary" data-action="newForge" data-kind="{{kind}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.New"}}</button>
+        </div>
+      </div>
+      <p class="af-hint">{{localize "AF.Hub.DragHint"}}</p>
+      <ul class="af-cards">
+        {{#each forges}}
+        <li class="af-card" draggable="true" data-drag-actor data-uuid="{{uuid}}" data-actor-id="{{id}}" data-search-row>
+          <img src="{{img}}" alt="" data-action="openActor">
+          <div class="af-card-body"><strong data-action="openActor">{{name}}</strong>
+            <small>{{info}}
+              {{#if opened}} <i class="fa-solid fa-box-open"></i>{{/if}}{{#if locked}} <i class="fa-solid fa-lock"></i>{{/if}}
+              {{#if trap}} <i class="fa-solid fa-burst"></i>{{/if}}{{#if corpse}} <i class="fa-solid fa-skull"></i>{{/if}}
+              {{#if stash}} <i class="fa-solid fa-people-group"></i>{{/if}}{{#if hidden}} <i class="fa-solid fa-eye-slash"></i>{{/if}}</small></div>
+          <div class="af-card-actions">
+            <a data-action="placeActor" data-tooltip="AF.Common.PlaceToken"><i class="fa-solid fa-location-dot"></i></a>
+            <a data-action="showActor" data-tooltip="AF.Common.ShowPlayers"><i class="fa-solid fa-eye"></i></a>
+            <a data-action="duplicateActor" data-tooltip="AF.Common.Duplicate"><i class="fa-solid fa-copy"></i></a>
+            <a data-action="deleteActor" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+          </div>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Common.Empty"}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    {{#if (eq tab "quests")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.quests"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="openLog"><i class="fa-solid fa-book-open"></i> {{localize "AF.Log.Title"}}</button>
+          <button type="button" class="af-primary" data-action="newQuest"><i class="fa-solid fa-plus"></i> {{localize "AF.Quest.New"}}</button>
+        </div></div>
+      <ul class="af-list">
+        {{#each quests}}
+        <li data-quest-id="{{id}}" data-search-row>
+          <img src="{{img}}" alt="">
+          <span class="af-grow"><strong>{{title}}</strong>{{#if category}} <small>· {{category}}</small>{{/if}}</span>
+          <select data-quest-status="{{id}}" class="af-status-{{status}}" aria-label="{{localize 'AF.Quest.StatusLabel'}}">{{#each statusOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <a data-action="editQuest" data-tooltip="AF.Common.Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Log.Empty"}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    {{#if (eq tab "tables")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.tables"}}</h2>
+        <button type="button" class="af-primary" data-action="openBuilder"><i class="fa-solid fa-plus"></i> {{localize "AF.Tables.New"}}</button></div>
+      <fieldset class="af-loot-gen">
+        <legend><i class="fa-solid fa-sack-xmark"></i> {{localize "AF.Loot.Title"}}</legend>
+        <label>{{localize "AF.Common.Table"}} <select data-loot-table>{{#each tables}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Common.Draws"}} <input type="number" min="1" value="3" data-loot-count></label>
+        <label data-tooltip="AF.Tables.BudgetHint">{{localize "AF.Loot.Budget"}} <input type="number" min="0" value="0" placeholder="{{budget}}" data-loot-budget></label>
+        <label>{{localize "AF.Loot.Destination"}} <select data-loot-dest>{{#each destinations}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+        <button type="button" class="af-primary" data-action="generateLoot"><i class="fa-solid fa-dice"></i> {{localize "AF.Loot.Generate"}}</button>
+      </fieldset>
+      <p class="af-hint">{{localize "AF.Loot.BudgetSuggestion" budget=budget}}</p>
+      <ul class="af-list">
+        {{#each tables}}
+        <li data-search-row><img src="{{img}}" alt="">
+          <span class="af-grow"><strong>{{name}}</strong> <small>· {{count}} {{localize "AF.Tables.Results"}} · {{formula}}</small></span>
+          <a data-action="openBuilder" data-uuid="{{uuid}}" data-tooltip="AF.Tables.EditInBuilder"><i class="fa-solid fa-pen-ruler"></i></a></li>
+        {{else}}<li class="af-empty">{{localize "AF.Tables.None"}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    {{#if (eq tab "factions")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.factions"}}</h2>
+        <button type="button" class="af-primary" data-action="addFaction"><i class="fa-solid fa-plus"></i> {{localize "AF.Faction.New"}}</button></div>
+      {{#each factions}}
+      <div class="af-faction-edit" data-faction-id="{{id}}" data-search-row>
+        <header>
+          <img src="{{img}}" alt="" data-action="factionImage" data-tooltip="AF.Common.ChangeImage">
+          <input class="af-title-input" type="text" value="{{name}}" data-faction-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+          <label class="af-check"><input type="checkbox" data-faction-field="hidden" {{checked hidden}}> {{localize "AF.Common.HiddenFromPlayers"}}</label>
+          <a data-action="deleteFaction" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <textarea rows="2" data-faction-field="description" placeholder="{{localize 'AF.Common.Description'}}">{{description}}</textarea>
+        <div class="af-rep-grid">
+          {{#each reps}}
+          <label><span>{{name}}</span><input type="number" min="-100" max="100" value="{{rep}}" data-faction-field="rep" data-actor-id="{{actorId}}"><small style="color: {{tier.color}}">{{tier.label}}</small></label>
+          {{/each}}
+        </div>
+      </div>
+      {{else}}<p class="af-empty">{{localize "AF.Faction.Empty"}}</p>{{/each}}
+    {{/if}}
+
+    {{#if (eq tab "relations")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.relations"}}</h2></div>
+      <p class="af-hint af-dropzone"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Relation.DropHint"}}</p>
+      {{#each relations}}
+      <div class="af-faction-edit" data-rel-id="{{id}}" data-search-row>
+        <header>
+          <img src="{{img}}" alt="">
+          <strong class="af-grow">{{name}}</strong>
+          <label class="af-check"><input type="checkbox" data-rel-field="hidden" {{checked hidden}}> {{localize "AF.Common.HiddenFromPlayers"}}</label>
+          <a data-action="removeRelation" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <input type="text" value="{{notes}}" data-rel-field="notes" placeholder="{{localize 'AF.Relation.Notes'}}">
+        <div class="af-rep-grid">
+          {{#each values}}
+          <label><span>{{name}}</span><input type="number" min="-100" max="100" value="{{rep}}" data-rel-field="value" data-actor-id="{{actorId}}"><small style="color: {{tier.color}}">{{tier.label}}</small></label>
+          {{/each}}
+        </div>
+      </div>
+      {{else}}<p class="af-empty">{{localize "AF.Relation.Empty"}}</p>{{/each}}
+    {{/if}}
+
+    {{#if (eq tab "travel")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.travel"}}</h2></div>
+      <fieldset class="af-settings-grid" data-travel-form>
+        <legend><i class="fa-solid fa-route"></i> {{localize "AF.Travel.Plan"}}</legend>
+        <label>{{localize "AF.Travel.Distance"}} ({{unit}}) <input type="number" name="distance" min="0" value="60"></label>
+        <label>{{localize "AF.Travel.PerDay"}} ({{unit}}) <input type="number" name="perDay" min="1" value="30"></label>
+        <label>{{localize "AF.Travel.PaceLabel"}} <select name="pace">{{#each paces}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Travel.Terrain"}} <select name="terrain"><option value="">—</option>{{#each terrains}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Travel.Ration"}} <input type="text" name="ration" placeholder="{{localize 'AF.Travel.RationHint'}}"></label>
+        <label>{{localize "AF.Travel.RationsPerDay"}} <input type="number" name="rationsPerDay" min="0" value="1"></label>
+        <label class="af-check"><input type="checkbox" name="advanceTime" checked> {{localize "AF.Travel.AdvanceTime"}}</label>
+        <div class="af-full af-inline-checks">{{#each party}}<label class="af-check"><input type="checkbox" name="actor" value="{{id}}" checked> {{name}}</label>{{/each}}</div>
+        <button type="button" class="af-primary" data-action="travel"><i class="fa-solid fa-person-hiking"></i> {{localize "AF.Travel.Go"}}</button>
+      </fieldset>
+      <h3><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Travel.Terrains"}}</h3>
+      {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "bank")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.bank"}}</h2></div>
+      <p class="af-hint">{{localize "AF.Bank.InterestInfo" rate=interest days=period}}</p>
+      <ul class="af-list">
+        {{#each accounts}}
+        <li data-actor-id="{{id}}" data-search-row>
+          <img src="{{img}}" alt=""><strong class="af-grow">{{name}}</strong>
+          <label>{{localize "AF.Bank.Balance"}} <input class="af-num" type="number" step="0.01" value="{{balance}}" data-bank-balance="{{id}}"></label>
+          {{#each loans}}<span class="af-chip">{{text}} · {{rate}}% <a data-action="forgiveLoan" data-loan-id="{{id}}" data-tooltip="AF.Bank.Forgive"><i class="fa-solid fa-xmark"></i></a></span>{{/each}}
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Errors.NoParty"}}</li>{{/each}}
+      </ul>
+      <fieldset class="af-settings-grid" data-loan-form>
+        <legend><i class="fa-solid fa-file-contract"></i> {{localize "AF.Bank.GrantLoan"}}</legend>
+        <label>{{localize "AF.Common.Character"}} <select name="actor">{{#each party}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Bank.Amount"}} ({{currency}}) <input type="number" name="amount" min="0" value="100"></label>
+        <label>{{localize "AF.Bank.Rate"}} % <input type="number" name="rate" step="0.5" value="5"></label>
+        <label>{{localize "AF.Bank.Days"}} <input type="number" name="days" min="0" value="30"></label>
+        <button type="button" class="af-primary" data-action="grantLoan"><i class="fa-solid fa-handshake"></i> {{localize "AF.Bank.Grant"}}</button>
+      </fieldset>
+    {{/if}}
+
+    {{#if (eq tab "wallets")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.wallets"}}</h2></div>
+      {{#if (eq currencyMode "none")}}<p class="af-hint">{{localize "AF.Hub.CurrencyNone"}}</p>
+      {{else}}
+      <p class="af-hint">{{#if editableWallets}}{{localize "AF.Hub.WalletFlagHint"}}{{else}}{{localize "AF.Hub.WalletAttrHint"}}{{/if}}</p>
+      <ul class="af-list">
+        {{#each wallets}}
+        <li data-actor-id="{{id}}" data-search-row>
+          <img src="{{img}}" alt="">
+          <span class="af-grow"><strong>{{name}}</strong> <small>· {{text}}{{#unless native}} · {{localize "AF.Hub.ModuleWallet"}}{{/unless}}</small></span>
+          {{#if ../editableWallets}}<input class="af-num" type="number" step="0.01" min="0" value="{{funds}}" data-wallet="{{id}}" aria-label="{{name}}">{{/if}}
+          <input class="af-num" type="number" step="0.01" min="0" value="10" data-wallet-amount aria-label="{{localize 'AF.Bank.Amount'}}">
+          <button type="button" data-wallet-delta="1" data-tooltip="AF.Hub.Give"><i class="fa-solid fa-plus"></i></button>
+          <button type="button" data-wallet-delta="-1" data-tooltip="AF.Hub.Take"><i class="fa-solid fa-minus"></i></button>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Errors.NoParty"}}</li>{{/each}}
+      </ul>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq tab "data")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.data"}}</h2><small>v{{version}} · {{adapterLabel}}</small></div>
+      <fieldset class="af-data-grid">
+        <legend><i class="fa-solid fa-file-export"></i> {{localize "AF.IO.Title"}}</legend>
+        <button type="button" data-action="exportData"><i class="fa-solid fa-download"></i> {{localize "AF.IO.ExportAll"}}</button>
+        <button type="button" data-action="exportProfile"><i class="fa-solid fa-sliders"></i> {{localize "AF.IO.ExportProfile"}}</button>
+        <button type="button" data-action="importData"><i class="fa-solid fa-upload"></i> {{localize "AF.IO.Import"}}</button>
+        <button type="button" data-action="migrate"><i class="fa-solid fa-arrows-rotate"></i> {{localize "AF.IO.Remigrate"}}</button>
+      </fieldset>
+      <fieldset class="af-data-grid">
+        <legend><i class="fa-solid fa-clock-rotate-left"></i> {{localize "AF.Recap.Title2"}}</legend>
+        <p class="af-hint">{{#if sessionStart}}{{localize "AF.Recap.Since" date=sessionStart}}{{else}}{{localize "AF.Recap.NoSession"}}{{/if}}</p>
+        <button type="button" data-action="startSession"><i class="fa-solid fa-flag-checkered"></i> {{localize "AF.Recap.Start"}}</button>
+        <button type="button" class="af-primary" data-action="recap"><i class="fa-solid fa-book"></i> {{localize "AF.Recap.Create"}}</button>
+      </fieldset>
+      <ol class="af-activity">
+        {{#each activity}}<li data-search-row><small>{{when}}</small> {{{text}}}</li>{{else}}<li class="af-empty">{{localize "AF.Recap.Empty"}}</li>{{/each}}
+      </ol>
+    {{/if}}
+
+    {{#if (or (eq tab "rumors") (eq tab "recipes") (eq tab "downtime") (eq tab "achievements") (eq tab "economyEvents") (eq tab "customFields"))}}
+      <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2></div>
+      <p class="af-hint">{{localize (concat "AF.Hub.Hint." tab)}}</p>
+      {{> af-collection collection}}
+    {{/if}}
+  </div>
+</section>

@@ -1,0 +1,161 @@
+<div class="af-editor">
+  <header class="af-hero">
+    <img class="af-hero-img" src="{{q.img}}" alt="" data-action="editImage" data-tooltip="AF.Common.ChangeImage">
+    <div class="af-hero-body">
+      <input class="af-title-input" type="text" name="title" value="{{q.title}}" placeholder="{{localize 'AF.Quest.TitleField'}}" aria-label="{{localize 'AF.Quest.TitleField'}}">
+      <div class="af-row">
+        <label>{{localize "AF.Quest.StatusLabel"}}
+          <select name="status">{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Quest.Category"}} <input type="text" name="category" value="{{q.category}}" placeholder="{{localize 'AF.Quest.CategoryHint'}}"></label>
+        <label>{{localize "AF.Quest.Level"}} <input type="text" name="level" value="{{q.level}}"></label>
+      </div>
+    </div>
+  </header>
+
+  <nav class="af-tabs">
+    <a class="{{#if (eq tab 'general')}}active{{/if}}" data-action="tab" data-tab="general"><i class="fa-solid fa-align-left"></i> {{localize "AF.Quest.TabGeneral"}}</a>
+    <a class="{{#if (eq tab 'objectives')}}active{{/if}}" data-action="tab" data-tab="objectives"><i class="fa-solid fa-list-check"></i> {{localize "AF.Quest.Objectives"}}</a>
+    <a class="{{#if (eq tab 'rewards')}}active{{/if}}" data-action="tab" data-tab="rewards"><i class="fa-solid fa-gift"></i> {{localize "AF.Quest.Rewards"}}</a>
+    <a class="{{#if (eq tab 'flow')}}active{{/if}}" data-action="tab" data-tab="flow"><i class="fa-solid fa-code-branch"></i> {{localize "AF.Quest.TabFlow"}}</a>
+    <a class="{{#if (eq tab 'notes')}}active{{/if}}" data-action="tab" data-tab="notes"><i class="fa-solid fa-user-secret"></i> {{localize "AF.Quest.GMNotes"}}</a>
+  </nav>
+
+  <div class="af-scroll af-pad">
+    {{#if (eq tab "general")}}
+      <div class="af-row"><label class="af-grow">{{localize "AF.Quest.Location"}} <input type="text" name="location" value="{{q.location}}"></label></div>
+      <div class="af-dropzones">
+        <div class="af-dropzone">
+          <span class="af-dz-label"><i class="fa-solid fa-user"></i> {{localize "AF.Quest.Giver"}}</span>
+          {{#if q.giver}}<span class="af-chip"><img src="{{q.giver.img}}" alt=""> {{q.giver.name}} <a data-action="removeGiver"><i class="fa-solid fa-xmark"></i></a></span>
+          {{else}}<small>{{localize "AF.Quest.DropActor"}}</small>{{/if}}
+        </div>
+        <div class="af-dropzone">
+          <span class="af-dz-label"><i class="fa-solid fa-book"></i> {{localize "AF.Quest.Journal"}}</span>
+          {{#if q.journal}}<span class="af-chip">{{q.journal.name}} <a data-action="removeJournal"><i class="fa-solid fa-xmark"></i></a></span>
+          {{else}}<small>{{localize "AF.Quest.DropJournal"}}</small>{{/if}}
+        </div>
+      </div>
+      <h3>{{localize "AF.Common.Description"}}</h3>
+      <div class="af-editor-holder" data-editor="description"></div>
+      {{#if custom.length}}
+      <fieldset class="af-settings-grid">
+        <legend><i class="fa-solid fa-sliders"></i> {{localize "AF.Custom.Title"}}</legend>
+        {{#each custom}}
+          {{#if isCheckbox}}<label class="af-check"><input type="checkbox" name="custom.{{key}}" {{checked value}}> {{label}}</label>
+          {{else if isNumber}}<label>{{label}} <input type="number" name="custom.{{key}}" value="{{value}}"></label>
+          {{else if isSelect}}<label>{{label}} <select name="custom.{{key}}"><option value=""></option>{{#each choices}}<option value="{{this}}" {{#if (eq this ../value)}}selected{{/if}}>{{this}}</option>{{/each}}</select></label>
+          {{else}}<label class="af-wide">{{label}} <input type="text" name="custom.{{key}}" value="{{value}}"></label>{{/if}}
+        {{/each}}
+      </fieldset>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq tab "objectives")}}
+      <p class="af-hint">{{localize "AF.Quest.ObjectivesHint"}}</p>
+      <ol class="af-objective-edit">
+        {{#each objectives}}
+        <li data-objective-id="{{id}}">
+          <input type="hidden" name="objectives.{{@index}}.id" value="{{id}}">
+          <div class="af-row">
+            <input type="checkbox" name="objectives.{{@index}}.done" {{checked done}} data-tooltip="AF.Quest.Done" aria-label="{{localize 'AF.Quest.Done'}}">
+            <input class="af-grow" type="text" name="objectives.{{@index}}.text" value="{{text}}" placeholder="{{localize 'AF.Quest.ObjectiveHint'}}">
+            <label class="af-check" data-tooltip="AF.Quest.HiddenObjective"><input type="checkbox" name="objectives.{{@index}}.hidden" {{checked hidden}}> <i class="fa-solid fa-eye-slash"></i></label>
+            <a data-action="moveObjective" data-dir="up" data-tooltip="AF.Common.Up"><i class="fa-solid fa-arrow-up"></i></a>
+            <a data-action="moveObjective" data-dir="down" data-tooltip="AF.Common.Down"><i class="fa-solid fa-arrow-down"></i></a>
+            <a data-action="removeObjective" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-trash"></i></a>
+          </div>
+          <div class="af-row af-sub-row">
+            <label>{{localize "AF.Quest.Counter"}} <span class="af-inline-pair"><input type="number" min="0" name="objectives.{{@index}}.current" value="{{current}}"> / <input type="number" min="0" name="objectives.{{@index}}.target" value="{{target}}"></span></label>
+            <label>{{localize "AF.Quest.Trigger.Label"}} <select name="objectives.{{@index}}.triggerType">{{#each triggers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label class="af-grow">{{localize "AF.Quest.Trigger.Value"}} <input type="text" name="objectives.{{@index}}.triggerValue" value="{{trigger.value}}" placeholder="{{localize 'AF.Quest.Trigger.ValueHint'}}"></label>
+          </div>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Quest.NoObjectives"}}</li>{{/each}}
+      </ol>
+      <button type="button" data-action="addObjective"><i class="fa-solid fa-plus"></i> {{localize "AF.Quest.AddObjective"}}</button>
+    {{/if}}
+
+    {{#if (eq tab "rewards")}}
+      <div class="af-row">
+        <label>{{localize "AF.Container.Currency"}} ({{currency}}) <input type="number" step="0.01" min="0" name="rewards.currency" value="{{q.rewards.currency}}"></label>
+        <label>XP <input type="number" step="1" min="0" name="rewards.xp" value="{{q.rewards.xp}}"></label>
+        <label class="af-grow">{{localize "AF.Quest.OtherReward"}} <input type="text" name="rewards.other" value="{{q.rewards.other}}"></label>
+      </div>
+      <label class="af-check"><input type="checkbox" name="rewards.choice" {{checked q.rewards.choice}}> {{localize "AF.Quest.ChoiceReward"}}</label>
+      <ul class="af-reward-edit af-dropzone af-dropzone-large">
+        {{#each q.rewards.items}}
+        <li data-reward-id="{{id}}"><img src="{{img}}" alt=""> <span>{{name}}</span>
+          <input type="number" min="1" name="rewards.items.{{@index}}.qty" value="{{qty}}" aria-label="{{localize 'AF.Common.Quantity'}}">
+          <a data-action="removeReward"><i class="fa-solid fa-trash"></i></a></li>
+        {{else}}<li class="af-empty"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Quest.DropItems"}}</li>{{/each}}
+      </ul>
+      {{#if hasFactions}}
+      <h3><i class="fa-solid fa-flag"></i> {{localize "AF.Quest.Reputation"}} <button type="button" class="af-inline" data-action="addReputation"><i class="fa-solid fa-plus"></i></button></h3>
+      {{#each reputation}}
+      <div class="af-row">
+        <select name="rewards.reputation.{{index}}.factionId">{{#each factions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <input type="number" name="rewards.reputation.{{index}}.amount" value="{{amount}}">
+        <a data-action="removeReputation" data-index="{{index}}"><i class="fa-solid fa-trash"></i></a>
+      </div>
+      {{/each}}
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq tab "flow")}}
+      <fieldset class="af-settings-grid">
+        <legend><i class="fa-regular fa-hourglass-half"></i> {{localize "AF.Quest.Deadline"}}</legend>
+        <label>{{localize "AF.Quest.DeadlineDays"}} <input type="number" step="0.5" name="deadlineDays" value="{{deadlineDays}}" placeholder="—"></label>
+        <label class="af-check"><input type="checkbox" name="failOnDeadline" {{checked q.failOnDeadline}}> {{localize "AF.Quest.FailOnDeadline"}}</label>
+        <button type="button" data-action="clearDeadline"><i class="fa-solid fa-xmark"></i> {{localize "AF.Quest.NoDeadline"}}</button>
+      </fieldset>
+
+      <fieldset>
+        <legend><i class="fa-solid fa-link"></i> {{localize "AF.Quest.Requires"}}</legend>
+        <p class="af-hint">{{localize "AF.Quest.RequiresHint"}}</p>
+        <select name="requires" multiple size="5">{{#each requireOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{title}}</option>{{/each}}</select>
+      </fieldset>
+
+      <fieldset>
+        <legend><i class="fa-solid fa-user-check"></i> {{localize "AF.Quest.Assignees"}}</legend>
+        <p class="af-hint">{{localize "AF.Quest.AssigneesHint"}}</p>
+        <div class="af-actor-checks af-inline-checks">
+          {{#each assignees}}<label class="af-check"><input type="checkbox" name="assignees.{{id}}" {{checked checked}}> <img src="{{img}}" alt=""> {{name}}</label>{{/each}}
+        </div>
+      </fieldset>
+
+      <label class="af-block">{{localize "AF.Board.Title"}}
+        <select name="board">{{#each boards}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+
+      <h3><i class="fa-solid fa-code-branch"></i> {{localize "AF.Quest.Outcomes"}} <button type="button" class="af-inline" data-action="addOutcome"><i class="fa-solid fa-plus"></i> {{localize "AF.Quest.AddOutcome"}}</button></h3>
+      <p class="af-hint">{{localize "AF.Quest.OutcomesHint"}}</p>
+      {{#each outcomes}}
+      <div class="af-outcome" data-outcome-id="{{id}}">
+        <div class="af-row">
+          <input class="af-grow" type="text" name="outcomes.{{@index}}.label" value="{{label}}" aria-label="{{localize 'AF.Common.Name'}}">
+          <a data-action="removeOutcome"><i class="fa-solid fa-trash"></i></a>
+        </div>
+        <input type="text" name="outcomes.{{@index}}.description" value="{{description}}" placeholder="{{localize 'AF.Common.Description'}}">
+        <div class="af-row">
+          <label>{{localize "AF.Container.Currency"}} <input type="number" name="outcomes.{{@index}}.currency" value="{{rewards.currency}}"></label>
+          <label>XP <input type="number" name="outcomes.{{@index}}.xp" value="{{rewards.xp}}"></label>
+          <label class="af-grow">{{localize "AF.Quest.OtherReward"}} <input type="text" name="outcomes.{{@index}}.other" value="{{rewards.other}}"></label>
+        </div>
+        <ul class="af-reward-edit af-dropzone" data-outcome-drop="{{id}}">
+          {{#each rewards.items}}<li data-reward-id="{{id}}"><img src="{{img}}" alt=""> <span>{{name}}</span> <a data-action="removeOutcomeItem"><i class="fa-solid fa-trash"></i></a></li>
+          {{else}}<li class="af-hint">{{localize "AF.Quest.DropItems"}}</li>{{/each}}
+        </ul>
+        <label>{{localize "AF.Quest.Unlocks"}}
+          <select name="outcomes.{{@index}}.unlocks" multiple size="3">{{#each unlockOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{title}}</option>{{/each}}</select></label>
+      </div>
+      {{/each}}
+    {{/if}}
+
+    {{#if (eq tab "notes")}}
+      <div class="af-editor-holder" data-editor="gmNotes"></div>
+    {{/if}}
+  </div>
+  <footer class="af-footer">
+    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> {{localize "AF.Common.Save"}}</button>
+    <button type="button" class="af-primary" data-action="saveClose"><i class="fa-solid fa-check"></i> {{localize "AF.Common.SaveClose"}}</button>
+  </footer>
+</div>

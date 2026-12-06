@@ -1,0 +1,20 @@
+<div class="af-tracker">
+  <header class="af-tracker-handle">
+    <i class="fa-solid fa-compass"></i> <span>{{localize "AF.Tracker.Title"}}</span>
+    <a data-tracker-action="open" data-tooltip="AF.Log.Title" aria-label="{{localize 'AF.Log.Title'}}"><i class="fa-solid fa-book-open"></i></a>
+    <a data-tracker-action="collapse" aria-label="{{localize 'AF.Tracker.Collapse'}}"><i class="fa-solid {{#if collapsed}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></a>
+  </header>
+  {{#unless collapsed}}
+  <ol>
+    {{#each quests}}
+    <li data-quest-id="{{id}}">
+      <div class="af-tracker-title"><a data-tracker-action="open">{{title}}</a><a class="af-untrack" data-tracker-action="untrack" data-tooltip="AF.Tracker.Untrack"><i class="fa-solid fa-xmark"></i></a></div>
+      {{#if deadline}}<div class="af-tracker-deadline"><i class="fa-regular fa-hourglass-half"></i> {{deadline}}</div>{{/if}}
+      <ul>
+        {{#each objectives}}<li class="{{#if done}}done{{/if}}"><i class="fa-regular {{#if done}}fa-square-check{{else}}fa-square{{/if}}"></i> {{text}}{{#if counter}} <span class="af-counter">{{counter}}</span>{{/if}}</li>{{/each}}
+      </ul>
+    </li>
+    {{/each}}
+  </ol>
+  {{/unless}}
+</div>

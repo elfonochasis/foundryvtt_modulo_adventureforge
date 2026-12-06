@@ -1,0 +1,160 @@
+<section class="af-forge af-container">
+  <header class="af-hero">
+    <img class="af-hero-img" src="{{forge.img}}" alt="" {{#if isGM}}data-action="editImage" data-target="img" data-tooltip="AF.Common.ChangeImage"{{/if}}>
+    <div class="af-hero-body">
+      {{#if isGM}}<input class="af-title-input" type="text" value="{{forge.name}}" data-name-field aria-label="{{localize 'AF.Common.Name'}}">
+      {{else}}<h1>{{forge.name}}</h1>{{/if}}
+      <div class="af-badges">
+        <span class="af-badge {{#if d.opened}}ok{{else if d.locked}}bad{{/if}}"><i class="fa-solid {{statusIcon}}"></i> {{statusText}}{{#if lockProgress}} ({{lockProgress}}){{/if}}</span>
+        {{#if trapVisible}}<span class="af-badge {{#if d.trap.armed}}bad{{else}}ok{{/if}}"><i class="fa-solid fa-burst"></i> {{#if d.trap.armed}}{{localize "AF.Trap.Armed"}}{{else}}{{localize "AF.Trap.Disarmed"}}{{/if}}{{#if isGM}}{{#if d.trap.detected}} · {{localize "AF.Trap.Detected"}}{{/if}}{{/if}}</span>{{/if}}
+        {{#if capacityText}}<span class="af-badge"><i class="fa-solid fa-weight-hanging"></i> {{capacityText}}</span>{{/if}}
+        {{#if d.stash}}<span class="af-badge ok"><i class="fa-solid fa-people-group"></i> {{localize "AF.Container.Stash"}}</span>{{/if}}
+        {{#if isGM}}{{#if d.mimic.enabled}}<span class="af-badge bad"><i class="fa-solid fa-teeth-open"></i> {{localize "AF.Container.Mimic"}}</span>{{/if}}
+        {{#if (ne d.hiddenDC null)}}<span class="af-badge"><i class="fa-solid fa-eye-slash"></i> {{localize "AF.Container.HiddenDC"}} {{d.hiddenDC}}</span>{{/if}}{{/if}}
+        {{#each custom}}{{#if value}}<span class="af-badge">{{label}}: {{value}}</span>{{/if}}{{/each}}
+      </div>
+    </div>
+    {{#if realGM}}
+    <div class="af-gm-tools">
+      <button type="button" data-action="togglePreview" class="{{#if preview}}active{{/if}}" data-tooltip="AF.Common.PreviewPlayer"><i class="fa-solid fa-user-secret"></i></button>
+      <button type="button" data-action="placeToken" data-tooltip="AF.Common.PlaceToken"><i class="fa-solid fa-location-dot"></i></button>
+      <button type="button" data-action="showPlayers" data-tooltip="AF.Common.ShowPlayers"><i class="fa-solid fa-eye"></i></button>
+      {{#if features.loot}}<button type="button" data-action="distribute" data-tooltip="AF.Loot.Distribute"><i class="fa-solid fa-scale-balanced"></i></button>{{/if}}
+    </div>
+    {{/if}}
+  </header>
+
+  {{#if isGM}}
+  <nav class="af-tabs">
+    <a class="{{#if (eq gmTab 'inventory')}}active{{/if}}" data-action="gmTab" data-tab="inventory"><i class="fa-solid fa-box-open"></i> {{localize "AF.Container.Contents"}}</a>
+    <a class="{{#if (eq gmTab 'settings')}}active{{/if}}" data-action="gmTab" data-tab="settings"><i class="fa-solid fa-gear"></i> {{localize "AF.Container.Settings"}}</a>
+  </nav>
+  {{/if}}
+
+  {{#if (and isGM (eq gmTab "settings"))}}
+  <div class="af-scroll af-pad">
+    <fieldset class="af-settings-grid">
+      <legend><i class="fa-solid fa-box"></i> {{localize "AF.Shop.General"}}</legend>
+      <label class="af-check"><input type="checkbox" data-field="opened" {{checked d.opened}}> {{localize "AF.Container.StateOpen"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="hideUntilOpen" {{checked d.hideUntilOpen}}> {{localize "AF.Container.HideUntilOpen"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="allowDeposit" {{checked d.allowDeposit}}> {{localize "AF.Container.AllowDeposit"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="stash" {{checked d.stash}}> {{localize "AF.Container.Stash"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="deleteWhenEmpty" {{checked d.deleteWhenEmpty}}> {{localize "AF.Container.DeleteWhenEmpty"}}</label>
+      <label>{{localize "AF.Container.Currency"}} <input type="number" step="0.01" min="0" value="{{d.currency}}" data-field="currency" data-dtype="Number"></label>
+      <label>{{localize "AF.Container.MaxItems"}} <input type="number" min="0" value="{{d.capacity.items}}" data-field="capacity.items" data-dtype="Number"></label>
+      <label>{{localize "AF.Container.MaxWeight"}} <input type="number" min="0" value="{{d.capacity.weight}}" data-field="capacity.weight" data-dtype="Number"></label>
+      <label data-tooltip="AF.Container.HiddenHint">{{localize "AF.Container.HiddenDC"}} <input type="number" min="0" value="{{d.hiddenDC}}" data-field="hiddenDC" data-dtype="NumberOrNull" placeholder="—"></label>
+      <div class="af-img-pick">
+        <span>{{localize "AF.Container.ImgClosed"}}</span>
+        <img src="{{#if d.imgClosed}}{{d.imgClosed}}{{else}}icons/svg/chest.svg{{/if}}" alt="" data-action="editImage" data-target="imgClosed">
+        <span>{{localize "AF.Container.ImgOpen"}}</span>
+        <img src="{{#if d.imgOpen}}{{d.imgOpen}}{{else}}icons/svg/chest.svg{{/if}}" alt="" data-action="editImage" data-target="imgOpen">
+      </div>
+      <label class="af-full">{{localize "AF.Common.Description"}} <textarea data-field="description" rows="2">{{d.description}}</textarea></label>
+    </fieldset>
+
+    <fieldset class="af-settings-grid">
+      <legend><i class="fa-solid fa-lock"></i> {{localize "AF.Container.Lock"}}</legend>
+      <label class="af-check"><input type="checkbox" data-field="lock.enabled" {{checked d.lock.enabled}}> {{localize "AF.Container.HasLock"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="locked" {{checked d.locked}}> {{localize "AF.Container.IsLocked"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="lock.relock" {{checked d.lock.relock}}> {{localize "AF.Container.Relock"}}</label>
+      <label class="af-full">{{localize "AF.Checks.Check"}} {{> af-check pickers.lock}}</label>
+      <label>{{localize "AF.Common.DC"}} <input type="number" value="{{d.lock.dc}}" data-field="lock.dc" data-dtype="Number"></label>
+      <label data-tooltip="AF.Container.LocksHint">{{localize "AF.Container.Locks"}} <input type="number" min="1" value="{{d.lock.count}}" data-field="lock.count" data-dtype="Number"></label>
+      <label>{{localize "AF.Container.KeyName"}} <input type="text" value="{{d.lock.key}}" data-field="lock.key"></label>
+      <label>{{localize "AF.Container.ToolName"}} <input type="text" value="{{d.lock.tool}}" data-field="lock.tool"></label>
+    </fieldset>
+
+    <fieldset class="af-settings-grid">
+      <legend><i class="fa-solid fa-burst"></i> {{localize "AF.Trap.Title"}}</legend>
+      <label class="af-check"><input type="checkbox" data-field="trap.enabled" {{checked d.trap.enabled}}> {{localize "AF.Trap.Enabled"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="trap.armed" {{checked d.trap.armed}}> {{localize "AF.Trap.Armed"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="trap.detected" {{checked d.trap.detected}}> {{localize "AF.Trap.Detected"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="trap.rearm" {{checked d.trap.rearm}}> {{localize "AF.Trap.Rearm"}}</label>
+      <label class="af-wide">{{localize "AF.Common.Name"}} <input type="text" value="{{d.trap.name}}" data-field="trap.name"></label>
+      <label class="af-full">{{localize "AF.Common.Description"}} <textarea rows="2" data-field="trap.description">{{d.trap.description}}</textarea></label>
+      <label class="af-wide">{{localize "AF.Trap.DetectCheck"}} {{> af-check pickers.detect}}</label>
+      <label>{{localize "AF.Common.DC"}} <input type="number" value="{{d.trap.detectDC}}" data-field="trap.detectDC" data-dtype="Number"></label>
+      <label class="af-wide">{{localize "AF.Trap.DisarmCheck"}} {{> af-check pickers.disarm}}</label>
+      <label>{{localize "AF.Common.DC"}} <input type="number" value="{{d.trap.disarmDC}}" data-field="trap.disarmDC" data-dtype="Number"></label>
+      <label class="af-wide">{{localize "AF.Trap.SaveCheck"}} {{> af-check pickers.save}}</label>
+      <label>{{localize "AF.Common.DC"}} <input type="number" value="{{d.trap.saveDC}}" data-field="trap.saveDC" data-dtype="Number"></label>
+      <label class="af-wide">{{localize "AF.Trap.Damage"}} <input type="text" value="{{d.trap.damage}}" data-field="trap.damage" placeholder="2d6"></label>
+      <label class="af-check"><input type="checkbox" data-field="trap.halfOnSave" {{checked d.trap.halfOnSave}}> {{localize "AF.Trap.HalfOnSave"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="trap.onFailedUnlock" {{checked d.trap.onFailedUnlock}}> {{localize "AF.Trap.OnFailedUnlock"}}</label>
+      <label class="af-check"><input type="checkbox" data-field="trap.onFailedDisarm" {{checked d.trap.onFailedDisarm}}> {{localize "AF.Trap.OnFailedDisarm"}}</label>
+      <button type="button" data-action="testTrap"><i class="fa-solid fa-flask"></i> {{localize "AF.Container.TestTrap"}}</button>
+    </fieldset>
+
+    <fieldset class="af-settings-grid">
+      <legend><i class="fa-solid fa-teeth-open"></i> {{localize "AF.Container.Mimic"}}</legend>
+      <label class="af-check"><input type="checkbox" data-field="mimic.enabled" {{checked d.mimic.enabled}}> {{localize "AF.Container.IsMimic"}}</label>
+      <div class="af-dropzone af-wide" data-mimic-drop>
+        {{#if mimicName}}<span class="af-chip">{{mimicName}} <a data-action="clearMimic"><i class="fa-solid fa-xmark"></i></a></span>
+        {{else}}<small>{{localize "AF.Container.MimicDrop"}}</small>{{/if}}
+      </div>
+    </fieldset>
+
+    {{#if custom.length}}{{> af-custom-edit custom}}{{/if}}
+  </div>
+
+  {{else}}
+  {{#if d.description}}{{#unless isGM}}<div class="af-description">{{{descriptionHTML}}}</div>{{/unless}}{{/if}}
+
+  <div class="af-buyer-bar">
+    <label><i class="fa-solid fa-user"></i>
+      <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    </label>
+    <div class="af-actions-row">
+      {{#unless d.opened}}
+        <button type="button" data-action="detectTrap"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Container.Inspect"}}</button>
+        {{#if trapVisible}}{{#if d.trap.armed}}<button type="button" data-action="disarmTrap"><i class="fa-solid fa-screwdriver-wrench"></i> {{localize "AF.Container.DisarmBtn"}}</button>{{/if}}{{/if}}
+        {{#if d.locked}}<button type="button" data-action="unlock"><i class="fa-solid fa-key"></i> {{localize "AF.Container.Unlock"}}</button>{{/if}}
+        <button type="button" class="af-primary" data-action="open"><i class="fa-solid fa-box-open"></i> {{localize "AF.Container.Open"}}</button>
+      {{else}}
+        {{#if entries.length}}<button type="button" class="af-primary" data-action="takeAll"><i class="fa-solid fa-hands"></i> {{localize "AF.Container.TakeAll"}}</button>{{/if}}
+        {{#if realGM}}<button type="button" data-action="close"><i class="fa-solid fa-box"></i> {{localize "AF.Container.Close"}}</button>{{/if}}
+      {{/unless}}
+    </div>
+  </div>
+
+  <div class="af-scroll">
+    {{#if showContents}}
+      {{#if currencyText}}
+      <div class="af-currency-row">
+        <i class="fa-solid fa-coins"></i> <strong>{{currencyText}}</strong>
+        {{#if canTake}}<button type="button" data-action="takeCurrency">{{localize "AF.Container.TakeCoins"}}</button>{{/if}}
+      </div>
+      {{/if}}
+      <ol class="af-entries">
+        {{#each entries}}
+        <li class="af-entry {{#if rarity}}af-rarity-{{rarity}}{{/if}}" data-entry-row data-entry-id="{{id}}" data-name="{{name}}" data-type="{{type}}" draggable="true" {{#if tooltip}}data-tooltip="{{tooltip}}"{{/if}}>
+          <img src="{{img}}" alt="" data-action="viewEntry">
+          <div class="af-entry-name"><a data-action="viewEntry">{{name}}</a><small>{{typeLabel}}{{#if rarityLabel}} · {{rarityLabel}}{{/if}}</small></div>
+          {{#if ../isGM}}
+            <label class="af-mini">{{localize "AF.Common.Quantity"}} <input type="number" min="1" value="{{qty}}" data-entry-field="qty" data-dtype="Number"></label>
+            <div class="af-entry-actions">
+              <a data-action="moveEntry" data-dir="up" data-tooltip="AF.Common.Up"><i class="fa-solid fa-arrow-up"></i></a>
+              <a data-action="moveEntry" data-dir="down" data-tooltip="AF.Common.Down"><i class="fa-solid fa-arrow-down"></i></a>
+              <a data-action="removeEntry" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-trash"></i></a>
+            </div>
+          {{else}}
+            <span class="af-stock">×{{qty}}</span>
+            {{#if ../canTake}}<button type="button" data-action="take"><i class="fa-solid fa-hand"></i> {{localize "AF.Container.Take"}}</button>{{/if}}
+          {{/if}}
+        </li>
+        {{else}}
+        <li class="af-empty">{{localize "AF.Container.Empty"}}</li>
+        {{/each}}
+      </ol>
+    {{else}}
+      <div class="af-closed-hint"><i class="fa-solid fa-box fa-3x"></i><p>{{localize "AF.Container.ClosedHint"}}</p></div>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <footer class="af-footer">
+    {{#if isGM}}<span class="af-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Container.DropHintGM"}}</span>
+    {{else if d.allowDeposit}}{{#if d.opened}}<span class="af-hint"><i class="fa-solid fa-arrow-down"></i> {{localize "AF.Container.DropHintPlayer"}}</span>{{/if}}{{/if}}
+  </footer>
+</section>

@@ -1,0 +1,109 @@
+import { MODULE_ID, refreshApps } from "./utils.js";
+import { registerFeatureSettings } from "./features.js";
+import { adapterChoices, resetAdapter } from "../adapters/index.js";
+
+export const CHECK_PURPOSES = ["haggle", "lock", "detect", "disarm", "save", "search", "craft", "downtime", "rumor"];
+
+export function registerSettings() {
+  const reg = (key, data) => game.settings.register(MODULE_ID, key, {
+    name: `AF.Settings.${key}.Name`,
+    hint: `AF.Settings.${key}.Hint`,
+    scope: "world",
+    config: true,
+    ...data
+  });
+  const hidden = { config: false, name: "", hint: "" };
+  const refreshAll = () => { resetAdapter(); refreshApps("forge"); refreshApps("quests"); };
+
+  registerFeatureSettings();
+
+  /* ---- Sistema ---- */
+  reg("adapter", { type: String, choices: adapterChoices(), default: "auto", onChange: refreshAll, requiresReload: true });
+  reg("currencyMode", {
+    type: String,
+    choices: { system: "AF.Settings.currencyMode.system", flag: "AF.Settings.currencyMode.flag", none: "AF.Settings.currencyMode.none" },
+    default: "system",
+    onChange: refreshAll
+  });
+  reg("currencyLabel", { type: String, default: "", onChange: refreshAll });
+  reg("currencyDenominations", { type: String, default: "", onChange: refreshAll });
+  reg("pricePath", { type: String, default: "" });
+  reg("quantityPath", { type: String, default: "system.quantity" });
+  reg("weightPath", { type: String, default: "" });
+  reg("hpPath", { type: String, default: "" });
+  reg("xpPath", { type: String, default: "" });
+  reg("levelPath", { type: String, default: "" });
+  reg("unlootableTypes", { type: String, default: "" });
+
+  /* ---- Actores ---- */
+  reg("actorMode", {
+    type: String,
+    choices: { system: "AF.Settings.actorMode.system", module: "AF.Settings.actorMode.module" },
+    default: "system"
+  });
+  reg("actorType", { type: String, default: "" });
+
+  /* ---- Interacción ---- */
+  reg("showDC", { type: Boolean, default: false });
+  reg("interactionDistance", { type: Number, default: 0 });
+  reg("searchRadius", { type: Number, default: 10 });
+  reg("chatLog", {
+    type: String,
+    choices: { public: "AF.Settings.chatLog.public", whisperGM: "AF.Settings.chatLog.whisperGM", notify: "AF.Settings.chatLog.notify", off: "AF.Settings.chatLog.off" },
+    default: "public"
+  });
+  reg("sounds", { type: Boolean, default: true });
+
+  /* ---- Botín ---- */
+  reg("lootCorpses", {
+    type: String,
+    choices: { off: "AF.Settings.lootCorpses.off", ask: "AF.Settings.lootCorpses.ask", auto: "AF.Settings.lootCorpses.auto" },
+    default: "ask"
+  });
+  reg("corpseOriginal", {
+    type: String,
+    choices: { hide: "AF.Settings.corpseOriginal.hide", delete: "AF.Settings.corpseOriginal.delete", keep: "AF.Settings.corpseOriginal.keep" },
+    default: "hide"
+  });
+  reg("corpseDelete", { type: Boolean, default: true });
+  reg("budgetPerLevel", { type: Number, default: 50 });
+
+  /* ---- Banco, fabricación, viajes ---- */
+  reg("bankInterest", { type: Number, default: 1 });
+  reg("bankPeriodDays", { type: Number, default: 30 });
+  reg("craftAdvancesTime", { type: Boolean, default: false });
+  reg("distanceUnit", { type: String, default: "km" });
+
+  /* ---- Personalización ---- */
+  reg("templateOverrides", { type: String, default: "{}" });
+
+  /* ---- Pruebas por defecto (se editan en el menú «Pruebas»; vacío = la del adaptador) ---- */
+  for (const p of CHECK_PURPOSES) reg(`check.${p}`, { ...hidden, type: String, default: "" });
+
+  /* ---- Datos internos ---- */
+  for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
+    reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
+  }
+  for (const key of ["relations", "bank"]) {
+    reg(key, { ...hidden, type: Object, default: {}, onChange: () => { refreshApps(key); refreshApps("collections"); } });
+  }
+  reg("sessionStart", { ...hidden, type: Number, default: 0 });
+  reg("schemaVersion", { ...hidden, type: String, default: "" });
+
+  /* ---- Cliente ---- */
+  reg("theme", {
+    scope: "client",
+    type: String,
+    choices: {
+      auto: "AF.Settings.theme.auto", parchment: "AF.Settings.theme.parchment", scifi: "AF.Settings.theme.scifi",
+      minimal: "AF.Settings.theme.minimal", dark: "AF.Settings.theme.dark"
+    },
+    default: "auto",
+    requiresReload: true
+  });
+  reg("showTracker", { scope: "client", type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.questsChanged`) });
+  reg("trackedQuests", { ...hidden, scope: "client", type: Array, default: [] });
+  reg("seenActive", { ...hidden, scope: "client", type: Array, default: [] });
+  reg("trackerPos", { ...hidden, scope: "client", type: Object, default: { top: 90, left: 110 } });
+  reg("trackerCollapsed", { ...hidden, scope: "client", type: Boolean, default: false });
+}

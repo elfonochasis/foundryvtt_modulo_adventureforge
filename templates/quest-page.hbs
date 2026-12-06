@@ -1,0 +1,16 @@
+<article class="af-quest-page-view">
+  <header class="af-quest-header">
+    <img src="{{q.img}}" alt="">
+    <div class="af-quest-heading">
+      <h2>{{q.title}}</h2>
+      <span class="af-status af-status-{{q.status}}"><i class="fa-solid {{af.statusIcon}}"></i> {{af.statusLabel}}</span>
+    </div>
+    <button type="button" data-action="openInLog"><i class="fa-solid fa-book-open"></i> {{localize "AF.Quest.OpenLog"}}</button>
+  </header>
+  <div class="af-description">{{{af.descriptionHTML}}}</div>
+  {{#if af.objectives.length}}
+  <ul class="af-objectives">
+    {{#each af.objectives}}<li class="{{#if done}}done{{/if}}"><i class="fa-regular {{#if done}}fa-square-check{{else}}fa-square{{/if}}"></i> {{text}}</li>{{/each}}
+  </ul>
+  {{/if}}
+</article>

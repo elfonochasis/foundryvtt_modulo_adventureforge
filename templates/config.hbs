@@ -1,0 +1,23 @@
+<div class="af-config-wrap">
+  <div class="af-scroll af-pad">
+    <p class="af-hint"><i class="fa-solid fa-plug"></i> {{localize "AF.Config.Adapter"}}: <strong>{{adapter}}</strong></p>
+    <h3><i class="fa-solid fa-toggle-on"></i> {{localize "AF.Config.Features"}}</h3>
+    <p class="af-hint">{{localize "AF.Config.FeaturesHint"}}</p>
+    <ul class="af-feature-list">
+      {{#each features}}
+      <li>
+        <label class="af-check"><input type="checkbox" name="feature.{{id}}" {{checked enabled}}> <strong>{{label}}</strong></label>
+        <small>{{hint}}{{#if deps}} · {{localize "AF.Config.Requires"}}: {{deps}}{{/if}}</small>
+      </li>
+      {{/each}}
+    </ul>
+    <h3><i class="fa-solid fa-dice-d20"></i> {{localize "AF.Config.Checks"}}</h3>
+    <p class="af-hint">{{localize "AF.Config.ChecksHint"}}</p>
+    <div class="af-checks-grid">
+      {{#each checks}}
+      <label><span>{{label}} <small>({{localize "AF.Config.AdapterDefault"}}: {{adapterDefault}})</small></span>{{> af-check picker}}</label>
+      {{/each}}
+    </div>
+  </div>
+  <footer class="af-footer"><button type="submit" class="af-primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AF.Common.Save"}}</button></footer>
+</div>

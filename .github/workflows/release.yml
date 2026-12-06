@@ -1,0 +1,68 @@
+name: Release
+
+# Publica una release nueva tras cada commit en main.
+# La versión sale de module.json: si esa etiqueta ya existe, se sube el último número (patch).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calcular la versión
+        id: version
+        run: |
+          BASE=$(jq -r '.version' module.json)
+          MAJOR_MINOR=$(echo "$BASE" | cut -d. -f1,2)
+          if git rev-parse -q --verify "refs/tags/v$BASE" >/dev/null; then
+            LAST=$(git tag -l "v$MAJOR_MINOR.*" | sed 's/^v//' | sort -V | tail -n1)
+            PATCH=$(echo "$LAST" | cut -d. -f3)
+            VERSION="$MAJOR_MINOR.$((PATCH + 1))"
+          else
+            VERSION="$BASE"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versión: $VERSION"
+
+      - name: Preparar module.json de la release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          jq --arg v "$VERSION" \
+             --arg manifest "https://github.com/$REPO/releases/latest/download/module.json" \
+             --arg download "https://github.com/$REPO/releases/download/v$VERSION/module.zip" \
+             '.version = $v | .manifest = $manifest | .download = $download' \
+             module.json > module.tmp && mv module.tmp module.json
+
+      - name: Comprobar el código
+        run: |
+          for f in $(find scripts -name '*.js'); do node --check "$f"; done
+          for f in module.json lang/*.json; do jq empty "$f"; done
+
+      - name: Empaquetar
+        run: zip -r module.zip module.json README.md scripts templates styles lang -x '*.DS_Store'
+
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" module.json module.zip \
+            --target "$GITHUB_SHA" \
+            --title "Adventure Forge v$VERSION" \
+            --generate-notes
