@@ -197,6 +197,14 @@ En **Configuración → Módulos complementarios → Instalar módulo**, pega es
 https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json
 ```
 
+## Soporte y otros sistemas
+
+¿Has encontrado un problema o tienes una sugerencia? Dentro de Foundry, en **Configurar ajustes → Adventure Forge · Forja de Aventuras → Soporte y otros sistemas** o con los botones de la sección **Soporte y comunidad** de la pestaña de ajustes, puedes:
+
+- **Abrir una incidencia** en [GitHub](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues) con las versiones ya rellenadas.
+- **Escribir un correo** a [elfonochasis@gmail.com](mailto:elfonochasis@gmail.com) si no tienes cuenta de GitHub.
+- **Descubrir el resto de sistemas y módulos** del autor en el [recopilatorio](https://github.com/elfonochasis/recopilatorio_foundryvtt).
+
 ## Publicación
 
 Cada commit en `main` publica una release nueva con la acción `.github/workflows/release.yml`:
