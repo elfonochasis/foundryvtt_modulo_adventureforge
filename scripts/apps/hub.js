@@ -53,7 +53,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     position: { width: 980, height: 740 },
     window: { title: "AF.Hub.Title", icon: "fa-solid fa-hammer", resizable: true },
     actions: {
-      tab: ForgeHub.#tab,
+      afTab: ForgeHub.#tab,
       newForge: ForgeHub.#newForge,
       fromPreset: ForgeHub.#fromPreset,
       openActor: ForgeHub.#openActor,

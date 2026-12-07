@@ -18,7 +18,7 @@ export class QuestEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     window: { icon: "fa-solid fa-feather-pointed", resizable: true },
     form: { handler: QuestEditor.#onSubmit, submitOnChange: false, closeOnSubmit: false },
     actions: {
-      tab: QuestEditor.#tab,
+      afTab: QuestEditor.#tab,
       addObjective: QuestEditor.#addObjective,
       removeObjective: QuestEditor.#removeObjective,
       moveObjective: QuestEditor.#moveObjective,

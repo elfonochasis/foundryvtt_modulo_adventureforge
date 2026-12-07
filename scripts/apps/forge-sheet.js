@@ -66,7 +66,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
       detectTrap: ForgeActorSheet.#detectTrap,
       disarmTrap: ForgeActorSheet.#disarmTrap,
       open: ForgeActorSheet.#open,
-      close: ForgeActorSheet.#close,
+      closeContainer: ForgeActorSheet.#close,
       take: ForgeActorSheet.#take,
       takeAll: ForgeActorSheet.#takeAll,
       takeCurrency: ForgeActorSheet.#takeCurrency,

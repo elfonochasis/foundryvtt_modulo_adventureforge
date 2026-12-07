@@ -1,7 +1,7 @@
 <section class="af-log">
   <nav class="af-tabs">
     {{#each tabs}}
-    <a class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
+    <a class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
     {{/each}}
     {{#if canTrade}}<a class="af-tabs-right" data-action="trade"><i class="fa-solid fa-handshake"></i> <span>{{localize "AF.Trade.Title"}}</span></a>{{/if}}
   </nav>

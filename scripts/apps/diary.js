@@ -40,7 +40,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     position: { width: 940, height: 720 },
     window: { title: "AF.Log.Title", icon: "fa-solid fa-book-open", resizable: true },
     actions: {
-      tab: QuestLog.#tab,
+      afTab: QuestLog.#tab,
       select: QuestLog.#select,
       newQuest: QuestLog.#newQuest,
       editQuest: QuestLog.#editQuest,
