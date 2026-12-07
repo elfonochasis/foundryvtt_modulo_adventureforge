@@ -49,10 +49,10 @@
     }
   },
   "socket": true,
-  "url": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience",
-  "manifest": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/releases/latest/download/module.json",
-  "download": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/releases/latest/download/module.zip",
-  "bugs": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/issues",
-  "readme": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/blob/main/README.md",
-  "changelog": "https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/releases"
+  "url": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge",
+  "manifest": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json",
+  "download": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.zip",
+  "bugs": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues",
+  "readme": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/blob/main/README.md",
+  "changelog": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases"
 }

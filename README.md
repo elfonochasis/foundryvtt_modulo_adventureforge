@@ -194,7 +194,7 @@ af.adapter().getFunds(actor);
 En **Configuración → Módulos complementarios → Instalar módulo**, pega esta URL de manifest:
 
 ```
-https://github.com/elfonochasis/foundryvtt_modulo_rpgexperience/releases/latest/download/module.json
+https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json
 ```
 
 ## Publicación
