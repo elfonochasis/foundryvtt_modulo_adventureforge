@@ -84,6 +84,13 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
+  for (const key of ["clocks", "networks", "blueprints", "holdings"]) {
+    reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
+  }
+  reg("market", { ...hidden, type: Object, default: {}, onChange: () => { refreshApps("market"); refreshApps("forge"); } });
+  reg("simState", { ...hidden, type: Object, default: {} });
+  reg("buildingPeriodDays", { type: Number, default: 7 });
+  reg("meanwhileSummary", { type: Boolean, default: true });
   for (const key of ["relations", "bank"]) {
     reg(key, { ...hidden, type: Object, default: {}, onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }

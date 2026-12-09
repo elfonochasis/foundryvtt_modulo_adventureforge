@@ -19,6 +19,7 @@ import { distributeContainer, resultUuid } from "../features/loot.js";
 import { shopRumors, clientBuyRumor, clientInvestigate } from "../features/rumors.js";
 import { getQuests, patchQuest, boardQuests, clientAccept, STATUS_ICONS } from "../features/quests.js";
 import { AFMixin } from "./base.js";
+import { getMarket } from "../features/economy-sim.js";
 import { QuestLog } from "./diary.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
 import { customContext } from "./collections.js";
@@ -201,6 +202,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
     if (ctx.realGM) {
       ctx.tables = game.tables.map(tb => ({ value: tb.uuid, label: tb.name, selected: tb.uuid === shop.restock.table }));
       ctx.factions = getList("factions").map(f => ({ value: f.id, label: f.name, selected: f.id === shop.faction }));
+      ctx.regions = enabled("market") ? getMarket().regions.map(r => ({ id: r.id, name: r.name })) : [];
       ctx.hagglePicker = checkPicker(shop.haggle.check, 'data-field="haggle.check"', { purpose: "haggle" });
       ctx.log = (shop.log ?? []).map(l => ({
         ...l,

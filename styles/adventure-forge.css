@@ -480,3 +480,93 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
   .af-quest-sidebar { width: 100%; max-height: 35%; border-right: none; border-bottom: 1px solid var(--af-border); }
   .af-trade-sides { grid-template-columns: 1fr; }
 }
+
+/* ---------- Simulación económica ---------- */
+.adventure-forge .af-no-pad { padding: 0; }
+.adventure-forge .af-spark { display: block; color: var(--af-accent); }
+.adventure-forge .af-region { border: 1px solid var(--af-border); border-left: 4px solid var(--af-region, var(--af-accent)); border-radius: var(--af-radius); padding: 0.4rem 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; background: var(--af-softer); }
+.adventure-forge .af-region header { display: flex; align-items: center; gap: 0.35rem; }
+.adventure-forge .af-region header input[type="color"] { width: 2rem; height: 1.6rem; padding: 0; border: none; flex: 0 0 auto; }
+.adventure-forge .af-region h4 { color: var(--af-region, inherit); }
+.adventure-forge .af-goods { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0; background: none; border: none; }
+.adventure-forge .af-goods th { text-align: left; font-weight: 600; opacity: 0.75; background: none; padding: 2px 4px; }
+.adventure-forge .af-goods td { padding: 2px 4px; vertical-align: middle; }
+.adventure-forge .af-goods tr { background: none !important; }
+.adventure-forge .af-goods input[type="number"] { width: 4rem; }
+.adventure-forge .af-mult { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
+.adventure-forge .af-trend-up .af-mult { color: var(--af-bad); }
+.adventure-forge .af-trend-up .af-mult::after { content: " ▲"; font-size: 0.7em; }
+.adventure-forge .af-trend-down .af-mult { color: var(--af-ok); }
+.adventure-forge .af-trend-down .af-mult::after { content: " ▼"; font-size: 0.7em; }
+.adventure-forge .af-trend-up .af-spark { color: var(--af-bad); }
+.adventure-forge .af-trend-down .af-spark { color: var(--af-ok); }
+.adventure-forge .af-routes li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.adventure-forge .af-routes li > input[type="text"] { flex: 1 1 8rem; }
+.adventure-forge .af-routes li select { flex: 0 1 9rem; }
+.adventure-forge .af-routes label:not(.af-check) { display: inline-flex; align-items: center; gap: 0.2rem; }
+.adventure-forge .af-routes .af-num { width: 3.5rem; }
+
+/* ---------- Relojes ---------- */
+.adventure-forge .af-clock-svg path { fill: var(--af-softer); stroke: var(--color-text-primary, #444); stroke-width: 1.5; stroke-opacity: 0.55; transition: fill 0.15s; }
+.adventure-forge .af-clock-svg path.filled { fill-opacity: 0.9; }
+.adventure-forge .af-clock-card .af-clock-svg path { cursor: pointer; }
+.adventure-forge .af-clock-card .af-clock-svg path:hover { fill-opacity: 0.6; fill: var(--af-accent); }
+.adventure-forge .af-clock-rim { fill: none; stroke: var(--color-text-primary, #444); stroke-width: 2.5; stroke-opacity: 0.8; pointer-events: none; }
+.adventure-forge .af-clock-card { display: flex; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.5rem; margin: 0 0 0.6rem; background: var(--af-softer); }
+.adventure-forge .af-clock-card.completed { border-color: var(--af-ok); box-shadow: inset 0 0 0 1px var(--af-ok); }
+.adventure-forge .af-clock-face { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex: 0 0 auto; }
+.adventure-forge .af-clock-steps { display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-clock-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.adventure-forge .af-clock-body details { border-top: 1px dashed var(--af-border); padding-top: 0.25rem; }
+.adventure-forge .af-clock-body summary { cursor: pointer; font-size: 0.85rem; }
+.adventure-forge .af-clock-link { margin: 0.2rem 0; align-items: center; }
+.adventure-forge .af-clock-link select { flex: 1; min-width: 6rem; }
+.adventure-forge .af-clock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; padding: 0.75rem; }
+.adventure-forge .af-clock-tile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; padding: 0.5rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); background: var(--af-softer); }
+.adventure-forge .af-clock-tile.completed { border-color: var(--af-ok); }
+.adventure-forge .af-clock-tile small { opacity: 0.75; }
+.af-clock-done { border-left: 3px solid var(--af-ok, #3f8f4f); padding-left: 0.4rem; }
+
+/* ---------- Redes / árboles ---------- */
+.adventure-forge.af-network .window-content { display: flex; flex-direction: column; }
+.adventure-forge .af-net-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.adventure-forge .af-net-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--af-border); }
+.adventure-forge .af-net-toolbar button { flex: 0 0 auto; }
+.adventure-forge .af-net-legend { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-left: auto; font-size: 0.75rem; opacity: 0.85; }
+.adventure-forge .af-net-legend span { display: inline-flex; align-items: center; gap: 0.2rem; }
+.adventure-forge .af-net-body { display: flex; flex: 1; min-height: 0; }
+.adventure-forge .af-net-canvas { position: relative; flex: 1; min-width: 0; background: radial-gradient(circle, var(--af-softer) 1px, transparent 1px) 0 0 / 22px 22px; }
+.adventure-forge .af-net-canvas.connecting { cursor: crosshair; box-shadow: inset 0 0 0 2px var(--af-accent); }
+.adventure-forge .af-net-svg { width: 100%; height: 100%; display: block; user-select: none; touch-action: none; }
+.adventure-forge .af-net-hint { position: absolute; left: 0.5rem; bottom: 0.3rem; margin: 0; font-size: 0.75rem; opacity: 0.6; pointer-events: none; }
+.adventure-forge .af-net-side { flex: 0 0 230px; border-left: 1px solid var(--af-border); padding: 0.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem; }
+.adventure-forge .af-net-side img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; align-self: center; }
+.adventure-forge .af-net-side h3 { justify-content: center; text-align: center; }
+.adventure-forge .af-net-side > small { text-align: center; opacity: 0.75; }
+.adventure-forge .af-net-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; }
+.adventure-forge .af-net-links li { display: flex; align-items: center; gap: 0.3rem; }
+.adventure-forge .af-dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: 0 0 auto; }
+.af-network .af-node { cursor: grab; }
+.af-network .af-node:active { cursor: grabbing; }
+.af-network .af-node-ring { fill: var(--color-bg, #ddd); stroke: var(--color-text-primary, #555); stroke-width: 2; stroke-opacity: 0.6; }
+.af-network .af-node.linked .af-node-ring { stroke: var(--af-accent); stroke-opacity: 1; }
+.af-network .af-node.selected .af-node-ring { stroke: var(--af-accent); stroke-width: 4; stroke-opacity: 1; }
+.af-network .af-node.connecting .af-node-ring { stroke: var(--af-ok); stroke-width: 4; stroke-dasharray: 5 3; }
+.af-network .af-node-label { text-anchor: middle; font-size: 13px; font-weight: 600; fill: var(--color-text-primary, #222); paint-order: stroke; stroke: var(--color-bg, #f0f0e0); stroke-width: 3px; }
+.af-network .af-node-group { text-anchor: middle; font-size: 11px; fill: var(--color-text-primary, #444); opacity: 0.7; paint-order: stroke; stroke: var(--color-bg, #f0f0e0); stroke-width: 3px; }
+.af-network .af-node-inf { text-anchor: middle; font-size: 11px; font-weight: 700; fill: var(--af-accent); paint-order: stroke; stroke: var(--color-bg, #f0f0e0); stroke-width: 3px; }
+.af-network .af-edge { cursor: pointer; }
+.af-network .af-edge-hit { stroke: transparent; stroke-width: 12; }
+.af-network .af-edge:hover line:not(.af-edge-hit), .af-network .af-edge.selected line:not(.af-edge-hit) { filter: drop-shadow(0 0 3px var(--af-accent)); }
+.af-network .af-edge-label { text-anchor: middle; font-size: 11px; fill: var(--color-text-primary, #333); paint-order: stroke; stroke: var(--color-bg, #f0f0e0); stroke-width: 3px; pointer-events: none; }
+.af-network .is-hidden { opacity: 0.4; }
+
+/* ---------- Construcción ---------- */
+.adventure-forge .af-holdings li { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.adventure-forge .af-holdings img { width: 40px; height: 40px; object-fit: cover; border-radius: var(--af-radius); flex: 0 0 auto; }
+.adventure-forge .af-holdings .af-grow { display: flex; flex-direction: column; gap: 2px; min-width: 10rem; }
+.adventure-forge .af-holdings select { flex: 0 1 8rem; }
+.adventure-forge .af-holdings .af-progress { margin-left: 0; max-width: none; width: 100%; }
+.adventure-forge .af-holding-building { border-left: 3px solid var(--af-accent); }
+.adventure-forge .af-holding-active { border-left: 3px solid var(--af-ok); }
+.adventure-forge .af-holding-inactive { border-left: 3px solid var(--af-bad); opacity: 0.7; }

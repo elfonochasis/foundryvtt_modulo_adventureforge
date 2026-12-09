@@ -50,6 +50,7 @@ export class ShopModel extends foundry.abstract.DataModel {
       factionMods: schema({ allied: num(-20), friendly: num(-10), neutral: num(0), unfriendly: num(15), hostileRefuse: bool(true) }),
       hours: schema({ enabled: bool(false), open: num(8, { min: 0, max: 24 }), close: num(20, { min: 0, max: 24 }) }),
       tags: str(),
+      region: str(),
       rumors: bool(true),
       log: arr(obj()),
       custom: obj()

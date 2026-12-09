@@ -17,6 +17,11 @@ import { startTrade } from "../features/trade.js";
 import { QuestEditor } from "./quest-editor.js";
 import { AFMixin } from "./base.js";
 import { customContext } from "./collections.js";
+import { marketView, marketIsPublic } from "../features/economy-sim.js";
+import { clocksView } from "../features/clocks.js";
+import { getNetworks } from "../features/networks.js";
+import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
+import { NetworkEditor } from "./network-editor.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -28,11 +33,15 @@ const TABS = [
   { id: "achievements", icon: "fa-trophy", feature: "achievements" },
   { id: "crafting", icon: "fa-hammer", feature: "crafting" },
   { id: "downtime", icon: "fa-mug-hot", feature: "downtime" },
-  { id: "bank", icon: "fa-building-columns", feature: "bank" }
+  { id: "bank", icon: "fa-building-columns", feature: "bank" },
+  { id: "market", icon: "fa-scale-unbalanced-flip", feature: "market" },
+  { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
+  { id: "networks", icon: "fa-diagram-project", feature: "networks" },
+  { id: "domains", icon: "fa-building", feature: "buildings" }
 ];
 
 export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
+  static refreshOn = ["market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
 
   static DEFAULT_OPTIONS = {
     id: "af-quest-log",
@@ -56,7 +65,10 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       craft: QuestLog.#craft,
       downtime: QuestLog.#downtime,
       bank: QuestLog.#bank,
-      trade: () => startTrade()
+      trade: () => startTrade(),
+      openNetwork: QuestLog.#openNetwork,
+      buildHere: QuestLog.#buildHere,
+      upgradeMine: QuestLog.#upgradeMine
     }
   };
 
@@ -99,6 +111,15 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "crafting": ctx.recipes = this.#craftingContext(actor); break;
       case "downtime": ctx.activities = getList("downtime").filter(a => a.enabled || isGM); break;
       case "bank": Object.assign(ctx, this.#bankContext(actor)); break;
+      case "market": ctx.market = isGM || marketIsPublic() ? marketView() : null; break;
+      case "clocks": ctx.clocks = clocksView({ forPlayers: !isGM }); break;
+      case "networks": ctx.networks = getNetworks({ forPlayers: !isGM }).map(n => ({ id: n.id, name: n.name, type: n.type, count: n.nodes.filter(x => isGM || !x.hidden).length })); break;
+      case "domains": {
+        const ids = isGM ? null : candidateActors().map(a => a.id);
+        ctx.holdings = holdingsView({ actorIds: ids });
+        ctx.blueprints = blueprintsView(actor, { playerOnly: !isGM });
+        break;
+      }
     }
     return ctx;
   }
@@ -317,6 +338,22 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const a = getList("downtime").find(x => x.id === target.closest("[data-activity-id]").dataset.activityId);
     if (!actor) return ui.notifications.warn(t("Errors.NoActor"));
     if (a) await clientDowntime(a, actor);
+  }
+
+  static #openNetwork(event, target) {
+    new NetworkEditor({ networkId: target.closest("[data-net-id]").dataset.netId }).render({ force: true });
+  }
+
+  static async #buildHere(event, target) {
+    const actor = this.actor;
+    if (!actor && !game.user.isGM) return ui.notifications.warn(t("Errors.NoActor"));
+    await clientBuild({ blueprintId: target.closest("[data-blueprint-id]").dataset.blueprintId, payerUuid: actor?.uuid ?? null, ownerId: actor?.id ?? "" });
+    this.render();
+  }
+
+  static async #upgradeMine(event, target) {
+    await clientUpgrade(target.closest("[data-holding-id]").dataset.holdingId, this.actor);
+    this.render();
   }
 
   static async #bank(event, target) {

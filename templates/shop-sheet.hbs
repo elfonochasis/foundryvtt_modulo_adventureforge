@@ -44,6 +44,7 @@
       <label>{{localize "AF.Shop.SellRatio"}} <input type="number" step="5" min="0" value="{{sellPct}}" data-field="sellRatio" data-dtype="Percent"></label>
       <label>{{localize "AF.Shop.Funds"}} <input type="number" step="1" min="0" value="{{d.funds}}" data-field="funds" data-dtype="NumberOrNull" placeholder="∞"></label>
       <label class="af-wide">{{localize "AF.Shop.Tags"}} <input type="text" value="{{d.tags}}" data-field="tags" placeholder="{{localize 'AF.Economy.ListHint'}}"></label>
+      {{#if regions.length}}<label>{{localize "AF.Market.Region"}} <select data-field="region"><option value="">{{localize "AF.Market.ByTags"}}</option>{{#each regions}}<option value="{{id}}" {{#if (eq id ../d.region)}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{/if}}
       {{#if features.rumors}}<label class="af-check"><input type="checkbox" data-field="rumors" {{checked d.rumors}}> {{localize "AF.Shop.SellsRumors"}}</label>{{/if}}
       <label class="af-full">{{localize "AF.Common.Description"}} <textarea data-field="description" rows="3">{{d.description}}</textarea></label>
     </fieldset>

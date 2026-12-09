@@ -182,6 +182,216 @@
       {{/if}}
     {{/if}}
 
+
+    {{#if (eq tab "market")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.market"}}</h2>
+        <div class="af-hub-actions"><button type="button" class="af-primary" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Market.Hint"}}</p>
+      <fieldset class="af-settings-grid">
+        <legend><i class="fa-solid fa-arrow-trend-up"></i> {{localize "AF.Market.Inflation"}}</legend>
+        <label>{{localize "AF.Market.Rate"}} % <input type="number" step="0.1" value="{{market.inflation.rate}}" data-mkt="root" data-field="inflation.rate"></label>
+        <label>{{localize "AF.Market.Period"}} <input type="number" min="1" value="{{market.inflation.periodDays}}" data-mkt="root" data-field="inflation.periodDays"></label>
+        <label>{{localize "AF.Market.Index"}} <input type="number" step="0.01" min="0.01" value="{{market.inflation.index}}" data-mkt="root" data-field="inflation.index"></label>
+        <div class="af-full af-row">{{{market.inflationSpark}}} <span>{{market.inflationPct}}%</span></div>
+      </fieldset>
+      <fieldset class="af-settings-grid">
+        <legend><i class="fa-solid fa-sliders"></i> {{localize "AF.Market.Model"}}</legend>
+        <label data-tooltip="AF.Market.ElasticityHint">{{localize "AF.Market.Elasticity"}} <input type="number" step="0.05" min="0" value="{{market.elasticity}}" data-mkt="root" data-field="elasticity"></label>
+        <label data-tooltip="AF.Market.RecoveryHint">{{localize "AF.Market.Recovery"}} % <input type="number" step="1" min="0" max="100" value="{{market.recovery}}" data-mkt="root" data-field="recovery"></label>
+        <label data-tooltip="AF.Market.VolatilityHint">{{localize "AF.Market.Volatility"}} % <input type="number" step="1" min="0" value="{{market.volatility}}" data-mkt="root" data-field="volatility"></label>
+        <label data-tooltip="AF.Market.ImpactHint">{{localize "AF.Market.Impact"}} <input type="number" step="0.5" min="0" value="{{market.saleImpact}}" data-mkt="root" data-field="saleImpact"></label>
+        <label>{{localize "AF.Market.Min"}} <input type="number" step="0.05" min="0.05" value="{{market.minMult}}" data-mkt="root" data-field="minMult"></label>
+        <label>{{localize "AF.Market.Max"}} <input type="number" step="0.1" min="1" value="{{market.maxMult}}" data-mkt="root" data-field="maxMult"></label>
+        <label class="af-check"><input type="checkbox" data-mkt="root" data-field="public" {{checked market.public}}> {{localize "AF.Market.Public"}}</label>
+      </fieldset>
+
+      <h3><i class="fa-solid fa-tags"></i> {{localize "AF.Market.Categories"}} <button type="button" class="af-inline" data-action="mktAdd" data-kind="categories"><i class="fa-solid fa-plus"></i></button></h3>
+      <ul class="af-list">
+        {{#each market.categories}}
+        <li data-id="{{id}}" data-search-row>
+          <input type="text" value="{{name}}" data-mkt="categories" data-id="{{id}}" data-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+          <input type="text" value="{{itemTypes}}" data-mkt="categories" data-id="{{id}}" data-field="itemTypes" placeholder="{{localize 'AF.Economy.ItemTypes'}}">
+          <input type="text" value="{{nameContains}}" data-mkt="categories" data-id="{{id}}" data-field="nameContains" placeholder="{{localize 'AF.Economy.NameContains'}}">
+          <a data-action="mktRemove" data-kind="categories" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Market.NoCategories"}}</li>{{/each}}
+      </ul>
+
+      <h3><i class="fa-solid fa-map"></i> {{localize "AF.Market.Regions"}} <button type="button" class="af-inline" data-action="mktAdd" data-kind="regions"><i class="fa-solid fa-plus"></i></button></h3>
+      <div class="af-grid-cards af-no-pad">
+        {{#each market.regions}}
+        <div class="af-region" data-id="{{id}}" data-search-row style="--af-region: {{color}}">
+          <header>
+            <input type="color" value="{{color}}" data-mkt="regions" data-id="{{id}}" data-field="color" aria-label="color">
+            <input class="af-grow" type="text" value="{{name}}" data-mkt="regions" data-id="{{id}}" data-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+            <a data-action="mktRemove" data-kind="regions" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+          </header>
+          <input type="text" value="{{shopTags}}" data-mkt="regions" data-id="{{id}}" data-field="shopTags" placeholder="{{localize 'AF.Market.ShopTags'}}">
+          <table class="af-goods">
+            <thead><tr><th></th><th>{{localize "AF.Market.Supply"}}</th><th>{{localize "AF.Market.Demand"}}</th><th>×</th><th></th></tr></thead>
+            <tbody>
+              {{#each goodsList}}
+              <tr class="af-trend-{{trend}}">
+                <td>{{name}}</td>
+                <td><input type="number" min="1" value="{{supply}}" data-mkt="good" data-region="{{../id}}" data-cat="{{catId}}" data-field="supply"></td>
+                <td><input type="number" min="1" value="{{demand}}" data-mkt="good" data-region="{{../id}}" data-cat="{{catId}}" data-field="demand"></td>
+                <td class="af-mult">{{mult}}</td>
+                <td>{{{spark}}}</td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}<p class="af-empty">{{localize "AF.Market.NoRegions"}}</p>{{/each}}
+      </div>
+
+      <h3><i class="fa-solid fa-route"></i> {{localize "AF.Market.Routes"}} <button type="button" class="af-inline" data-action="mktAdd" data-kind="routes"><i class="fa-solid fa-plus"></i></button></h3>
+      <ul class="af-list af-routes">
+        {{#each market.routes}}
+        <li data-id="{{id}}" data-search-row>
+          <input type="checkbox" data-mkt="routes" data-id="{{id}}" data-field="active" {{checked active}} data-tooltip="AF.Common.Enabled">
+          <input type="text" value="{{name}}" data-mkt="routes" data-id="{{id}}" data-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+          <select data-mkt="routes" data-id="{{id}}" data-field="from"><option value="">—</option>{{#each regionOptions}}<option value="{{value}}" {{#if (eq value ../from)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <i class="fa-solid fa-arrow-right"></i>
+          <select data-mkt="routes" data-id="{{id}}" data-field="to"><option value="">—</option>{{#each regionOptions}}<option value="{{value}}" {{#if (eq value ../to)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <select data-mkt="routes" data-id="{{id}}" data-field="category"><option value="">—</option>{{#each catOptions}}<option value="{{value}}" {{#if (eq value ../category)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <label data-tooltip="AF.Market.Volume"><i class="fa-solid fa-boxes-stacked"></i><input class="af-num" type="number" min="0" value="{{volume}}" data-mkt="routes" data-id="{{id}}" data-field="volume"></label>
+          <label data-tooltip="AF.Market.Every"><i class="fa-regular fa-calendar"></i><input class="af-num" type="number" min="1" value="{{everyDays}}" data-mkt="routes" data-id="{{id}}" data-field="everyDays"></label>
+          <label data-tooltip="AF.Market.Risk"><i class="fa-solid fa-skull-crossbones"></i><input class="af-num" type="number" min="0" max="100" value="{{risk}}" data-mkt="routes" data-id="{{id}}" data-field="risk"></label>
+          <label class="af-check" data-tooltip="AF.Market.AutoHint"><input type="checkbox" data-mkt="routes" data-id="{{id}}" data-field="auto" {{checked auto}}> {{localize "AF.Market.Auto"}}</label>
+          <a data-action="mktRemove" data-kind="routes" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Market.NoRoutes"}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    {{#if (eq tab "clocks")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.clocks"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
+          <button type="button" class="af-primary" data-action="clockAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Clock.New"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Clock.Hint"}}</p>
+      {{#each clocks}}
+      <div class="af-clock-card {{#if completed}}completed{{/if}}" data-clock-id="{{id}}" data-filled="{{filled}}" data-search-row>
+        <div class="af-clock-face">
+          {{{svg}}}
+          <div class="af-clock-steps">
+            <a data-action="clockStep" data-delta="-1" data-tooltip="−1"><i class="fa-solid fa-minus"></i></a>
+            <strong>{{filled}}/{{segments}}</strong>
+            <a data-action="clockStep" data-delta="1" data-tooltip="+1"><i class="fa-solid fa-plus"></i></a>
+          </div>
+        </div>
+        <div class="af-clock-body">
+          <div class="af-row">
+            <input class="af-title-input af-grow" type="text" value="{{name}}" data-clock-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+            <input type="color" value="{{color}}" data-clock-field="color" aria-label="color">
+            <label class="af-check"><input type="checkbox" data-clock-field="visible" {{checked visible}}> {{localize "AF.Clock.Visible"}}</label>
+            <a data-action="clockRemove" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+          </div>
+          <div class="af-coll-fields">
+            <label>{{localize "AF.Clock.Faction"}} <select data-clock-field="factionId"><option value="">—</option>{{#each factions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>{{localize "AF.Clock.Segments"}} <input type="number" min="1" max="24" value="{{segments}}" data-clock-field="segments"></label>
+            <label class="af-check"><input type="checkbox" data-clock-field="repeat" {{checked repeat}}> {{localize "AF.Clock.Repeat"}}</label>
+            <label>{{localize "AF.Clock.EveryDays"}} <input type="number" min="0" value="{{everyDays}}" data-clock-field="everyDays"></label>
+            <label>{{localize "AF.Clock.Mode"}} <select data-clock-field="mode"><option value="fixed" {{#if (eq mode "fixed")}}selected{{/if}}>{{localize "AF.Clock.ModeFixed"}}</option><option value="roll" {{#if (eq mode "roll")}}selected{{/if}}>{{localize "AF.Clock.ModeRoll"}}</option></select></label>
+            <label>{{localize "AF.Clock.Amount"}} <input type="number" min="0" value="{{amount}}" data-clock-field="amount"></label>
+            {{#if (eq mode "roll")}}
+            <label>{{localize "AF.Common.Formula"}} <input type="text" value="{{formula}}" data-clock-field="formula"></label>
+            <label data-tooltip="AF.Clock.ThresholdHint">{{localize "AF.Clock.Threshold"}} <input type="number" min="0" value="{{threshold}}" data-clock-field="threshold"></label>
+            {{/if}}
+            <label class="af-wide">{{localize "AF.Common.Description"}} <input type="text" value="{{description}}" data-clock-field="description"></label>
+          </div>
+          <details>
+            <summary><i class="fa-solid fa-flag-checkered"></i> {{localize "AF.Clock.OnComplete"}}</summary>
+            <div class="af-coll-fields">
+              <label class="af-check"><input type="checkbox" data-clock-field="onComplete.chat" {{checked onComplete.chat}}> {{localize "AF.Clock.Announce"}}</label>
+              <label class="af-wide">{{localize "AF.Clock.Message"}} <input type="text" value="{{onComplete.message}}" data-clock-field="onComplete.message"></label>
+              <label>{{localize "AF.Clock.Quest"}} <select data-clock-field="onComplete.questId"><option value="">—</option>{{#each questOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              <label>{{localize "AF.Quest.StatusLabel"}} <select data-clock-field="onComplete.questStatus">{{#each questStatuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              <label>{{localize "AF.Clock.RepFaction"}} <select data-clock-field="onComplete.factionId"><option value="">—</option>{{#each repFactions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              <label>{{localize "AF.Clock.Rep"}} <input type="number" value="{{onComplete.rep}}" data-clock-field="onComplete.rep"></label>
+              <label class="af-wide">{{localize "AF.Clock.Macro"}} <input type="text" value="{{onComplete.macroUuid}}" data-clock-field="onComplete.macroUuid" placeholder="Macro.xxxx"></label>
+            </div>
+          </details>
+          <details {{#if linksView.length}}open{{/if}}>
+            <summary><i class="fa-solid fa-link"></i> {{localize "AF.Clock.Links"}} ({{linksView.length}})</summary>
+            {{#each linksView}}
+            <div class="af-row af-clock-link" data-link-id="{{id}}">
+              <select data-link-field="when">{{#each whenOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+              <select data-link-field="effect">{{#each effectOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+              <select data-link-field="clockId"><option value="">—</option>{{#each clockOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+              <input class="af-num" type="number" min="1" value="{{amount}}" data-link-field="amount" aria-label="{{localize 'AF.Clock.Amount'}}">
+              <a data-action="linkRemove" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-xmark"></i></a>
+            </div>
+            {{/each}}
+            <button type="button" class="af-inline" data-action="linkAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Clock.AddLink"}}</button>
+          </details>
+        </div>
+      </div>
+      {{else}}<p class="af-empty">{{localize "AF.Clock.None"}}</p>{{/each}}
+    {{/if}}
+
+    {{#if (eq tab "networks")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.networks"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="netNew" data-type="family"><i class="fa-solid fa-sitemap"></i> {{localize "AF.Network.NewFamily"}}</button>
+          <button type="button" class="af-primary" data-action="netNew" data-type="political"><i class="fa-solid fa-circle-nodes"></i> {{localize "AF.Network.NewPolitical"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Network.HubHint"}}</p>
+      <ul class="af-list">
+        {{#each networks}}
+        <li data-net-id="{{id}}" data-search-row>
+          <i class="fa-solid {{#if (eq type 'family')}}fa-sitemap{{else}}fa-circle-nodes{{/if}}"></i>
+          <input class="af-grow" type="text" value="{{name}}" data-net-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+          <small>{{typeLabel}} · {{nodeCount}} <i class="fa-solid fa-user"></i> · {{edgeCount}} <i class="fa-solid fa-link"></i></small>
+          <label class="af-check"><input type="checkbox" data-net-field="visible" {{checked visible}}> {{localize "AF.Clock.Visible"}}</label>
+          <button type="button" data-action="netOpen"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AF.Network.Open"}}</button>
+          <a data-action="netRemove" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Network.None"}}</li>{{/each}}
+      </ul>
+    {{/if}}
+
+    {{#if (eq tab "buildings")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.buildings"}}</h2>
+        <div class="af-hub-actions"><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+      <fieldset class="af-settings-grid" data-build-form>
+        <legend><i class="fa-solid fa-trowel-bricks"></i> {{localize "AF.Building.Build"}}</legend>
+        <label class="af-wide">{{localize "AF.Building.Blueprint"}} <select name="blueprint">{{#each blueprintOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Common.Name"}} <input type="text" name="name" placeholder="—"></label>
+        <label data-tooltip="AF.Building.PayerHint">{{localize "AF.Building.Payer"}} <select name="payer"><option value="">{{localize "AF.Building.Free"}}</option>{{#each party}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Building.Owner"}} <select name="owner"><option value="">{{localize "AF.Building.Party"}}</option>{{#each party}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Building.Region"}} <select name="region"><option value="">—</option>{{#each regions}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Building.Stockpile"}} <select name="stockpile"><option value="">—</option>{{#each stockpiles}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+        <button type="button" class="af-primary" data-action="build"><i class="fa-solid fa-hammer"></i> {{localize "AF.Building.Start"}}</button>
+      </fieldset>
+
+      <h3><i class="fa-solid fa-city"></i> {{localize "AF.Building.Holdings"}}</h3>
+      <ul class="af-list af-holdings">
+        {{#each holdings}}
+        <li data-holding-id="{{id}}" data-search-row class="af-holding-{{status}}">
+          <img src="{{img}}" alt="">
+          <div class="af-grow">
+            <input type="text" value="{{name}}" data-holding-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}</small>
+            {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
+          </div>
+          <select data-holding-field="ownerId" aria-label="{{localize 'AF.Building.Owner'}}">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <select data-holding-field="regionId" aria-label="{{localize 'AF.Building.Region'}}">{{#each regionOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <select data-holding-field="stockpile" aria-label="{{localize 'AF.Building.Stockpile'}}">{{#each stockOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if (eq status "building")}}<a data-action="finishNow" data-tooltip="AF.Building.FinishNow"><i class="fa-solid fa-forward-fast"></i></a>{{/if}}
+          {{#if canUpgrade}}<a data-action="upgradeHolding" data-tooltip="AF.Building.Upgrade"><i class="fa-solid fa-arrow-up"></i></a>{{/if}}
+          {{#unless (eq status "building")}}<a data-action="toggleHolding" data-tooltip="AF.Building.Toggle"><i class="fa-solid fa-power-off"></i></a>{{/unless}}
+          <a data-action="demolish" data-tooltip="AF.Building.Demolish"><i class="fa-solid fa-trash"></i></a>
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Building.None"}}</li>{{/each}}
+      </ul>
+
+      <h3><i class="fa-solid fa-compass-drafting"></i> {{localize "AF.Building.Blueprints"}}</h3>
+      {{> af-collection collection}}
+    {{/if}}
+
     {{#if (eq tab "data")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.data"}}</h2><small>v{{version}} · {{adapterLabel}}</small></div>
       <fieldset class="af-data-grid">

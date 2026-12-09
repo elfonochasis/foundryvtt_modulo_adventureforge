@@ -23,7 +23,11 @@ export const FEATURES = {
   travel: [],
   downtime: [],
   achievements: [],
-  tokenUI: []
+  tokenUI: [],
+  market: [],
+  clocks: [],
+  networks: [],
+  buildings: []
 };
 
 export function registerFeatureSettings() {

@@ -1,7 +1,11 @@
 {
   "TYPES": {
-    "Actor": { "adventure-forge.forge": "Forge: shop, container or board" },
-    "JournalEntryPage": { "adventure-forge.quest": "Quest" },
+    "Actor": {
+      "adventure-forge.forge": "Forge: shop, container or board"
+    },
+    "JournalEntryPage": {
+      "adventure-forge.quest": "Quest"
+    },
     "RegionBehavior": {
       "adventure-forge.trap": "Forge: trap",
       "adventure-forge.openForge": "Forge: open shop or container",
@@ -16,7 +20,10 @@
       "OpenHub": "Open the Forge panel (GM)",
       "Search": "Search the surroundings for hidden things"
     },
-    "Time": { "Days": "d", "Hours": "h" },
+    "Time": {
+      "Days": "d",
+      "Hours": "h"
+    },
     "Adapters": {
       "auto": "Automatic (by system)",
       "generic": "Generic (configurable paths)",
@@ -27,27 +34,106 @@
       "hitos": "Hitos"
     },
     "Features": {
-      "quests": { "Name": "Quests", "Hint": "Quest log with objectives, rewards, branches and deadlines." },
-      "tracker": { "Name": "Quest tracker", "Hint": "Floating panel with the quests you track." },
-      "markers": { "Name": "Token markers", "Hint": "\"!\" and \"?\" over quest givers." },
-      "board": { "Name": "Notice boards", "Hint": "Scene actors where players accept quests." },
-      "shops": { "Name": "Shops", "Hint": "Buying, selling, cart, barter, services, orders and haggling." },
-      "economy": { "Name": "Dynamic economy", "Hint": "Events that raise or lower prices by type, name or tag." },
-      "containers": { "Name": "Containers", "Hint": "Chests with locks, traps, mimics and hidden caches." },
-      "loot": { "Name": "Loot", "Hint": "Lootable corpses, splitting and need/greed." },
-      "regions": { "Name": "Region behaviors", "Hint": "Traps and triggers when entering a scene region." },
-      "tables": { "Name": "Tables and random loot", "Hint": "Table builder, loot generator and loot budget." },
-      "factions": { "Name": "Factions", "Hint": "Per-character reputation and shop discounts." },
-      "relations": { "Name": "NPC relations", "Hint": "Each NPC's attitude toward each character." },
-      "wallets": { "Name": "Wallets", "Hint": "Manage character money from the panel." },
-      "bank": { "Name": "Bank", "Hint": "Accounts, deposits, loans and interest." },
-      "trade": { "Name": "Player trading", "Hint": "Trade window with double confirmation." },
-      "crafting": { "Name": "Crafting", "Hint": "Recipes with ingredients, tools and a check." },
-      "rumors": { "Name": "Rumors", "Hint": "Rumors bought or found out with a check." },
-      "travel": { "Name": "Travel", "Hint": "Days on the road, rations and encounters by terrain." },
-      "downtime": { "Name": "Downtime", "Hint": "Downtime activities with a check and outcome." },
-      "achievements": { "Name": "Achievements", "Hint": "Party achievements with notification and sound." },
-      "tokenUI": { "Name": "Token HUD", "Hint": "Quick GM buttons on the token HUD." }
+      "quests": {
+        "Name": "Quests",
+        "Hint": "Quest log with objectives, rewards, branches and deadlines."
+      },
+      "tracker": {
+        "Name": "Quest tracker",
+        "Hint": "Floating panel with the quests you track."
+      },
+      "markers": {
+        "Name": "Token markers",
+        "Hint": "\"!\" and \"?\" over quest givers."
+      },
+      "board": {
+        "Name": "Notice boards",
+        "Hint": "Scene actors where players accept quests."
+      },
+      "shops": {
+        "Name": "Shops",
+        "Hint": "Buying, selling, cart, barter, services, orders and haggling."
+      },
+      "economy": {
+        "Name": "Dynamic economy",
+        "Hint": "Events that raise or lower prices by type, name or tag."
+      },
+      "containers": {
+        "Name": "Containers",
+        "Hint": "Chests with locks, traps, mimics and hidden caches."
+      },
+      "loot": {
+        "Name": "Loot",
+        "Hint": "Lootable corpses, splitting and need/greed."
+      },
+      "regions": {
+        "Name": "Region behaviors",
+        "Hint": "Traps and triggers when entering a scene region."
+      },
+      "tables": {
+        "Name": "Tables and random loot",
+        "Hint": "Table builder, loot generator and loot budget."
+      },
+      "factions": {
+        "Name": "Factions",
+        "Hint": "Per-character reputation and shop discounts."
+      },
+      "relations": {
+        "Name": "NPC relations",
+        "Hint": "Each NPC's attitude toward each character."
+      },
+      "wallets": {
+        "Name": "Wallets",
+        "Hint": "Manage character money from the panel."
+      },
+      "bank": {
+        "Name": "Bank",
+        "Hint": "Accounts, deposits, loans and interest."
+      },
+      "trade": {
+        "Name": "Player trading",
+        "Hint": "Trade window with double confirmation."
+      },
+      "crafting": {
+        "Name": "Crafting",
+        "Hint": "Recipes with ingredients, tools and a check."
+      },
+      "rumors": {
+        "Name": "Rumors",
+        "Hint": "Rumors bought or found out with a check."
+      },
+      "travel": {
+        "Name": "Travel",
+        "Hint": "Days on the road, rations and encounters by terrain."
+      },
+      "downtime": {
+        "Name": "Downtime",
+        "Hint": "Downtime activities with a check and outcome."
+      },
+      "achievements": {
+        "Name": "Achievements",
+        "Hint": "Party achievements with notification and sound."
+      },
+      "tokenUI": {
+        "Name": "Token HUD",
+        "Hint": "Quick GM buttons on the token HUD."
+      },
+      "market": {
+        "Name": "Economic simulation",
+        "Hint": "Inflation, regions with supply and demand, and trade routes that move prices."
+      },
+      "clocks": {
+        "Name": "Faction clocks",
+        "Hint": "Linked clocks that advance on their own between sessions."
+      },
+      "networks": {
+        "Name": "Networks and family trees",
+        "Hint": "Family trees and influence networks linked to actors."
+      },
+      "buildings": {
+        "Name": "Construction and holdings",
+        "Hint": "Buildings with construction time, costs, upkeep and periodic benefits."
+      }
     },
     "Checks": {
       "Check": "Check",
@@ -388,7 +474,10 @@
       "Objective": "\"{title}\": {text}",
       "Rewards": "Rewards given: {title}",
       "Achievement": "{actor} earns \"{name}\"",
-      "Rumor": "{actor} hears a rumor"
+      "Rumor": "{actor} hears a rumor",
+      "economy": "Economy",
+      "clock": "Clocks",
+      "building": "Construction"
     },
     "Hub": {
       "Title": "Adventure Forge",
@@ -421,7 +510,11 @@
         "bank": "Bank",
         "wallets": "Wallets",
         "customFields": "Custom fields",
-        "data": "Data"
+        "data": "Data",
+        "market": "Markets",
+        "clocks": "Clocks",
+        "networks": "Networks",
+        "buildings": "Construction"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -444,7 +537,11 @@
         "achievements": "Achievements",
         "crafting": "Crafting",
         "downtime": "Downtime",
-        "bank": "Bank"
+        "bank": "Bank",
+        "market": "Markets",
+        "clocks": "Clocks",
+        "networks": "Networks",
+        "domains": "Holdings"
       }
     },
     "Quest": {
@@ -621,7 +718,12 @@
       "Options": "Options",
       "PlayerVisible": "Visible to players",
       "Target": "Used on",
-      "Types": { "text": "Text", "number": "Number", "checkbox": "Checkbox", "select": "List" }
+      "Types": {
+        "text": "Text",
+        "number": "Number",
+        "checkbox": "Checkbox",
+        "select": "List"
+      }
     },
     "Bank": {
       "Amount": "Amount",
@@ -680,7 +782,11 @@
       "Summary": "{days}-day journey ({distance} {unit})",
       "Terrain": "Terrain",
       "Terrains": "Terrains",
-      "Pace": { "slow": "Slow (cautious)", "normal": "Normal", "fast": "Fast" }
+      "Pace": {
+        "slow": "Slow (cautious)",
+        "normal": "Normal",
+        "fast": "Fast"
+      }
     },
     "Loot": {
       "Budget": "Budget",
@@ -808,25 +914,62 @@
     "Behavior": {
       "Trap": {
         "FIELDS": {
-          "name": { "label": "Name", "hint": "" },
-          "description": { "label": "Description", "hint": "" },
-          "saveCheck": { "label": "Save", "hint": "Empty = module default; \"none\" = no save; \"sys:…\" or a formula." },
-          "saveDC": { "label": "Save DC", "hint": "" },
-          "damage": { "label": "Damage", "hint": "Formula, e.g. 2d6" },
-          "halfOnSave": { "label": "Half damage on save", "hint": "" },
-          "once": { "label": "Only once", "hint": "Disables the behavior after it fires." },
-          "playersOnly": { "label": "Player characters only", "hint": "" }
+          "name": {
+            "label": "Name",
+            "hint": ""
+          },
+          "description": {
+            "label": "Description",
+            "hint": ""
+          },
+          "saveCheck": {
+            "label": "Save",
+            "hint": "Empty = module default; \"none\" = no save; \"sys:…\" or a formula."
+          },
+          "saveDC": {
+            "label": "Save DC",
+            "hint": ""
+          },
+          "damage": {
+            "label": "Damage",
+            "hint": "Formula, e.g. 2d6"
+          },
+          "halfOnSave": {
+            "label": "Half damage on save",
+            "hint": ""
+          },
+          "once": {
+            "label": "Only once",
+            "hint": "Disables the behavior after it fires."
+          },
+          "playersOnly": {
+            "label": "Player characters only",
+            "hint": ""
+          }
         }
       },
       "Open": {
-        "FIELDS": { "actorUuid": { "label": "Shop or container UUID", "hint": "Its sheet opens on entering." } }
+        "FIELDS": {
+          "actorUuid": {
+            "label": "Shop or container UUID",
+            "hint": "Its sheet opens on entering."
+          }
+        }
       },
       "Objective": {
-        "FIELDS": { "value": { "label": "Trigger value", "hint": "Advances objectives with an \"Enter region\" trigger and this value (empty = region name)." } }
+        "FIELDS": {
+          "value": {
+            "label": "Trigger value",
+            "hint": "Advances objectives with an \"Enter region\" trigger and this value (empty = region name)."
+          }
+        }
       }
     },
     "Settings": {
-      "adapter": { "Name": "System adapter", "Hint": "How the module reads money, prices, HP and checks. \"Automatic\" picks by system." },
+      "adapter": {
+        "Name": "System adapter",
+        "Hint": "How the module reads money, prices, HP and checks. \"Automatic\" picks by system."
+      },
       "currencyMode": {
         "Name": "Money handling",
         "Hint": "System: uses the sheet's money (adapter). Wallet: the module stores money. None: nothing is charged or paid.",
@@ -834,25 +977,64 @@
         "flag": "Module wallet",
         "none": "No money tracking"
       },
-      "currencyLabel": { "Name": "Currency symbol", "Hint": "Empty = the system's. Shown next to prices." },
-      "currencyDenominations": { "Name": "Denominations (generic adapter)", "Hint": "Comma-separated label:value:path. E.g. gp:1:system.currency.gp, sp:0.1:system.currency.sp" },
-      "pricePath": { "Name": "Price path (generic)", "Hint": "Empty = auto-detect." },
-      "quantityPath": { "Name": "Quantity path (generic)", "Hint": "E.g. system.quantity" },
-      "weightPath": { "Name": "Weight path (generic)", "Hint": "E.g. system.weight" },
-      "hpPath": { "Name": "HP path (generic)", "Hint": "To apply trap damage." },
-      "xpPath": { "Name": "Experience path (generic)", "Hint": "To add quest XP." },
-      "levelPath": { "Name": "Level path (generic)", "Hint": "For loot budget and table conditions." },
-      "unlootableTypes": { "Name": "Unlootable types (generic)", "Hint": "Item types that don't go into corpse loot, comma-separated." },
+      "currencyLabel": {
+        "Name": "Currency symbol",
+        "Hint": "Empty = the system's. Shown next to prices."
+      },
+      "currencyDenominations": {
+        "Name": "Denominations (generic adapter)",
+        "Hint": "Comma-separated label:value:path. E.g. gp:1:system.currency.gp, sp:0.1:system.currency.sp"
+      },
+      "pricePath": {
+        "Name": "Price path (generic)",
+        "Hint": "Empty = auto-detect."
+      },
+      "quantityPath": {
+        "Name": "Quantity path (generic)",
+        "Hint": "E.g. system.quantity"
+      },
+      "weightPath": {
+        "Name": "Weight path (generic)",
+        "Hint": "E.g. system.weight"
+      },
+      "hpPath": {
+        "Name": "HP path (generic)",
+        "Hint": "To apply trap damage."
+      },
+      "xpPath": {
+        "Name": "Experience path (generic)",
+        "Hint": "To add quest XP."
+      },
+      "levelPath": {
+        "Name": "Level path (generic)",
+        "Hint": "For loot budget and table conditions."
+      },
+      "unlootableTypes": {
+        "Name": "Unlootable types (generic)",
+        "Hint": "Item types that don't go into corpse loot, comma-separated."
+      },
       "actorMode": {
         "Name": "Forge actor type",
         "Hint": "System: uses a system type (most compatible). Module: uses a module subtype (experimental; some systems don't support it).",
         "system": "System type",
         "module": "Module subtype"
       },
-      "actorType": { "Name": "System actor type", "Hint": "Empty = automatic (loot, npc, pnj…)." },
-      "showDC": { "Name": "Show DC in chat", "Hint": "Show the difficulty of formula checks to everyone." },
-      "interactionDistance": { "Name": "Interaction distance", "Hint": "Maximum distance between the player's token and the shop or container. 0 = unlimited." },
-      "searchRadius": { "Name": "Search radius", "Hint": "Distance (scene units) at which Search reveals hidden containers." },
+      "actorType": {
+        "Name": "System actor type",
+        "Hint": "Empty = automatic (loot, npc, pnj…)."
+      },
+      "showDC": {
+        "Name": "Show DC in chat",
+        "Hint": "Show the difficulty of formula checks to everyone."
+      },
+      "interactionDistance": {
+        "Name": "Interaction distance",
+        "Hint": "Maximum distance between the player's token and the shop or container. 0 = unlimited."
+      },
+      "searchRadius": {
+        "Name": "Search radius",
+        "Hint": "Distance (scene units) at which Search reveals hidden containers."
+      },
       "chatLog": {
         "Name": "Transaction log",
         "Hint": "Where purchases, sales and loot are announced.",
@@ -861,7 +1043,10 @@
         "notify": "On-screen notice to GM",
         "off": "Off"
       },
-      "sounds": { "Name": "Sounds", "Hint": "Sound when completing objectives, achievements and orders." },
+      "sounds": {
+        "Name": "Sounds",
+        "Hint": "Sound when completing objectives, achievements and orders."
+      },
       "lootCorpses": {
         "Name": "Loot from the fallen",
         "Hint": "When combat ends, turn defeated enemies into lootable containers.",
@@ -876,13 +1061,34 @@
         "delete": "Delete it",
         "keep": "Keep it"
       },
-      "corpseDelete": { "Name": "Delete empty loot", "Hint": "Looted corpses disappear once emptied." },
-      "budgetPerLevel": { "Name": "Budget per level", "Hint": "Suggested loot value per average level and per character." },
-      "bankInterest": { "Name": "Account interest (%)", "Hint": "Per period." },
-      "bankPeriodDays": { "Name": "Interest period (days)", "Hint": "Game days between interest payments." },
-      "craftAdvancesTime": { "Name": "Crafting advances time", "Hint": "Recipe hours advance the world clock." },
-      "distanceUnit": { "Name": "Travel distance unit", "Hint": "km, miles, leagues…" },
-      "templateOverrides": { "Name": "Override templates", "Hint": "JSON of name → path, e.g. {\"shop-sheet\": \"worlds/my-world/my-shop.hbs\"}" },
+      "corpseDelete": {
+        "Name": "Delete empty loot",
+        "Hint": "Looted corpses disappear once emptied."
+      },
+      "budgetPerLevel": {
+        "Name": "Budget per level",
+        "Hint": "Suggested loot value per average level and per character."
+      },
+      "bankInterest": {
+        "Name": "Account interest (%)",
+        "Hint": "Per period."
+      },
+      "bankPeriodDays": {
+        "Name": "Interest period (days)",
+        "Hint": "Game days between interest payments."
+      },
+      "craftAdvancesTime": {
+        "Name": "Crafting advances time",
+        "Hint": "Recipe hours advance the world clock."
+      },
+      "distanceUnit": {
+        "Name": "Travel distance unit",
+        "Hint": "km, miles, leagues…"
+      },
+      "templateOverrides": {
+        "Name": "Override templates",
+        "Hint": "JSON of name → path, e.g. {\"shop-sheet\": \"worlds/my-world/my-shop.hbs\"}"
+      },
       "theme": {
         "Name": "Visual theme",
         "Hint": "Look of the Forge windows in this browser.",
@@ -892,7 +1098,207 @@
         "minimal": "Minimal",
         "dark": "Dark"
       },
-      "showTracker": { "Name": "Show quest tracker", "Hint": "Floating panel with the quests you track." }
+      "showTracker": {
+        "Name": "Show quest tracker",
+        "Hint": "Floating panel with the quests you track."
+      },
+      "buildingPeriodDays": {
+        "Name": "Building period (days)",
+        "Hint": "How many game days between building production, income and upkeep."
+      },
+      "meanwhileSummary": {
+        "Name": "\"Meanwhile\" summary",
+        "Hint": "When game days pass, whisper the GM what changed in markets, clocks and buildings."
+      }
+    },
+    "Sim": {
+      "Days": "Days",
+      "Meanwhile": "Meanwhile… ({days} days)",
+      "MoveClock": "Also advance the world clock",
+      "Nothing": "Nothing important changed.",
+      "Resolve": "Resolve days",
+      "ResolveHint": "Simulates days passing for markets, clocks and buildings. Use it between sessions; the summary is whispered to the GM."
+    },
+    "Market": {
+      "Auto": "Auto",
+      "AutoHint": "Goods flow from where they are cheap to where they are expensive",
+      "ByTags": "By tags",
+      "Categories": "Goods categories",
+      "Demand": "Demand",
+      "Elasticity": "Elasticity",
+      "ElasticityHint": "How strongly prices react to the gap between supply and demand (0 = not at all)",
+      "Every": "Every (days)",
+      "Hint": "Each region has supply and demand per category (100 = balance). Shops in a region apply its multiplier; purchases lower supply and sales raise it.",
+      "Impact": "Trade impact",
+      "ImpactHint": "Supply points changed by each unit bought or sold",
+      "Index": "Price index",
+      "Inflation": "Inflation",
+      "LogInflation": "Inflation rises: price index {index}.",
+      "LogLost": "The caravan on route {route} was lost.",
+      "Max": "Max multiplier",
+      "Min": "Min multiplier",
+      "Model": "Model",
+      "NewCategory": "New category",
+      "NewRegion": "New region",
+      "NewRoute": "New route",
+      "NoCategories": "Create categories (weapons, food, cloth…) by item type or words in the name.",
+      "NoRegions": "No regions.",
+      "NoRoutes": "No trade routes.",
+      "Period": "Period (days)",
+      "Private": "Market conditions are not public.",
+      "Public": "Visible to players",
+      "Rate": "Rate per period",
+      "Recovery": "Daily recovery",
+      "RecoveryHint": "Daily percentage by which supply and demand return to balance",
+      "Region": "Market region",
+      "Regions": "Regions",
+      "Risk": "Loss risk (%)",
+      "Routes": "Trade routes",
+      "ShopTags": "Shop tags in this region",
+      "Supply": "Supply",
+      "Volatility": "Volatility",
+      "VolatilityHint": "Random daily swing in supply and demand",
+      "Volume": "Volume per shipment"
+    },
+    "Clock": {
+      "AddLink": "Add link",
+      "Amount": "Amount",
+      "Announce": "Announce in chat",
+      "Completed": "Clock completed: {name}",
+      "EveryDays": "Advances every (days)",
+      "Faction": "Faction",
+      "Hint": "Click a segment to fill up to it. Clocks can advance on their own every N days and push or hold back other clocks.",
+      "Links": "Links to other clocks",
+      "LogAdvance": "{name} advances ({filled}/{segments}).",
+      "LogComplete": "<strong>{name}</strong> is complete.",
+      "LogReduce": "{name} falls back ({filled}/{segments}).",
+      "LogReset": "{name} starts over.",
+      "Macro": "Macro (UUID)",
+      "Message": "Message",
+      "Mode": "Mode",
+      "ModeFixed": "Fixed amount",
+      "ModeRoll": "Roll",
+      "New": "New clock",
+      "NewName": "New clock",
+      "None": "No clocks.",
+      "OnComplete": "On completion",
+      "Quest": "Change quest",
+      "Rep": "Reputation change",
+      "RepFaction": "Reputation with",
+      "Repeat": "Repeats",
+      "Segments": "Segments",
+      "Threshold": "Threshold",
+      "ThresholdHint": "If set, advances by Amount when the roll meets or beats the threshold; otherwise advances by the roll",
+      "Visible": "Visible to players",
+      "When": {
+        "advance": "When it advances",
+        "complete": "When it completes"
+      },
+      "Effect": {
+        "advance": "advances",
+        "reduce": "falls back",
+        "reset": "resets"
+      }
+    },
+    "Network": {
+      "AddNode": "Add person",
+      "AlreadyIn": "{name} is already in this network.",
+      "Connect": "Connect",
+      "ConnectHint": "Click one person and then another to create a tie",
+      "EdgeTitle": "Tie",
+      "Fit": "Fit to view",
+      "Group": "Group / house",
+      "Hint": "Drag actors here. Drag people to move them, the wheel zooms, double-click opens the sheet.",
+      "HubHint": "Family trees and influence networks. People can be linked to actors: name and image update automatically and the actor sheet shows a Networks button.",
+      "Influence": "Influence",
+      "Label": "Label",
+      "Labels": "Show labels",
+      "LayoutFamily": "Arrange as a family tree",
+      "LayoutForce": "Force-directed layout",
+      "Links": "Ties",
+      "NewFamily": "New family tree",
+      "NewNode": "Person",
+      "NewPolitical": "New influence network",
+      "NodeTitle": "Person",
+      "None": "No networks.",
+      "NoneForActor": "{name} isn't in any network.",
+      "Notes": "Notes",
+      "Open": "Open",
+      "OpenActor": "Open sheet",
+      "Strength": "Strength (1-5)",
+      "Title": "Networks",
+      "Weight": "Own weight",
+      "Type": {
+        "family": "Family tree",
+        "political": "Influence network",
+        "custom": "Custom"
+      },
+      "Edge": {
+        "parent": "Parent → child",
+        "spouse": "Spouse",
+        "sibling": "Siblings",
+        "ally": "Allies",
+        "rival": "Rivals",
+        "vassal": "Vassal → lord",
+        "patron": "Patron → protégé",
+        "member": "Member of",
+        "custom": "Other"
+      }
+    },
+    "Building": {
+      "Available": "You can build",
+      "Blueprint": "Blueprint",
+      "Blueprints": "Blueprints",
+      "Build": "New construction",
+      "Busy": "Already under construction.",
+      "Clock": "Advances clock",
+      "ClockAmount": "Segments per period",
+      "ConfirmDemolish": "Demolish this building? The investment is lost.",
+      "Cost": "Cost",
+      "Days": "Construction days",
+      "Demolish": "Demolish",
+      "FinishNow": "Finish now",
+      "Finished": "{name} is finished (level {level}).",
+      "Free": "Free (GM)",
+      "Holdings": "Buildings",
+      "Income": "{name} earns {amount}.",
+      "IncomeField": "Income per period",
+      "Level": "Level",
+      "MarketCategory": "Raises supply of",
+      "MarketSupply": "Supply per period",
+      "MaxLevel": "Already at max level.",
+      "MaxLevelField": "Max level",
+      "MissingResource": "Missing: {name}",
+      "NewBlueprint": "New blueprint",
+      "NoBlueprints": "No blueprints available.",
+      "None": "No buildings yet.",
+      "Owner": "Owner",
+      "Party": "The party",
+      "Payer": "Paid by",
+      "PayerHint": "Character who pays the cost and resources",
+      "PerPeriod": "Formula per period, multiplied by level",
+      "PlayerBuildable": "Players can build it",
+      "Produce": "Produces",
+      "ProduceQty": "Quantity produced",
+      "Produced": "{name} produces {qty}× {item} ({where}).",
+      "Region": "Region",
+      "RepAmount": "Reputation per period",
+      "RepFaction": "Reputation with",
+      "Resources": "Resources",
+      "ResourcesHint": "Items consumed from the payer's inventory (by name)",
+      "Start": "Build",
+      "Started": "Construction of {name} begins ({days} days).",
+      "Stockpile": "Stockpile (container)",
+      "Toggle": "Turn on / off",
+      "Unpaid": "Upkeep for {name} couldn't be paid: it is now inactive.",
+      "Upgrade": "Upgrade",
+      "Upgrading": "Upgrade of {name} to level {level} begins ({days} days).",
+      "Upkeep": "Upkeep per period",
+      "Status": {
+        "building": "Under construction",
+        "active": "Active",
+        "inactive": "Inactive"
+      }
     }
   }
 }

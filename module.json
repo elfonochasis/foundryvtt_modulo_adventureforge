@@ -2,7 +2,7 @@
   "id": "adventure-forge",
   "title": "Adventure Forge · Forja de Aventuras",
   "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "authors": [
     {
       "name": "Adventure Forge"

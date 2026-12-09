@@ -1,0 +1,48 @@
+<section class="af-net-wrap">
+  {{#if missing}}<p class="af-empty">{{localize "AF.Errors.NotFound"}}</p>
+  {{else}}
+  <div class="af-net-toolbar">
+    {{#if editable}}
+    <button type="button" data-action="addNode" data-tooltip="AF.Network.AddNode"><i class="fa-solid fa-user-plus"></i></button>
+    <button type="button" data-action="connect" class="{{#if connecting}}active{{/if}}" data-tooltip="AF.Network.ConnectHint"><i class="fa-solid fa-link"></i> {{localize "AF.Network.Connect"}}</button>
+    <button type="button" data-action="layoutFamily" data-tooltip="AF.Network.LayoutFamily"><i class="fa-solid fa-sitemap"></i></button>
+    <button type="button" data-action="layoutForce" data-tooltip="AF.Network.LayoutForce"><i class="fa-solid fa-circle-nodes"></i></button>
+    {{/if}}
+    <button type="button" data-action="fit" data-tooltip="AF.Network.Fit"><i class="fa-solid fa-expand"></i></button>
+    <button type="button" data-action="toggleLabels" class="{{#if labels}}active{{/if}}" data-tooltip="AF.Network.Labels"><i class="fa-solid fa-tag"></i></button>
+    {{#unless (eq net.type "family")}}<button type="button" data-action="toggleInfluence" class="{{#if showInfluence}}active{{/if}}" data-tooltip="AF.Network.Influence"><i class="fa-solid fa-crown"></i></button>{{/unless}}
+    <span class="af-net-legend">{{#each legend}}<span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="{{color}}" stroke-width="2.5" {{#if dash}}stroke-dasharray="{{dash}}"{{/if}}/></svg> {{label}}</span>{{/each}}</span>
+  </div>
+  <div class="af-net-body">
+    <div class="af-net-canvas {{#if connecting}}connecting{{/if}}">
+      <svg class="af-net-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{net.name}}"></svg>
+      {{#if editable}}<p class="af-net-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Network.Hint"}}</p>{{/if}}
+    </div>
+    {{#if selected}}
+    <aside class="af-net-side">
+      <img src="{{selected.img}}" alt="" {{#if editable}}{{#unless selected.hasActor}}data-action="nodeImage" data-tooltip="AF.Common.ChangeImage"{{/unless}}{{/if}}>
+      <h3>{{selected.name}}</h3>
+      {{#if selected.group}}<small>{{selected.group}}</small>{{/if}}
+      {{#if selected.notes}}<p>{{selected.notes}}</p>{{/if}}
+      <div class="af-row">
+        {{#if selected.hasActor}}<button type="button" data-action="openActor"><i class="fa-solid fa-id-card"></i> {{localize "AF.Network.OpenActor"}}</button>{{/if}}
+        {{#if editable}}
+        <button type="button" data-action="editNode" data-tooltip="AF.Common.Edit"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" data-action="deleteNode" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}
+      </div>
+      <h4>{{localize "AF.Network.Links"}}</h4>
+      <ul class="af-net-links">
+        {{#each selected.links}}
+        <li data-link-id="{{id}}">
+          <span class="af-dot" style="background: {{color}}"></span>
+          <span class="af-grow">{{#if outgoing}}→{{else}}←{{/if}} {{other}} <small>{{type}}{{#if label}} · {{label}}{{/if}}</small></span>
+          {{#if ../editable}}<a data-action="editEdge" data-tooltip="AF.Common.Edit"><i class="fa-solid fa-pen"></i></a><a data-action="deleteEdge" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>{{/if}}
+        </li>
+        {{else}}<li class="af-hint">—</li>{{/each}}
+      </ul>
+    </aside>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

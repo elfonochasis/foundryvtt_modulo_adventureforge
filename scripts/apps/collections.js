@@ -10,6 +10,9 @@ import { newRecipe, newActivity } from "../features/crafting.js";
 import { newTerrain } from "../features/travel.js";
 import { forgeActors } from "../features/forge.js";
 import { randomId } from "../core/utils.js";
+import { getList } from "../core/store.js";
+import { newBlueprint } from "../features/buildings.js";
+import { getMarket } from "../features/economy-sim.js";
 
 export const COLLECTIONS = {
   rumors: {
@@ -93,6 +96,32 @@ export const COLLECTIONS = {
       { name: "speed", type: "number", label: "Travel.Speed", step: 0.05 },
       { name: "chance", type: "number", label: "Travel.Chance" },
       { name: "table", type: "select", label: "Travel.EncounterTable", options: tableOptions }
+    ]
+  },
+  blueprints: {
+    feature: "buildings",
+    icon: "fa-building",
+    create: newBlueprint,
+    title: b => b.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "cost", type: "number", label: "Building.Cost", step: 0.01 },
+      { name: "days", type: "number", label: "Building.Days" },
+      { name: "resources", type: "pairs", label: "Building.Resources", hint: "Building.ResourcesHint", wide: true },
+      { name: "upkeep", type: "number", label: "Building.Upkeep", step: 0.01 },
+      { name: "income", type: "number", label: "Building.IncomeField", step: 0.01 },
+      { name: "maxLevel", type: "number", label: "Building.MaxLevelField" },
+      { name: "produceItem", type: "item", label: "Building.Produce" },
+      { name: "produceQty", type: "text", label: "Building.ProduceQty", hint: "Building.PerPeriod" },
+      { name: "reputationFaction", type: "select", label: "Building.RepFaction", options: () => ({ "": "—", ...Object.fromEntries(getList("factions").map(f => [f.id, f.name])) }) },
+      { name: "reputationAmount", type: "number", label: "Building.RepAmount" },
+      { name: "clockId", type: "select", label: "Building.Clock", options: () => ({ "": "—", ...Object.fromEntries(getList("clocks").map(c => [c.id, c.name])) }) },
+      { name: "clockAmount", type: "number", label: "Building.ClockAmount" },
+      { name: "marketCategory", type: "select", label: "Building.MarketCategory", options: () => ({ "": "—", ...Object.fromEntries(getMarket().categories.map(c => [c.id, c.name])) }) },
+      { name: "marketSupply", type: "number", label: "Building.MarketSupply" },
+      { name: "playerBuildable", type: "checkbox", label: "Building.PlayerBuildable" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
   },
   economyEvents: {

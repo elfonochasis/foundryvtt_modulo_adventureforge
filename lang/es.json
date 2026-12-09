@@ -1,7 +1,11 @@
 {
   "TYPES": {
-    "Actor": { "adventure-forge.forge": "Forja: tienda, contenedor o tablón" },
-    "JournalEntryPage": { "adventure-forge.quest": "Misión" },
+    "Actor": {
+      "adventure-forge.forge": "Forja: tienda, contenedor o tablón"
+    },
+    "JournalEntryPage": {
+      "adventure-forge.quest": "Misión"
+    },
     "RegionBehavior": {
       "adventure-forge.trap": "Forja: trampa",
       "adventure-forge.openForge": "Forja: abrir tienda o contenedor",
@@ -16,7 +20,10 @@
       "OpenHub": "Abrir el panel de la Forja (GM)",
       "Search": "Buscar objetos ocultos alrededor"
     },
-    "Time": { "Days": "d", "Hours": "h" },
+    "Time": {
+      "Days": "d",
+      "Hours": "h"
+    },
     "Adapters": {
       "auto": "Automático (según el sistema)",
       "generic": "Genérico (rutas configurables)",
@@ -27,27 +34,106 @@
       "hitos": "Hitos"
     },
     "Features": {
-      "quests": { "Name": "Misiones", "Hint": "Diario de misiones con objetivos, recompensas, ramas y plazos." },
-      "tracker": { "Name": "Rastreador de misiones", "Hint": "Panel flotante con las misiones que sigues." },
-      "markers": { "Name": "Marcadores sobre tokens", "Hint": "«!» y «?» sobre quien encarga misiones." },
-      "board": { "Name": "Tablones de anuncios", "Hint": "Actores en la escena donde los jugadores aceptan misiones." },
-      "shops": { "Name": "Tiendas", "Hint": "Compra, venta, carrito, trueque, servicios, encargos y regateo." },
-      "economy": { "Name": "Economía dinámica", "Hint": "Eventos que suben o bajan precios por tipo, nombre o etiqueta." },
-      "containers": { "Name": "Contenedores", "Hint": "Cofres con cerraduras, trampas, mímicos y objetos ocultos." },
-      "loot": { "Name": "Botín", "Hint": "Cadáveres saqueables, reparto y necesidad/codicia." },
-      "regions": { "Name": "Comportamientos de región", "Hint": "Trampas y disparadores al entrar en una región de la escena." },
-      "tables": { "Name": "Tablas y botín aleatorio", "Hint": "Constructor de tablas, generador y presupuesto de botín." },
-      "factions": { "Name": "Facciones", "Hint": "Reputación por personaje y descuentos en tiendas." },
-      "relations": { "Name": "Relaciones con PNJ", "Hint": "Actitud de cada PNJ hacia cada personaje." },
-      "wallets": { "Name": "Monederos", "Hint": "Gestión del dinero de los personajes desde el panel." },
-      "bank": { "Name": "Banco", "Hint": "Cuentas, depósitos, préstamos e intereses." },
-      "trade": { "Name": "Comercio entre jugadores", "Hint": "Ventana de intercambio con doble confirmación." },
-      "crafting": { "Name": "Fabricación", "Hint": "Recetas con ingredientes, herramientas y tirada." },
-      "rumors": { "Name": "Rumores", "Hint": "Rumores que se compran o se averiguan." },
-      "travel": { "Name": "Viajes", "Hint": "Días de marcha, raciones y encuentros por terreno." },
-      "downtime": { "Name": "Entre aventuras", "Hint": "Actividades de descanso con tirada y resultado." },
-      "achievements": { "Name": "Logros", "Hint": "Logros del grupo con aviso y sonido." },
-      "tokenUI": { "Name": "HUD de token", "Hint": "Botones rápidos en el HUD de tokens para el GM." }
+      "quests": {
+        "Name": "Misiones",
+        "Hint": "Diario de misiones con objetivos, recompensas, ramas y plazos."
+      },
+      "tracker": {
+        "Name": "Rastreador de misiones",
+        "Hint": "Panel flotante con las misiones que sigues."
+      },
+      "markers": {
+        "Name": "Marcadores sobre tokens",
+        "Hint": "«!» y «?» sobre quien encarga misiones."
+      },
+      "board": {
+        "Name": "Tablones de anuncios",
+        "Hint": "Actores en la escena donde los jugadores aceptan misiones."
+      },
+      "shops": {
+        "Name": "Tiendas",
+        "Hint": "Compra, venta, carrito, trueque, servicios, encargos y regateo."
+      },
+      "economy": {
+        "Name": "Economía dinámica",
+        "Hint": "Eventos que suben o bajan precios por tipo, nombre o etiqueta."
+      },
+      "containers": {
+        "Name": "Contenedores",
+        "Hint": "Cofres con cerraduras, trampas, mímicos y objetos ocultos."
+      },
+      "loot": {
+        "Name": "Botín",
+        "Hint": "Cadáveres saqueables, reparto y necesidad/codicia."
+      },
+      "regions": {
+        "Name": "Comportamientos de región",
+        "Hint": "Trampas y disparadores al entrar en una región de la escena."
+      },
+      "tables": {
+        "Name": "Tablas y botín aleatorio",
+        "Hint": "Constructor de tablas, generador y presupuesto de botín."
+      },
+      "factions": {
+        "Name": "Facciones",
+        "Hint": "Reputación por personaje y descuentos en tiendas."
+      },
+      "relations": {
+        "Name": "Relaciones con PNJ",
+        "Hint": "Actitud de cada PNJ hacia cada personaje."
+      },
+      "wallets": {
+        "Name": "Monederos",
+        "Hint": "Gestión del dinero de los personajes desde el panel."
+      },
+      "bank": {
+        "Name": "Banco",
+        "Hint": "Cuentas, depósitos, préstamos e intereses."
+      },
+      "trade": {
+        "Name": "Comercio entre jugadores",
+        "Hint": "Ventana de intercambio con doble confirmación."
+      },
+      "crafting": {
+        "Name": "Fabricación",
+        "Hint": "Recetas con ingredientes, herramientas y tirada."
+      },
+      "rumors": {
+        "Name": "Rumores",
+        "Hint": "Rumores que se compran o se averiguan."
+      },
+      "travel": {
+        "Name": "Viajes",
+        "Hint": "Días de marcha, raciones y encuentros por terreno."
+      },
+      "downtime": {
+        "Name": "Entre aventuras",
+        "Hint": "Actividades de descanso con tirada y resultado."
+      },
+      "achievements": {
+        "Name": "Logros",
+        "Hint": "Logros del grupo con aviso y sonido."
+      },
+      "tokenUI": {
+        "Name": "HUD de token",
+        "Hint": "Botones rápidos en el HUD de tokens para el GM."
+      },
+      "market": {
+        "Name": "Simulación económica",
+        "Hint": "Inflación, regiones con oferta y demanda, y rutas comerciales que mueven los precios."
+      },
+      "clocks": {
+        "Name": "Relojes de facción",
+        "Hint": "Relojes interconectados que avanzan solos entre sesiones."
+      },
+      "networks": {
+        "Name": "Redes y árboles genealógicos",
+        "Hint": "Árboles familiares y redes de influencia vinculadas a actores."
+      },
+      "buildings": {
+        "Name": "Construcción y dominios",
+        "Hint": "Edificios con obras, costes, mantenimiento y beneficios periódicos."
+      }
     },
     "Checks": {
       "Check": "Prueba",
@@ -388,7 +474,10 @@
       "Objective": "«{title}»: {text}",
       "Rewards": "Recompensas repartidas: {title}",
       "Achievement": "{actor} consigue «{name}»",
-      "Rumor": "{actor} se entera de un rumor"
+      "Rumor": "{actor} se entera de un rumor",
+      "economy": "Economía",
+      "clock": "Relojes",
+      "building": "Construcción"
     },
     "Hub": {
       "Title": "Forja de Aventuras",
@@ -421,7 +510,11 @@
         "bank": "Banco",
         "wallets": "Monederos",
         "customFields": "Campos propios",
-        "data": "Datos"
+        "data": "Datos",
+        "market": "Mercados",
+        "clocks": "Relojes",
+        "networks": "Redes",
+        "buildings": "Construcción"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -444,7 +537,11 @@
         "achievements": "Logros",
         "crafting": "Fabricación",
         "downtime": "Entre aventuras",
-        "bank": "Banco"
+        "bank": "Banco",
+        "market": "Mercados",
+        "clocks": "Relojes",
+        "networks": "Redes",
+        "domains": "Dominios"
       }
     },
     "Quest": {
@@ -621,7 +718,12 @@
       "Options": "Opciones",
       "PlayerVisible": "Visible para jugadores",
       "Target": "Se usa en",
-      "Types": { "text": "Texto", "number": "Número", "checkbox": "Casilla", "select": "Lista" }
+      "Types": {
+        "text": "Texto",
+        "number": "Número",
+        "checkbox": "Casilla",
+        "select": "Lista"
+      }
     },
     "Bank": {
       "Amount": "Cantidad",
@@ -680,7 +782,11 @@
       "Summary": "Viaje de {days} días ({distance} {unit})",
       "Terrain": "Terreno",
       "Terrains": "Terrenos",
-      "Pace": { "slow": "Lento (cauteloso)", "normal": "Normal", "fast": "Rápido" }
+      "Pace": {
+        "slow": "Lento (cauteloso)",
+        "normal": "Normal",
+        "fast": "Rápido"
+      }
     },
     "Loot": {
       "Budget": "Presupuesto",
@@ -808,25 +914,62 @@
     "Behavior": {
       "Trap": {
         "FIELDS": {
-          "name": { "label": "Nombre", "hint": "" },
-          "description": { "label": "Descripción", "hint": "" },
-          "saveCheck": { "label": "Salvación", "hint": "Vacío = la del módulo; «none» = sin salvación; «sys:…» o una fórmula." },
-          "saveDC": { "label": "CD de la salvación", "hint": "" },
-          "damage": { "label": "Daño", "hint": "Fórmula, p. ej. 2d6" },
-          "halfOnSave": { "label": "Mitad de daño si salva", "hint": "" },
-          "once": { "label": "Sólo una vez", "hint": "Desactiva el comportamiento tras dispararse." },
-          "playersOnly": { "label": "Sólo personajes de jugadores", "hint": "" }
+          "name": {
+            "label": "Nombre",
+            "hint": ""
+          },
+          "description": {
+            "label": "Descripción",
+            "hint": ""
+          },
+          "saveCheck": {
+            "label": "Salvación",
+            "hint": "Vacío = la del módulo; «none» = sin salvación; «sys:…» o una fórmula."
+          },
+          "saveDC": {
+            "label": "CD de la salvación",
+            "hint": ""
+          },
+          "damage": {
+            "label": "Daño",
+            "hint": "Fórmula, p. ej. 2d6"
+          },
+          "halfOnSave": {
+            "label": "Mitad de daño si salva",
+            "hint": ""
+          },
+          "once": {
+            "label": "Sólo una vez",
+            "hint": "Desactiva el comportamiento tras dispararse."
+          },
+          "playersOnly": {
+            "label": "Sólo personajes de jugadores",
+            "hint": ""
+          }
         }
       },
       "Open": {
-        "FIELDS": { "actorUuid": { "label": "UUID de la tienda o contenedor", "hint": "Se abrirá su hoja al entrar." } }
+        "FIELDS": {
+          "actorUuid": {
+            "label": "UUID de la tienda o contenedor",
+            "hint": "Se abrirá su hoja al entrar."
+          }
+        }
       },
       "Objective": {
-        "FIELDS": { "value": { "label": "Valor del disparador", "hint": "Avanza los objetivos con disparador «Entrar en región» y este valor (vacío = nombre de la región)." } }
+        "FIELDS": {
+          "value": {
+            "label": "Valor del disparador",
+            "hint": "Avanza los objetivos con disparador «Entrar en región» y este valor (vacío = nombre de la región)."
+          }
+        }
       }
     },
     "Settings": {
-      "adapter": { "Name": "Adaptador de sistema", "Hint": "Cómo lee el módulo dinero, precios, PG y tiradas. «Automático» elige según el sistema." },
+      "adapter": {
+        "Name": "Adaptador de sistema",
+        "Hint": "Cómo lee el módulo dinero, precios, PG y tiradas. «Automático» elige según el sistema."
+      },
       "currencyMode": {
         "Name": "Gestión del dinero",
         "Hint": "Sistema: usa el dinero de la hoja (adaptador). Monedero: el módulo guarda el dinero. Ninguno: no se cobra ni se paga.",
@@ -834,25 +977,64 @@
         "flag": "Monedero propio del módulo",
         "none": "Sin seguimiento de dinero"
       },
-      "currencyLabel": { "Name": "Símbolo de la moneda", "Hint": "Vacío = el del sistema. Se muestra junto a los precios." },
-      "currencyDenominations": { "Name": "Denominaciones (adaptador genérico)", "Hint": "etiqueta:valor:ruta separados por comas. Ej.: gp:1:system.currency.gp, sp:0.1:system.currency.sp" },
-      "pricePath": { "Name": "Ruta del precio (genérico)", "Hint": "Vacío = detección automática." },
-      "quantityPath": { "Name": "Ruta de la cantidad (genérico)", "Hint": "Ej.: system.quantity" },
-      "weightPath": { "Name": "Ruta del peso (genérico)", "Hint": "Ej.: system.weight" },
-      "hpPath": { "Name": "Ruta de los PG (genérico)", "Hint": "Para aplicar el daño de las trampas." },
-      "xpPath": { "Name": "Ruta de la experiencia (genérico)", "Hint": "Para sumar la XP de las misiones." },
-      "levelPath": { "Name": "Ruta del nivel (genérico)", "Hint": "Para el presupuesto de botín y las condiciones de las tablas." },
-      "unlootableTypes": { "Name": "Tipos no saqueables (genérico)", "Hint": "Tipos de objeto que no pasan al botín de los cadáveres, separados por comas." },
+      "currencyLabel": {
+        "Name": "Símbolo de la moneda",
+        "Hint": "Vacío = el del sistema. Se muestra junto a los precios."
+      },
+      "currencyDenominations": {
+        "Name": "Denominaciones (adaptador genérico)",
+        "Hint": "etiqueta:valor:ruta separados por comas. Ej.: gp:1:system.currency.gp, sp:0.1:system.currency.sp"
+      },
+      "pricePath": {
+        "Name": "Ruta del precio (genérico)",
+        "Hint": "Vacío = detección automática."
+      },
+      "quantityPath": {
+        "Name": "Ruta de la cantidad (genérico)",
+        "Hint": "Ej.: system.quantity"
+      },
+      "weightPath": {
+        "Name": "Ruta del peso (genérico)",
+        "Hint": "Ej.: system.weight"
+      },
+      "hpPath": {
+        "Name": "Ruta de los PG (genérico)",
+        "Hint": "Para aplicar el daño de las trampas."
+      },
+      "xpPath": {
+        "Name": "Ruta de la experiencia (genérico)",
+        "Hint": "Para sumar la XP de las misiones."
+      },
+      "levelPath": {
+        "Name": "Ruta del nivel (genérico)",
+        "Hint": "Para el presupuesto de botín y las condiciones de las tablas."
+      },
+      "unlootableTypes": {
+        "Name": "Tipos no saqueables (genérico)",
+        "Hint": "Tipos de objeto que no pasan al botín de los cadáveres, separados por comas."
+      },
       "actorMode": {
         "Name": "Tipo de actor de la Forja",
         "Hint": "Del sistema: usa un tipo del sistema (lo más compatible). Propio: usa un subtipo del módulo (experimental; algunos sistemas no lo admiten).",
         "system": "Tipo del sistema",
         "module": "Subtipo propio del módulo"
       },
-      "actorType": { "Name": "Tipo de actor del sistema", "Hint": "Vacío = automático (loot, npc, pnj…)." },
-      "showDC": { "Name": "Mostrar la CD en el chat", "Hint": "Muestra a todos la dificultad de las pruebas con fórmula." },
-      "interactionDistance": { "Name": "Distancia de interacción", "Hint": "Distancia máxima entre el token del jugador y la tienda o el contenedor. 0 = sin límite." },
-      "searchRadius": { "Name": "Radio de búsqueda", "Hint": "Distancia (unidades de la escena) a la que «Buscar» revela contenedores ocultos." },
+      "actorType": {
+        "Name": "Tipo de actor del sistema",
+        "Hint": "Vacío = automático (loot, npc, pnj…)."
+      },
+      "showDC": {
+        "Name": "Mostrar la CD en el chat",
+        "Hint": "Muestra a todos la dificultad de las pruebas con fórmula."
+      },
+      "interactionDistance": {
+        "Name": "Distancia de interacción",
+        "Hint": "Distancia máxima entre el token del jugador y la tienda o el contenedor. 0 = sin límite."
+      },
+      "searchRadius": {
+        "Name": "Radio de búsqueda",
+        "Hint": "Distancia (unidades de la escena) a la que «Buscar» revela contenedores ocultos."
+      },
       "chatLog": {
         "Name": "Registro de transacciones",
         "Hint": "Dónde se anuncian compras, ventas y botín.",
@@ -861,7 +1043,10 @@
         "notify": "Aviso en pantalla al GM",
         "off": "Desactivado"
       },
-      "sounds": { "Name": "Sonidos", "Hint": "Sonido al completar objetivos, logros y encargos." },
+      "sounds": {
+        "Name": "Sonidos",
+        "Hint": "Sonido al completar objetivos, logros y encargos."
+      },
       "lootCorpses": {
         "Name": "Botín de los caídos",
         "Hint": "Al terminar un combate, convertir a los enemigos derrotados en contenedores saqueables.",
@@ -876,13 +1061,34 @@
         "delete": "Borrarlo",
         "keep": "Dejarlo"
       },
-      "corpseDelete": { "Name": "Borrar el botín vacío", "Hint": "Los cadáveres saqueados desaparecen cuando se vacían." },
-      "budgetPerLevel": { "Name": "Presupuesto por nivel", "Hint": "Valor de botín sugerido por nivel medio y por personaje." },
-      "bankInterest": { "Name": "Interés de las cuentas (%)", "Hint": "Por periodo." },
-      "bankPeriodDays": { "Name": "Periodo de intereses (días)", "Hint": "Días de juego entre cobros de intereses." },
-      "craftAdvancesTime": { "Name": "Fabricar avanza el tiempo", "Hint": "Las horas de la receta avanzan el reloj del mundo." },
-      "distanceUnit": { "Name": "Unidad de distancia de viaje", "Hint": "km, millas, leguas…" },
-      "templateOverrides": { "Name": "Sustituir plantillas", "Hint": "JSON con nombre → ruta, p. ej. {\"shop-sheet\": \"worlds/mundo/mi-tienda.hbs\"}" },
+      "corpseDelete": {
+        "Name": "Borrar el botín vacío",
+        "Hint": "Los cadáveres saqueados desaparecen cuando se vacían."
+      },
+      "budgetPerLevel": {
+        "Name": "Presupuesto por nivel",
+        "Hint": "Valor de botín sugerido por nivel medio y por personaje."
+      },
+      "bankInterest": {
+        "Name": "Interés de las cuentas (%)",
+        "Hint": "Por periodo."
+      },
+      "bankPeriodDays": {
+        "Name": "Periodo de intereses (días)",
+        "Hint": "Días de juego entre cobros de intereses."
+      },
+      "craftAdvancesTime": {
+        "Name": "Fabricar avanza el tiempo",
+        "Hint": "Las horas de la receta avanzan el reloj del mundo."
+      },
+      "distanceUnit": {
+        "Name": "Unidad de distancia de viaje",
+        "Hint": "km, millas, leguas…"
+      },
+      "templateOverrides": {
+        "Name": "Sustituir plantillas",
+        "Hint": "JSON con nombre → ruta, p. ej. {\"shop-sheet\": \"worlds/mundo/mi-tienda.hbs\"}"
+      },
       "theme": {
         "Name": "Tema visual",
         "Hint": "Aspecto de las ventanas de la Forja en este navegador.",
@@ -892,7 +1098,207 @@
         "minimal": "Minimalista",
         "dark": "Oscuro"
       },
-      "showTracker": { "Name": "Mostrar rastreador de misiones", "Hint": "Panel flotante con las misiones que sigues." }
+      "showTracker": {
+        "Name": "Mostrar rastreador de misiones",
+        "Hint": "Panel flotante con las misiones que sigues."
+      },
+      "buildingPeriodDays": {
+        "Name": "Periodo de los edificios (días)",
+        "Hint": "Cada cuántos días de juego producen, cobran y pagan mantenimiento los edificios."
+      },
+      "meanwhileSummary": {
+        "Name": "Resumen «Mientras tanto»",
+        "Hint": "Al pasar días de juego, susurra al GM lo que ha cambiado en mercados, relojes y edificios."
+      }
+    },
+    "Sim": {
+      "Days": "Días",
+      "Meanwhile": "Mientras tanto… ({days} días)",
+      "MoveClock": "Avanzar también el reloj del mundo",
+      "Nothing": "No ha cambiado nada importante.",
+      "Resolve": "Resolver días",
+      "ResolveHint": "Simula el paso de los días para mercados, relojes y edificios. Úsalo entre sesiones; el resumen se susurra al GM."
+    },
+    "Market": {
+      "Auto": "Auto",
+      "AutoHint": "La mercancía va de donde es barata a donde es cara",
+      "ByTags": "Según etiquetas",
+      "Categories": "Categorías de mercancía",
+      "Demand": "Demanda",
+      "Elasticity": "Elasticidad",
+      "ElasticityHint": "Cuánto reaccionan los precios a la diferencia entre oferta y demanda (0 = nada)",
+      "Every": "Cada (días)",
+      "Hint": "Cada región tiene oferta y demanda por categoría (100 = equilibrio). Las tiendas de una región aplican su multiplicador; las compras bajan la oferta y las ventas la suben.",
+      "Impact": "Impacto de las ventas",
+      "ImpactHint": "Puntos de oferta que cambia cada unidad comprada o vendida",
+      "Index": "Índice de precios",
+      "Inflation": "Inflación",
+      "LogInflation": "La inflación sube: índice de precios {index}.",
+      "LogLost": "La caravana de la ruta {route} se ha perdido.",
+      "Max": "Multiplicador máx.",
+      "Min": "Multiplicador mín.",
+      "Model": "Modelo",
+      "NewCategory": "Nueva categoría",
+      "NewRegion": "Nueva región",
+      "NewRoute": "Nueva ruta",
+      "NoCategories": "Crea categorías (armas, alimentos, telas…) indicando tipos de objeto o palabras del nombre.",
+      "NoRegions": "No hay regiones.",
+      "NoRoutes": "No hay rutas comerciales.",
+      "Period": "Periodo (días)",
+      "Private": "El estado de los mercados no es público.",
+      "Public": "Visible para los jugadores",
+      "Rate": "Tasa por periodo",
+      "Recovery": "Recuperación diaria",
+      "RecoveryHint": "Porcentaje diario con que oferta y demanda vuelven al equilibrio",
+      "Region": "Región del mercado",
+      "Regions": "Regiones",
+      "Risk": "Riesgo de pérdida (%)",
+      "Routes": "Rutas comerciales",
+      "ShopTags": "Etiquetas de tiendas de esta región",
+      "Supply": "Oferta",
+      "Volatility": "Volatilidad",
+      "VolatilityHint": "Variación aleatoria diaria de oferta y demanda",
+      "Volume": "Volumen por envío"
+    },
+    "Clock": {
+      "AddLink": "Añadir enlace",
+      "Amount": "Cantidad",
+      "Announce": "Anunciar en el chat",
+      "Completed": "Reloj completado: {name}",
+      "EveryDays": "Avanza cada (días)",
+      "Faction": "Facción",
+      "Hint": "Pulsa un segmento para rellenar hasta ahí. Los relojes pueden avanzar solos cada N días y empujar o frenar a otros relojes.",
+      "Links": "Enlaces con otros relojes",
+      "LogAdvance": "{name} avanza ({filled}/{segments}).",
+      "LogComplete": "<strong>{name}</strong> se ha completado.",
+      "LogReduce": "{name} retrocede ({filled}/{segments}).",
+      "LogReset": "{name} vuelve a empezar.",
+      "Macro": "Macro (UUID)",
+      "Message": "Mensaje",
+      "Mode": "Modo",
+      "ModeFixed": "Cantidad fija",
+      "ModeRoll": "Tirada",
+      "New": "Nuevo reloj",
+      "NewName": "Nuevo reloj",
+      "None": "No hay relojes.",
+      "OnComplete": "Al completarse",
+      "Quest": "Cambiar misión",
+      "Rep": "Cambio de reputación",
+      "RepFaction": "Reputación con",
+      "Repeat": "Se repite",
+      "Segments": "Segmentos",
+      "Threshold": "Umbral",
+      "ThresholdHint": "Si se indica, avanza «Cantidad» cuando la tirada iguala o supera el umbral; si no, avanza lo que salga",
+      "Visible": "Visible para jugadores",
+      "When": {
+        "advance": "Al avanzar",
+        "complete": "Al completarse"
+      },
+      "Effect": {
+        "advance": "avanza",
+        "reduce": "retrocede",
+        "reset": "reinicia"
+      }
+    },
+    "Network": {
+      "AddNode": "Añadir persona",
+      "AlreadyIn": "{name} ya está en esta red.",
+      "Connect": "Conectar",
+      "ConnectHint": "Pulsa una persona y luego otra para crear un lazo",
+      "EdgeTitle": "Lazo",
+      "Fit": "Ajustar a la vista",
+      "Group": "Grupo / casa",
+      "Hint": "Arrastra actores aquí. Mueve a las personas arrastrándolas, la rueda hace zoom, doble clic abre la ficha.",
+      "HubHint": "Árboles genealógicos y redes de influencia. Las personas pueden vincularse a actores: el nombre y la imagen se actualizan solos y la ficha del actor muestra un botón «Redes».",
+      "Influence": "Influencia",
+      "Label": "Etiqueta",
+      "Labels": "Mostrar etiquetas",
+      "LayoutFamily": "Ordenar como árbol genealógico",
+      "LayoutForce": "Ordenar por fuerzas",
+      "Links": "Lazos",
+      "NewFamily": "Nuevo árbol genealógico",
+      "NewNode": "Persona",
+      "NewPolitical": "Nueva red de influencia",
+      "NodeTitle": "Persona",
+      "None": "No hay redes.",
+      "NoneForActor": "{name} no aparece en ninguna red.",
+      "Notes": "Notas",
+      "Open": "Abrir",
+      "OpenActor": "Abrir ficha",
+      "Strength": "Fuerza (1-5)",
+      "Title": "Redes",
+      "Weight": "Peso propio",
+      "Type": {
+        "family": "Árbol genealógico",
+        "political": "Red de influencia",
+        "custom": "Personalizada"
+      },
+      "Edge": {
+        "parent": "Padre/madre → hijo/a",
+        "spouse": "Cónyuge",
+        "sibling": "Hermanos",
+        "ally": "Aliados",
+        "rival": "Rivales",
+        "vassal": "Vasallo → señor",
+        "patron": "Mecenas → protegido",
+        "member": "Miembro de",
+        "custom": "Otro"
+      }
+    },
+    "Building": {
+      "Available": "Puedes construir",
+      "Blueprint": "Plano",
+      "Blueprints": "Planos",
+      "Build": "Nueva obra",
+      "Busy": "Ya está en obras.",
+      "Clock": "Avanza el reloj",
+      "ClockAmount": "Segmentos por periodo",
+      "ConfirmDemolish": "¿Derribar este edificio? No se recupera lo invertido.",
+      "Cost": "Coste",
+      "Days": "Días de obra",
+      "Demolish": "Derribar",
+      "FinishNow": "Terminar ya",
+      "Finished": "{name} está terminado (nivel {level}).",
+      "Free": "Gratis (GM)",
+      "Holdings": "Edificios",
+      "Income": "{name} genera {amount}.",
+      "IncomeField": "Ingresos por periodo",
+      "Level": "Nivel",
+      "MarketCategory": "Aumenta la oferta de",
+      "MarketSupply": "Oferta por periodo",
+      "MaxLevel": "Ya está al nivel máximo.",
+      "MaxLevelField": "Nivel máximo",
+      "MissingResource": "Falta: {name}",
+      "NewBlueprint": "Nuevo plano",
+      "NoBlueprints": "No hay planos disponibles.",
+      "None": "Todavía no hay edificios.",
+      "Owner": "Propietario",
+      "Party": "El grupo",
+      "Payer": "Paga",
+      "PayerHint": "Personaje que paga el coste y los recursos",
+      "PerPeriod": "Fórmula por periodo, multiplicada por el nivel",
+      "PlayerBuildable": "Los jugadores pueden construirlo",
+      "Produce": "Produce",
+      "ProduceQty": "Cantidad producida",
+      "Produced": "{name} produce {qty}× {item} ({where}).",
+      "Region": "Región",
+      "RepAmount": "Reputación por periodo",
+      "RepFaction": "Reputación con",
+      "Resources": "Recursos",
+      "ResourcesHint": "Objetos que se consumen del inventario de quien paga (por nombre)",
+      "Start": "Construir",
+      "Started": "Empiezan las obras de {name} ({days} días).",
+      "Stockpile": "Almacén (contenedor)",
+      "Toggle": "Activar / desactivar",
+      "Unpaid": "No se ha podido pagar el mantenimiento de {name}: queda inactivo.",
+      "Upgrade": "Mejorar",
+      "Upgrading": "Empiezan las mejoras de {name} al nivel {level} ({days} días).",
+      "Upkeep": "Mantenimiento por periodo",
+      "Status": {
+        "building": "En obras",
+        "active": "Activo",
+        "inactive": "Inactivo"
+      }
     }
   }
 }

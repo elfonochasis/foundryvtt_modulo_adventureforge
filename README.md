@@ -1,4 +1,4 @@
-# Adventure Forge · Forja de Aventuras — v2.0
+# Adventure Forge · Forja de Aventuras — v2.1
 
 Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye misiones, tiendas, contenedores, botín, tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Trae adaptadores para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**, y funciona con cualquier otro sistema mediante el adaptador genérico.
 
@@ -158,6 +158,28 @@ Hooks.on("adventure-forge.calculatePrice", ctx => {
 - Cantidad por resultado (`1d4`), resultados de dinero (`2d6*10`) y **condiciones** (`@level >= 5`).
 - **Simulador** de 1000 tiradas y **presupuesto de botín** (sigue tirando hasta alcanzar un valor, con sugerencia según el nivel del grupo).
 
+### Mundo vivo (v2.1)
+Cuatro gestores agnósticos de sistema que avanzan solos con el reloj del mundo o con **Panel → Resolver días** entre sesiones. Al terminar, el GM recibe un susurro «Mientras tanto…» con todo lo que ha cambiado.
+
+- **Simulación económica** (*Panel → Mercados*)
+  - **Inflación**: tasa por periodo que sube un índice de precios global, con historial.
+  - **Regiones** con **oferta y demanda** por categoría de mercancía (por tipo de objeto o palabras del nombre). El multiplicador es `(demanda/oferta)^elasticidad`, con mínimo y máximo.
+  - Las tiendas se asignan a una región (selector en la tienda o por etiquetas). **Comprar baja la oferta y vender la sube**.
+  - **Rutas comerciales** entre regiones cada N días, con volumen y **riesgo de pérdida**. En modo *Auto* la mercancía fluye de la región barata a la cara.
+  - Recuperación diaria hacia el equilibrio y volatilidad aleatoria. Gráficas de tendencia, y vista pública opcional en el diario de los jugadores.
+- **Relojes de facción** (*Panel → Relojes*)
+  - Relojes por segmentos vinculados a facciones. Se avanzan con un clic o solos cada N días, con cantidad fija o tirada (con umbral opcional).
+  - **Enlaces**: al avanzar o completarse, un reloj avanza, retrocede o reinicia otros relojes (en cadena).
+  - **Al completarse**: mensaje en el chat, cambio de estado de una misión, reputación con una facción o ejecutar una macro. Pueden repetirse.
+- **Árboles genealógicos y redes de influencia** (*Panel → Redes* o botón **Redes** en la ficha del actor)
+  - Editor visual: arrastra actores al lienzo, mueve personas, zoom con la rueda y doble clic para abrir la ficha.
+  - Lazos tipados: progenitor, cónyuge, hermanos, aliados, rivales, vasallaje, mecenazgo, pertenencia y personalizados, con fuerza y etiqueta.
+  - **Vinculados a actores**: nombre e imagen se actualizan solos. Ordenación automática como árbol genealógico o por fuerzas. Cálculo de **influencia** en redes políticas. Personas y lazos ocultables a los jugadores.
+- **Construcción y dominios** (*Panel → Construcción*)
+  - **Planos** con coste en dinero, recursos (objetos que se consumen del inventario), días de obra y nivel máximo.
+  - Por periodo: **mantenimiento** (si no se paga queda inactivo), **ingresos**, **producción** de objetos en un almacén, **reputación**, avance de un **reloj** y **oferta** en el mercado de su región.
+  - **Mejoras** por niveles (coste y beneficios escalan). Los jugadores pueden construir los planos marcados como disponibles desde su diario.
+
 ### Extras
 - **Banco**: depósitos, retiradas, préstamos e intereses cada N días de juego.
 - **Comercio entre jugadores**: ventana compartida, ambos confirman y el GM ejecuta el intercambio.
@@ -181,6 +203,10 @@ const q = await af.quests.create({ title: "Ratas en la bodega", status: "availab
 await af.quests.checkTriggers("custom", "hablar con el alcalde");
 await af.awardAchievement(achievementId, actor.id);
 af.adapter().getFunds(actor);
+await af.simulation.resolve(30);              // simula 30 días entre sesiones
+await af.clocks.advance(clockId, 2);
+af.networks.openFor(actor);
+await af.buildings.build({ blueprintId, payerUuid: actor.uuid, ownerId: actor.id });
 ```
 
 ## Notas y límites

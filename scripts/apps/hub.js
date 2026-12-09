@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
@@ -20,6 +20,12 @@ import { QuestEditor } from "./quest-editor.js";
 import { TableBuilder } from "./table-builder.js";
 import { AFMixin } from "./base.js";
 import { COLLECTIONS } from "./collections.js";
+import { NetworkEditor } from "./network-editor.js";
+import { getMarket, saveMarket, marketView, newRegion, newCategory, newRoute } from "../features/economy-sim.js";
+import { clocksView, newClock, newLink, advanceClock, setClock } from "../features/clocks.js";
+import { newNetwork } from "../features/networks.js";
+import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
+import { resolveBetweenSessions } from "../features/time.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -31,6 +37,10 @@ const TABS = [
   { id: "quests", icon: "fa-scroll", feature: "quests" },
   { id: "tables", icon: "fa-table-list", feature: "tables" },
   { id: "economyEvents", icon: "fa-chart-line", feature: "economy" },
+  { id: "market", icon: "fa-scale-unbalanced-flip", feature: "market" },
+  { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
+  { id: "networks", icon: "fa-diagram-project", feature: "networks" },
+  { id: "buildings", icon: "fa-building", feature: "buildings" },
   { id: "factions", icon: "fa-flag", feature: "factions" },
   { id: "relations", icon: "fa-people-arrows", feature: "relations" },
   { id: "rumors", icon: "fa-ear-listen", feature: "rumors" },
@@ -45,7 +55,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
+  static refreshOn = ["market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -87,7 +97,23 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       recap: () => createRecap(),
       migrate: ForgeHub.#migrate,
       openSettings: ForgeHub.#openSettings,
-      openConfig: ForgeHub.#openConfig
+      openConfig: ForgeHub.#openConfig,
+      resolveTime: ForgeHub.#resolveTime,
+      mktAdd: ForgeHub.#mktAdd,
+      mktRemove: ForgeHub.#mktRemove,
+      clockAdd: ForgeHub.#clockAdd,
+      clockRemove: ForgeHub.#clockRemove,
+      clockStep: ForgeHub.#clockStep,
+      linkAdd: ForgeHub.#linkAdd,
+      linkRemove: ForgeHub.#linkRemove,
+      netNew: ForgeHub.#netNew,
+      netOpen: ForgeHub.#netOpen,
+      netRemove: ForgeHub.#netRemove,
+      build: ForgeHub.#build,
+      finishNow: ForgeHub.#finishNow,
+      upgradeHolding: ForgeHub.#upgradeHolding,
+      toggleHolding: ForgeHub.#toggleHolding,
+      demolish: ForgeHub.#demolish
     }
   };
 
@@ -172,6 +198,44 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "wallets":
         ctx.wallets = party.map(a => ({ id: a.id, name: a.name, img: a.img, funds: A.getFunds(a), text: A.formatMoney(A.getFunds(a)), native: A.nativeMoney(a) }));
         ctx.editableWallets = A.moneyMode === "flag";
+        break;
+      case "market":
+        ctx.market = marketView();
+        break;
+      case "clocks": {
+        const clocks = getList("clocks");
+        const quests = getQuests();
+        const factions = getList("factions");
+        ctx.clocks = clocksView().map(c => ({
+          ...c,
+          factions: factions.map(f => ({ value: f.id, label: f.name, selected: f.id === c.factionId })),
+          repFactions: factions.map(f => ({ value: f.id, label: f.name, selected: f.id === c.onComplete?.factionId })),
+          questOptions: quests.map(q => ({ value: q.id, label: q.title, selected: q.id === c.onComplete?.questId })),
+          questStatuses: STATUSES.map(st => ({ value: st, label: t(`Quest.Status.${st}`), selected: st === (c.onComplete?.questStatus || "available") })),
+          linksView: (c.links ?? []).map(l => ({
+            ...l,
+            clockOptions: clocks.filter(x => x.id !== c.id).map(x => ({ value: x.id, label: x.name, selected: x.id === l.clockId })),
+            whenOptions: ["advance", "complete"].map(w => ({ value: w, label: t(`Clock.When.${w}`), selected: w === l.when })),
+            effectOptions: ["advance", "reduce", "reset"].map(w => ({ value: w, label: t(`Clock.Effect.${w}`), selected: w === l.effect }))
+          }))
+        }));
+        break;
+      }
+      case "networks":
+        ctx.networks = getList("networks").map(n => ({ ...n, nodeCount: n.nodes.length, edgeCount: n.edges.length, typeLabel: t(`Network.Type.${n.type}`) }));
+        break;
+      case "buildings":
+        ctx.collection = this.#collectionContext("blueprints");
+        ctx.holdings = holdingsView().map(h => ({
+          ...h,
+          ownerOptions: [{ value: "", label: t("Building.Party") }, ...party.map(a => ({ value: a.id, label: a.name, selected: a.id === h.ownerId }))],
+          regionOptions: [{ value: "", label: "—" }, ...getMarket().regions.map(r => ({ value: r.id, label: r.name, selected: r.id === h.regionId }))],
+          stockOptions: [{ value: "", label: "—" }, ...forgeActors("container").map(a => ({ value: a.id, label: a.name, selected: a.id === h.stockpile }))]
+        }));
+        ctx.blueprintOptions = blueprintsView().map(b => ({ value: b.id, label: `${b.name} · ${b.costText} · ${b.days} ${t("Time.Days")}` }));
+        ctx.party = party.map(a => ({ id: a.id, name: a.name }));
+        ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
+        ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
       case "data":
         ctx.activity = activitySince(setting("sessionStart") || 0).slice(-40).reverse().map(e => ({ ...e, when: new Date(e.t).toLocaleTimeString(game.i18n.lang) }));
@@ -318,6 +382,72 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         try { await adapter().adjustFunds(actor, amount * Number(ev.currentTarget.dataset.walletDelta)); }
         catch (err) { ui.notifications.warn(err.message); }
         this.render();
+      });
+    }
+
+    // Mercado
+    for (const input of el.querySelectorAll("[data-mkt]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        const v = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) || 0 : i.value;
+        const m = getMarket();
+        const kind = i.dataset.mkt;
+        if (kind === "root") foundry.utils.setProperty(m, i.dataset.field, v);
+        else if (kind === "good") {
+          const r = m.regions.find(x => x.id === i.dataset.region);
+          if (r?.goods?.[i.dataset.cat]) r.goods[i.dataset.cat][i.dataset.field] = Math.max(1, Number(v) || 1);
+        } else {
+          const item = m[kind]?.find(x => x.id === i.dataset.id);
+          if (item) item[i.dataset.field] = v;
+        }
+        await saveMarket(m);
+      });
+    }
+
+    // Relojes
+    for (const input of el.querySelectorAll("[data-clock-field]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        const v = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) || 0 : i.value;
+        await patchList("clocks", i.closest("[data-clock-id]").dataset.clockId, c => {
+          foundry.utils.setProperty(c, i.dataset.clockField, v);
+          if (i.dataset.clockField === "segments") c.filled = Math.min(c.filled, Math.max(1, v));
+        });
+      });
+    }
+    for (const input of el.querySelectorAll("[data-link-field]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        const v = i.type === "number" ? Number(i.value) || 1 : i.value;
+        await patchList("clocks", i.closest("[data-clock-id]").dataset.clockId, c => {
+          const l = c.links.find(x => x.id === i.closest("[data-link-id]").dataset.linkId);
+          if (l) l[i.dataset.linkField] = v;
+        });
+      });
+    }
+    for (const svgEl of el.querySelectorAll(".af-clock-card .af-clock-svg")) {
+      svgEl.addEventListener("click", ev => {
+        const seg = Number(ev.target.closest("[data-segment]")?.dataset.segment);
+        if (!seg) return;
+        const card = ev.currentTarget.closest("[data-clock-id]");
+        const filled = Number(card.dataset.filled);
+        setClock(card.dataset.clockId, seg === filled ? seg - 1 : seg);
+      });
+    }
+
+    // Redes
+    for (const input of el.querySelectorAll("[data-net-field]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        await patchList("networks", i.closest("[data-net-id]").dataset.netId, n => { n[i.dataset.netField] = i.type === "checkbox" ? i.checked : i.value; });
+      });
+    }
+
+    // Edificios
+    for (const input of el.querySelectorAll("[data-holding-field]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        await patchList("holdings", i.closest("[data-holding-id]").dataset.holdingId, h => { h[i.dataset.holdingField] = i.value; });
       });
     }
 
@@ -508,6 +638,95 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #migrate() {
     await game.settings.set(MODULE_ID, "schemaVersion", "1.0.0");
     await migrate();
+  }
+
+  /* ---------------- Simulación ---------------- */
+
+  static async #resolveTime() {
+    const res = await promptForm(t("Sim.Resolve"), `
+      <p>${t("Sim.ResolveHint")}</p>
+      <div class="form-group"><label>${t("Sim.Days")}</label><input type="number" name="days" min="1" value="7"></div>
+      <div class="form-group"><label class="af-check"><input type="checkbox" name="moveClock"> ${t("Sim.MoveClock")}</label></div>`, t("Sim.Resolve"));
+    if (res) await resolveBetweenSessions(res.days, { moveClock: !!res.moveClock });
+  }
+
+  static async #mktAdd(event, target) {
+    const kind = target.dataset.kind;
+    const m = getMarket();
+    m[kind].push(kind === "regions" ? newRegion() : kind === "categories" ? newCategory() : newRoute());
+    await saveMarket(m);
+  }
+
+  static async #mktRemove(event, target) {
+    const kind = target.dataset.kind;
+    const id = target.closest("[data-id]").dataset.id;
+    if (!(await confirm(t("Common.Delete"), t("Common.ConfirmDelete")))) return;
+    const m = getMarket();
+    m[kind] = m[kind].filter(x => x.id !== id);
+    if (kind === "categories") for (const r of m.regions) { delete r.goods?.[id]; delete r.history?.[id]; }
+    await saveMarket(m);
+  }
+
+  static async #clockAdd() { await saveList("clocks", [...getList("clocks"), newClock()]); }
+
+  static async #clockRemove(event, target) {
+    const id = target.closest("[data-clock-id]").dataset.clockId;
+    if (await confirm(t("Common.Delete"), t("Common.ConfirmDelete"))) await saveList("clocks", getList("clocks").filter(c => c.id !== id));
+  }
+
+  static async #clockStep(event, target) {
+    await advanceClock(target.closest("[data-clock-id]").dataset.clockId, Number(target.dataset.delta) || 1);
+  }
+
+  static async #linkAdd(event, target) {
+    await patchList("clocks", target.closest("[data-clock-id]").dataset.clockId, c => { (c.links ??= []).push(newLink()); });
+  }
+
+  static async #linkRemove(event, target) {
+    const lid = target.closest("[data-link-id]").dataset.linkId;
+    await patchList("clocks", target.closest("[data-clock-id]").dataset.clockId, c => { c.links = c.links.filter(l => l.id !== lid); });
+  }
+
+  static async #netNew(event, target) {
+    const net = newNetwork(target.dataset.type);
+    await saveList("networks", [...getList("networks"), net]);
+    new NetworkEditor({ networkId: net.id }).render({ force: true });
+  }
+
+  static #netOpen(event, target) {
+    new NetworkEditor({ networkId: target.closest("[data-net-id]").dataset.netId }).render({ force: true });
+  }
+
+  static async #netRemove(event, target) {
+    const id = target.closest("[data-net-id]").dataset.netId;
+    if (await confirm(t("Common.Delete"), t("Common.ConfirmDelete"))) await saveList("networks", getList("networks").filter(n => n.id !== id));
+  }
+
+  static async #build() {
+    const f = this.element.querySelector("[data-build-form]");
+    const v = n => f.querySelector(`[name=${n}]`)?.value ?? "";
+    if (!v("blueprint")) return;
+    const payer = v("payer") ? game.actors.get(v("payer")) : null;
+    await clientBuild({ blueprintId: v("blueprint"), payerUuid: payer?.uuid ?? null, ownerId: v("owner"), name: v("name"), regionId: v("region"), stockpile: v("stockpile") });
+  }
+
+  static async #finishNow(event, target) {
+    await patchList("holdings", target.closest("[data-holding-id]").dataset.holdingId, h => { h.remaining = 0; });
+    const { buildingsTick } = await import("../features/buildings.js");
+    await buildingsTick(0.0001);
+  }
+
+  static async #upgradeHolding(event, target) {
+    await clientUpgrade(target.closest("[data-holding-id]").dataset.holdingId, null);
+  }
+
+  static async #toggleHolding(event, target) {
+    await patchList("holdings", target.closest("[data-holding-id]").dataset.holdingId, h => { h.status = h.status === "active" ? "inactive" : "active"; });
+  }
+
+  static async #demolish(event, target) {
+    const id = target.closest("[data-holding-id]").dataset.holdingId;
+    if (await confirm(t("Common.Delete"), t("Building.ConfirmDemolish"))) await saveList("holdings", getList("holdings").filter(h => h.id !== id));
   }
 
   static #openSettings() {

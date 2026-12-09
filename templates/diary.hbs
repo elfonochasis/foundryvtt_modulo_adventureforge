@@ -119,9 +119,80 @@
 
   {{else}}
   <div class="af-diary-pane">
-    {{#if (or (eq tab "crafting") (eq tab "downtime") (eq tab "bank"))}}
+    {{#if (or (eq tab "crafting") (eq tab "downtime") (eq tab "bank") (eq tab "domains"))}}
     <div class="af-buyer-bar">
       <label><i class="fa-solid fa-user"></i> <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    </div>
+    {{/if}}
+
+
+    {{#if (eq tab "market")}}
+      {{#if market}}
+      <div class="af-pad">
+        <p><i class="fa-solid fa-arrow-trend-up"></i> {{localize "AF.Market.Inflation"}}: <strong>{{market.inflationPct}}%</strong> {{{market.inflationSpark}}}</p>
+        <div class="af-grid-cards af-no-pad">
+          {{#each market.regions}}
+          <div class="af-region" style="--af-region: {{color}}">
+            <header><strong>{{name}}</strong></header>
+            <table class="af-goods">
+              <tbody>{{#each goodsList}}<tr class="af-trend-{{trend}}"><td>{{name}}</td><td class="af-mult">×{{mult}}</td><td>{{{spark}}}</td></tr>{{/each}}</tbody>
+            </table>
+          </div>
+          {{else}}<p class="af-empty">{{localize "AF.Market.NoRegions"}}</p>{{/each}}
+        </div>
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-scale-unbalanced-flip fa-3x"></i><p>{{localize "AF.Market.Private"}}</p></div>{{/if}}
+    {{/if}}
+
+    {{#if (eq tab "clocks")}}
+    <div class="af-clock-grid">
+      {{#each clocks}}
+      <div class="af-clock-tile {{#if completed}}completed{{/if}}">
+        {{{svg}}}
+        <strong>{{name}}</strong>
+        <small>{{#if factionName}}{{factionName}} · {{/if}}{{filled}}/{{segments}}</small>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+      </div>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-hourglass-half fa-3x"></i><p>{{localize "AF.Clock.None"}}</p></div>{{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "networks")}}
+    <ul class="af-list af-pad">
+      {{#each networks}}
+      <li data-net-id="{{id}}"><i class="fa-solid {{#if (eq type 'family')}}fa-sitemap{{else}}fa-circle-nodes{{/if}}"></i>
+        <strong class="af-grow">{{name}}</strong><small>{{count}} <i class="fa-solid fa-user"></i></small>
+        <button type="button" data-action="openNetwork"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AF.Network.Open"}}</button></li>
+      {{else}}<li class="af-empty">{{localize "AF.Network.None"}}</li>{{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if (eq tab "domains")}}
+    <div class="af-pad">
+      <h3><i class="fa-solid fa-city"></i> {{localize "AF.Building.Holdings"}}</h3>
+      <ul class="af-list af-holdings">
+        {{#each holdings}}
+        <li data-holding-id="{{id}}" class="af-holding-{{status}}">
+          <img src="{{img}}" alt="">
+          <div class="af-grow"><strong>{{name}}</strong>
+            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}} · {{ownerName}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}</small>
+            {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
+          </div>
+          {{#if canUpgrade}}<button type="button" data-action="upgradeMine" data-tooltip="AF.Building.Upgrade"><i class="fa-solid fa-arrow-up"></i> {{upgradeCost}}</button>{{/if}}
+        </li>
+        {{else}}<li class="af-empty">{{localize "AF.Building.None"}}</li>{{/each}}
+      </ul>
+      <h3><i class="fa-solid fa-compass-drafting"></i> {{localize "AF.Building.Available"}}</h3>
+      <div class="af-grid-cards af-no-pad">
+        {{#each blueprints}}
+        <div class="af-recipe {{#if affordable}}ready{{/if}}" data-blueprint-id="{{id}}">
+          <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3><small>{{costText}} · {{days}} {{localize "AF.Time.Days"}}</small></div></header>
+          {{#if description}}<p>{{description}}</p>{{/if}}
+          <ul>{{#each resourcesView}}<li class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{name}} {{have}}/{{qty}}</li>{{/each}}</ul>
+          <button type="button" class="af-primary" data-action="buildHere" {{#unless affordable}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "AF.Building.Start"}}</button>
+        </div>
+        {{else}}<p class="af-empty">{{localize "AF.Building.NoBlueprints"}}</p>{{/each}}
+      </div>
     </div>
     {{/if}}
 

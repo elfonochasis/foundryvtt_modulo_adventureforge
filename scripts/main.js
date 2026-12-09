@@ -33,6 +33,12 @@ import { TableBuilder } from "./apps/table-builder.js";
 import { QuestTracker } from "./apps/quest-tracker.js";
 import { ForgeConfig } from "./apps/config.js";
 import { registerQuestPageSheet } from "./apps/quest-page-sheet.js";
+import { NetworkEditor } from "./apps/network-editor.js";
+import { onCalculatePrice, onTrade, getMarket, economyTick } from "./features/economy-sim.js";
+import { advanceClock, setClock, clocksTick } from "./features/clocks.js";
+import { getNetworks, layoutFamily, layoutForce, influence } from "./features/networks.js";
+import { buildingsTick, clientBuild } from "./features/buildings.js";
+import { runSimulation, resolveBetweenSessions } from "./features/time.js";
 import { registrarSoporte } from "./soporte.js";
 
 registrarSoporte({ id: "adventure-forge", tipo: "module", titulo: "Adventure Forge", repo: "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge" });
@@ -115,7 +121,12 @@ Hooks.once("init", () => {
     startTrade,
     search: clientSearch,
     exportData,
-    importData
+    importData,
+    simulation: { run: runSimulation, resolve: resolveBetweenSessions, economyTick, clocksTick, buildingsTick },
+    market: { get: getMarket },
+    clocks: { advance: advanceClock, set: setClock },
+    networks: { getAll: getNetworks, open: id => new NetworkEditor({ networkId: id }).render({ force: true }), openFor: actor => NetworkEditor.openFor(actor), layoutFamily, layoutForce, influence },
+    buildings: { build: clientBuild }
   };
 });
 
@@ -214,6 +225,32 @@ Hooks.on("updateCombatant", (combatant, change) => {
 Hooks.on("createItem", item => {
   if (!enabled("quests") || !isResponsibleGM() || !item.parent?.hasPlayerOwner || isForge(item.parent)) return;
   checkTriggers("item", item.name, adapter().getQuantity(item));
+});
+
+/* ================= Economía simulada ================= */
+
+Hooks.on(`${MODULE_ID}.calculatePrice`, onCalculatePrice);
+Hooks.on(`${MODULE_ID}.buy`, ctx => onTrade("buy", ctx));
+Hooks.on(`${MODULE_ID}.sell`, ctx => onTrade("sell", ctx));
+
+/* ================= Botón «Redes» en la cabecera de las fichas de actor ================= */
+
+function networkButtonVisible(actor) {
+  if (!enabled("networks") || !actor) return false;
+  return getNetworks({ forPlayers: !game.user.isGM }).some(n => n.nodes.some(x => x.actorUuid === actor.uuid && (game.user.isGM || !x.hidden)));
+}
+Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
+  const actor = app.document;
+  if (!networkButtonVisible(actor)) return;
+  const open = () => NetworkEditor.openFor(actor);
+  // Registrar la acción en la propia hoja por si la versión de Foundry no usa onClick
+  if (app.options?.actions && !app.options.actions.afNetworks) app.options.actions.afNetworks = open;
+  controls.push({ icon: "fa-solid fa-diagram-project", label: "AF.Network.Title", action: "afNetworks", onClick: open });
+});
+Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
+  const actor = sheet.actor ?? sheet.document;
+  if (!networkButtonVisible(actor)) return;
+  buttons.unshift({ label: t("Network.Title"), class: "af-networks", icon: "fa-solid fa-diagram-project", onclick: () => NetworkEditor.openFor(actor) });
 });
 
 /* ================= Lienzo ================= */
