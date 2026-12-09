@@ -1,0 +1,86 @@
+<section class="af-cal-wrap">
+  {{#if missing}}
+    <p class="af-empty">{{localize "AF.Calendar.NoneActive"}}</p>
+    {{#if isGM}}<p class="af-center"><button type="button" class="af-primary" data-action="openManager"><i class="fa-solid fa-calendar-plus"></i> {{localize "AF.Calendar.Manage"}}</button></p>{{/if}}
+  {{else}}
+  <header class="af-cal-head">
+    <div class="af-cal-nav">
+      <a data-action="prevYear" data-tooltip="AF.Calendar.PrevYear"><i class="fa-solid fa-angles-left"></i></a>
+      <a data-action="prevMonth" data-tooltip="AF.Calendar.PrevMonth"><i class="fa-solid fa-angle-left"></i></a>
+      <h2>{{monthName}} <span class="af-cal-year">{{year}}{{era}}</span></h2>
+      <a data-action="nextMonth" data-tooltip="AF.Calendar.NextMonth"><i class="fa-solid fa-angle-right"></i></a>
+      <a data-action="nextYear" data-tooltip="AF.Calendar.NextYear"><i class="fa-solid fa-angles-right"></i></a>
+      {{#if notCurrent}}<button type="button" data-action="today"><i class="fa-solid fa-location-crosshairs"></i> {{localize "AF.Calendar.Today"}}</button>{{/if}}
+    </div>
+    <div class="af-cal-now">
+      {{#if season}}<span class="af-badge" style="--af-season: {{season.color}}"><i class="fa-solid fa-leaf"></i> {{season.name}}</span>{{/if}}
+      {{#if intercalary}}<span class="af-badge">{{localize "AF.Calendar.Intercalary"}}</span>{{/if}}
+      {{#unless own}}<span class="af-badge" data-tooltip="AF.Calendar.CoreHint"><i class="fa-solid fa-lock"></i> {{localize "AF.Calendar.Core"}}</span>{{/unless}}
+      {{#if isGM}}<a data-action="openManager" data-tooltip="AF.Calendar.Manage"><i class="fa-solid fa-gear"></i></a>{{/if}}
+    </div>
+  </header>
+
+  <div class="af-cal-body">
+    <div class="af-cal-month">
+      <div class="af-cal-grid" style="--af-cols: {{cols}}">
+        {{#each weekdays}}<div class="af-cal-wd {{#if rest}}rest{{/if}}" title="{{title}}">{{label}}</div>{{/each}}
+        {{#each cells}}
+          {{#if blank}}<div class="af-cal-cell blank"></div>
+          {{else}}
+          <div class="af-cal-cell {{#if today}}today{{/if}} {{#if selected}}selected{{/if}} {{#if rest}}rest{{/if}}" data-action="pickDay" data-day="{{day}}">
+            <span class="af-cal-num">{{day}}</span>
+            <span class="af-cal-moons">{{{moons}}}</span>
+            {{#each events}}<span class="af-cal-ev" style="--af-ev: {{color}}" title="{{title}}">{{#if icon}}<i class="fa-solid {{icon}}"></i> {{/if}}{{name}}</span>{{/each}}
+            {{#if more}}<span class="af-cal-more">+{{more}}</span>{{/if}}
+          </div>
+          {{/if}}
+        {{/each}}
+      </div>
+    </div>
+
+    <aside class="af-cal-side">
+      {{#if detail}}
+        <h3>{{detail.date}}</h3>
+        {{#if detail.isToday}}<span class="af-badge ok"><i class="fa-solid fa-sun"></i> {{localize "AF.Calendar.Today"}}</span>{{/if}}
+        {{#if detail.relative}}<small>{{detail.relative}}</small>{{/if}}
+        {{#if detail.moons.length}}
+        <ul class="af-cal-moonlist">{{#each detail.moons}}<li>{{{svg}}} <span>{{name}}: {{phase}}</span></li>{{/each}}</ul>
+        {{/if}}
+        <h4>{{localize "AF.Calendar.Events"}}</h4>
+        <ul class="af-cal-events">
+          {{#each detail.events}}
+          <li data-event-id="{{id}}" {{#if questId}}data-quest-id="{{questId}}"{{/if}} style="--af-ev: {{color}}">
+            <span class="af-dot" style="background: {{color}}"></span>
+            <div class="af-grow">
+              <strong>{{#if icon}}<i class="fa-solid {{icon}}"></i> {{/if}}{{name}}</strong>
+              {{#if yearly}}<small><i class="fa-solid fa-repeat"></i> {{localize "AF.Calendar.Yearly"}}</small>{{/if}}
+              {{#if (eq kind "quest")}}<small>{{localize "AF.Calendar.Deadline"}}</small>{{/if}}
+              {{#if (eq kind "building")}}<small>{{localize "AF.Calendar.BuildingDone"}}</small>{{/if}}
+              {{#if description}}<p>{{description}}</p>{{/if}}
+            </div>
+            {{#if questId}}<a data-action="openQuest" data-tooltip="AF.Network.Open"><i class="fa-solid fa-book-open"></i></a>{{/if}}
+            {{#if editable}}
+              {{#unless visible}}<i class="fa-solid fa-eye-slash" data-tooltip="AF.Calendar.Hidden"></i>{{/unless}}
+              <a data-action="editEvent" data-tooltip="AF.Common.Edit"><i class="fa-solid fa-pen"></i></a>
+              <a data-action="deleteEvent" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+            {{/if}}
+          </li>
+          {{else}}<li class="af-hint">{{localize "AF.Calendar.NoEvents"}}</li>{{/each}}
+        </ul>
+        {{#if isGM}}
+        <div class="af-row">
+          {{#if canEdit}}<button type="button" data-action="addEvent"><i class="fa-solid fa-plus"></i> {{localize "AF.Calendar.AddEvent"}}</button>{{/if}}
+          {{#unless detail.isToday}}<button type="button" data-action="goToDate" data-tooltip="AF.Calendar.GoToHint"><i class="fa-solid fa-forward"></i> {{localize "AF.Calendar.GoTo"}}</button>{{/unless}}
+        </div>
+        {{/if}}
+      {{else}}
+        <p class="af-hint">{{localize "AF.Calendar.PickDay"}}</p>
+      {{/if}}
+    </aside>
+  </div>
+
+  <footer class="af-cal-foot">
+    <i class="fa-solid fa-clock"></i> <strong>{{nowDate}}</strong> · {{nowTime}}{{#if nowSeason}} · {{nowSeason}}{{/if}}
+  </footer>
+  {{/if}}
+</section>

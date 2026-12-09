@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
@@ -21,6 +21,9 @@ import { TableBuilder } from "./table-builder.js";
 import { AFMixin } from "./base.js";
 import { COLLECTIONS } from "./collections.js";
 import { NetworkEditor } from "./network-editor.js";
+import { CalendarView } from "./calendar-view.js";
+import { CalendarManager } from "./calendar-manager.js";
+import { activeCalendar, getCalendars } from "../features/calendar.js";
 import { getMarket, saveMarket, marketView, newRegion, newCategory, newRoute } from "../features/economy-sim.js";
 import { clocksView, newClock, newLink, advanceClock, setClock } from "../features/clocks.js";
 import { newNetwork } from "../features/networks.js";
@@ -41,6 +44,7 @@ const TABS = [
   { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
   { id: "networks", icon: "fa-diagram-project", feature: "networks" },
   { id: "buildings", icon: "fa-building", feature: "buildings" },
+  { id: "calendar", icon: "fa-calendar-days", feature: "calendar" },
   { id: "factions", icon: "fa-flag", feature: "factions" },
   { id: "relations", icon: "fa-people-arrows", feature: "relations" },
   { id: "rumors", icon: "fa-ear-listen", feature: "rumors" },
@@ -55,7 +59,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
+  static refreshOn = ["calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -113,7 +117,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       finishNow: ForgeHub.#finishNow,
       upgradeHolding: ForgeHub.#upgradeHolding,
       toggleHolding: ForgeHub.#toggleHolding,
-      demolish: ForgeHub.#demolish
+      demolish: ForgeHub.#demolish,
+      openCalendar: () => CalendarView.open(),
+      manageCalendars: () => CalendarManager.open()
     }
   };
 
@@ -237,8 +243,16 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
+      case "calendar": {
+        const cal = activeCalendar();
+        ctx.calendarInfo = {
+          name: cal?.name ?? t("Calendar.Core"), date: formatGameDate(), count: getCalendars().length,
+          events: (cal?.events ?? []).length, moons: (cal?.moons ?? []).map(m => m.name).join(", "), sync: !!setting("calendarSyncCore")
+        };
+        break;
+      }
       case "data":
-        ctx.activity = activitySince(setting("sessionStart") || 0).slice(-40).reverse().map(e => ({ ...e, when: new Date(e.t).toLocaleTimeString(game.i18n.lang) }));
+        ctx.activity = activitySince(setting("sessionStart") || 0).slice(-40).reverse().map(e => ({ ...e, when: new Date(e.t).toLocaleTimeString(game.i18n.lang), gameDate: e.wt !== undefined ? formatGameDate(e.wt) : "" }));
         ctx.sessionStart = setting("sessionStart") ? new Date(setting("sessionStart")).toLocaleString(game.i18n.lang) : null;
         ctx.adapterLabel = game.i18n.localize(adapter().constructor.label);
         ctx.version = game.modules.get(MODULE_ID)?.version;

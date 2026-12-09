@@ -392,6 +392,25 @@
       {{> af-collection collection}}
     {{/if}}
 
+    {{#if (eq tab "calendar")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.calendar"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="manageCalendars"><i class="fa-solid fa-gear"></i> {{localize "AF.Calendar.Manage"}}</button>
+          <button type="button" class="af-primary" data-action="openCalendar"><i class="fa-solid fa-calendar-days"></i> {{localize "AF.Calendar.Open"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Calendar.HubHint"}}</p>
+      <div class="af-cal-summary">
+        <p class="af-cal-today"><i class="fa-solid fa-sun"></i> {{calendarInfo.date}}</p>
+        <ul class="af-list">
+          <li><i class="fa-solid fa-calendar-check"></i> <span class="af-grow">{{localize "AF.Calendar.Active"}}</span> <strong>{{calendarInfo.name}}</strong></li>
+          <li><i class="fa-solid fa-layer-group"></i> <span class="af-grow">{{localize "AF.Calendar.Calendars"}}</span> <strong>{{calendarInfo.count}}</strong></li>
+          <li><i class="fa-solid fa-star"></i> <span class="af-grow">{{localize "AF.Calendar.Events"}}</span> <strong>{{calendarInfo.events}}</strong></li>
+          {{#if calendarInfo.moons}}<li><i class="fa-solid fa-moon"></i> <span class="af-grow">{{localize "AF.Calendar.Moons"}}</span> <strong>{{calendarInfo.moons}}</strong></li>{{/if}}
+          <li><i class="fa-solid fa-link"></i> <span class="af-grow">{{localize "AF.Settings.calendarSyncCore.Name"}}</span> <strong>{{#if calendarInfo.sync}}✓{{else}}—{{/if}}</strong></li>
+        </ul>
+      </div>
+    {{/if}}
+
     {{#if (eq tab "data")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.data"}}</h2><small>v{{version}} · {{adapterLabel}}</small></div>
       <fieldset class="af-data-grid">
@@ -408,7 +427,7 @@
         <button type="button" class="af-primary" data-action="recap"><i class="fa-solid fa-book"></i> {{localize "AF.Recap.Create"}}</button>
       </fieldset>
       <ol class="af-activity">
-        {{#each activity}}<li data-search-row><small>{{when}}</small> {{{text}}}</li>{{else}}<li class="af-empty">{{localize "AF.Recap.Empty"}}</li>{{/each}}
+        {{#each activity}}<li data-search-row><small>{{when}}{{#if gameDate}} · {{gameDate}}{{/if}}</small> {{{text}}}</li>{{else}}<li class="af-empty">{{localize "AF.Recap.Empty"}}</li>{{/each}}
       </ol>
     {{/if}}
 

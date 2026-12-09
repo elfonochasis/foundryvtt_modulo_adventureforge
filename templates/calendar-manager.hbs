@@ -1,0 +1,149 @@
+<section class="af-calm">
+  <aside class="af-calm-list">
+    <h3><i class="fa-solid fa-calendar-days"></i> {{localize "AF.Calendar.Calendars"}}</h3>
+    <ul>
+      <li class="{{#if usingCore}}active{{/if}}">
+        <a data-action="calUseCore" data-tooltip="AF.Calendar.CoreHint"><i class="fa-solid {{#if usingCore}}fa-circle-dot{{else}}fa-circle{{/if}}"></i> {{localize "AF.Calendar.Core"}}</a>
+      </li>
+      {{#each calendars}}
+      <li data-cal-id="{{id}}" class="{{#if selected}}selected{{/if}} {{#if active}}active{{/if}}">
+        <a data-action="calSelect">
+          <i class="fa-solid {{#if active}}fa-circle-dot{{else}}fa-circle{{/if}}"></i> {{name}}
+          {{#if invalid}}<i class="fa-solid fa-triangle-exclamation" data-tooltip="AF.Calendar.Invalid"></i>{{/if}}
+        </a>
+      </li>
+      {{/each}}
+    </ul>
+    <div class="af-calm-new">
+      <select name="preset" aria-label="{{localize 'AF.Calendar.Preset.Label'}}">
+        <option value="">{{localize "AF.Calendar.Preset.blank"}}</option>
+        {{#each presets}}<option value="{{id}}">{{label}}</option>{{/each}}
+      </select>
+      <button type="button" class="af-primary" data-action="calNew"><i class="fa-solid fa-plus"></i> {{localize "AF.Calendar.Create"}}</button>
+      <button type="button" data-action="calFromCore" data-tooltip="AF.Calendar.FromCoreHint"><i class="fa-solid fa-file-import"></i> {{localize "AF.Calendar.FromCore"}}</button>
+      <button type="button" data-action="calImport"><i class="fa-solid fa-upload"></i> {{localize "AF.Calendar.Import"}}</button>
+      <button type="button" data-action="openView"><i class="fa-solid fa-calendar"></i> {{localize "AF.Calendar.Open"}}</button>
+    </div>
+    <p class="af-hint">{{#if syncCore}}<i class="fa-solid fa-link"></i> {{localize "AF.Calendar.SyncOn"}}{{else}}{{localize "AF.Calendar.SyncOff"}}{{/if}}</p>
+  </aside>
+
+  <div class="af-calm-editor">
+    {{#if cal}}
+    <div class="af-row af-calm-top">
+      <input class="af-title-input af-grow" type="text" value="{{cal.name}}" data-path="name" aria-label="{{localize 'AF.Common.Name'}}">
+      {{#if isActive}}<span class="af-badge ok"><i class="fa-solid fa-check"></i> {{localize "AF.Calendar.Active"}}</span>
+      {{else}}<button type="button" class="af-primary" data-action="calActivate"><i class="fa-solid fa-check"></i> {{localize "AF.Calendar.Activate"}}</button>{{/if}}
+      <button type="button" data-action="calDuplicate" data-tooltip="AF.Common.Duplicate"><i class="fa-solid fa-copy"></i></button>
+      <button type="button" data-action="calExport" data-tooltip="AF.Calendar.Export"><i class="fa-solid fa-download"></i></button>
+      <button type="button" data-action="calDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    {{#if valid}}<p class="af-calm-preview"><i class="fa-solid fa-eye"></i> {{preview}} <small>· {{yearLength}} {{localize "AF.Time.Days"}}/{{localize "AF.Calendar.Year"}}</small></p>
+    {{else}}<p class="af-calm-preview af-bad"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "AF.Calendar.Invalid"}}</p>{{/if}}
+
+    <fieldset class="af-settings-grid">
+      <legend><i class="fa-solid fa-sliders"></i> {{localize "AF.Calendar.General"}}</legend>
+      <label class="af-wide">{{localize "AF.Common.Description"}} <input type="text" value="{{cal.description}}" data-path="description"></label>
+      <label data-tooltip="AF.Calendar.YearZeroHint">{{localize "AF.Calendar.YearZero"}} <input type="number" value="{{cal.yearZero}}" data-path="yearZero" data-type="number"></label>
+      <label>{{localize "AF.Calendar.Era"}} <input type="text" value="{{cal.era}}" data-path="era" placeholder=" d.C."></label>
+      <label data-tooltip="AF.Calendar.FirstWeekdayHint">{{localize "AF.Calendar.FirstWeekday"}} <select data-path="firstWeekday" data-type="number">{{#each firstWeekdayOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "AF.Calendar.HoursPerDay"}} <input type="number" min="1" value="{{cal.hoursPerDay}}" data-path="hoursPerDay" data-type="number"></label>
+      <label>{{localize "AF.Calendar.MinutesPerHour"}} <input type="number" min="1" value="{{cal.minutesPerHour}}" data-path="minutesPerHour" data-type="number"></label>
+      <label>{{localize "AF.Calendar.SecondsPerMinute"}} <input type="number" min="1" value="{{cal.secondsPerMinute}}" data-path="secondsPerMinute" data-type="number"></label>
+      <label data-tooltip="AF.Calendar.LeapHint">{{localize "AF.Calendar.LeapInterval"}} <input type="number" min="0" value="{{cal.leap.interval}}" data-path="leap.interval" data-type="number"></label>
+      <label>{{localize "AF.Calendar.LeapStart"}} <input type="number" value="{{cal.leap.start}}" data-path="leap.start" data-type="number"></label>
+      <label class="af-wide" data-tooltip="AF.Calendar.FormatHint">{{localize "AF.Calendar.Format"}} <input type="text" value="{{cal.format}}" data-path="format"></label>
+      <p class="af-hint af-wide"><code>{{tokens}}</code></p>
+    </fieldset>
+
+    <h3><i class="fa-solid fa-calendar-week"></i> {{localize "AF.Calendar.Months"}} <button type="button" class="af-inline" data-action="rowAdd" data-kind="months"><i class="fa-solid fa-plus"></i></button></h3>
+    <table class="af-calm-table">
+      <thead><tr><th></th><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Calendar.Abbr"}}</th><th>{{localize "AF.Time.Days"}}</th><th data-tooltip="AF.Calendar.LeapDaysHint">{{localize "AF.Calendar.LeapDays"}}</th><th data-tooltip="AF.Calendar.IntercalaryHint">{{localize "AF.Calendar.Intercalary"}}</th><th></th></tr></thead>
+      <tbody>
+        {{#each months}}
+        <tr>
+          <td class="af-calm-idx">{{index}}</td>
+          <td><input type="text" value="{{name}}" data-path="months.{{index}}.name"></td>
+          <td><input type="text" value="{{abbr}}" data-path="months.{{index}}.abbr" class="af-num"></td>
+          <td><input type="number" min="0" value="{{days}}" data-path="months.{{index}}.days" data-type="number" class="af-num"></td>
+          <td><input type="number" min="0" value="{{leapDays}}" data-path="months.{{index}}.leapDays" data-type="nullable" class="af-num" placeholder="—"></td>
+          <td class="af-center"><input type="checkbox" data-path="months.{{index}}.intercalary" {{checked intercalary}}></td>
+          <td class="af-calm-row-actions">
+            <a data-action="rowMove" data-kind="months" data-index="{{index}}" data-dir="-1" data-tooltip="AF.Common.MoveUp"><i class="fa-solid fa-arrow-up"></i></a>
+            <a data-action="rowMove" data-kind="months" data-index="{{index}}" data-dir="1" data-tooltip="AF.Common.MoveDown"><i class="fa-solid fa-arrow-down"></i></a>
+            <a data-action="rowRemove" data-kind="months" data-index="{{index}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <h3><i class="fa-solid fa-calendar-day"></i> {{localize "AF.Calendar.Weekdays"}} <button type="button" class="af-inline" data-action="rowAdd" data-kind="weekdays"><i class="fa-solid fa-plus"></i></button></h3>
+    <table class="af-calm-table">
+      <thead><tr><th></th><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Calendar.Abbr"}}</th><th>{{localize "AF.Calendar.RestDay"}}</th><th></th></tr></thead>
+      <tbody>
+        {{#each weekdays}}
+        <tr>
+          <td class="af-calm-idx">{{index}}</td>
+          <td><input type="text" value="{{name}}" data-path="weekdays.{{index}}.name"></td>
+          <td><input type="text" value="{{abbr}}" data-path="weekdays.{{index}}.abbr" class="af-num"></td>
+          <td class="af-center"><input type="checkbox" data-path="weekdays.{{index}}.rest" {{checked rest}}></td>
+          <td class="af-calm-row-actions">
+            <a data-action="rowMove" data-kind="weekdays" data-index="{{index}}" data-dir="-1" data-tooltip="AF.Common.MoveUp"><i class="fa-solid fa-arrow-up"></i></a>
+            <a data-action="rowMove" data-kind="weekdays" data-index="{{index}}" data-dir="1" data-tooltip="AF.Common.MoveDown"><i class="fa-solid fa-arrow-down"></i></a>
+            <a data-action="rowRemove" data-kind="weekdays" data-index="{{index}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {{else}}<tr><td colspan="5" class="af-hint">{{localize "AF.Calendar.NoWeek"}}</td></tr>{{/each}}
+      </tbody>
+    </table>
+
+    <h3><i class="fa-solid fa-leaf"></i> {{localize "AF.Calendar.Seasons"}} <button type="button" class="af-inline" data-action="rowAdd" data-kind="seasons"><i class="fa-solid fa-plus"></i></button></h3>
+    <table class="af-calm-table">
+      <thead><tr><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Calendar.From"}}</th><th>{{localize "AF.Calendar.To"}}</th><th></th><th></th></tr></thead>
+      <tbody>
+        {{#each seasons}}
+        <tr>
+          <td><input type="text" value="{{name}}" data-path="seasons.{{index}}.name"></td>
+          <td><select data-path="seasons.{{index}}.monthStart" data-type="number">{{#each startOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+          <td><select data-path="seasons.{{index}}.monthEnd" data-type="number">{{#each endOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+          <td><input type="color" value="{{color}}" data-path="seasons.{{index}}.color" aria-label="color"></td>
+          <td class="af-calm-row-actions"><a data-action="rowRemove" data-kind="seasons" data-index="{{index}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <h3><i class="fa-solid fa-moon"></i> {{localize "AF.Calendar.Moons"}} <button type="button" class="af-inline" data-action="rowAdd" data-kind="moons"><i class="fa-solid fa-plus"></i></button></h3>
+    <table class="af-calm-table">
+      <thead><tr><th>{{localize "AF.Common.Name"}}</th><th data-tooltip="AF.Calendar.CycleHint">{{localize "AF.Calendar.Cycle"}}</th><th data-tooltip="AF.Calendar.OffsetHint">{{localize "AF.Calendar.Offset"}}</th><th></th><th></th><th></th></tr></thead>
+      <tbody>
+        {{#each moons}}
+        <tr>
+          <td><input type="text" value="{{name}}" data-path="moons.{{index}}.name"></td>
+          <td><input type="number" min="0" step="0.01" value="{{cycle}}" data-path="moons.{{index}}.cycle" data-type="number" class="af-num"></td>
+          <td><input type="number" step="0.5" value="{{offset}}" data-path="moons.{{index}}.offset" data-type="number" class="af-num"></td>
+          <td><input type="color" value="{{color}}" data-path="moons.{{index}}.color" aria-label="color"></td>
+          <td class="af-calm-moons">{{{preview}}}</td>
+          <td class="af-calm-row-actions"><a data-action="rowRemove" data-kind="moons" data-index="{{index}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    {{#if now}}
+    <fieldset class="af-settings-grid" data-set-date>
+      <legend><i class="fa-solid fa-clock"></i> {{localize "AF.Calendar.SetDate"}}</legend>
+      <label>{{localize "AF.Calendar.Year"}} <input type="number" name="year" value="{{now.year}}"></label>
+      <label>{{localize "AF.Calendar.Month"}} <select name="month">{{#each now.monthOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "AF.Calendar.Day"}} <input type="number" name="day" min="1" value="{{now.day}}"></label>
+      <label>{{localize "AF.Calendar.Hour"}} <input type="number" name="hour" min="0" value="{{now.hour}}"></label>
+      <label>{{localize "AF.Calendar.Minute"}} <input type="number" name="minute" min="0" value="{{now.minute}}"></label>
+      <button type="button" class="af-primary" data-action="setDate"><i class="fa-solid fa-forward"></i> {{localize "AF.Calendar.SetDate"}}</button>
+      <p class="af-hint af-wide">{{localize "AF.Calendar.SetDateHint"}}</p>
+    </fieldset>
+    {{/if}}
+    {{else}}
+    <p class="af-empty">{{localize "AF.Calendar.NoneYet"}}</p>
+    {{/if}}
+  </div>
+</section>

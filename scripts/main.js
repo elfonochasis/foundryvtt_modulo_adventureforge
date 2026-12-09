@@ -3,7 +3,7 @@
  * Módulo agnóstico al sistema para Foundry VTT v13+, con adaptadores para dnd5e, pf2e,
  * La Marca del Este, Vieja Escuela e Hitos.
  */
-import { MODULE_ID, t, tpl, isForge, refreshApps, resolveActor, promptQty } from "./core/utils.js";
+import { MODULE_ID, t, tpl, isForge, refreshApps, resolveActor, promptQty, formatGameDate } from "./core/utils.js";
 import { registerSettings } from "./core/settings.js";
 import { initSocket, isResponsibleGM, call } from "./core/socket.js";
 import { enabled } from "./core/features.js";
@@ -34,6 +34,12 @@ import { QuestTracker } from "./apps/quest-tracker.js";
 import { ForgeConfig } from "./apps/config.js";
 import { registerQuestPageSheet } from "./apps/quest-page-sheet.js";
 import { NetworkEditor } from "./apps/network-editor.js";
+import { CalendarView } from "./apps/calendar-view.js";
+import { CalendarManager } from "./apps/calendar-manager.js";
+import { renderCalendarWidget } from "./apps/calendar-widget.js";
+import {
+  activeCalendar, applyToCore, reinitCore, decompose, compose, formatDate, getCalendars, presetCalendar, fromCore, toCoreConfig
+} from "./features/calendar.js";
 import { onCalculatePrice, onTrade, getMarket, economyTick } from "./features/economy-sim.js";
 import { advanceClock, setClock, clocksTick } from "./features/clocks.js";
 import { getNetworks, layoutFamily, layoutForce, influence } from "./features/networks.js";
@@ -50,6 +56,7 @@ const openHub = () => (foundry.applications.instances.get("af-hub") ?? new Forge
 Hooks.once("init", () => {
   collectAdapters();
   registerSettings();
+  applyToCore(); // el calendario propio puede sustituir al del núcleo antes de que se inicialice game.time
 
   game.settings.registerMenu(MODULE_ID, "config", {
     name: "AF.Config.Title",
@@ -126,7 +133,18 @@ Hooks.once("init", () => {
     market: { get: getMarket },
     clocks: { advance: advanceClock, set: setClock },
     networks: { getAll: getNetworks, open: id => new NetworkEditor({ networkId: id }).render({ force: true }), openFor: actor => NetworkEditor.openFor(actor), layoutFamily, layoutForce, influence },
-    buildings: { build: clientBuild }
+    buildings: { build: clientBuild },
+    calendar: {
+      open: () => CalendarView.open(),
+      manage: () => CalendarManager.open(),
+      active: () => activeCalendar(),
+      getAll: () => getCalendars(),
+      /** Fecha actual (o de unos segundos de mundo) descompuesta: { year, month, day, weekday, hour, minute… } */
+      now: (seconds = game.time.worldTime) => { const c = activeCalendar(); return c ? decompose(c, seconds) : game.time.components ?? null; },
+      format: (seconds = game.time.worldTime, fmt = null) => { const c = activeCalendar(); return c ? formatDate(c, seconds, fmt) : formatGameDate(seconds); },
+      toSeconds: date => { const c = activeCalendar(); return c ? compose(c, date) : null; },
+      preset: presetCalendar, fromCore, toCoreConfig
+    }
   };
 });
 
@@ -142,9 +160,16 @@ Hooks.once("ready", async () => {
     QuestTracker.render();
   }
   if (enabled("markers")) refreshMarkers();
+  if (game.time?.calendar?.name !== activeCalendar()?.name) reinitCore();
+  renderCalendarWidget();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   console.log(`${MODULE_ID} | ${t("Ready")} (${adapter().constructor.id})`);
 });
+
+/* ================= Calendario ================= */
+
+Hooks.on("updateWorldTime", () => { renderCalendarWidget(); refreshApps("calendarTime"); });
+Hooks.on(`${MODULE_ID}.calendarChanged`, () => renderCalendarWidget());
 
 /* ================= Misiones: cambios en las páginas ================= */
 
@@ -175,6 +200,7 @@ Hooks.on("getSceneControlButtons", controls => {
   };
   if (enabled("quests")) add("afQuestLog", "AF.Log.Title", "fa-solid fa-book-open", true, () => QuestLog.open());
   add("afHub", "AF.Hub.Title", "fa-solid fa-hammer", game.user.isGM, () => openHub());
+  if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());
 });

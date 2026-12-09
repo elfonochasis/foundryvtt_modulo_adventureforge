@@ -151,18 +151,45 @@ export function worldTime() {
   return game.time?.worldTime ?? 0;
 }
 
+/* Un calendario propio del módulo puede sustituir al del núcleo (ver features/calendar.js) */
+let calendarProvider = () => null;
+export function setCalendarProvider(fn) { calendarProvider = fn; }
+const customCalendar = () => { try { return calendarProvider(); } catch { return null; } };
+
 export function secondsPerDay() {
+  const custom = customCalendar();
+  if (custom) return custom.secondsPerDay();
   const c = game.time?.calendar;
   const days = c?.days ?? c?.config?.days;
   const h = days?.hoursPerDay, m = days?.minutesPerHour, s = days?.secondsPerMinute;
   return h && m && s ? h * m * s : 86400;
 }
 
+export function hoursPerDay() {
+  const custom = customCalendar();
+  if (custom) return custom.hoursPerDay();
+  const c = game.time?.calendar;
+  return (c?.days ?? c?.config?.days)?.hoursPerDay || 24;
+}
+
 export function hourOfDay() {
+  const custom = customCalendar();
+  if (custom) return custom.hourOfDay(worldTime());
   const comp = game.time?.components;
   if (comp && Number.isFinite(comp.hour)) return comp.hour;
   const spd = secondsPerDay();
-  return Math.floor(((worldTime() % spd) + spd) % spd / (spd / 24));
+  return Math.floor(((worldTime() % spd) + spd) % spd / (spd / hoursPerDay()));
+}
+
+/** Fecha de juego legible (calendario propio activo o el del núcleo). */
+export function formatGameDate(seconds = worldTime()) {
+  const custom = customCalendar();
+  if (custom) return custom.format(seconds);
+  try {
+    const c = game.time?.calendar;
+    if (c?.format) return c.format(seconds);
+  } catch { /* formato no disponible */ }
+  return `${t("Time.Day")} ${Math.floor(seconds / secondsPerDay()) + 1}`;
 }
 
 export function formatDuration(seconds) {
@@ -170,7 +197,7 @@ export function formatDuration(seconds) {
   const neg = seconds < 0;
   seconds = Math.abs(seconds);
   const d = Math.floor(seconds / spd);
-  const h = Math.floor((seconds % spd) / (spd / 24));
+  const h = Math.floor((seconds % spd) / (spd / hoursPerDay()));
   const txt = d ? `${d} ${t("Time.Days")}${h ? ` ${h} ${t("Time.Hours")}` : ""}` : `${h} ${t("Time.Hours")}`;
   return neg ? `−${txt}` : txt;
 }

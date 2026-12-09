@@ -22,7 +22,8 @@
     },
     "Time": {
       "Days": "d",
-      "Hours": "h"
+      "Hours": "h",
+      "Day": "Day"
     },
     "Adapters": {
       "auto": "Automatic (by system)",
@@ -133,6 +134,10 @@
       "buildings": {
         "Name": "Construction and holdings",
         "Hint": "Buildings with construction time, costs, upkeep and periodic benefits."
+      },
+      "calendar": {
+        "Name": "Custom calendars",
+        "Hint": "Your own calendars with months, weeks, leap years, seasons, moons and events, with a month view and a date bar."
       }
     },
     "Checks": {
@@ -209,7 +214,10 @@
       "Table": "Table",
       "ToggleVisibility": "Show / hide from players",
       "Type": "Type",
-      "Up": "Move up"
+      "Up": "Move up",
+      "Color": "Color",
+      "MoveUp": "Move up",
+      "MoveDown": "Move down"
     },
     "Rarity": {
       "Label": "Rarity",
@@ -514,7 +522,8 @@
         "market": "Markets",
         "clocks": "Clocks",
         "networks": "Networks",
-        "buildings": "Construction"
+        "buildings": "Construction",
+        "calendar": "Calendar"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -1109,6 +1118,14 @@
       "meanwhileSummary": {
         "Name": "\"Meanwhile\" summary",
         "Hint": "When game days pass, whisper the GM what changed in markets, clocks and buildings."
+      },
+      "calendarSyncCore": {
+        "Name": "Use the custom calendar in Foundry",
+        "Hint": "The module's active calendar replaces Foundry's core calendar (and that of systems which use it). Requires reload."
+      },
+      "calendarWidget": {
+        "Name": "Date bar",
+        "Hint": "Shows a floating, draggable bar with the date, time, season and moons."
       }
     },
     "Sim": {
@@ -1299,6 +1316,120 @@
         "active": "Active",
         "inactive": "Inactive"
       }
+    },
+    "Calendar": {
+      "Title": "Calendar",
+      "Manage": "Manage calendars",
+      "Open": "Open calendar",
+      "Calendars": "Calendars",
+      "Core": "Foundry calendar",
+      "CoreHint": "Uses Foundry's core or game system calendar (read only).",
+      "Active": "Active calendar",
+      "Activate": "Activate",
+      "NewName": "New calendar",
+      "NewEvent": "New event",
+      "FromCore": "From Foundry",
+      "FromCoreHint": "Creates an editable copy of the current core or system calendar (for example dnd5e's or pf2e's).",
+      "Import": "Import",
+      "Export": "Export JSON",
+      "Delete": "Delete calendar",
+      "ConfirmDelete": "Delete the calendar \"{name}\" and all its events?",
+      "BadFile": "The file isn't a valid calendar.",
+      "NoCore": "There is no core calendar to copy.",
+      "Invalid": "The calendar needs at least one month with days.",
+      "NoneYet": "Create a calendar from a template, from Foundry, or by importing one.",
+      "NoneActive": "No calendar available.",
+      "HubHint": "Define your own calendars for your world. The active one formats dates across the module, sets the day length for the simulation and can be synced with Foundry's calendar.",
+      "SyncOn": "Synced with Foundry's calendar.",
+      "SyncOff": "To make Foundry and systems use this calendar, enable \"Use the custom calendar in Foundry\" in the module settings.",
+      "General": "General",
+      "YearZero": "Starting year",
+      "YearZeroHint": "Year shown when the world clock is at zero",
+      "Era": "Era (suffix)",
+      "FirstWeekday": "First weekday",
+      "FirstWeekdayHint": "Weekday of the first day of the starting year",
+      "HoursPerDay": "Hours per day",
+      "MinutesPerHour": "Minutes per hour",
+      "SecondsPerMinute": "Seconds per minute",
+      "LeapInterval": "Leap year every (years)",
+      "LeapStart": "First leap year",
+      "LeapHint": "0 = no leap years",
+      "Format": "Date format",
+      "FormatHint": "Use the tokens below; {E} is the era and {S} the season",
+      "Months": "Months",
+      "Weekdays": "Weekdays",
+      "Seasons": "Seasons",
+      "Moons": "Moons",
+      "Abbr": "Abbr.",
+      "LeapDays": "Days (leap)",
+      "LeapDaysHint": "Days in the month in leap years; empty = same",
+      "Intercalary": "Intercalary",
+      "IntercalaryHint": "Days outside the week (festivals, year days…)",
+      "RestDay": "Rest day",
+      "NoWeek": "No week: days won't have names.",
+      "From": "From",
+      "To": "To",
+      "Cycle": "Cycle (days)",
+      "CycleHint": "Days between two new moons (decimals allowed)",
+      "Offset": "Offset",
+      "OffsetHint": "Days the lunar phase is shifted from day zero",
+      "New": {
+        "seasons": "Season",
+        "moons": "Moon"
+      },
+      "SetDate": "Set the date",
+      "SetDateHint": "Moves the world clock to that date. When moving forward, orders, clocks, markets and buildings resolve for the days that pass.",
+      "ConfirmSetDate": "Move the world clock to {date}?",
+      "Year": "Year",
+      "Month": "Month",
+      "Day": "Day",
+      "Hour": "Hour",
+      "Minute": "Minute",
+      "PrevMonth": "Previous month",
+      "NextMonth": "Next month",
+      "PrevYear": "Previous year",
+      "NextYear": "Next year",
+      "Today": "Today",
+      "PickDay": "Pick a day to see its events.",
+      "Events": "Events",
+      "NoEvents": "No events.",
+      "AddEvent": "Add event",
+      "EditEvent": "Edit event",
+      "DeleteEvent": "Delete event",
+      "ConfirmDeleteEvent": "Delete this event?",
+      "Yearly": "Every year",
+      "YearHint": "Leave the year empty to repeat the event every year.",
+      "VisiblePlayers": "Visible to players",
+      "Hidden": "Hidden from players",
+      "Deadline": "Quest deadline",
+      "BuildingDone": "Construction ends",
+      "GoTo": "Go to this date",
+      "GoToHint": "Moves the world clock to this day keeping the time of day",
+      "ConfirmBack": "You are about to move the world clock backwards. Continue?",
+      "Preset": {
+        "Label": "Template",
+        "blank": "Blank",
+        "gregorian": "Gregorian",
+        "fantasy": "Fantasy (12 months + festival)",
+        "lunar": "Lunar (13 months of 28 days)"
+      },
+      "Phase": {
+        "0": "New moon",
+        "1": "Waxing crescent",
+        "2": "First quarter",
+        "3": "Waxing gibbous",
+        "4": "Full moon",
+        "5": "Waning gibbous",
+        "6": "Last quarter",
+        "7": "Waning crescent"
+      },
+      "Widget": {
+        "Hour": "Advance one hour",
+        "Day": "Advance one day",
+        "BackHour": "Go back one hour",
+        "Drag": "Drag"
+      },
+      "Create": "Create"
     }
   }
 }

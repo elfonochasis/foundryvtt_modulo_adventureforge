@@ -22,7 +22,8 @@
     },
     "Time": {
       "Days": "d",
-      "Hours": "h"
+      "Hours": "h",
+      "Day": "Día"
     },
     "Adapters": {
       "auto": "Automático (según el sistema)",
@@ -133,6 +134,10 @@
       "buildings": {
         "Name": "Construcción y dominios",
         "Hint": "Edificios con obras, costes, mantenimiento y beneficios periódicos."
+      },
+      "calendar": {
+        "Name": "Calendarios personalizados",
+        "Hint": "Calendarios propios con meses, semanas, bisiestos, estaciones, lunas y eventos, con vista mensual e indicador de fecha."
       }
     },
     "Checks": {
@@ -209,7 +214,10 @@
       "Table": "Tabla",
       "ToggleVisibility": "Mostrar / ocultar a los jugadores",
       "Type": "Tipo",
-      "Up": "Subir"
+      "Up": "Subir",
+      "Color": "Color",
+      "MoveUp": "Subir",
+      "MoveDown": "Bajar"
     },
     "Rarity": {
       "Label": "Rareza",
@@ -514,7 +522,8 @@
         "market": "Mercados",
         "clocks": "Relojes",
         "networks": "Redes",
-        "buildings": "Construcción"
+        "buildings": "Construcción",
+        "calendar": "Calendario"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -1109,6 +1118,14 @@
       "meanwhileSummary": {
         "Name": "Resumen «Mientras tanto»",
         "Hint": "Al pasar días de juego, susurra al GM lo que ha cambiado en mercados, relojes y edificios."
+      },
+      "calendarSyncCore": {
+        "Name": "Usar el calendario propio en Foundry",
+        "Hint": "El calendario activo del módulo sustituye al calendario del núcleo de Foundry (y de los sistemas que lo usen). Requiere recargar."
+      },
+      "calendarWidget": {
+        "Name": "Indicador de fecha",
+        "Hint": "Muestra una barra flotante y arrastrable con la fecha, la hora, la estación y las lunas."
       }
     },
     "Sim": {
@@ -1299,6 +1316,120 @@
         "active": "Activo",
         "inactive": "Inactivo"
       }
+    },
+    "Calendar": {
+      "Title": "Calendario",
+      "Manage": "Gestionar calendarios",
+      "Open": "Abrir calendario",
+      "Calendars": "Calendarios",
+      "Core": "Calendario de Foundry",
+      "CoreHint": "Usa el calendario del núcleo de Foundry o del sistema de juego (sólo lectura).",
+      "Active": "Calendario activo",
+      "Activate": "Activar",
+      "New": {
+        "seasons": "Estación",
+        "moons": "Luna"
+      },
+      "NewName": "Nuevo calendario",
+      "NewEvent": "Nuevo evento",
+      "FromCore": "Desde Foundry",
+      "FromCoreHint": "Crea una copia editable del calendario actual del núcleo o del sistema (por ejemplo, el de dnd5e o pf2e).",
+      "Import": "Importar",
+      "Export": "Exportar JSON",
+      "Delete": "Borrar calendario",
+      "ConfirmDelete": "¿Borrar el calendario «{name}» y todos sus eventos?",
+      "BadFile": "El archivo no es un calendario válido.",
+      "NoCore": "No hay un calendario del núcleo que copiar.",
+      "Invalid": "El calendario necesita al menos un mes con días.",
+      "NoneYet": "Crea un calendario desde una plantilla, desde Foundry o importándolo.",
+      "NoneActive": "No hay ningún calendario disponible.",
+      "HubHint": "Define calendarios propios para tu mundo. El activo da formato a las fechas de todo el módulo, marca la duración de los días en la simulación y se puede sincronizar con el calendario de Foundry.",
+      "SyncOn": "Sincronizado con el calendario de Foundry.",
+      "SyncOff": "Para que Foundry y los sistemas usen este calendario, activa «Usar el calendario propio en Foundry» en los ajustes del módulo.",
+      "General": "General",
+      "YearZero": "Año inicial",
+      "YearZeroHint": "Año que se muestra cuando el reloj del mundo está a cero",
+      "Era": "Era (sufijo)",
+      "FirstWeekday": "Primer día de la semana",
+      "FirstWeekdayHint": "Día de la semana del primer día del año inicial",
+      "HoursPerDay": "Horas por día",
+      "MinutesPerHour": "Minutos por hora",
+      "SecondsPerMinute": "Segundos por minuto",
+      "LeapInterval": "Bisiesto cada (años)",
+      "LeapStart": "Primer año bisiesto",
+      "LeapHint": "0 = sin años bisiestos",
+      "Format": "Formato de fecha",
+      "FormatHint": "Usa las etiquetas de abajo; {E} es la era y {S} la estación",
+      "Months": "Meses",
+      "Weekdays": "Días de la semana",
+      "Seasons": "Estaciones",
+      "Moons": "Lunas",
+      "Abbr": "Abrev.",
+      "LeapDays": "Días (bisiesto)",
+      "LeapDaysHint": "Días del mes en años bisiestos; vacío = los mismos",
+      "Intercalary": "Intercalar",
+      "IntercalaryHint": "Días fuera de la semana (festivales, días del año…)",
+      "RestDay": "Descanso",
+      "NoWeek": "Sin semana: los días no tendrán nombre.",
+      "From": "Desde",
+      "To": "Hasta",
+      "Cycle": "Ciclo (días)",
+      "CycleHint": "Días entre dos lunas nuevas (admite decimales)",
+      "Offset": "Desfase",
+      "OffsetHint": "Días de desfase de la fase lunar respecto al día cero",
+      "SetDate": "Fijar la fecha",
+      "SetDateHint": "Mueve el reloj del mundo a esa fecha. Si avanza, se resuelven los encargos, relojes, mercados y edificios de los días que pasen.",
+      "ConfirmSetDate": "¿Mover el reloj del mundo a {date}?",
+      "Year": "Año",
+      "Month": "Mes",
+      "Day": "Día",
+      "Hour": "Hora",
+      "Minute": "Minuto",
+      "PrevMonth": "Mes anterior",
+      "NextMonth": "Mes siguiente",
+      "PrevYear": "Año anterior",
+      "NextYear": "Año siguiente",
+      "Today": "Hoy",
+      "PickDay": "Elige un día para ver sus eventos.",
+      "Events": "Eventos",
+      "NoEvents": "Sin eventos.",
+      "AddEvent": "Añadir evento",
+      "EditEvent": "Editar evento",
+      "DeleteEvent": "Borrar evento",
+      "ConfirmDeleteEvent": "¿Borrar este evento?",
+      "Yearly": "Cada año",
+      "YearHint": "Deja el año vacío para que el evento se repita cada año.",
+      "VisiblePlayers": "Visible para los jugadores",
+      "Hidden": "Oculto a los jugadores",
+      "Deadline": "Plazo de misión",
+      "BuildingDone": "Fin de las obras",
+      "GoTo": "Ir a esta fecha",
+      "GoToHint": "Mueve el reloj del mundo a este día manteniendo la hora",
+      "ConfirmBack": "Vas a retroceder el reloj del mundo. ¿Seguir?",
+      "Preset": {
+        "Label": "Plantilla",
+        "blank": "En blanco",
+        "gregorian": "Gregoriano",
+        "fantasy": "Fantasía (12 meses + festival)",
+        "lunar": "Lunar (13 meses de 28 días)"
+      },
+      "Phase": {
+        "0": "Luna nueva",
+        "1": "Creciente",
+        "2": "Cuarto creciente",
+        "3": "Gibosa creciente",
+        "4": "Luna llena",
+        "5": "Gibosa menguante",
+        "6": "Cuarto menguante",
+        "7": "Menguante"
+      },
+      "Widget": {
+        "Hour": "Avanzar una hora",
+        "Day": "Avanzar un día",
+        "BackHour": "Retroceder una hora",
+        "Drag": "Arrastrar"
+      },
+      "Create": "Crear"
     }
   }
 }

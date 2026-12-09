@@ -87,6 +87,12 @@ export function registerSettings() {
   for (const key of ["clocks", "networks", "blueprints", "holdings"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
+  const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
+  reg("calendars", { ...hidden, type: Array, default: [], onChange: calChanged });
+  reg("activeCalendar", { ...hidden, type: String, default: "", onChange: calChanged });
+  reg("calendarSyncCore", { type: Boolean, default: false, requiresReload: true });
+  reg("calendarWidget", { scope: "client", type: Boolean, default: true, onChange: calChanged });
+  reg("calendarWidgetPos", { ...hidden, scope: "client", type: Object, default: {} });
   reg("market", { ...hidden, type: Object, default: {}, onChange: () => { refreshApps("market"); refreshApps("forge"); } });
   reg("simState", { ...hidden, type: Object, default: {} });
   reg("buildingPeriodDays", { type: Number, default: 7 });

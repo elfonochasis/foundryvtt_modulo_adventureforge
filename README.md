@@ -1,4 +1,4 @@
-# Adventure Forge · Forja de Aventuras — v2.1
+# Adventure Forge · Forja de Aventuras — v2.2
 
 Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye misiones, tiendas, contenedores, botín, tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Trae adaptadores para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**, y funciona con cualquier otro sistema mediante el adaptador genérico.
 
@@ -180,6 +180,30 @@ Cuatro gestores agnósticos de sistema que avanzan solos con el reloj del mundo 
   - Por periodo: **mantenimiento** (si no se paga queda inactivo), **ingresos**, **producción** de objetos en un almacén, **reputación**, avance de un **reloj** y **oferta** en el mercado de su región.
   - **Mejoras** por niveles (coste y beneficios escalan). Los jugadores pueden construir los planos marcados como disponibles desde su diario.
 
+### Calendarios personalizados (v2.2)
+*Panel → Calendario*, botón **Calendario** en los controles de escena, o pulsando la fecha del indicador flotante.
+
+- **Gestor de calendarios**: crea uno en blanco, desde una plantilla (gregoriano, fantasía con festival intercalar y dos lunas, lunar de 13 meses) o **copiando el calendario actual de Foundry o del sistema** (dnd5e, pf2e…). Se exportan e importan en JSON.
+- **Todo configurable**:
+  - Meses con días propios y días en años bisiestos.
+  - **Meses intercalares**, cuyos días quedan fuera de la semana.
+  - Semana con días de descanso.
+  - Regla de bisiestos, año inicial y era.
+  - Horas por día, minutos por hora y segundos por minuto.
+  - Estaciones por rango de meses y **lunas** con ciclo (admite decimales) y desfase.
+  - Formato de fecha con etiquetas como `{W}`, `{D}`, `{M}`, `{Y}`, `{E}` o `{S}`.
+- **Vista mensual** para todos:
+  - Navegación por meses y años, con el día de hoy marcado.
+  - Fases lunares en los cambios de cuarto.
+  - **Eventos** únicos o anuales, visibles u ocultos para los jugadores.
+  - Plazos de misiones y fin de obras que se añaden solos.
+  - El GM puede **ir a una fecha** con un clic o fijar la fecha exacta.
+- **Indicador flotante** con fecha, hora, estación y lunas. Se puede arrastrar, y el GM tiene botones +1 h y +1 día. Cada usuario puede ocultarlo en los ajustes.
+- **Integración**:
+  - El calendario activo define la duración del día y de la hora para todo el módulo: simulación, bancos, encargos, plazos y horarios de tiendas.
+  - Da formato a las fechas del registro de actividad, del diario y del resumen «Mientras tanto».
+  - Con el ajuste **«Usar el calendario propio en Foundry»**, sustituye al calendario del núcleo (`CONFIG.time.worldCalendarConfig`) para que Foundry y los sistemas lo usen también.
+
 ### Extras
 - **Banco**: depósitos, retiradas, préstamos e intereses cada N días de juego.
 - **Comercio entre jugadores**: ventana compartida, ambos confirman y el GM ejecuta el intercambio.
@@ -207,6 +231,10 @@ await af.simulation.resolve(30);              // simula 30 días entre sesiones
 await af.clocks.advance(clockId, 2);
 af.networks.openFor(actor);
 await af.buildings.build({ blueprintId, payerUuid: actor.uuid, ownerId: actor.id });
+af.calendar.open();                           // vista mensual
+af.calendar.format();                         // «Miércoles, 9 de diciembre de 2026»
+af.calendar.now();                            // { year, month, day, weekday, hour, minute… }
+const s = af.calendar.toSeconds({ year: 1492, month: 5, day: 1 });
 ```
 
 ## Notas y límites

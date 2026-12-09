@@ -8,7 +8,7 @@ import { checkDeadlines } from "./quests.js";
 import { economyTick } from "./economy-sim.js";
 import { clocksTick } from "./clocks.js";
 import { buildingsTick } from "./buildings.js";
-import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML } from "../core/utils.js";
+import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
 let timer = null;
@@ -66,7 +66,7 @@ export async function runSimulation(days) {
 }
 
 export async function postMeanwhile(days, lines) {
-  const html = `<h3><i class="fa-solid fa-hourglass-half"></i> ${t("Sim.Meanwhile", { days })}</h3><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>`;
+  const html = `<h3><i class="fa-solid fa-hourglass-half"></i> ${t("Sim.Meanwhile", { days })}</h3><p><i class="fa-solid fa-calendar-days"></i> ${escapeHTML(formatGameDate())}</p><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>`;
   return chat(html, { whisperGM: true });
 }
 

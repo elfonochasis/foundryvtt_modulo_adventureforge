@@ -1,6 +1,6 @@
 /* Diario de aventuras: el centro de los jugadores (misiones, facciones, relaciones, rumores, logros, fabricación, banco…) */
 import {
-  MODULE_ID, t, tpl, enrich, escapeHTML, partyActors, candidateActors, defaultActor, setting, confirm
+  MODULE_ID, t, tpl, enrich, escapeHTML, partyActors, candidateActors, defaultActor, setting, confirm, formatGameDate
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList } from "../core/store.js";
@@ -22,6 +22,7 @@ import { clocksView } from "../features/clocks.js";
 import { getNetworks } from "../features/networks.js";
 import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
 import { NetworkEditor } from "./network-editor.js";
+import { CalendarView } from "./calendar-view.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -41,7 +42,7 @@ const TABS = [
 ];
 
 export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
+  static refreshOn = ["calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
 
   static DEFAULT_OPTIONS = {
     id: "af-quest-log",
@@ -50,6 +51,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     window: { title: "AF.Log.Title", icon: "fa-solid fa-book-open", resizable: true },
     actions: {
       afTab: QuestLog.#tab,
+      openCalendar: () => CalendarView.open(),
       select: QuestLog.#select,
       newQuest: QuestLog.#newQuest,
       editQuest: QuestLog.#editQuest,
@@ -99,6 +101,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const ctx = {
       isGM, tab: this._tab, tabs, search: this._search,
       canTrade: enabled("trade") && !isGM,
+      canCalendar: enabled("calendar"), gameDate: enabled("calendar") ? formatGameDate() : "",
       actor,
       actors: candidateActors().map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }))
     };

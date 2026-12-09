@@ -570,3 +570,81 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
 .adventure-forge .af-holding-building { border-left: 3px solid var(--af-accent); }
 .adventure-forge .af-holding-active { border-left: 3px solid var(--af-ok); }
 .adventure-forge .af-holding-inactive { border-left: 3px solid var(--af-bad); opacity: 0.7; }
+
+/* ---------- Calendario: vista mensual ---------- */
+.adventure-forge.af-calendar .window-content { display: flex; flex-direction: column; }
+.adventure-forge .af-cal-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.adventure-forge .af-cal-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--af-border); }
+.adventure-forge .af-cal-nav { display: flex; align-items: center; gap: 0.5rem; }
+.adventure-forge .af-cal-nav h2 { margin: 0 0.25rem; min-width: 12rem; text-align: center; font-size: 1.3rem; }
+.adventure-forge .af-cal-year { opacity: 0.7; font-weight: normal; }
+.adventure-forge .af-cal-now { display: flex; align-items: center; gap: 0.4rem; }
+.adventure-forge .af-cal-now .af-badge[style*="--af-season"] { border-color: var(--af-season); color: var(--af-season); }
+.adventure-forge .af-cal-body { display: flex; flex: 1; min-height: 0; }
+.adventure-forge .af-cal-month { flex: 1; min-width: 0; overflow-y: auto; padding: 0.5rem 0.75rem; }
+.adventure-forge .af-cal-grid { display: grid; grid-template-columns: repeat(var(--af-cols, 7), minmax(0, 1fr)); gap: 3px; }
+.adventure-forge .af-cal-wd { text-align: center; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; opacity: 0.7; padding: 2px 0; }
+.adventure-forge .af-cal-wd.rest { color: var(--af-bad); }
+.adventure-forge .af-cal-cell { position: relative; min-height: 4.6rem; border: 1px solid var(--af-border); border-radius: 4px; padding: 2px 4px; display: flex; flex-direction: column; gap: 1px; overflow: hidden; background: var(--af-softer); cursor: pointer; }
+.adventure-forge .af-cal-cell.blank { background: none; border-style: dashed; opacity: 0.35; cursor: default; }
+.adventure-forge .af-cal-cell.rest .af-cal-num { color: var(--af-bad); }
+.adventure-forge .af-cal-cell:not(.blank):hover { border-color: var(--af-accent); }
+.adventure-forge .af-cal-cell.today { box-shadow: inset 0 0 0 2px var(--af-accent); background: var(--af-soft); }
+.adventure-forge .af-cal-cell.selected { border-color: var(--af-accent); border-width: 2px; }
+.adventure-forge .af-cal-num { font-weight: 700; font-size: 0.9rem; }
+.adventure-forge .af-cal-moons { position: absolute; top: 2px; right: 3px; display: flex; gap: 1px; }
+.adventure-forge .af-cal-ev { font-size: 0.7rem; line-height: 1.25; padding: 0 3px; border-radius: 3px; border-left: 3px solid var(--af-ev, var(--af-accent)); background: color-mix(in srgb, var(--af-ev, var(--af-accent)) 18%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adventure-forge .af-cal-more { font-size: 0.7rem; opacity: 0.7; }
+.adventure-forge .af-cal-side { flex: 0 0 250px; border-left: 1px solid var(--af-border); padding: 0.5rem 0.6rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; }
+.adventure-forge .af-cal-side h3 { font-size: 1rem; }
+.adventure-forge .af-cal-moonlist, .adventure-forge .af-cal-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+.adventure-forge .af-cal-moonlist li { display: flex; align-items: center; gap: 0.35rem; }
+.adventure-forge .af-cal-events li { display: flex; align-items: flex-start; gap: 0.35rem; padding: 0.25rem; border-radius: 4px; background: var(--af-softer); }
+.adventure-forge .af-cal-events li .af-dot { margin-top: 0.3rem; }
+.adventure-forge .af-cal-events li .af-grow { display: flex; flex-direction: column; min-width: 0; }
+.adventure-forge .af-cal-events li p { margin: 0.15rem 0 0; font-size: 0.8rem; opacity: 0.85; }
+.adventure-forge .af-cal-foot { padding: 0.35rem 0.75rem; border-top: 1px solid var(--af-border); font-size: 0.85rem; }
+.af-moon .af-moon-dark { fill: #2b2b36; stroke: rgba(127, 127, 127, 0.6); stroke-width: 0.8; }
+.adventure-forge .af-cal-summary { padding: 0 0.75rem; }
+.adventure-forge .af-cal-today { font-size: 1.2rem; font-weight: 600; margin: 0.4rem 0; }
+
+/* ---------- Calendario: gestor ---------- */
+.adventure-forge.af-calendar-manager .window-content { display: flex; flex-direction: column; }
+.adventure-forge .af-calm { display: flex; height: 100%; min-height: 0; }
+.adventure-forge .af-calm-list { flex: 0 0 230px; border-right: 1px solid var(--af-border); padding: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; }
+.adventure-forge .af-calm-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.adventure-forge .af-calm-list li a { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.4rem; border-radius: 4px; }
+.adventure-forge .af-calm-list li.selected a { background: var(--af-soft); box-shadow: inset 3px 0 0 var(--af-accent); }
+.adventure-forge .af-calm-list li.active > a > .fa-circle-dot { color: var(--af-ok); }
+.adventure-forge .af-calm-new { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.3rem; }
+.adventure-forge .af-calm-new button { width: 100%; }
+.adventure-forge .af-calm-editor { flex: 1; min-width: 0; overflow-y: auto; padding: 0.5rem 0.75rem; }
+.adventure-forge .af-calm-top { align-items: center; }
+.adventure-forge .af-calm-preview { margin: 0.3rem 0 0.5rem; font-style: italic; }
+.adventure-forge .af-calm-preview.af-bad { color: var(--af-bad); }
+.adventure-forge .af-calm-table { width: 100%; border-collapse: collapse; margin: 0 0 0.5rem; font-size: 0.85rem; background: none; border: none; }
+.adventure-forge .af-calm-table th { text-align: left; font-weight: 600; opacity: 0.75; background: none; padding: 2px 4px; }
+.adventure-forge .af-calm-table td { padding: 2px 4px; vertical-align: middle; }
+.adventure-forge .af-calm-table tr { background: none !important; }
+.adventure-forge .af-calm-table input[type="text"]:not(.af-num) { width: 100%; }
+.adventure-forge .af-calm-table input[type="color"] { width: 2rem; height: 1.5rem; padding: 0; border: none; }
+.adventure-forge .af-calm-idx { opacity: 0.5; font-variant-numeric: tabular-nums; width: 1.5rem; }
+.adventure-forge .af-calm-row-actions { white-space: nowrap; text-align: right; }
+.adventure-forge .af-calm-row-actions a { margin-left: 0.3rem; }
+.adventure-forge .af-calm-moons { white-space: nowrap; }
+.adventure-forge .af-calm-moons .af-moon { margin-right: 2px; }
+
+/* ---------- Calendario: indicador flotante ---------- */
+#af-calendar-widget.af-cw {
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+  background: rgba(20, 18, 16, 0.85); color: #f0e8d8; border: 1px solid rgba(181, 118, 44, 0.7);
+  font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); pointer-events: auto; user-select: none;
+}
+#af-calendar-widget a { color: inherit; cursor: pointer; }
+#af-calendar-widget .af-cw-grip { cursor: grab; opacity: 0.5; }
+#af-calendar-widget .af-cw-date { font-weight: 600; }
+#af-calendar-widget .af-cw-time { font-variant-numeric: tabular-nums; opacity: 0.85; }
+#af-calendar-widget .af-cw-season { font-size: 0.75rem; padding: 0 0.4rem; border-radius: 999px; border: 1px solid var(--af-season, #888); color: var(--af-season, inherit); }
+#af-calendar-widget .af-cw-gm { display: inline-flex; gap: 0.35rem; padding-left: 0.4rem; border-left: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.75rem; }
+#af-calendar-widget .af-cw-gm a:hover { color: #e0a050; }
