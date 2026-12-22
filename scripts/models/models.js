@@ -41,6 +41,8 @@ export class ShopModel extends foundry.abstract.DataModel {
       resell: bool(true),
       barter: bool(true),
       funds: numN(),
+      currency: str(),
+      currencyRate: num(1, { min: 0 }),
       entries: arr(entryField()),
       haggle: schema({
         enabled: bool(true), check: str(""), dc: num(15), discount: num(10), penalty: num(10), once: bool(true), results: obj()

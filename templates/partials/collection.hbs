@@ -5,6 +5,7 @@
     <header>
       {{#if img}}<img src="{{img}}" alt="" data-action="collImage" data-tooltip="AF.Common.ChangeImage">{{else}}<i class="fa-solid {{../icon}} af-coll-icon"></i>{{/if}}
       <strong class="af-grow">{{title}}</strong>
+      <a data-action="collDuplicate" data-tooltip="AF.Common.Duplicate"><i class="fa-solid fa-copy"></i></a>
       <a data-action="collRemove" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
     </header>
     <div class="af-coll-fields">

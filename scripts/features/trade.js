@@ -11,11 +11,32 @@ const sessions = new Map();
 
 /* ================= GM: ejecutar el intercambio ================= */
 
-registerHandler("executeTrade", async ({ session }, user) => {
+/** Huella de una oferta: si cualquiera de los dos lados cambia, la huella cambia. */
+function fingerprint(session) {
+  const side = x => ({ u: x.userId, a: x.actorUuid, m: round2(Math.max(0, Number(x.money) || 0)), i: [...(x.items ?? [])].map(i => `${i.uuid}×${Math.max(1, Math.floor(i.qty) || 1)}`).sort() });
+  return JSON.stringify([session.id, side(session.a), side(session.b)]);
+}
+
+/* El GM sólo ejecuta cuando los dos jugadores han aceptado exactamente la misma oferta */
+const acceptances = new Map(); // sessionId → Map(userId → huella)
+
+registerHandler("tradeAccept", async ({ session, accept }, user) => {
+  if (user.id !== session.a.userId && user.id !== session.b.userId) throw new Error(t("Errors.NotOwner"));
+  const acc = acceptances.get(session.id) ?? new Map();
+  acceptances.set(session.id, acc);
+  if (!accept) { acc.delete(user.id); return { done: false }; }
+  acc.set(user.id, fingerprint(session));
+  const fa = acc.get(session.a.userId), fb = acc.get(session.b.userId);
+  if (!fa || fa !== fb) return { done: false };
+  acceptances.delete(session.id);
+  await executeTrade(session);
+  return { done: true };
+});
+
+async function executeTrade(session) {
   const A = adapter();
-  const sides = [session.a, session.b];
   const resolved = [];
-  for (const s of sides) {
+  for (const s of [session.a, session.b]) {
     const u = game.users.get(s.userId);
     const actor = await resolveActor(s.actorUuid);
     if (!u || !actor || !actor.testUserPermission(u, "OWNER")) throw new Error(t("Errors.NotOwner"));
@@ -23,15 +44,15 @@ registerHandler("executeTrade", async ({ session }, user) => {
     for (const it of s.items) {
       const item = await fromUuid(it.uuid);
       if (!item || item.parent?.id !== actor.id) throw new Error(t("Errors.NotFound"));
-      const qty = Math.min(Math.max(1, it.qty), A.getQuantity(item));
+      const qty = Math.min(Math.max(1, Math.floor(it.qty) || 1), A.getQuantity(item));
       items.push({ item, qty, data: cleanItemData(item) });
     }
     const money = round2(Math.max(0, Number(s.money) || 0));
     if (money && A.getFunds(actor) + 0.001 < money) throw new Error(t("Errors.NotEnoughFunds"));
     resolved.push({ actor, items, money });
   }
-  if (user.id !== session.a.userId && user.id !== session.b.userId && !user.isGM) throw new Error(t("Errors.NotOwner"));
   const [x, y] = resolved;
+  if (x.actor.id === y.actor.id) throw new Error(t("Errors.NotOwner"));
   for (const [from, to] of [[x, y], [y, x]]) {
     for (const it of from.items) {
       await takeItem(it.item, it.qty);
@@ -47,7 +68,7 @@ registerHandler("executeTrade", async ({ session }, user) => {
     <p><strong>${escapeHTML(x.actor.name)}</strong>: ${desc(x)}</p><p><strong>${escapeHTML(y.actor.name)}</strong>: ${desc(y)}</p>`);
   callPost("tradeCompleted", { a: x.actor, b: y.actor });
   broadcast("tradeClose", { id: session.id, done: true }, { userIds: [session.a.userId, session.b.userId], includeSelf: true });
-});
+}
 
 /* ================= Mensajes entre los dos jugadores ================= */
 
@@ -63,9 +84,18 @@ registerBroadcast("tradeInvite", async ({ session }) => {
   new TradeWindow(session.id).render({ force: true });
 });
 
-registerBroadcast("tradeSync", ({ session }) => {
+registerBroadcast("tradeSync", ({ session, side, reset }) => {
   const isNew = !sessions.has(session.id);
-  sessions.set(session.id, session);
+  const local = sessions.get(session.id);
+  if (local && side) {
+    // Sólo se acepta el lado de quien envía; así dos cambios simultáneos no se pisan
+    local[side] = session[side];
+    const mine = side === "a" ? "b" : "a";
+    if (reset && local[mine].ready) {
+      local[mine].ready = false;
+      call("tradeAccept", { session: local, accept: false });
+    }
+  } else sessions.set(session.id, session);
   const app = foundry.applications.instances.get(`af-trade-${session.id}`);
   if (app) app.render();
   else if (isNew || session.a.userId === game.user.id) new TradeWindow(session.id).render({ force: true });
@@ -160,12 +190,20 @@ export class TradeWindow extends AFMixin(HandlebarsApplicationMixin(ApplicationV
   #mutate(fn, { keepReady = false } = {}) {
     const s = this.session;
     if (!s) return;
-    fn(s[this.mySide]);
-    if (!keepReady) { s.a.ready = false; s.b.ready = false; }
+    const me = s[this.mySide];
+    const wasReady = me.ready;
+    fn(me);
+    if (!keepReady) {
+      me.ready = false;
+      const them = s[this.mySide === "a" ? "b" : "a"];
+      them.ready = false;
+    }
     const other = this.mySide === "a" ? s.b.userId : s.a.userId;
-    broadcast("tradeSync", { session: s }, { userIds: [other] });
+    broadcast("tradeSync", { session: s, side: this.mySide, reset: !keepReady }, { userIds: [other] });
     this.render();
-    if (s.a.ready && s.b.ready && this.mySide === "a") call("executeTrade", { session: s });
+    // Cada jugador comunica al GM su aceptación de esta oferta concreta; el GM ejecuta cuando coinciden
+    if (me.ready) call("tradeAccept", { session: s, accept: true });
+    else if (wasReady) call("tradeAccept", { session: s, accept: false });
   }
 
   async #onDrop(event) {

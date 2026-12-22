@@ -36,6 +36,7 @@ export const COLLECTIONS = {
       { name: "regenEvery", type: "number", label: "Resource.RegenEvery" },
       { name: "visible", type: "checkbox", label: "Resource.Visible" },
       { name: "playerEditable", type: "checkbox", label: "Resource.PlayerEditable", hint: "Resource.PlayerEditableHint" },
+      { name: "pinned", type: "checkbox", label: "Resource.Pinned", hint: "Resource.PinnedHint" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
   },

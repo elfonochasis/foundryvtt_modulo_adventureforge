@@ -9,6 +9,30 @@ import {
   priceFor, isShopOpen, refusesService, addLog, haggleMod
 } from "./forge.js";
 import { drawLoot } from "./loot.js";
+import { enabled } from "../core/features.js";
+import { defById, getValue, resolveOwner, applyChanges, formatValue } from "./resources.js";
+
+/**
+ * Cartera de una tienda: dinero del sistema o un recurso personalizado (p. ej. «Puntos de gremio»).
+ * Los precios del sistema se convierten con currencyRate (unidades del recurso por cada unidad de dinero).
+ */
+export function shopWallet(shop, currency = shop?.currency) {
+  const A = adapter();
+  const def = currency && enabled("resources") ? defById(currency) : null;
+  if (!def) {
+    return { def: null, none: A.moneyMode === "none", price: v => v, get: a => A.getFunds(a), adjust: (a, v) => A.adjustFunds(a, v), format: v => A.formatMoney(v) };
+  }
+  const rate = Number(shop?.currencyRate) || 1;
+  const dec = Math.max(0, Number(def.decimals) || 0);
+  const owner = a => resolveOwner(def, { actor: a, factionId: shop?.faction });
+  return {
+    def, none: false,
+    price: v => Math.round(v * rate * 10 ** dec) / 10 ** dec,
+    get: a => (owner(a) ? getValue(def, owner(a)) : 0),
+    adjust: (a, v, reason = "") => (owner(a) ? applyChanges([{ def, owner: owner(a), delta: v, reason }]) : null),
+    format: v => formatValue(def, v)
+  };
+}
 
 const nm = s => `<strong>${escapeHTML(s)}</strong>`;
 
@@ -19,17 +43,21 @@ registerHandler("checkout", async ({ shopUuid, actorUuid, items = [], barter = [
   const shopActor = await getForge(shopUuid, "shop");
   const actor = await getOwnedActor(actorUuid, user);
   const shop = forgeData(shopActor);
+  const W = shopWallet(shop);
   if (!isShopOpen(shop) && !user.isGM) throw new Error(t("Errors.ShopClosed"));
   if (refusesService(shop, actor) && !user.isGM) throw new Error(t("Errors.Refused"));
 
   // Validar artículos y calcular precios
+  // Agrupar por artículo: la misma línea repetida no puede saltarse el control de existencias
+  const grouped = new Map();
+  for (const { entryId, qty } of items) grouped.set(entryId, (grouped.get(entryId) ?? 0) + Math.max(1, Math.floor(qty) || 1));
   const lines = [];
-  for (const { entryId, qty } of items) {
+  for (const [entryId, qty] of grouped) {
     const entry = shop.entries.find(e => e.id === entryId);
     if (!entry || (entry.hidden && !user.isGM)) throw new Error(t("Errors.NotFound"));
     const n = Math.max(1, Math.floor(qty) || 1);
     if (entry.qty >= 0 && n > entry.qty) throw new Error(t("Errors.NoStock"));
-    const unit = priceFor(shopActor, shop, entry, actor);
+    const unit = W.price(priceFor(shopActor, shop, entry, actor));
     lines.push({ entry, qty: n, unit, total: round2(unit * n) });
   }
   if (!lines.length) return null;
@@ -38,11 +66,13 @@ registerHandler("checkout", async ({ shopUuid, actorUuid, items = [], barter = [
   const offered = [];
   if (barter.length) {
     if (!shop.barter) throw new Error(t("Errors.NoBarter"));
-    for (const b of barter) {
-      const item = await getOwnedItem(b.itemUuid, user);
+    const byItem = new Map();
+    for (const b of barter) byItem.set(b.itemUuid, (byItem.get(b.itemUuid) ?? 0) + Math.max(1, Math.floor(b.qty) || 1));
+    for (const [itemUuid, qty] of byItem) {
+      const item = await getOwnedItem(itemUuid, user);
       if (item.parent.id !== actor.id) throw new Error(t("Errors.NotOwner"));
-      const n = Math.min(Math.max(1, Math.floor(b.qty) || 1), A.getQuantity(item));
-      const value = round2(priceFor(shopActor, shop, { name: item.name, type: item.type, price: A.getPrice(item) }, actor, { selling: true }) * n);
+      const n = Math.min(qty, A.getQuantity(item));
+      const value = round2(W.price(priceFor(shopActor, shop, { name: item.name, type: item.type, price: A.getPrice(item) }, actor, { selling: true })) * n);
       offered.push({ item, qty: n, value });
     }
   }
@@ -52,9 +82,9 @@ registerHandler("checkout", async ({ shopUuid, actorUuid, items = [], barter = [
 
   const ctx = { shop: shopActor, actor, user, lines, offered, gross, credit, total };
   if (!callPre("buy", ctx)) throw new Error(t("Errors.Cancelled"));
-  if (A.getFunds(actor) + 0.001 < ctx.total) throw new Error(t("Errors.NotEnoughFunds"));
+  if (W.get(actor) + 0.001 < ctx.total) throw new Error(W.def ? t("Resource.NotEnough", { name: W.def.name, owner: actor.name, have: W.format(W.get(actor)), need: W.format(ctx.total) }) : t("Errors.NotEnoughFunds"));
 
-  await A.adjustFunds(actor, -ctx.total);
+  if (ctx.total) await W.adjust(actor, -ctx.total, shopActor.name);
 
   // Entregar trueque
   const barterLog = [];
@@ -86,7 +116,7 @@ registerHandler("checkout", async ({ shopUuid, actorUuid, items = [], barter = [
   if (orders.length) await saveList("orders", [...getList("orders"), ...orders]);
 
   if (shop.funds !== null && shop.funds !== undefined) shop.funds = round2(Number(shop.funds) + ctx.total);
-  addLog(shop, { type: "buy", actorUuid: actor.uuid, actorName: actor.name, userId: user.id, items: bought, barter: barterLog, total: ctx.total });
+  addLog(shop, { type: "buy", actorUuid: actor.uuid, actorName: actor.name, userId: user.id, items: bought, barter: barterLog, total: ctx.total, currency: shop.currency || "" });
   await shopActor.update({
     [flagPath("shop", "entries")]: shop.entries,
     [flagPath("shop", "funds")]: shop.funds,
@@ -95,8 +125,8 @@ registerHandler("checkout", async ({ shopUuid, actorUuid, items = [], barter = [
 
   const list = bought.map(b => `${b.qty}× ${escapeHTML(b.name)}${b.order ? ` (${t("Shop.Ordered")})` : ""}`).join(", ");
   const barterTxt = barterLog.length ? ` + ${barterLog.map(b => `${b.qty}× ${escapeHTML(b.name)}`).join(", ")}` : "";
-  await logChat(t("Chat.Bought", { actor: nm(actor.name), item: list, price: `${A.formatMoney(ctx.total)}${barterTxt}`, shop: nm(shopActor.name) }), { actor });
-  await logActivity("shop", t("Chat.Bought", { actor: escapeHTML(actor.name), item: list, price: A.formatMoney(ctx.total), shop: escapeHTML(shopActor.name) }));
+  await logChat(t("Chat.Bought", { actor: nm(actor.name), item: list, price: `${W.format(ctx.total)}${barterTxt}`, shop: nm(shopActor.name) }), { actor });
+  await logActivity("shop", t("Chat.Bought", { actor: escapeHTML(actor.name), item: list, price: W.format(ctx.total), shop: escapeHTML(shopActor.name) }));
   callPost("buy", ctx);
   return { total: ctx.total, orders: orders.length };
 });
@@ -113,20 +143,21 @@ registerHandler("sell", async ({ shopUuid, itemUuid, qty }, user) => {
   if (refusesService(shop, actor) && !user.isGM) throw new Error(t("Errors.Refused"));
   qty = Math.min(Math.max(1, Math.floor(qty) || 1), A.getQuantity(item));
   const base = A.getPrice(item);
-  const unit = priceFor(shopActor, shop, { name: item.name, type: item.type, price: base }, actor, { selling: true });
+  const W = shopWallet(shop);
+  const unit = W.price(priceFor(shopActor, shop, { name: item.name, type: item.type, price: base }, actor, { selling: true }));
   const ctx = { shop: shopActor, actor, user, item, qty, unit, total: round2(unit * qty) };
   if (!callPre("sell", ctx)) throw new Error(t("Errors.Cancelled"));
   if (shop.funds !== null && shop.funds !== undefined && Number(shop.funds) < ctx.total) throw new Error(t("Errors.ShopNoFunds"));
   const data = cleanItemData(item);
   const name = item.name;
   await takeItem(item, qty);
-  await A.adjustFunds(actor, ctx.total);
+  if (ctx.total) await W.adjust(actor, ctx.total, shopActor.name);
   let entryId = null;
   if (shop.resell) entryId = mergeEntry(shop.entries, makeEntry(data, { price: base, qty })).id;
   if (shop.funds !== null && shop.funds !== undefined) shop.funds = round2(Number(shop.funds) - ctx.total);
-  addLog(shop, { type: "sell", actorUuid: actor.uuid, actorName: actor.name, userId: user.id, items: [{ entryId, name, qty, price: ctx.total, data }], total: ctx.total });
+  addLog(shop, { type: "sell", actorUuid: actor.uuid, actorName: actor.name, userId: user.id, items: [{ entryId, name, qty, price: ctx.total, data }], total: ctx.total, currency: shop.currency || "" });
   await shopActor.update({ [flagPath("shop", "entries")]: shop.entries, [flagPath("shop", "funds")]: shop.funds, [flagPath("shop", "log")]: shop.log });
-  await logChat(t("Chat.Sold", { actor: nm(actor.name), qty, item: nm(name), price: A.formatMoney(ctx.total), shop: nm(shopActor.name) }), { actor });
+  await logChat(t("Chat.Sold", { actor: nm(actor.name), qty, item: nm(name), price: W.format(ctx.total), shop: nm(shopActor.name) }), { actor });
   callPost("sell", ctx);
   return { total: ctx.total };
 });
@@ -158,6 +189,7 @@ registerHandler("undoShop", async ({ shopUuid, logId }, user) => {
   if (!log || log.undone) throw new Error(t("Errors.NotFound"));
   const actor = await resolveActor(log.actorUuid);
   if (!actor) throw new Error(t("Errors.NoActor"));
+  const W = shopWallet(shop, log.currency ?? "");
   const removeFromActor = async (name, qty) => {
     let left = qty;
     for (const it of actor.items.filter(i => i.name === name)) {
@@ -169,7 +201,7 @@ registerHandler("undoShop", async ({ shopUuid, logId }, user) => {
     }
   };
   if (log.type === "buy") {
-    await A.adjustFunds(actor, log.total);
+    if (log.total) await W.adjust(actor, log.total, t("Shop.Undo"));
     for (const b of log.items) {
       if (!b.order && b.kind !== "service" && b.data) await removeFromActor(b.name, b.qty);
       const entry = shop.entries.find(e => e.id === b.entryId);
@@ -183,8 +215,8 @@ registerHandler("undoShop", async ({ shopUuid, logId }, user) => {
     }
     if (shop.funds !== null && shop.funds !== undefined) shop.funds = round2(Number(shop.funds) - log.total);
   } else if (log.type === "sell") {
-    if (A.getFunds(actor) + 0.001 < log.total) throw new Error(t("Errors.NotEnoughFunds"));
-    await A.adjustFunds(actor, -log.total);
+    if (W.get(actor) + 0.001 < log.total) throw new Error(t("Errors.NotEnoughFunds"));
+    if (log.total) await W.adjust(actor, -log.total, t("Shop.Undo"));
     for (const s of log.items) {
       await giveItem(actor, s.data, s.qty);
       const e = shop.entries.find(x => x.id === s.entryId);
@@ -216,15 +248,18 @@ export async function deliverOrders() {
   const orders = getList("orders");
   const due = orders.filter(o => o.due <= now);
   if (!due.length) return;
+  const failed = new Set();
   for (const o of due) {
     const actor = await resolveActor(o.actorUuid);
-    if (!actor || !o.data) continue;
+    if (!o.data) continue;
+    if (!actor) { failed.add(o.id); continue; }
     await giveItem(actor, o.data, o.qty);
     await chat(t("Chat.OrderDelivered", { actor: nm(actor.name), qty: o.qty, item: nm(o.name), shop: nm(o.shopName) }), { actor });
     const users = game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER")).map(u => u.id);
     notify(t("Notify.OrderReady", { item: o.name }), { userIds: users, sound: "sounds/notify.wav" });
   }
-  await saveList("orders", orders.filter(o => o.due > now));
+  if (failed.size) await chat(t("Shop.OrderUndeliverable", { n: failed.size }), { whisperGM: true });
+  await saveList("orders", orders.filter(o => o.due > now || failed.has(o.id)));
 }
 
 /* ================= Cliente ================= */
@@ -246,8 +281,9 @@ export async function clientSell(shopActor, item) {
   const A = adapter();
   const shop = forgeData(shopActor);
   if (!shop.acceptsSales) return ui.notifications.warn(t("Errors.NoSales"));
-  const unit = priceFor(shopActor, shop, { name: item.name, type: item.type, price: A.getPrice(item) }, item.parent, { selling: true });
-  const qty = await promptQty({ title: t("Shop.SellTitle", { item: item.name }), max: A.getQuantity(item), extra: `<p>${t("Shop.SellOffer", { price: A.formatMoney(unit) })}</p>` });
+  const W = shopWallet(shop);
+  const unit = W.price(priceFor(shopActor, shop, { name: item.name, type: item.type, price: A.getPrice(item) }, item.parent, { selling: true }));
+  const qty = await promptQty({ title: t("Shop.SellTitle", { item: item.name }), max: A.getQuantity(item), extra: `<p>${t("Shop.SellOffer", { price: W.format(unit) })}</p>` });
   if (!qty) return null;
   return call("sell", { shopUuid: shopActor.uuid, itemUuid: item.uuid, qty });
 }

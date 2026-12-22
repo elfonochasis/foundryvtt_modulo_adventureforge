@@ -16,7 +16,7 @@ import { clientCheckout } from "./features/shops.js";
 import { clientSearch } from "./features/containers.js";
 import { drawLoot, generateLoot, onCombatEnd, convertTokenToLoot, bindNeedGreed, distributeContainer } from "./features/loot.js";
 import {
-  QUEST_TYPE, getQuests, getQuest, upsertQuest, newQuest, setStatus, progressObjective, checkTriggers, invalidateMarkers
+  QUEST_TYPE, getQuests, getQuest, visibleQuests, upsertQuest, newQuest, setStatus, progressObjective, checkTriggers, invalidateMarkers
 } from "./features/quests.js";
 import { toggleAchievement, changeRep } from "./features/social.js";
 import { travel } from "./features/travel.js";
@@ -38,6 +38,8 @@ import { CalendarView } from "./apps/calendar-view.js";
 import { CalendarManager } from "./apps/calendar-manager.js";
 import { renderCalendarWidget } from "./apps/calendar-widget.js";
 import * as Res from "./features/resources.js";
+import { QuickFind } from "./apps/quick-find.js";
+import { registerChatCommands } from "./features/chat-commands.js";
 import {
   activeCalendar, applyToCore, reinitCore, decompose, compose, formatDate, getCalendars, presetCalendar, fromCore, toCoreConfig
 } from "./features/calendar.js";
@@ -57,6 +59,7 @@ const openHub = () => (foundry.applications.instances.get("af-hub") ?? new Forge
 Hooks.once("init", () => {
   collectAdapters();
   registerSettings();
+  registerChatCommands();
   applyToCore(); // el calendario propio puede sustituir al del núcleo antes de que se inicialice game.time
 
   game.settings.registerMenu(MODULE_ID, "config", {
@@ -94,6 +97,17 @@ Hooks.once("init", () => {
     restricted: true,
     onDown: () => { openHub(); return true; }
   });
+  game.keybindings.register(MODULE_ID, "quickFind", {
+    name: "AF.Keys.QuickFind",
+    hint: "AF.Keys.QuickFindHint",
+    editable: [{ key: "KeyK", modifiers: ["Shift"] }],
+    onDown: () => { QuickFind.open(); return true; }
+  });
+  game.keybindings.register(MODULE_ID, "openCalendar", {
+    name: "AF.Keys.OpenCalendar",
+    editable: [{ key: "KeyC", modifiers: ["Shift"] }],
+    onDown: () => { if (enabled("calendar")) CalendarView.open(); return true; }
+  });
   game.keybindings.register(MODULE_ID, "search", {
     name: "AF.Keys.Search",
     editable: [{ key: "KeyB", modifiers: ["Shift"] }],
@@ -123,15 +137,16 @@ Hooks.once("init", () => {
     generateLoot,
     convertTokenToLoot,
     distributeContainer,
-    quests: { getAll: getQuests, get: getQuest, create: async (data = {}) => upsertQuest({ ...newQuest(data), ...data, id: null }), setStatus, progressObjective, checkTriggers },
+    quests: { getAll: getQuests, get: getQuest, visible: visibleQuests, create: async (data = {}) => upsertQuest({ ...newQuest(data), ...data, id: null }), setStatus, progressObjective, checkTriggers },
     awardAchievement: toggleAchievement,
     changeReputation: changeRep,
     travel,
     startTrade,
     search: clientSearch,
+    quickFind: () => QuickFind.open(),
     exportData,
     importData,
-    simulation: { run: runSimulation, resolve: resolveBetweenSessions, economyTick, clocksTick, buildingsTick },
+    simulation: { run: runSimulation, resolve: resolveBetweenSessions, prompt: promptResolve, economyTick, clocksTick, buildingsTick },
     market: { get: getMarket },
     clocks: { advance: advanceClock, set: setClock },
     networks: { getAll: getNetworks, open: id => new NetworkEditor({ networkId: id }).render({ force: true }), openFor: actor => NetworkEditor.openFor(actor), layoutFamily, layoutForce, influence },
@@ -197,6 +212,7 @@ Hooks.once("ready", async () => {
 
 Hooks.on("updateWorldTime", () => { renderCalendarWidget(); refreshApps("calendarTime"); });
 Hooks.on(`${MODULE_ID}.calendarChanged`, () => renderCalendarWidget());
+Hooks.on(`${MODULE_ID}.resourcesChanged`, () => renderCalendarWidget());
 
 /* ================= Misiones: cambios en las páginas ================= */
 
@@ -227,6 +243,7 @@ Hooks.on("getSceneControlButtons", controls => {
   };
   if (enabled("quests")) add("afQuestLog", "AF.Log.Title", "fa-solid fa-book-open", true, () => QuestLog.open());
   add("afHub", "AF.Hub.Title", "fa-solid fa-hammer", game.user.isGM, () => openHub());
+  add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());
@@ -260,7 +277,10 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 /* ================= Actores, tablas y tiempo ================= */
 
 Hooks.on("updateActor", (actor, changes) => {
-  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.resources`)) refreshApps("resources");
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.resources`)) {
+    refreshApps("resources");
+    if (actor.id === game.user.character?.id) renderCalendarWidget();
+  }
 });
 for (const hook of ["createActor", "updateActor", "deleteActor"]) {
   Hooks.on(hook, actor => { if (isForge(actor) || actor.hasPlayerOwner) refreshApps("forge"); });

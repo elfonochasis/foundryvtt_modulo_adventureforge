@@ -18,7 +18,10 @@
     "Keys": {
       "OpenLog": "Abrir el diario de aventuras",
       "OpenHub": "Abrir el panel de la Forja (GM)",
-      "Search": "Buscar objetos ocultos alrededor"
+      "Search": "Buscar objetos ocultos alrededor",
+      "OpenCalendar": "Abrir el calendario",
+      "QuickFind": "Buscador rápido",
+      "QuickFindHint": "Salta a cualquier misión, tienda, recurso… o lanza una acción."
     },
     "Time": {
       "Days": "d",
@@ -305,7 +308,13 @@
         "tavern": "Taberna (servicios)",
         "blackMarket": "Mercado negro",
         "temple": "Templo (servicios)"
-      }
+      },
+      "Currency": "Moneda",
+      "CurrencyMoney": "Dinero del sistema",
+      "CurrencyHint": "La tienda puede cobrar y pagar en un recurso personalizado (puntos de gremio, suministros, favores…)",
+      "CurrencyRate": "Conversión",
+      "CurrencyRateHint": "Unidades del recurso por cada unidad de dinero del precio original",
+      "OrderUndeliverable": "{n} encargo(s) no se han podido entregar porque el personaje ya no existe; siguen pendientes."
     },
     "Container": {
       "NewName": "Cofre",
@@ -529,7 +538,8 @@
         "networks": "Redes",
         "buildings": "Construcción",
         "calendar": "Calendario",
-        "resources": "Recursos"
+        "resources": "Recursos",
+        "overview": "Inicio"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -538,6 +548,15 @@
         "achievements": "Pulsa en un personaje para concederle o quitarle el logro.",
         "economyEvents": "Los eventos activos multiplican los precios de las entradas que coincidan.",
         "customFields": "Campos extra para misiones, tiendas y contenedores."
+      },
+      "Collapse": "Plegar menú",
+      "Expand": "Desplegar menú",
+      "Group": {
+        "home": "Inicio",
+        "scene": "Escenario",
+        "story": "Historia",
+        "economy": "Economía",
+        "system": "Sistema"
       }
     },
     "Log": {
@@ -1135,8 +1154,8 @@
         "Hint": "El calendario activo del módulo sustituye al calendario del núcleo de Foundry (y de los sistemas que lo usen). Requiere recargar."
       },
       "calendarWidget": {
-        "Name": "Indicador de fecha",
-        "Hint": "Muestra una barra flotante y arrastrable con la fecha, la hora, la estación y las lunas."
+        "Name": "Barra flotante",
+        "Hint": "Muestra una barra arrastrable con la fecha, la hora, la estación, las lunas y los recursos fijados."
       }
     },
     "Sim": {
@@ -1494,7 +1513,87 @@
       "Depleted": "{owner} se ha quedado sin {name}.",
       "Full": "{owner} tiene {name} al máximo.",
       "Regen": "Paso del tiempo",
-      "ByPlayer": "Ajustado por {user}"
+      "ByPlayer": "Ajustado por {user}",
+      "Pack": {
+        "Label": "Paquete de recursos",
+        "Add": "Añadir paquete",
+        "Hint": "Crea un conjunto de recursos listo para usar (no duplica los que ya existen)",
+        "survival": "Supervivencia (grupo)",
+        "kingdom": "Reino y dominios",
+        "heroic": "Heroico (por personaje)",
+        "Item": {
+          "supplies": "Suministros",
+          "water": "Agua",
+          "torches": "Antorchas",
+          "morale": "Moral",
+          "gold": "Tesoro",
+          "wood": "Madera",
+          "stone": "Piedra",
+          "food": "Alimentos",
+          "influence": "Influencia",
+          "unrest": "Disturbios",
+          "mana": "Maná",
+          "sanity": "Cordura",
+          "inspiration": "Inspiración",
+          "renown": "Renombre"
+        }
+      },
+      "PackAdded": "Añadidos {n} recursos.",
+      "PackNothing": "Ya tenías todos los recursos de ese paquete.",
+      "Pinned": "Mostrar en la barra",
+      "PinnedHint": "Aparece en la barra flotante junto a la fecha (para los jugadores, si es visible)",
+      "Revert": "Deshacer este cambio",
+      "Reverted": "Deshecho"
+    },
+    "Overview": {
+      "Hint": "Lo urgente de la partida de un vistazo. Pulsa una misión para abrirla o la flecha de cada tarjeta para ir a su pestaña.",
+      "Calm": "Todo tranquilo: no hay nada urgente.",
+      "Works": "Obras en curso",
+      "Inactive": "{n} edificio(s) inactivo(s) por falta de mantenimiento",
+      "Orders": "Encargos pendientes",
+      "LowResources": "Recursos bajo mínimos"
+    },
+    "QuickFind": {
+      "Title": "Buscador rápido",
+      "Placeholder": "Busca misiones, tiendas, recursos, acciones…",
+      "NoResults": "Sin resultados.",
+      "Command": "Acción",
+      "Move": "moverse",
+      "Open": "abrir",
+      "Close": "cerrar",
+      "Cmd": {
+        "log": "Abrir el diario",
+        "calendar": "Abrir el calendario",
+        "hub": "Abrir el panel del GM",
+        "resolve": "Resolver días…",
+        "newQuest": "Nueva misión",
+        "manageCalendars": "Gestionar calendarios",
+        "export": "Exportar datos del módulo",
+        "search": "Buscar a mi alrededor"
+      }
+    },
+    "ChatCmd": {
+      "Title": "Comandos de Adventure Forge",
+      "Disabled": "Esa función está desactivada.",
+      "NoResource": "No existe el recurso «{name}».",
+      "NoOwner": "No encuentro de quién es ese recurso: escribe el nombre del personaje o de la facción.",
+      "Reason": "Comando de chat",
+      "Find": {
+        "Usage": "/af",
+        "Hint": "abre el buscador rápido"
+      },
+      "Date": {
+        "Usage": "/af fecha",
+        "Hint": "anuncia la fecha de juego en el chat"
+      },
+      "Resource": {
+        "Usage": "/af recurso <nombre> <+n|-n|=n> [grupo|mundo|personaje|facción]",
+        "Hint": "ajusta un recurso"
+      },
+      "Help": {
+        "Usage": "/af ayuda",
+        "Hint": "muestra esta lista"
+      }
     }
   }
 }

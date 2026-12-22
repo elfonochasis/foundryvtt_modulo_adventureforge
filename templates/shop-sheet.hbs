@@ -43,6 +43,10 @@
       <label>{{localize "AF.Shop.PriceMultiplier"}} <input type="number" step="0.05" min="0" value="{{d.priceMultiplier}}" data-field="priceMultiplier" data-dtype="Number"></label>
       <label>{{localize "AF.Shop.SellRatio"}} <input type="number" step="5" min="0" value="{{sellPct}}" data-field="sellRatio" data-dtype="Percent"></label>
       <label>{{localize "AF.Shop.Funds"}} <input type="number" step="1" min="0" value="{{d.funds}}" data-field="funds" data-dtype="NumberOrNull" placeholder="∞"></label>
+      {{#if resourceCurrencies.length}}
+      <label data-tooltip="AF.Shop.CurrencyHint">{{localize "AF.Shop.Currency"}} <select data-field="currency"><option value="">{{localize "AF.Shop.CurrencyMoney"}}</option>{{#each resourceCurrencies}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+      {{#if d.currency}}<label data-tooltip="AF.Shop.CurrencyRateHint">{{localize "AF.Shop.CurrencyRate"}} <input type="number" step="0.01" min="0" value="{{d.currencyRate}}" data-field="currencyRate" data-dtype="Number"></label>{{/if}}
+      {{/if}}
       <label class="af-wide">{{localize "AF.Shop.Tags"}} <input type="text" value="{{d.tags}}" data-field="tags" placeholder="{{localize 'AF.Economy.ListHint'}}"></label>
       {{#if regions.length}}<label>{{localize "AF.Market.Region"}} <select data-field="region"><option value="">{{localize "AF.Market.ByTags"}}</option>{{#each regions}}<option value="{{id}}" {{#if (eq id ../d.region)}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{/if}}
       {{#if features.rumors}}<label class="af-check"><input type="checkbox" data-field="rumors" {{checked d.rumors}}> {{localize "AF.Shop.SellsRumors"}}</label>{{/if}}
@@ -119,7 +123,7 @@
     <label><i class="fa-solid fa-user"></i>
       <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
-    {{#if funds}}<span class="af-funds"><i class="fa-solid fa-coins"></i> {{funds}}</span>{{/if}}
+    {{#if funds}}<span class="af-funds" {{#if currencyName}}data-tooltip="{{currencyName}}"{{/if}}>{{#if walletImg}}<img src="{{walletImg}}" alt="">{{else}}<i class="fa-solid fa-coins"></i>{{/if}} {{funds}}</span>{{/if}}
     {{#if canHaggle}}<button type="button" data-action="haggle"><i class="fa-solid fa-comments-dollar"></i> {{localize "AF.Shop.HaggleBtn"}}</button>{{/if}}
     {{#if refused}}<span class="af-badge bad"><i class="fa-solid fa-ban"></i> {{localize "AF.Errors.Refused"}}</span>{{/if}}
   </div>
@@ -209,8 +213,8 @@
     </div>
     {{/if}}
     <footer>
-      <span>{{cartGross}}{{#if cartCredit}} − {{cartCredit}}{{/if}} = <strong>{{cartTotal}}</strong></span>
-      <button type="button" class="af-primary" data-action="checkout" {{#unless cart.length}}disabled{{/unless}}><i class="fa-solid fa-cash-register"></i> {{localize "AF.Shop.Checkout"}}</button>
+      <span class="{{#unless cartAffordable}}af-bad{{/unless}}" {{#unless cartAffordable}}data-tooltip="AF.Errors.NotEnoughFunds"{{/unless}}>{{cartGross}}{{#if cartCredit}} − {{cartCredit}}{{/if}} = <strong>{{cartTotal}}</strong>{{#unless cartAffordable}} <i class="fa-solid fa-triangle-exclamation"></i>{{/unless}}</span>
+      <button type="button" class="af-primary" data-action="checkout" {{#unless cart.length}}disabled{{/unless}} {{#unless cartAffordable}}disabled{{/unless}}><i class="fa-solid fa-cash-register"></i> {{localize "AF.Shop.Checkout"}}</button>
     </footer>
   </aside>
   {{/unless}}

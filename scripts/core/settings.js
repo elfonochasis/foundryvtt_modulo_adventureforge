@@ -92,13 +92,14 @@ export function registerSettings() {
   reg("activeCalendar", { ...hidden, type: String, default: "", onChange: calChanged });
   reg("calendarSyncCore", { type: Boolean, default: false, requiresReload: true });
   reg("calendarWidget", { scope: "client", type: Boolean, default: true, onChange: calChanged });
+  reg("hubCompact", { ...hidden, scope: "client", type: Boolean, default: false });
   reg("calendarWidgetPos", { ...hidden, scope: "client", type: Object, default: {} });
   reg("market", { ...hidden, type: Object, default: {}, onChange: () => { refreshApps("market"); refreshApps("forge"); } });
   reg("simState", { ...hidden, type: Object, default: {} });
   reg("buildingPeriodDays", { type: Number, default: 7 });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial
-  const resChanged = () => { refreshApps("resources"); refreshApps("collections"); };
+  const resChanged = () => { refreshApps("resources"); refreshApps("collections"); Hooks.callAll(`${MODULE_ID}.resourcesChanged`); };
   reg("resourceDefs", { ...hidden, type: Array, default: [], onChange: resChanged });
   reg("resourcePools", { ...hidden, type: Object, default: {}, onChange: resChanged });
   reg("resourceLog", { ...hidden, type: Array, default: [], onChange: () => refreshApps("resources") });

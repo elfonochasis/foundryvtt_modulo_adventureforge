@@ -60,7 +60,7 @@ export class CalendarView extends AFMixin(HandlebarsApplicationMixin(Application
     }
   };
 
-  static PARTS = { main: { template: tpl("calendar-view") } };
+  static PARTS = { main: { template: tpl("calendar-view"), scrollable: [".af-cal-month", ".af-cal-side"] } };
 
   static open() {
     const app = foundry.applications.instances.get("af-calendar") ?? new CalendarView();

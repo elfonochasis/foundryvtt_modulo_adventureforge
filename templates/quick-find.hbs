@@ -1,0 +1,13 @@
+<section class="af-qf">
+  <div class="af-qf-input"><i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" data-qf-input value="{{query}}" placeholder="{{localize 'AF.QuickFind.Placeholder'}}" aria-label="{{localize 'AF.QuickFind.Title'}}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="af-qf-list">
+  </div>
+  <ul class="af-qf-list" id="af-qf-list" role="listbox">
+    {{#each results}}
+    <li role="option" data-action="pick" data-qf-i="{{i}}" class="{{#if selected}}selected{{/if}}" aria-selected="{{selected}}">
+      <i class="fa-solid {{icon}} fa-fw"></i> <span class="af-grow">{{{label}}}</span> <small>{{{sub}}}</small>
+    </li>
+    {{else}}<li class="af-empty">{{localize "AF.QuickFind.NoResults"}}</li>{{/each}}
+  </ul>
+  <p class="af-qf-help"><kbd>↑</kbd><kbd>↓</kbd> {{localize "AF.QuickFind.Move"}} · <kbd>↵</kbd> {{localize "AF.QuickFind.Open"}} · <kbd>Esc</kbd> {{localize "AF.QuickFind.Close"}}</p>
+</section>

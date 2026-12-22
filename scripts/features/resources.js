@@ -24,7 +24,7 @@ export function newResource() {
   return {
     id: randomId(), name: t("Resource.NewName"), img: "icons/svg/item-bag.svg", color: "#b5762c",
     scope: "party", unit: "", initial: 0, min: 0, max: "", decimals: 0,
-    visible: true, playerEditable: false,
+    visible: true, playerEditable: false, pinned: false,
     regenAmount: "", regenEvery: 0, description: ""
   };
 }
@@ -36,6 +36,73 @@ export function findDef(ref) {
   if (!ref) return null;
   const s = String(ref).toLowerCase();
   return getDefs().find(d => d.id === ref || d.name?.toLowerCase() === s) ?? null;
+}
+
+/* ---------------- Paquetes predefinidos ---------------- */
+
+const P = (key, scope, img, extra = {}) => ({ key, scope, img, ...extra });
+export const RESOURCE_PACKS = {
+  survival: [
+    P("supplies", "party", "icons/svg/tankard.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, pinned: true, color: "#8a6a3a" }),
+    P("water", "party", "icons/svg/waterfall.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, color: "#3a7ab5" }),
+    P("torches", "party", "icons/svg/fire.svg", { initial: 10, color: "#d08a2c" }),
+    P("morale", "party", "icons/svg/heal.svg", { initial: 5, min: 0, max: 10, pinned: true, color: "#b23a32" })
+  ],
+  kingdom: [
+    P("gold", "world", "icons/svg/coins.svg", { initial: 100, pinned: true, color: "#d4af37" }),
+    P("wood", "world", "icons/svg/barrel.svg", { initial: 20, color: "#8a5a2c" }),
+    P("stone", "world", "icons/svg/mountain.svg", { initial: 20, color: "#8a8a8a" }),
+    P("food", "world", "icons/svg/village.svg", { initial: 30, regenAmount: "-2", regenEvery: 7, color: "#c8a050" }),
+    P("influence", "faction", "icons/svg/castle.svg", { initial: 0, min: "", color: "#7a4b9a" }),
+    P("unrest", "world", "icons/svg/terror.svg", { initial: 0, min: 0, max: 20, color: "#b23a32" })
+  ],
+  heroic: [
+    P("mana", "actor", "icons/svg/aura.svg", { initial: 10, min: 0, max: 10, regenAmount: "10", regenEvery: 1, playerEditable: true, color: "#3a6ad5" }),
+    P("sanity", "actor", "icons/svg/eye.svg", { initial: 10, min: 0, max: 10, playerEditable: true, color: "#6a3a9a" }),
+    P("inspiration", "actor", "icons/svg/sun.svg", { initial: 0, min: 0, max: 3, playerEditable: true, color: "#e0b040" }),
+    P("renown", "actor", "icons/svg/statue.svg", { initial: 0, color: "#b5762c" })
+  ]
+};
+
+/** Añade un paquete sin duplicar recursos con el mismo nombre. Devuelve cuántos se añadieron. */
+export async function addResourcePack(packId) {
+  const pack = RESOURCE_PACKS[packId];
+  if (!pack) return 0;
+  const defs = getDefs();
+  const names = new Set(defs.map(d => d.name.toLowerCase()));
+  const added = [];
+  for (const p of pack) {
+    const name = t(`Resource.Pack.Item.${p.key}`);
+    if (names.has(name.toLowerCase())) continue;
+    const { key, ...rest } = p;
+    added.push({ ...newResource(), ...rest, name });
+  }
+  if (added.length) await saveList("resourceDefs", [...defs, ...added]);
+  return added.length;
+}
+
+/** GM: revierte un cambio del historial (aplica el cambio contrario). */
+export async function revertLogEntry(index) {
+  const log = getList("resourceLog");
+  const e = log[index];
+  if (!e || e.reverted) return;
+  const def = defById(e.defId);
+  if (!def) return;
+  await applyChanges([{ def, owner: e.owner, delta: -e.delta }], { reason: t("Resource.Reverted") });
+  const fresh = getList("resourceLog");
+  const same = fresh.findIndex(x => x.t === e.t && x.defId === e.defId && x.owner === e.owner && x.delta === e.delta && !x.reverted);
+  if (same >= 0) { fresh[same].reverted = true; await saveList("resourceLog", fresh); }
+}
+
+/** Recursos fijados en la barra flotante, con el valor que corresponde a este usuario. */
+export function pinnedResources() {
+  if (!enabled("resources")) return [];
+  const actor = game.user.character ?? null;
+  return getDefs().filter(d => d.pinned && (game.user.isGM || d.visible)).map(d => {
+    const owner = d.scope === "actor" ? (actor ? ownerKey("actor", actor.id) : null) : d.scope === "faction" ? null : d.scope;
+    if (!owner) return null;
+    return { name: d.name, img: d.img, color: d.color, text: formatValue(d, getValue(d, owner)) };
+  }).filter(Boolean);
 }
 
 /* ---------------- Dueños ---------------- */
@@ -169,6 +236,7 @@ export async function applyChanges(deltas, { reason = "", silent = false } = {})
   await writeLog(changed.map(r => ({ t: now, wt, defId: r.def.id, owner: r.owner, delta: r.delta, value: r.after, reason: r.reason })));
   refreshApps("resources");
   callPost("resources", ctx);
+  Hooks.callAll(`${MODULE_ID}.resourcesChanged`);
   if (!silent) for (const r of changed) checkThresholds(r);
   return results;
 }
@@ -321,9 +389,10 @@ export function resourcesGMView() {
   const by = s => defs.filter(d => d.scope === s);
   const party = partyActors();
   const factions = getList("factions");
-  const log = getList("resourceLog").slice(-30).reverse().map(e => {
+  const full = getList("resourceLog");
+  const log = full.map((e, index) => ({ e, index })).slice(-30).reverse().map(({ e, index }) => {
     const def = defs.find(d => d.id === e.defId);
-    return def ? { ...e, name: def.name, color: def.color, owner: ownerName(e.owner), deltaText: `${e.delta > 0 ? "+" : "−"}${formatValue(def, Math.abs(e.delta))}`, positive: e.delta > 0, valueText: formatValue(def, e.value), when: new Date(e.t).toLocaleTimeString(game.i18n.lang) } : null;
+    return def ? { ...e, index, name: def.name, color: def.color, owner: ownerName(e.owner), deltaText: `${e.delta > 0 ? "+" : "−"}${formatValue(def, Math.abs(e.delta))}`, positive: e.delta > 0, valueText: formatValue(def, e.value), when: new Date(e.t).toLocaleTimeString(game.i18n.lang) } : null;
   }).filter(Boolean);
   return {
     hasDefs: defs.length > 0,

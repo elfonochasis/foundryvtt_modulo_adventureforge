@@ -243,7 +243,7 @@ export async function distributeContainer(cActor) {
     for (const [entryId, qty] of m) {
       const e = c.entries.find(x => x.id === entryId);
       if (e?.data) await giveItem(a, e.data, qty);
-      parts.push(`${qty}× ${escapeHTML(e.name)}`);
+      if (e) parts.push(`${qty}× ${escapeHTML(e.name)}`);
     }
     if (parts.length) lines.push(`<li><strong>${escapeHTML(a.name)}</strong>: ${parts.join(", ")}</li>`);
   }

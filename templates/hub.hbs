@@ -1,7 +1,9 @@
-<section class="af-hub-wrap">
+<section class="af-hub-wrap {{#if compact}}af-compact{{/if}}">
   <nav class="af-tabs af-tabs-vertical" aria-label="{{localize 'AF.Hub.Title'}}">
+    <a class="af-nav-toggle" data-action="toggleNav" data-tooltip="{{#if compact}}AF.Hub.Expand{{else}}AF.Hub.Collapse{{/if}}"><i class="fa-solid {{#if compact}}fa-angles-right{{else}}fa-angles-left{{/if}}"></i></a>
     {{#each tabs}}
-    <a class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
+    {{#if groupLabel}}<div class="af-nav-group" role="presentation"><span>{{groupLabel}}</span></div>{{/if}}
+    <a class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}" {{#if ../compact}}data-tooltip="{{label}}"{{/if}} {{#if active}}aria-current="page"{{/if}}><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
     {{/each}}
     <a class="af-tabs-bottom" data-action="openConfig"><i class="fa-solid fa-sliders"></i> <span>{{localize "AF.Config.Title"}}</span></a>
     <a data-action="openSettings"><i class="fa-solid fa-gears"></i> <span>{{localize "AF.Hub.Settings"}}</span></a>
@@ -392,9 +394,58 @@
       {{> af-collection collection}}
     {{/if}}
 
+    {{#if (eq tab "overview")}}
+      <div class="af-hub-head"><h2><i class="fa-solid fa-sun"></i> {{overview.date}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Overview.Hint"}}</p>
+      {{#if overview.empty}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Overview.Calm"}}</p></div>{{/if}}
+      <div class="af-ov-grid">
+        {{#if overview.quests}}
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-scroll"></i> {{localize "AF.Hub.Tab.quests"}} <a class="af-ov-more" data-action="goTab" data-tab="quests"><i class="fa-solid fa-arrow-right"></i></a></h3>
+          <p class="af-ov-stats"><strong>{{overview.quests.active}}</strong> {{localize "AF.Quest.Status.active"}} · <strong>{{overview.quests.available}}</strong> {{localize "AF.Quest.Status.available"}}</p>
+          {{#if overview.quests.soon.length}}
+          <ul class="af-ov-list">{{#each overview.quests.soon}}<li class="{{#if late}}af-bad{{/if}}{{#if urgent}} af-urgent{{/if}}" data-action="openQuest" data-quest-id="{{id}}"><i class="fa-solid fa-hourglass-end"></i> <span class="af-grow">{{title}}</span> <small>{{text}}</small></li>{{/each}}</ul>
+          {{/if}}
+        </section>
+        {{/if}}
+        {{#if overview.clocks.length}}
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-hourglass-half"></i> {{localize "AF.Hub.Tab.clocks"}} <a class="af-ov-more" data-action="goTab" data-tab="clocks"><i class="fa-solid fa-arrow-right"></i></a></h3>
+          <ul class="af-ov-list">{{#each overview.clocks}}<li><span class="af-grow">{{name}}</span> <small>{{filled}}/{{segments}}</small><span class="af-ov-bar"><span style="width: {{pct}}%; background: {{color}}"></span></span></li>{{/each}}</ul>
+        </section>
+        {{/if}}
+        {{#if overview.works.length}}
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-trowel-bricks"></i> {{localize "AF.Overview.Works"}} <a class="af-ov-more" data-action="goTab" data-tab="buildings"><i class="fa-solid fa-arrow-right"></i></a></h3>
+          <ul class="af-ov-list">{{#each overview.works}}<li><span class="af-grow">{{name}}</span> <small>{{days}} {{localize "AF.Time.Days"}}</small><span class="af-ov-bar"><span style="width: {{progress}}%"></span></span></li>{{/each}}</ul>
+          {{#if overview.inactive}}<p class="af-bad"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "AF.Overview.Inactive" n=overview.inactive}}</p>{{/if}}
+        </section>
+        {{/if}}
+        {{#if overview.orders.length}}
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-truck"></i> {{localize "AF.Overview.Orders"}}</h3>
+          <ul class="af-ov-list">{{#each overview.orders}}<li><span class="af-grow">{{text}}</span> <small>{{who}} · {{when}}</small></li>{{/each}}</ul>
+        </section>
+        {{/if}}
+        {{#if overview.lowRes.length}}
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-battery-quarter"></i> {{localize "AF.Overview.LowResources"}} <a class="af-ov-more" data-action="goTab" data-tab="resources"><i class="fa-solid fa-arrow-right"></i></a></h3>
+          <ul class="af-ov-list">{{#each overview.lowRes}}<li><span class="af-dot" style="background: {{color}}"></span> <span class="af-grow">{{name}} · {{owner}}</span> <strong class="af-bad">{{text}}</strong></li>{{/each}}</ul>
+        </section>
+        {{/if}}
+      </div>
+    {{/if}}
+
     {{#if (eq tab "resources")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.resources"}}</h2>
-        <div class="af-hub-actions"><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+        <div class="af-hub-actions">
+          <select data-res-pack aria-label="{{localize 'AF.Resource.Pack.Label'}}">{{#each resPacks}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+          <button type="button" data-action="resPack" data-tooltip="AF.Resource.Pack.Hint"><i class="fa-solid fa-box-archive"></i> {{localize "AF.Resource.Pack.Add"}}</button>
+          <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
+        </div></div>
       <p class="af-hint">{{localize "AF.Resource.HubHint"}}</p>
       {{#if res.hasDefs}}
       <div class="af-res-panels">
@@ -430,7 +481,7 @@
         <section class="af-res-panel">
           <h3><i class="fa-solid fa-clock-rotate-left"></i> {{localize "AF.Resource.Log"}}</h3>
           <ol class="af-res-log">
-            {{#each res.log}}<li><small>{{when}}</small> <span class="af-dot" style="background: {{color}}"></span> <strong>{{name}}</strong> <span class="{{#if positive}}af-res-up{{else}}af-res-down{{/if}}">{{deltaText}}</span> → {{valueText}} · {{owner}}{{#if reason}} <small>({{reason}})</small>{{/if}}</li>{{/each}}
+            {{#each res.log}}<li class="{{#if reverted}}af-reverted{{/if}}"><small>{{when}}</small> <span class="af-dot" style="background: {{color}}"></span> <strong>{{name}}</strong> <span class="{{#if positive}}af-res-up{{else}}af-res-down{{/if}}">{{deltaText}}</span> → {{valueText}} · {{owner}}{{#if reason}} <small>({{reason}})</small>{{/if}}{{#unless reverted}} <a data-action="resRevert" data-index="{{index}}" data-tooltip="AF.Resource.Revert"><i class="fa-solid fa-rotate-left"></i></a>{{/unless}}</li>{{/each}}
           </ol>
         </section>
         {{/if}}

@@ -1,4 +1,4 @@
-# Adventure Forge · Forja de Aventuras — v2.3
+# Adventure Forge · Forja de Aventuras — v2.4
 
 Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye misiones, tiendas, contenedores, botín, tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Trae adaptadores para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**, y funciona con cualquier otro sistema mediante el adaptador genérico.
 
@@ -12,9 +12,10 @@ Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye
 
 | Dónde | Qué |
 |---|---|
-| Controles de token (izquierda) | 📖 Diario · 🔨 Panel (GM) · 🔍 Buscar ocultos · 🤝 Comerciar |
+| Controles de token (izquierda) | 📖 Diario · 🔨 Panel (GM) · 🔎 Buscador rápido · 📅 Calendario · 🔍 Buscar ocultos · 🤝 Comerciar |
 | Directorio de diarios | Botones *Diario de aventuras* y *Forja de Aventuras* |
-| Atajos | `Mayús+J` diario · `Mayús+H` panel (GM) · `Mayús+B` buscar |
+| Atajos | `Mayús+K` buscador rápido · `Mayús+J` diario · `Mayús+H` panel (GM) · `Mayús+C` calendario · `Mayús+B` buscar |
+| Chat | `/af` buscador · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
 | HUD del token (GM) | Abrir/cerrar, cerrar con llave, llenar con botín, repartir, convertir en botín |
 | Menú contextual de actores | Convertir en tienda, contenedor o tablón; duplicar; volver a la hoja del sistema |
 
@@ -220,6 +221,21 @@ Cuatro gestores agnósticos de sistema que avanzan solos con el reloj del mundo 
   - **Recompensas de misión**: los recursos de personaje se dan a cada receptor; los del grupo, el mundo o una facción, una sola vez.
 - **Quién paga**: los recursos de personaje los paga quien actúa (o el propietario del edificio); los del grupo, el mundo o la facción salen de esa reserva. El cobro es atómico: si falta algo, no se cobra nada.
 - **Historial** de cambios con su motivo y avisos al agotarse o llenarse.
+
+### Comodidades (v2.4)
+- **Buscador rápido** (`Mayús+K`, `/af` o botón en los controles): misiones, tiendas, contenedores, facciones, relojes, redes, edificios, recursos, recetas y acciones frecuentes en una sola caja, sin distinguir tildes y manejable con el teclado.
+- **Panel del GM**:
+  - Nueva pestaña **Inicio**: fecha, misiones con plazo más cercano, relojes a punto de completarse, obras, encargos y recursos bajo mínimos.
+  - Menú agrupado (Escenario, Historia, Economía, Sistema) y **plegable** a solo iconos, con navegación por flechas.
+  - Recuerda la última pestaña de cada usuario.
+  - **Duplicar** cualquier elemento de las colecciones.
+- **Recursos**:
+  - **Paquetes predefinidos**: supervivencia, reino y heroico.
+  - **Deshacer** desde el historial.
+  - **Fijar** recursos en la barra flotante junto a la fecha. La barra también aparece sin calendario.
+- **Tiendas que cobran en un recurso** (puntos de gremio, suministros, favores…) con tasa de conversión. El carrito avisa si no te llega antes de pagar.
+- **Comandos de chat** `/af` para anunciar la fecha o ajustar recursos escribiendo.
+- **Refresco más suave**: varias actualizaciones seguidas producen un único re-render, y si estás escribiendo en un campo la ventana espera a que termines.
 
 ### Extras
 - **Banco**: depósitos, retiradas, préstamos e intereses cada N días de juego.

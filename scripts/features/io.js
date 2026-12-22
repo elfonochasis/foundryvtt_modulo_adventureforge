@@ -5,18 +5,21 @@ import { getList, saveList } from "../core/store.js";
 import { createForgeActor, forgeActors, forgeData } from "./forge.js";
 import { getQuests, upsertQuest, newQuest, questPages } from "./quests.js";
 
-export const SCHEMA_VERSION = "2.0.0";
+export const SCHEMA_VERSION = "2.4.0";
 
 /** Ajustes del mundo que forman parte de un perfil de configuración. */
 const PROFILE_KEYS = [
   "adapter", "currencyMode", "currencyLabel", "currencyDenominations", "pricePath", "quantityPath", "weightPath", "hpPath", "xpPath",
   "levelPath", "unlootableTypes", "actorMode", "actorType", "showDC", "interactionDistance", "searchRadius", "chatLog", "sounds",
   "lootCorpses", "corpseOriginal", "corpseDelete", "budgetPerLevel", "bankInterest", "bankPeriodDays", "craftAdvancesTime",
-  "distanceUnit", "templateOverrides",
+  "distanceUnit", "templateOverrides", "buildingPeriodDays", "meanwhileSummary", "calendarSyncCore", "activeCalendar",
   "check.haggle", "check.lock", "check.detect", "check.disarm", "check.save", "check.search", "check.craft", "check.downtime", "check.rumor"
 ];
-const LIST_KEYS = ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields"];
-const OBJECT_KEYS = ["relations", "bank"];
+const LIST_KEYS = [
+  "factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields",
+  "clocks", "networks", "blueprints", "holdings", "calendars", "resourceDefs", "orders"
+];
+const OBJECT_KEYS = ["relations", "bank", "market", "resourcePools"];
 
 function featureKeys() {
   return [...game.settings.settings.keys()].filter(k => k.startsWith(`${MODULE_ID}.feature.`)).map(k => k.slice(MODULE_ID.length + 1));

@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate, worldTime, secondsPerDay, formatDuration
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
@@ -24,40 +24,88 @@ import { NetworkEditor } from "./network-editor.js";
 import { CalendarView } from "./calendar-view.js";
 import { CalendarManager } from "./calendar-manager.js";
 import { activeCalendar, getCalendars } from "../features/calendar.js";
-import { entriesContext, getDefs, newEntry, resourcesGMView, changeResource, defById } from "../features/resources.js";
+import {
+  entriesContext, getDefs, newEntry, resourcesGMView, changeResource, defById, addResourcePack, revertLogEntry, RESOURCE_PACKS,
+  ownersOf as resOwnersOf, getValue as resValue, ownerName as resOwnerName, formatValue as resFormat
+} from "../features/resources.js";
 import { getMarket, saveMarket, marketView, newRegion, newCategory, newRoute } from "../features/economy-sim.js";
 import { clocksView, newClock, newLink, advanceClock, setClock } from "../features/clocks.js";
 import { newNetwork } from "../features/networks.js";
 import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
-import { resolveBetweenSessions } from "../features/time.js";
+import { promptResolve } from "../features/time.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
+/** Resumen de la partida para la pestaña Inicio: lo urgente primero, con enlaces a su pestaña. */
+function overviewContext() {
+  const now = worldTime();
+  const spd = secondsPerDay();
+  const out = { date: formatGameDate(now), cards: [] };
+  if (enabled("quests")) {
+    const qs = getQuests();
+    const active = qs.filter(q => q.status === "active");
+    const soon = qs.filter(q => q.deadline && ["active", "available"].includes(q.status)).sort((a, b) => a.deadline - b.deadline).slice(0, 5)
+      .map(q => ({ id: q.id, title: q.title, text: formatDuration(q.deadline - now), late: q.deadline < now, urgent: q.deadline - now < spd }));
+    out.quests = { active: active.length, available: qs.filter(q => q.status === "available").length, soon };
+  }
+  if (enabled("clocks")) {
+    out.clocks = getList("clocks").filter(c => !c.completed && c.segments > 0)
+      .map(c => ({ name: c.name, filled: c.filled, segments: c.segments, pct: Math.round(100 * c.filled / c.segments), color: c.color }))
+      .sort((a, b) => b.pct - a.pct).slice(0, 5);
+  }
+  if (enabled("buildings")) {
+    out.works = holdingsView().filter(h => h.status === "building").map(h => ({ name: h.name, days: h.remaining, progress: h.progress })).slice(0, 5);
+    out.inactive = holdingsView().filter(h => h.status === "inactive").length;
+  }
+  if (enabled("shops")) {
+    out.orders = getList("orders").sort((a, b) => a.due - b.due).slice(0, 5)
+      .map(o => ({ text: `${o.qty}× ${o.name}`, who: o.actorName, when: formatDuration(o.due - now) }));
+  }
+  if (enabled("resources")) {
+    // Recursos en su mínimo o por debajo del 20 % de su máximo
+    out.lowRes = [];
+    for (const d of getDefs()) {
+      const min = d.min === "" || d.min === null ? null : Number(d.min);
+      const max = d.max === "" || d.max === null ? null : Number(d.max);
+      for (const owner of resOwnersOf(d)) {
+        const v = resValue(d, owner);
+        const low = (min !== null && v <= min) || (max && v <= max * 0.2) || (min === null && v < 0);
+        if (low) out.lowRes.push({ name: d.name, color: d.color, owner: resOwnerName(owner), text: resFormat(d, v) });
+      }
+    }
+    out.lowRes = out.lowRes.slice(0, 8);
+  }
+  out.empty = !(out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
+  return out;
+}
+
+/* Pestañas agrupadas por tema; el orden de esta lista es el del menú */
 const TABS = [
-  { id: "shops", icon: "fa-store", feature: "shops" },
-  { id: "containers", icon: "fa-box-open", feature: "containers" },
-  { id: "boards", icon: "fa-thumbtack", feature: "board" },
-  { id: "quests", icon: "fa-scroll", feature: "quests" },
-  { id: "tables", icon: "fa-table-list", feature: "tables" },
-  { id: "economyEvents", icon: "fa-chart-line", feature: "economy" },
-  { id: "market", icon: "fa-scale-unbalanced-flip", feature: "market" },
-  { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
-  { id: "networks", icon: "fa-diagram-project", feature: "networks" },
-  { id: "buildings", icon: "fa-building", feature: "buildings" },
-  { id: "calendar", icon: "fa-calendar-days", feature: "calendar" },
-  { id: "resources", icon: "fa-cubes", feature: "resources" },
-  { id: "factions", icon: "fa-flag", feature: "factions" },
-  { id: "relations", icon: "fa-people-arrows", feature: "relations" },
-  { id: "rumors", icon: "fa-ear-listen", feature: "rumors" },
-  { id: "recipes", icon: "fa-hammer", feature: "crafting" },
-  { id: "downtime", icon: "fa-mug-hot", feature: "downtime" },
-  { id: "achievements", icon: "fa-trophy", feature: "achievements" },
-  { id: "travel", icon: "fa-route", feature: "travel" },
-  { id: "bank", icon: "fa-building-columns", feature: "bank" },
-  { id: "wallets", icon: "fa-coins", feature: "wallets" },
-  { id: "customFields", icon: "fa-sliders", feature: null },
-  { id: "data", icon: "fa-database", feature: null }
+  { id: "overview", group: "home", icon: "fa-house", feature: null },
+  { id: "shops", group: "scene", icon: "fa-store", feature: "shops" },
+  { id: "containers", group: "scene", icon: "fa-box-open", feature: "containers" },
+  { id: "boards", group: "scene", icon: "fa-thumbtack", feature: "board" },
+  { id: "tables", group: "scene", icon: "fa-table-list", feature: "tables" },
+  { id: "travel", group: "scene", icon: "fa-route", feature: "travel" },
+  { id: "quests", group: "story", icon: "fa-scroll", feature: "quests" },
+  { id: "factions", group: "story", icon: "fa-flag", feature: "factions" },
+  { id: "relations", group: "story", icon: "fa-people-arrows", feature: "relations" },
+  { id: "networks", group: "story", icon: "fa-diagram-project", feature: "networks" },
+  { id: "clocks", group: "story", icon: "fa-hourglass-half", feature: "clocks" },
+  { id: "calendar", group: "story", icon: "fa-calendar-days", feature: "calendar" },
+  { id: "rumors", group: "story", icon: "fa-ear-listen", feature: "rumors" },
+  { id: "achievements", group: "story", icon: "fa-trophy", feature: "achievements" },
+  { id: "resources", group: "economy", icon: "fa-cubes", feature: "resources" },
+  { id: "market", group: "economy", icon: "fa-scale-unbalanced-flip", feature: "market" },
+  { id: "economyEvents", group: "economy", icon: "fa-chart-line", feature: "economy" },
+  { id: "buildings", group: "economy", icon: "fa-building", feature: "buildings" },
+  { id: "recipes", group: "economy", icon: "fa-hammer", feature: "crafting" },
+  { id: "downtime", group: "economy", icon: "fa-mug-hot", feature: "downtime" },
+  { id: "bank", group: "economy", icon: "fa-building-columns", feature: "bank" },
+  { id: "wallets", group: "economy", icon: "fa-coins", feature: "wallets" },
+  { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
+  { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -121,8 +169,14 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       toggleHolding: ForgeHub.#toggleHolding,
       demolish: ForgeHub.#demolish,
       openCalendar: () => CalendarView.open(),
+      toggleNav: ForgeHub.#toggleNav,
+      goTab: ForgeHub.#goTab,
+      openQuest: (event, target) => QuestLog.open(target.dataset.questId),
       resAdd: ForgeHub.#resAdd,
+      collDuplicate: ForgeHub.#collDuplicate,
       resStep: ForgeHub.#resStep,
+      resPack: ForgeHub.#resPack,
+      resRevert: ForgeHub.#resRevert,
       resRemove: ForgeHub.#resRemove,
       manageCalendars: () => CalendarManager.open()
     }
@@ -130,14 +184,16 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   static PARTS = { main: { template: tpl("hub"), scrollable: [".af-hub-content"] } };
 
-  _tab = "shops";
+  _tab = game.user?.getFlag?.("adventure-forge", "hubTab") ?? "overview";
   _search = "";
 
   async _prepareContext() {
     const tabs = TABS.filter(x => !x.feature || enabled(x.feature)).map(x => ({ ...x, label: t(`Hub.Tab.${x.id}`), active: x.id === this._tab }));
     if (!tabs.some(x => x.active)) { this._tab = tabs[0].id; tabs[0].active = true; }
+    // Encabezado de grupo en la primera pestaña de cada grupo
+    tabs.forEach((x, i) => { if (x.group !== tabs[i - 1]?.group) x.groupLabel = t(`Hub.Group.${x.group}`); });
     const A = adapter();
-    const ctx = { tab: this._tab, tabs, search: this._search, currencyMode: A.moneyMode, currency: A.currencyLabel() };
+    const ctx = { tab: this._tab, tabs, search: this._search, currencyMode: A.moneyMode, currency: A.currencyLabel(), compact: !!setting("hubCompact") };
     const party = partyActors();
     switch (this._tab) {
       case "shops":
@@ -248,9 +304,13 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
+      case "overview":
+        ctx.overview = overviewContext();
+        break;
       case "resources":
         ctx.collection = this.#collectionContext("resourceDefs");
         ctx.res = resourcesGMView();
+        ctx.resPacks = Object.keys(RESOURCE_PACKS).map(id => ({ id, label: t(`Resource.Pack.${id}`) }));
         break;
       case "calendar": {
         const cal = activeCalendar();
@@ -307,6 +367,17 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
+    // Flechas arriba/abajo para moverse por el menú lateral
+    this.element.addEventListener("keydown", ev => {
+      if (!["ArrowDown", "ArrowUp"].includes(ev.key)) return;
+      const nav = ev.target.closest?.(".af-tabs-vertical");
+      if (!nav) return;
+      const items = [...nav.querySelectorAll("a[data-action]")];
+      const i = items.indexOf(ev.target);
+      if (i < 0) return;
+      ev.preventDefault();
+      items[(i + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    });
     this.element.addEventListener("dragover", ev => ev.preventDefault());
     this.element.addEventListener("drop", ev => this.#onDrop(ev));
   }
@@ -531,7 +602,22 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   /* ---------------- Acciones ---------------- */
 
-  static #tab(event, target) { this._tab = target.dataset.tab; this.render(); }
+  static #tab(event, target) {
+    this._tab = target.dataset.tab;
+    this._search = "";
+    game.user.setFlag("adventure-forge", "hubTab", this._tab).catch(() => {});
+    this.render();
+  }
+
+  static #goTab(event, target) {
+    this._tab = target.dataset.tab;
+    this.render();
+  }
+
+  static async #toggleNav() {
+    await game.settings.set("adventure-forge", "hubCompact", !game.settings.get("adventure-forge", "hubCompact"));
+    this.render();
+  }
   static #actor(target) { return game.actors.get(target.closest("[data-actor-id]").dataset.actorId); }
 
   static async #newForge(event, target) {
@@ -619,6 +705,19 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (await confirm(t("Common.Delete"), t("Common.ConfirmDelete"))) await saveList(key, getList(key).filter(x => x.id !== id));
   }
 
+  static async #collDuplicate(event, target) {
+    const key = target.closest("[data-coll-key]").dataset.collKey;
+    const id = target.closest("[data-coll-id]").dataset.collId;
+    const list = getList(key);
+    const i = list.findIndex(x => x.id === id);
+    if (i < 0) return;
+    const copy = foundry.utils.deepClone(list[i]);
+    copy.id = foundry.utils.randomID();
+    for (const f of ["name", "title", "text"]) if (typeof copy[f] === "string" && copy[f]) { copy[f] = `${copy[f]} (${t("Common.Copy")})`; break; }
+    list.splice(i + 1, 0, copy);
+    await saveList(key, list);
+  }
+
   static #collImage(event, target) {
     const key = target.closest("[data-coll-key]").dataset.collKey;
     const id = target.closest("[data-coll-id]").dataset.collId;
@@ -634,6 +733,16 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #pairAdd(event, target) {
     const field = target.dataset.field;
     await this.#collPatch(target, x => { (x[field] ??= []).push({ name: "", qty: 1 }); });
+  }
+
+  static async #resPack() {
+    const id = this.element.querySelector("[data-res-pack]")?.value;
+    const n = await addResourcePack(id);
+    ui.notifications.info(n ? t("Resource.PackAdded", { n }) : t("Resource.PackNothing"));
+  }
+
+  static async #resRevert(event, target) {
+    await revertLogEntry(Number(target.dataset.index)).catch(err => ui.notifications.error(err.message));
   }
 
   /** Botones −/+ de un valor (con Mayús: ×10). */
@@ -702,13 +811,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   /* ---------------- Simulación ---------------- */
 
-  static async #resolveTime() {
-    const res = await promptForm(t("Sim.Resolve"), `
-      <p>${t("Sim.ResolveHint")}</p>
-      <div class="form-group"><label>${t("Sim.Days")}</label><input type="number" name="days" min="1" value="7"></div>
-      <div class="form-group"><label class="af-check"><input type="checkbox" name="moveClock"> ${t("Sim.MoveClock")}</label></div>`, t("Sim.Resolve"));
-    if (res) await resolveBetweenSessions(res.days, { moveClock: !!res.moveClock });
-  }
+  static async #resolveTime() { await promptResolve(); }
 
   static async #mktAdd(event, target) {
     const kind = target.dataset.kind;

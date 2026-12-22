@@ -239,10 +239,31 @@ export function playSound(src) {
 }
 
 /** Re-renderiza las aplicaciones abiertas del módulo que dependen de cierta clave. */
+/* Re-render agrupado: varias llamadas seguidas (ajuste + actor + historial…) producen un solo render por ventana.
+ * Si el usuario está escribiendo en la ventana, se espera a que salga del campo para no quitarle el foco. */
+const pendingApps = new Set();
+let refreshTimer = null;
+const isEditing = app => {
+  const el = document.activeElement;
+  return !!el && app.element?.contains(el) && el.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), textarea, [contenteditable]");
+};
+function flushRefresh() {
+  refreshTimer = null;
+  for (const app of pendingApps) {
+    pendingApps.delete(app);
+    if (!app.rendered) continue;
+    if (isEditing(app)) {
+      document.activeElement.addEventListener("blur", () => setTimeout(() => app.rendered && app.render(), 0), { once: true });
+      continue;
+    }
+    app.render();
+  }
+}
 export function refreshApps(key) {
   for (const app of foundry.applications.instances.values()) {
-    if (app.constructor.refreshOn?.includes(key) && app.rendered) app.render();
+    if (app.constructor.refreshOn?.includes(key) && app.rendered) pendingApps.add(app);
   }
+  if (pendingApps.size && !refreshTimer) refreshTimer = setTimeout(flushRefresh, 30);
 }
 
 export function saveJSON(data, filename) {

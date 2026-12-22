@@ -2,6 +2,7 @@
 import { MODULE_ID, t, setting, setSetting, escapeHTML, worldTime, secondsPerDay, formatGameDate } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { activeCalendar, decompose, formatTime, seasonOf, moonPhase, moonSVG } from "../features/calendar.js";
+import { pinnedResources } from "../features/resources.js";
 
 let el = null;
 
@@ -29,13 +30,16 @@ function content() {
       <a data-step="1" data-unit="h" data-tooltip="${t("Calendar.Widget.Hour")}">+1h</a>
       <a data-step="1" data-unit="d" data-tooltip="${t("Calendar.Widget.Day")}">+1d</a>
     </span>` : "";
-  return `<i class="fa-solid fa-grip-vertical af-cw-grip" data-tooltip="${t("Calendar.Widget.Drag")}"></i>
-    <a class="af-cw-date" data-open data-tooltip="${t("Calendar.Title")}"><i class="fa-solid fa-calendar-days"></i> ${escapeHTML(formatGameDate(now))}</a>
-    ${time ? `<span class="af-cw-time">${escapeHTML(time)}</span>` : ""}${extra}${gm}`;
+  const res = pinnedResources().map(r => `<span class="af-cw-res" style="--af-res: ${escapeHTML(r.color)}" data-tooltip="${escapeHTML(r.name)}"><img src="${escapeHTML(r.img)}" alt="${escapeHTML(r.name)}"> ${escapeHTML(r.text)}</span>`).join("");
+  const date = enabled("calendar")
+    ? `<a class="af-cw-date" data-open data-tooltip="${t("Calendar.Title")}"><i class="fa-solid fa-calendar-days"></i> ${escapeHTML(formatGameDate(now))}</a>
+    ${time ? `<span class="af-cw-time">${escapeHTML(time)}</span>` : ""}${extra}${gm}`
+    : "";
+  return `<i class="fa-solid fa-grip-vertical af-cw-grip" data-tooltip="${t("Calendar.Widget.Drag")}"></i>${date}${res ? `<span class="af-cw-resources">${res}</span>` : ""}`;
 }
 
 export function renderCalendarWidget() {
-  const show = enabled("calendar") && setting("calendarWidget");
+  const show = setting("calendarWidget") && (enabled("calendar") || pinnedResources().length > 0);
   if (!show) { el?.remove(); el = null; return; }
   if (!el) {
     el = document.createElement("div");

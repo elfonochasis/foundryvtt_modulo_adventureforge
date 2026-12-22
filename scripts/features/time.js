@@ -9,7 +9,7 @@ import { economyTick } from "./economy-sim.js";
 import { clocksTick } from "./clocks.js";
 import { buildingsTick } from "./buildings.js";
 import { resourcesTick } from "./resources.js";
-import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate } from "../core/utils.js";
+import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
 let timer = null;
@@ -84,4 +84,14 @@ export async function resolveBetweenSessions(days, { moveClock = false } = {}) {
   }
   const lines = await runSimulation(days);
   await postMeanwhile(days, lines.length ? lines : [escapeHTML(t("Sim.Nothing"))]);
+}
+
+/** Diálogo «Resolver días» (panel, buscador rápido y API). */
+export async function promptResolve() {
+  if (!game.user.isGM) return;
+  const res = await promptForm(t("Sim.Resolve"), `
+    <p>${t("Sim.ResolveHint")}</p>
+    <div class="form-group"><label>${t("Sim.Days")}</label><input type="number" name="days" min="1" value="7"></div>
+    <div class="form-group"><label class="af-check"><input type="checkbox" name="moveClock"> ${t("Sim.MoveClock")}</label></div>`, t("Sim.Resolve"));
+  if (res) await resolveBetweenSessions(Math.max(1, Number(res.days) || 1), { moveClock: !!res.moveClock });
 }

@@ -11,7 +11,8 @@ import {
   forgeData, flagPath, makeEntry, mergeEntry, placeToken, showToPlayers, setContainerImage, inRange, priceFor, priceBadges,
   isShopOpen, refusesService
 } from "../features/forge.js";
-import { clientCheckout, clientHaggle, clientSell, restockShop } from "../features/shops.js";
+import { clientCheckout, clientHaggle, clientSell, restockShop, shopWallet } from "../features/shops.js";
+import { getDefs } from "../features/resources.js";
 import {
   clientUnlock, clientDetect, clientDisarm, clientOpen, clientTake, clientDeposit, clientTestTrap
 } from "../features/containers.js";
@@ -129,7 +130,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
       gmTab: this._gmTab,
       actor,
       actors: candidateActors().map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id })),
-      funds: A.moneyMode === "none" || !actor ? null : A.formatMoney(A.getFunds(actor)),
+      funds: null,
       descriptionHTML: await enrich(data.description),
       search: this._search,
       custom: customContext(this.kind, data.custom, { forPlayer: !isGM }),
@@ -153,12 +154,19 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
 
   async #prepareShop(ctx, shop, actor) {
     const A = adapter();
+    const W = shopWallet(shop);
+    const money = v => W.format(v);
+    ctx.funds = W.none || !actor ? null : money(W.get(actor));
+    ctx.walletIcon = W.def ? null : "fa-coins";
+    ctx.walletImg = W.def?.img ?? null;
+    ctx.currencyName = W.def?.name ?? null;
+    ctx.resourceCurrencies = enabled("resources") ? getDefs().map(d => ({ id: d.id, name: `${d.name} (${t(`Resource.Scope.${d.scope}`)})`, selected: d.id === shop.currency })) : [];
     const types = new Set();
     ctx.entries = shop.entries.filter(e => ctx.isGM || !e.hidden).map(e => {
       types.add(e.type || "service");
-      const final = priceFor(this.document, shop, e, actor);
+      const final = W.price(priceFor(this.document, shop, e, actor));
       return this.#entryView(e, {
-        finalPrice: A.formatMoney(final),
+        finalPrice: money(final),
         stock: e.qty < 0 ? "∞" : e.qty,
         soldOut: e.qty === 0,
         maxQty: e.qty < 0 ? 99 : e.qty,
@@ -174,27 +182,33 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
     ctx.badges = priceBadges(shop, actor);
     ctx.haggleResult = actor ? shop.haggle.results?.[actor.id] : null;
     ctx.canHaggle = shop.haggle.enabled && actor && !(shop.haggle.once && ctx.haggleResult);
-    ctx.shopFunds = shop.funds === null || shop.funds === undefined ? null : A.formatMoney(shop.funds);
+    ctx.shopFunds = shop.funds === null || shop.funds === undefined ? null : money(shop.funds);
     ctx.sellPct = Math.round(shop.sellRatio * 100);
 
-    // Carrito y trueque
+    // Carrito y trueque: se descartan artículos que ya no existen y se ajusta a las existencias actuales
+    for (const [id, qty] of this._cart) {
+      const e = shop.entries.find(x => x.id === id);
+      if (!e || e.qty === 0 || (e.hidden && !ctx.isGM)) this._cart.delete(id);
+      else if (e.qty > 0 && qty > e.qty) this._cart.set(id, e.qty);
+    }
     let gross = 0;
     ctx.cart = [...this._cart.entries()].map(([id, qty]) => {
       const e = shop.entries.find(x => x.id === id);
       if (!e) return null;
-      const total = round2(priceFor(this.document, shop, e, actor) * qty);
+      const total = round2(W.price(priceFor(this.document, shop, e, actor)) * qty);
       gross += total;
-      return { id, name: e.name, img: e.img, qty, total: A.formatMoney(total) };
+      return { id, name: e.name, img: e.img, qty, total: money(total) };
     }).filter(Boolean);
     let credit = 0;
     ctx.barter = this._barter.map(b => {
-      const value = round2(priceFor(this.document, shop, { name: b.name, type: b.type, price: b.price }, actor, { selling: true }) * b.qty);
+      const value = round2(W.price(priceFor(this.document, shop, { name: b.name, type: b.type, price: b.price }, actor, { selling: true })) * b.qty);
       credit += value;
-      return { ...b, value: A.formatMoney(value) };
+      return { ...b, value: money(value) };
     });
-    ctx.cartGross = A.formatMoney(gross);
-    ctx.cartCredit = credit ? A.formatMoney(credit) : null;
-    ctx.cartTotal = A.formatMoney(Math.max(0, gross - credit));
+    ctx.cartGross = money(gross);
+    ctx.cartCredit = credit ? money(credit) : null;
+    ctx.cartTotal = money(Math.max(0, gross - credit));
+    ctx.cartAffordable = !actor || W.get(actor) + 0.001 >= Math.max(0, gross - credit);
 
     // Rumores
     ctx.rumors = ctx.features.rumors && shop.rumors ? shopRumors(this.document, actor).map(r => ({ ...r, priceText: r.price ? A.formatMoney(r.price) : null })) : [];
@@ -208,7 +222,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
         ...l,
         when: new Date(l.t).toLocaleString(game.i18n.lang),
         itemsText: l.items.map(i => `${i.qty}× ${i.name}`).join(", "),
-        totalText: A.formatMoney(l.total),
+        totalText: shopWallet(shop, l.currency ?? "").format(l.total),
         isBuy: l.type === "buy"
       }));
       ctx.restockText = shop.restock.everyDays > 0 && shop.restock.last

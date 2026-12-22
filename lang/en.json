@@ -18,7 +18,10 @@
     "Keys": {
       "OpenLog": "Open the adventure log",
       "OpenHub": "Open the Forge panel (GM)",
-      "Search": "Search the surroundings for hidden things"
+      "Search": "Search the surroundings for hidden things",
+      "OpenCalendar": "Open the calendar",
+      "QuickFind": "Quick find",
+      "QuickFindHint": "Jump to any quest, shop, resource… or run an action."
     },
     "Time": {
       "Days": "d",
@@ -305,7 +308,13 @@
         "tavern": "Tavern (services)",
         "blackMarket": "Black market",
         "temple": "Temple (services)"
-      }
+      },
+      "Currency": "Currency",
+      "CurrencyMoney": "System money",
+      "CurrencyHint": "The shop can charge and pay in a custom resource (guild points, supplies, favours…)",
+      "CurrencyRate": "Conversion",
+      "CurrencyRateHint": "Resource units per unit of money in the original price",
+      "OrderUndeliverable": "{n} order(s) couldn't be delivered because the character no longer exists; they remain pending."
     },
     "Container": {
       "NewName": "Chest",
@@ -529,7 +538,8 @@
         "networks": "Networks",
         "buildings": "Construction",
         "calendar": "Calendar",
-        "resources": "Resources"
+        "resources": "Resources",
+        "overview": "Home"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -538,6 +548,15 @@
         "achievements": "Click a character to award or remove the achievement.",
         "economyEvents": "Active events multiply the prices of matching entries.",
         "customFields": "Extra fields for quests, shops and containers."
+      },
+      "Collapse": "Collapse menu",
+      "Expand": "Expand menu",
+      "Group": {
+        "home": "Home",
+        "scene": "Scene",
+        "story": "Story",
+        "economy": "Economy",
+        "system": "System"
       }
     },
     "Log": {
@@ -1135,8 +1154,8 @@
         "Hint": "The module's active calendar replaces Foundry's core calendar (and that of systems which use it). Requires reload."
       },
       "calendarWidget": {
-        "Name": "Date bar",
-        "Hint": "Shows a floating, draggable bar with the date, time, season and moons."
+        "Name": "Floating bar",
+        "Hint": "Shows a draggable bar with the date, time, season, moons and pinned resources."
       }
     },
     "Sim": {
@@ -1494,7 +1513,87 @@
       "Depleted": "{owner} has run out of {name}.",
       "Full": "{owner} has {name} at maximum.",
       "Regen": "Passage of time",
-      "ByPlayer": "Adjusted by {user}"
+      "ByPlayer": "Adjusted by {user}",
+      "Pack": {
+        "Label": "Resource pack",
+        "Add": "Add pack",
+        "Hint": "Creates a ready-to-use set of resources (doesn't duplicate existing ones)",
+        "survival": "Survival (party)",
+        "kingdom": "Kingdom and holdings",
+        "heroic": "Heroic (per character)",
+        "Item": {
+          "supplies": "Supplies",
+          "water": "Water",
+          "torches": "Torches",
+          "morale": "Morale",
+          "gold": "Treasury",
+          "wood": "Wood",
+          "stone": "Stone",
+          "food": "Food",
+          "influence": "Influence",
+          "unrest": "Unrest",
+          "mana": "Mana",
+          "sanity": "Sanity",
+          "inspiration": "Inspiration",
+          "renown": "Renown"
+        }
+      },
+      "PackAdded": "Added {n} resources.",
+      "PackNothing": "You already had every resource in that pack.",
+      "Pinned": "Show in the bar",
+      "PinnedHint": "Shown in the floating bar next to the date (to players, if visible)",
+      "Revert": "Undo this change",
+      "Reverted": "Undone"
+    },
+    "Overview": {
+      "Hint": "What's urgent in your game at a glance. Click a quest to open it or a card's arrow to go to its tab.",
+      "Calm": "All quiet: nothing urgent.",
+      "Works": "Construction in progress",
+      "Inactive": "{n} building(s) inactive for lack of upkeep",
+      "Orders": "Pending orders",
+      "LowResources": "Low resources"
+    },
+    "QuickFind": {
+      "Title": "Quick find",
+      "Placeholder": "Search quests, shops, resources, actions…",
+      "NoResults": "No results.",
+      "Command": "Action",
+      "Move": "move",
+      "Open": "open",
+      "Close": "close",
+      "Cmd": {
+        "log": "Open the journal",
+        "calendar": "Open the calendar",
+        "hub": "Open the GM hub",
+        "resolve": "Resolve days…",
+        "newQuest": "New quest",
+        "manageCalendars": "Manage calendars",
+        "export": "Export module data",
+        "search": "Search my surroundings"
+      }
+    },
+    "ChatCmd": {
+      "Title": "Adventure Forge commands",
+      "Disabled": "That feature is disabled.",
+      "NoResource": "There's no resource called \"{name}\".",
+      "NoOwner": "Can't tell whose resource that is: type the character or faction name.",
+      "Reason": "Chat command",
+      "Find": {
+        "Usage": "/af",
+        "Hint": "opens quick find"
+      },
+      "Date": {
+        "Usage": "/af date",
+        "Hint": "announces the game date in chat"
+      },
+      "Resource": {
+        "Usage": "/af resource <name> <+n|-n|=n> [party|world|character|faction]",
+        "Hint": "adjusts a resource"
+      },
+      "Help": {
+        "Usage": "/af help",
+        "Hint": "shows this list"
+      }
     }
   }
 }
