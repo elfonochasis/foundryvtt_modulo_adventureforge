@@ -1,4 +1,4 @@
-# Adventure Forge · Forja de Aventuras — v2.2
+# Adventure Forge · Forja de Aventuras — v2.3
 
 Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye misiones, tiendas, contenedores, botín, tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Trae adaptadores para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**, y funciona con cualquier otro sistema mediante el adaptador genérico.
 
@@ -204,6 +204,23 @@ Cuatro gestores agnósticos de sistema que avanzan solos con el reloj del mundo 
   - Da formato a las fechas del registro de actividad, del diario y del resumen «Mientras tanto».
   - Con el ajuste **«Usar el calendario propio en Foundry»**, sustituye al calendario del núcleo (`CONFIG.time.worldCalendarConfig`) para que Foundry y los sistemas lo usen también.
 
+### Recursos personalizados (v2.3)
+*Panel → Recursos* para definirlos y ajustarlos; los jugadores los ven en la pestaña **Recursos** de su diario.
+
+- **Ámbitos**: cada recurso puede ser **de cada personaje** (se guarda en el actor), **del grupo**, **de cada facción** o **del mundo**.
+- **Configuración**:
+  - Unidad, color, valor inicial, mínimo y máximo. Si no pones mínimo, se permiten deudas.
+  - Decimales y visibilidad para los jugadores.
+  - Opción de que los jugadores ajusten los suyos, útil para maná, cordura o inspiración.
+- **Generación automática**: una fórmula cada N días (`2`, `1d4`, `-1` para consumo) que se aplica a todos sus dueños al pasar el tiempo o con *Resolver días*.
+- **Dónde se usan**:
+  - **Recetas**: consumen y/o producen recursos (por ejemplo, convertir madera en suministros).
+  - **Actividades entre aventuras**: tienen un coste y dan recursos si salen bien.
+  - **Construcción**: coste en recursos que escala con el nivel, mantenimiento en recursos por periodo (si no se paga, el edificio queda inactivo) y producción de recursos por periodo (admite tiradas).
+  - **Recompensas de misión**: los recursos de personaje se dan a cada receptor; los del grupo, el mundo o una facción, una sola vez.
+- **Quién paga**: los recursos de personaje los paga quien actúa (o el propietario del edificio); los del grupo, el mundo o la facción salen de esa reserva. El cobro es atómico: si falta algo, no se cobra nada.
+- **Historial** de cambios con su motivo y avisos al agotarse o llenarse.
+
 ### Extras
 - **Banco**: depósitos, retiradas, préstamos e intereses cada N días de juego.
 - **Comercio entre jugadores**: ventana compartida, ambos confirman y el GM ejecuta el intercambio.
@@ -231,6 +248,8 @@ await af.simulation.resolve(30);              // simula 30 días entre sesiones
 await af.clocks.advance(clockId, 2);
 af.networks.openFor(actor);
 await af.buildings.build({ blueprintId, payerUuid: actor.uuid, ownerId: actor.id });
+af.resources.add("Madera", "party", 10);      // también: un actor, "world" o { faction: id }
+af.resources.get("Maná", actor);
 af.calendar.open();                           // vista mensual
 af.calendar.format();                         // «Miércoles, 9 de diciembre de 2026»
 af.calendar.now();                            // { year, month, day, weekday, hour, minute… }

@@ -37,6 +37,7 @@ import { NetworkEditor } from "./apps/network-editor.js";
 import { CalendarView } from "./apps/calendar-view.js";
 import { CalendarManager } from "./apps/calendar-manager.js";
 import { renderCalendarWidget } from "./apps/calendar-widget.js";
+import * as Res from "./features/resources.js";
 import {
   activeCalendar, applyToCore, reinitCore, decompose, compose, formatDate, getCalendars, presetCalendar, fromCore, toCoreConfig
 } from "./features/calendar.js";
@@ -78,7 +79,8 @@ Hooks.once("init", () => {
   foundry.applications.handlebars.loadTemplates({
     "af-check": tpl("partials/check"),
     "af-custom-edit": tpl("partials/custom-edit"),
-    "af-collection": tpl("partials/collection")
+    "af-collection": tpl("partials/collection"),
+    "af-res-cell": tpl("partials/res-cell")
   });
 
   game.keybindings.register(MODULE_ID, "openLog", {
@@ -134,6 +136,22 @@ Hooks.once("init", () => {
     clocks: { advance: advanceClock, set: setClock },
     networks: { getAll: getNetworks, open: id => new NetworkEditor({ networkId: id }).render({ force: true }), openFor: actor => NetworkEditor.openFor(actor), layoutFamily, layoutForce, influence },
     buildings: { build: clientBuild },
+    resources: {
+      /** Definiciones de recursos */
+      defs: () => Res.getDefs(),
+      /** Dueño: un actor, "party", "world" o { faction: id } → clave interna */
+      owner: target => resOwner(target),
+      /** Valor actual: af.resources.get("Madera", actor) · af.resources.get("Moral", "party") */
+      get: (ref, target) => { const d = Res.findDef(ref); return d ? Res.getValue(d, resOwner(target, d)) : null; },
+      /** Suma (o resta) desde cualquier cliente; el GM lo valida */
+      add: (ref, target, delta, reason = "") => { const d = Res.findDef(ref); return d ? Res.changeResource(d.id, resOwner(target, d), { delta, reason }) : null; },
+      set: (ref, target, value, reason = "") => { const d = Res.findDef(ref); return d ? Res.changeResource(d.id, resOwner(target, d), { set: value, reason }) : null; },
+      /** Costes y ganancias con entradas { resourceId, amount, factionId } (pay y grant: sólo el GM) */
+      check: (entries, ctx = {}, mult = 1) => Res.checkCosts(entries, ctx, mult),
+      pay: (entries, ctx = {}, mult = 1, reason = "") => Res.payCosts(entries, ctx, mult, reason),
+      grant: (entries, ctx = {}, mult = 1, reason = "") => Res.grantGains(entries, ctx, mult, reason),
+      describe: entries => Res.describeEntries(entries)
+    },
     calendar: {
       open: () => CalendarView.open(),
       manage: () => CalendarManager.open(),
@@ -147,6 +165,15 @@ Hooks.once("init", () => {
     }
   };
 });
+
+/** Convierte un actor, "party", "world", { faction: id } o una clave ya hecha en la clave de dueño de un recurso. */
+function resOwner(target, def = null) {
+  if (!target) return def && def.scope !== "actor" && def.scope !== "faction" ? def.scope : null;
+  if (typeof target === "string") return target.includes(":") || ["party", "world"].includes(target) ? target : (game.actors.get(target) ? Res.ownerKey("actor", target) : target);
+  if (target.faction) return Res.ownerKey("faction", target.faction);
+  if (target.documentName === "Actor") return Res.ownerKey("actor", target.id);
+  return null;
+}
 
 /* ================= ready ================= */
 
@@ -232,6 +259,9 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 
 /* ================= Actores, tablas y tiempo ================= */
 
+Hooks.on("updateActor", (actor, changes) => {
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.resources`)) refreshApps("resources");
+});
 for (const hook of ["createActor", "updateActor", "deleteActor"]) {
   Hooks.on(hook, actor => { if (isForge(actor) || actor.hasPlayerOwner) refreshApps("forge"); });
 }

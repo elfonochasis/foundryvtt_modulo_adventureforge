@@ -29,6 +29,19 @@
               <a data-action="pairAdd" data-field="{{name}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</a>
             </span>
           {{/if}}
+          {{#if is_rescosts}}
+            <span class="af-rescosts" data-rescosts="{{name}}">
+              {{#if noDefs}}<small class="af-hint">{{localize "AF.Resource.NoDefs"}}</small>{{/if}}
+              {{#each rows}}<span class="af-rescost">
+                <select data-res-field="resourceId" data-index="{{index}}" aria-label="{{localize 'AF.Resource.Title'}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                <input type="text" value="{{amount}}" data-res-field="amount" data-index="{{index}}" class="af-num" aria-label="{{localize 'AF.Common.Quantity'}}" {{#if ../formula}}placeholder="1d4"{{/if}}>
+                {{#if isFaction}}<select data-res-field="factionId" data-index="{{index}}" aria-label="{{localize 'AF.Resource.Scope.faction'}}"><option value="">{{localize "AF.Resource.AnyFaction"}}</option>{{#each factions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+                <small>{{scopeLabel}}</small>
+                <a data-action="resRemove" data-index="{{index}}"><i class="fa-solid fa-xmark"></i></a>
+              </span>{{/each}}
+              {{#unless noDefs}}<a data-action="resAdd" data-field="{{name}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</a>{{/unless}}
+            </span>
+          {{/if}}
           {{#if is_actors}}
             <span class="af-inline-checks">{{#each actors}}<label class="af-check"><input type="checkbox" value="{{id}}" data-coll-actor="{{../name}}" {{checked checked}}> {{name}}</label>{{/each}}</span>
           {{/if}}

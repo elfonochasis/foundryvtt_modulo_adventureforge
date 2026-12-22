@@ -138,6 +138,10 @@
       "calendar": {
         "Name": "Custom calendars",
         "Hint": "Your own calendars with months, weeks, leap years, seasons, moons and events, with a month view and a date bar."
+      },
+      "resources": {
+        "Name": "Custom resources",
+        "Hint": "Define your own resources (wood, supplies, influence, mana…) per character, party, faction or world, and use them in recipes, construction, rewards and automatic generation."
       }
     },
     "Checks": {
@@ -485,7 +489,8 @@
       "Rumor": "{actor} hears a rumor",
       "economy": "Economy",
       "clock": "Clocks",
-      "building": "Construction"
+      "building": "Construction",
+      "resource": "Resources"
     },
     "Hub": {
       "Title": "Adventure Forge",
@@ -523,7 +528,8 @@
         "clocks": "Clocks",
         "networks": "Networks",
         "buildings": "Construction",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "resources": "Resources"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -550,7 +556,8 @@
         "market": "Markets",
         "clocks": "Clocks",
         "networks": "Networks",
-        "domains": "Holdings"
+        "domains": "Holdings",
+        "resources": "Resources"
       }
     },
     "Quest": {
@@ -693,7 +700,9 @@
       "Result": "Result",
       "Success": "{actor} crafts {item}.",
       "Tools": "Tools",
-      "ToolsHint": "Comma-separated names"
+      "ToolsHint": "Comma-separated names",
+      "ResourceCosts": "Consumes resources",
+      "ResourceGains": "Produces resources"
     },
     "Downtime": {
       "Days": "Days",
@@ -707,7 +716,9 @@
       "None": "No activities available.",
       "Success": "{actor} makes good use of these {days} days.",
       "SuccessMoney": "Money on success",
-      "SuccessText": "Text on success"
+      "SuccessText": "Text on success",
+      "ResourceCosts": "Resource cost",
+      "ResourceGains": "Resources on success"
     },
     "Economy": {
       "Active": "Active",
@@ -1315,7 +1326,15 @@
         "building": "Under construction",
         "active": "Active",
         "inactive": "Inactive"
-      }
+      },
+      "ResourceCosts": "Resource cost",
+      "ResourceCostsHint": "Multiplied by level when upgrading",
+      "ResourceUpkeep": "Resource upkeep",
+      "ResourceUpkeepHint": "Per period and level; if it can't be paid the building becomes inactive",
+      "ResourceProduce": "Produces resources",
+      "ResourceProduceHint": "Per period and level; rolls allowed. With no owner, character resources go to the whole party",
+      "UnpaidResource": "{name} can't pay its upkeep ({resource}): it is now inactive.",
+      "UpkeepOf": "Upkeep of {name}"
     },
     "Calendar": {
       "Title": "Calendar",
@@ -1430,6 +1449,52 @@
         "Drag": "Drag"
       },
       "Create": "Create"
+    },
+    "Resource": {
+      "Title": "Resource",
+      "NewName": "New resource",
+      "Definitions": "Define resources",
+      "Value": "Value",
+      "ScopeLabel": "Scope",
+      "ScopeHint": "Who holds the resource: each character, the whole party, each faction or the world",
+      "Scope": {
+        "actor": "Character",
+        "party": "Party",
+        "faction": "Faction",
+        "world": "World"
+      },
+      "Unit": "Unit",
+      "ColorHint": "Color as #rrggbb",
+      "Initial": "Initial value",
+      "Min": "Minimum",
+      "Max": "Maximum",
+      "LimitHint": "Empty = no limit (no minimum allows debt)",
+      "Decimals": "Decimals",
+      "RegenAmount": "Automatic change",
+      "RegenHint": "Formula applied to each holder (e.g. 2, 1d4 or -1 for consumption)",
+      "RegenEvery": "Every (days)",
+      "Visible": "Visible to players",
+      "PlayerEditable": "Players can adjust it",
+      "PlayerEditableHint": "Only on their own characters (handy for mana, sanity, inspiration…)",
+      "HubHint": "Resources can belong to each character, the party, each faction or the world. They work as costs or results in recipes, activities, construction, building upkeep and production, and as quest rewards. Click − / + (Shift: ×10) or type the value.",
+      "Shared": "Party and world",
+      "PerCharacter": "Per character",
+      "PerFaction": "Per faction",
+      "Log": "Recent changes",
+      "NoDefs": "Define resources first in Hub → Resources.",
+      "None": "No resources yet.",
+      "AnyFaction": "Faction…",
+      "StepHint": "Shift: ×10",
+      "CostHint": "Character: paid by whoever acts. Party, world or faction: taken from that pool.",
+      "GainHint": "Rolls such as 1d4+1 allowed",
+      "Rewards": "Resources",
+      "RewardsHint": "Character resources go to each recipient; party, world or faction ones are given once.",
+      "NotEnough": "Not enough {name} ({owner}): has {have}, needs {need}.",
+      "Missing": "Missing resources.",
+      "Depleted": "{owner} has run out of {name}.",
+      "Full": "{owner} has {name} at maximum.",
+      "Regen": "Passage of time",
+      "ByPlayer": "Adjusted by {user}"
     }
   }
 }

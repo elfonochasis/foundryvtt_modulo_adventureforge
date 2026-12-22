@@ -1,7 +1,8 @@
 /**
  * Definiciones de colecciones editables desde el panel del GM.
  * Cada campo indica su tipo; el editor genérico (hub) las pinta y guarda sin código adicional.
- * Tipos: text, textarea, number, checkbox, select, image, check, item, pairs, actors
+ * Tipos: text, textarea, number, checkbox, select, image, check, item, pairs, actors,
+ *        rescosts (lista de recursos personalizados con cantidad; «formula: true» admite tiradas)
  */
 import { t } from "../core/utils.js";
 import { newAchievement } from "../features/social.js";
@@ -13,8 +14,31 @@ import { randomId } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { newBlueprint } from "../features/buildings.js";
 import { getMarket } from "../features/economy-sim.js";
+import { newResource, SCOPES } from "../features/resources.js";
 
 export const COLLECTIONS = {
+  resourceDefs: {
+    feature: "resources",
+    icon: "fa-cubes",
+    create: newResource,
+    title: r => `${r.name} · ${t(`Resource.Scope.${r.scope}`)}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "scope", type: "select", label: "Resource.ScopeLabel", hint: "Resource.ScopeHint", options: () => Object.fromEntries(SCOPES.map(s => [s, t(`Resource.Scope.${s}`)])) },
+      { name: "unit", type: "text", label: "Resource.Unit" },
+      { name: "color", type: "text", label: "Common.Color", hint: "Resource.ColorHint" },
+      { name: "initial", type: "number", label: "Resource.Initial", step: 0.01 },
+      { name: "min", type: "text", label: "Resource.Min", hint: "Resource.LimitHint" },
+      { name: "max", type: "text", label: "Resource.Max", hint: "Resource.LimitHint" },
+      { name: "decimals", type: "number", label: "Resource.Decimals" },
+      { name: "regenAmount", type: "text", label: "Resource.RegenAmount", hint: "Resource.RegenHint" },
+      { name: "regenEvery", type: "number", label: "Resource.RegenEvery" },
+      { name: "visible", type: "checkbox", label: "Resource.Visible" },
+      { name: "playerEditable", type: "checkbox", label: "Resource.PlayerEditable", hint: "Resource.PlayerEditableHint" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
   rumors: {
     feature: "rumors",
     icon: "fa-ear-listen",
@@ -43,6 +67,8 @@ export const COLLECTIONS = {
       { name: "result", type: "item", label: "Craft.Result" },
       { name: "resultQty", type: "number", label: "Common.Quantity" },
       { name: "ingredients", type: "pairs", label: "Craft.Ingredients", wide: true },
+      { name: "resourceCosts", type: "rescosts", label: "Craft.ResourceCosts", hint: "Resource.CostHint", wide: true, feature: "resources" },
+      { name: "resourceGains", type: "rescosts", label: "Craft.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
       { name: "tools", type: "text", label: "Craft.Tools", hint: "Craft.ToolsHint" },
       { name: "check", type: "check", label: "Checks.Check", purpose: "craft" },
       { name: "dc", type: "number", label: "Common.DC" },
@@ -67,6 +93,8 @@ export const COLLECTIONS = {
       { name: "dc", type: "number", label: "Common.DC" },
       { name: "successMoney", type: "text", label: "Downtime.SuccessMoney", hint: "Downtime.MoneyHint" },
       { name: "failureMoney", type: "text", label: "Downtime.FailureMoney" },
+      { name: "resourceCosts", type: "rescosts", label: "Downtime.ResourceCosts", hint: "Resource.CostHint", wide: true, feature: "resources" },
+      { name: "resourceGains", type: "rescosts", label: "Downtime.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
       { name: "successText", type: "text", label: "Downtime.SuccessText", wide: true },
       { name: "failureText", type: "text", label: "Downtime.FailureText", wide: true },
       { name: "table", type: "select", label: "Common.Table", options: tableOptions },
@@ -109,6 +137,9 @@ export const COLLECTIONS = {
       { name: "cost", type: "number", label: "Building.Cost", step: 0.01 },
       { name: "days", type: "number", label: "Building.Days" },
       { name: "resources", type: "pairs", label: "Building.Resources", hint: "Building.ResourcesHint", wide: true },
+      { name: "resourceCosts", type: "rescosts", label: "Building.ResourceCosts", hint: "Building.ResourceCostsHint", wide: true, feature: "resources" },
+      { name: "resourceUpkeep", type: "rescosts", label: "Building.ResourceUpkeep", hint: "Building.ResourceUpkeepHint", wide: true, feature: "resources" },
+      { name: "resourceProduce", type: "rescosts", label: "Building.ResourceProduce", hint: "Building.ResourceProduceHint", wide: true, formula: true, feature: "resources" },
       { name: "upkeep", type: "number", label: "Building.Upkeep", step: 0.01 },
       { name: "income", type: "number", label: "Building.IncomeField", step: 0.01 },
       { name: "maxLevel", type: "number", label: "Building.MaxLevelField" },

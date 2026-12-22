@@ -6,6 +6,8 @@ import { getQuest, getQuests, upsertQuest, STATUSES } from "../features/quests.j
 import { forgeActors, makeEntry } from "../features/forge.js";
 import { AFMixin } from "./base.js";
 import { customContext } from "./collections.js";
+import { entriesContext, getDefs, newEntry } from "../features/resources.js";
+import { enabled } from "../core/features.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const TRIGGERS = ["", "item", "kill", "region", "talk", "custom"];
@@ -24,6 +26,8 @@ export class QuestEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       moveObjective: QuestEditor.#moveObjective,
       removeReward: QuestEditor.#removeReward,
       addReputation: QuestEditor.#addReputation,
+      addResReward: QuestEditor.#addResReward,
+      removeResReward: QuestEditor.#removeResReward,
       removeReputation: QuestEditor.#removeReputation,
       addOutcome: QuestEditor.#addOutcome,
       removeOutcome: QuestEditor.#removeOutcome,
@@ -71,6 +75,8 @@ export class QuestEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       })),
       reputation: (q.rewards.reputation ?? []).map((r, i) => ({ ...r, index: i, factions: factions.map(f => ({ value: f.id, label: f.name, selected: f.id === r.factionId })) })),
       hasFactions: factions.length > 0,
+      resRewards: entriesContext(q.rewards.resources ?? []),
+      hasResources: enabled("resources") && getDefs().length > 0,
       outcomes: (q.outcomes ?? []).map(o => ({
         ...o,
         rewards: { currency: 0, xp: 0, other: "", items: [], ...(o.rewards ?? {}) },
@@ -138,6 +144,7 @@ export class QuestEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       const qtys = toArray(r.items);
       q.rewards.items.forEach((it, i) => { if (qtys[i]?.qty) it.qty = Math.max(1, Number(qtys[i].qty)); });
       if (r.reputation) q.rewards.reputation = toArray(r.reputation).map(x => ({ factionId: x.factionId ?? "", amount: Number(x.amount) || 0 }));
+      if (r.resources) q.rewards.resources = toArray(r.resources).map(x => ({ resourceId: x.resourceId ?? "", amount: String(x.amount ?? "1").trim() || "1", factionId: x.factionId ?? "" }));
     }
     if (data.outcomes) {
       const list = toArray(data.outcomes);
@@ -228,6 +235,18 @@ export class QuestEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     this.#sync();
     const f = getList("factions")[0];
     (this.quest.rewards.reputation ??= []).push({ factionId: f?.id ?? "", amount: 10 });
+    this.render();
+  }
+
+  static #addResReward() {
+    this.#sync();
+    (this.quest.rewards.resources ??= []).push({ ...newEntry(), amount: "1" });
+    this.render();
+  }
+
+  static #removeResReward(event, target) {
+    this.#sync();
+    this.quest.rewards.resources.splice(Number(target.dataset.index), 1);
     this.render();
   }
 

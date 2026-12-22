@@ -97,6 +97,11 @@ export function registerSettings() {
   reg("simState", { ...hidden, type: Object, default: {} });
   reg("buildingPeriodDays", { type: Number, default: 7 });
   reg("meanwhileSummary", { type: Boolean, default: true });
+  // Recursos personalizados: definiciones (colección), valores compartidos e historial
+  const resChanged = () => { refreshApps("resources"); refreshApps("collections"); };
+  reg("resourceDefs", { ...hidden, type: Array, default: [], onChange: resChanged });
+  reg("resourcePools", { ...hidden, type: Object, default: {}, onChange: resChanged });
+  reg("resourceLog", { ...hidden, type: Array, default: [], onChange: () => refreshApps("resources") });
   for (const key of ["relations", "bank"]) {
     reg(key, { ...hidden, type: Object, default: {}, onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }

@@ -8,6 +8,8 @@ import { getList, saveList } from "../core/store.js";
 import { adapter } from "../adapters/index.js";
 import { giveItem, getOwnedActor, forgeData } from "./forge.js";
 import { cleanWith, QuestData } from "../models/models.js";
+import { grantGains } from "./resources.js";
+import { enabled } from "../core/features.js";
 
 export const QUEST_TYPE = `${MODULE_ID}.quest`;
 export const STATUSES = ["active", "available", "completed", "failed", "hidden"];
@@ -255,8 +257,10 @@ export async function shareQuest(quest) {
 export function effectiveRewards(q) {
   const o = q.outcomes?.find(x => x.id === q.outcome);
   const r = o?.rewards;
-  const has = r && ((r.items?.length) || r.currency || r.xp || r.other || r.reputation?.length);
-  return has ? { items: [], currency: 0, xp: 0, other: "", choice: false, reputation: [], ...r } : q.rewards;
+  const has = r && ((r.items?.length) || r.currency || r.xp || r.other || r.reputation?.length || r.resources?.length);
+  const base = has ? { items: [], currency: 0, xp: 0, other: "", choice: false, reputation: [], ...r } : q.rewards;
+  // Los recursos generales se mantienen si el desenlace no define los suyos
+  return { ...base, resources: r?.resources?.length ? r.resources : (q.rewards?.resources ?? []) };
 }
 
 export async function distributeRewards(quest) {
@@ -313,6 +317,11 @@ export async function distributeRewards(quest) {
       lines.push(`${escapeHTML(f.name)} ${rep.amount > 0 ? "+" : ""}${rep.amount}`);
     }
     await saveList("factions", factions);
+  }
+  if (r.resources?.length && enabled("resources")) {
+    // Recursos de personaje: a cada receptor; de grupo, mundo o facción: una sola vez
+    try { lines.push(...(await grantGains(r.resources, { actors: chosen }, 1, quest.title))); }
+    catch (err) { ui.notifications.error(err.message); }
   }
   if (r.other) lines.push(escapeHTML(r.other));
   await patchQuest(quest.id, q => { q.rewardsGiven = true; });

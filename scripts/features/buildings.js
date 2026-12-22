@@ -14,6 +14,7 @@ import { periods, quickRoll } from "./sim-utils.js";
 import { changeRep } from "./social.js";
 import { advanceClock } from "./clocks.js";
 import { getMarket, saveMarket } from "./economy-sim.js";
+import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
 
 export function newBlueprint() {
   return {
@@ -21,7 +22,8 @@ export function newBlueprint() {
     cost: 100, resources: [], days: 30, upkeep: 0, income: 0,
     produceItem: null, produceQty: "1", reputationFaction: "", reputationAmount: 0,
     clockId: "", clockAmount: 1, marketCategory: "", marketSupply: 0,
-    maxLevel: 3, playerBuildable: false
+    maxLevel: 3, playerBuildable: false,
+    resourceCosts: [], resourceUpkeep: [], resourceProduce: []
   };
 }
 
@@ -34,24 +36,35 @@ export function costFor(bp, level = 1) {
   return {
     money: Math.round((Number(bp.cost) || 0) * mult * 100) / 100,
     resources: (bp.resources ?? []).filter(r => r.name).map(r => ({ name: r.name, qty: (Number(r.qty) || 1) * mult })),
-    days: Math.max(0, (Number(bp.days) || 0) * mult)
+    days: Math.max(0, (Number(bp.days) || 0) * mult),
+    custom: enabled("resources") ? (bp.resourceCosts ?? []) : [],
+    mult
   };
 }
+
+/** Contexto de recursos: el pagador (o el dueño) paga los recursos de personaje; el grupo, los del grupo… */
+const resCtx = (actor, extra = {}) => ({ actor, ...extra });
 
 export function canAfford(actor, cost) {
   const A = adapter();
   const money = !actor ? true : A.getFunds(actor) + 0.001 >= cost.money;
   const resources = cost.resources.map(r => ({ ...r, have: actor ? countByName(actor, r.name) : 0 }));
-  return { money, resources, ok: money && resources.every(r => !actor || r.have >= r.qty) };
+  // Sin pagador (el GM construye) no se cobra nada
+  const custom = checkCosts(cost.custom, resCtx(actor, { free: !actor }), cost.mult);
+  return { money, resources, custom: custom.rows, ok: money && resources.every(r => !actor || r.have >= r.qty) && custom.ok };
 }
 
-async function pay(actor, cost) {
+async function pay(actor, cost, reason = "") {
   if (!actor) return;
   const A = adapter();
+  const custom = checkCosts(cost.custom, resCtx(actor), cost.mult);
+  const missing = custom.rows.find(r => !r.ok);
+  if (missing) throw new Error(t("Resource.NotEnough", { name: missing.name, owner: missing.ownerName, have: missing.haveText, need: missing.amountText }));
   if (A.getFunds(actor) + 0.001 < cost.money) throw new Error(t("Errors.NotEnoughFunds"));
   for (const r of cost.resources) if (countByName(actor, r.name) < r.qty) throw new Error(t("Building.MissingResource", { name: r.name }));
   if (cost.money) await A.adjustFunds(actor, -cost.money);
   for (const r of cost.resources) await consumeByName(actor, r.name, r.qty);
+  if (cost.custom.length) await payCosts(cost.custom, resCtx(actor), cost.mult, reason);
 }
 
 /* ---------------- Obras (las ejecuta el GM) ---------------- */
@@ -65,7 +78,7 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   const cost = costFor(bp, 1);
   const ctx = { blueprint: bp, payer, user, cost };
   if (!callPre("build", ctx)) throw new Error(t("Errors.Cancelled"));
-  await pay(payer, cost);
+  await pay(payer, cost, bp.name);
   const holding = {
     id: randomId(), blueprintId, name: name || bp.name, ownerId: ownerId ?? payer?.id ?? "",
     regionId: regionId ?? "", stockpile: stockpile ?? "", status: cost.days > 0 ? "building" : "active",
@@ -88,7 +101,7 @@ registerHandler("upgradeBuilding", async ({ holdingId, payerUuid }, user) => {
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
   if (!user.isGM && (!payer || !bp.playerBuildable)) throw new Error(t("Errors.GMOnly"));
   const cost = costFor(bp, L(h) + 1);
-  await pay(payer, cost);
+  await pay(payer, cost, h.name);
   Object.assign(h, { status: "building", remaining: cost.days, upgrading: true });
   await saveList("holdings", list);
   await chat(t("Building.Upgrading", { name: `<strong>${escapeHTML(h.name)}</strong>`, level: L(h) + 1, days: cost.days }), { actor: payer });
@@ -169,6 +182,17 @@ export async function buildingsTick(days) {
           break;
         }
       }
+      // Mantenimiento en recursos: lo paga el dueño (o el grupo / la facción según el recurso)
+      const owner = game.actors.get(h.ownerId) ?? null;
+      if (enabled("resources") && bp.resourceUpkeep?.length) {
+        const st = checkCosts(bp.resourceUpkeep, resCtx(owner, { free: !owner }), lvl);
+        if (!st.ok) {
+          h.status = "inactive";
+          lines.push(t("Building.UnpaidResource", { name: escapeHTML(h.name), resource: escapeHTML(st.rows.find(r => !r.ok)?.name ?? "") }));
+          break;
+        }
+        await payCosts(bp.resourceUpkeep, resCtx(owner, { free: !owner }), lvl, t("Building.UpkeepOf", { name: h.name }));
+      }
       // Ingresos
       const income = (Number(bp.income) || 0) * lvl;
       if (income && (await payTo(h, income))) lines.push(t("Building.Income", { name: escapeHTML(h.name), amount: A.formatMoney(income) }));
@@ -179,6 +203,12 @@ export async function buildingsTick(days) {
           const where = await deliverTo(h, bp.produceItem.data, qty);
           if (where) lines.push(t("Building.Produced", { name: escapeHTML(h.name), qty, item: escapeHTML(bp.produceItem.name), where: escapeHTML(where) }));
         }
+      }
+      // Producción de recursos (se reparte al dueño; sin dueño, los recursos de personaje van a todo el grupo)
+      if (enabled("resources") && bp.resourceProduce?.length) {
+        const ctx = owner ? resCtx(owner) : resCtx(null, { actors: partyActors() });
+        const got = await grantGains(bp.resourceProduce, ctx, lvl, h.name);
+        lines.push(...got.map(g => `${escapeHTML(h.name)}: ${g}`));
       }
       // Reputación, relojes y mercado
       if (bp.reputationFaction && Number(bp.reputationAmount) && enabled("factions")) {
@@ -225,7 +255,9 @@ export function holdingsView({ actorIds = null } = {}) {
         income: bp.income ? A.formatMoney((Number(bp.income) || 0) * L(h)) : null,
         upkeep: bp.upkeep ? A.formatMoney((Number(bp.upkeep) || 0) * L(h)) : null,
         canUpgrade: h.status !== "building" && L(h) < (Number(bp.maxLevel) || 1),
-        upgradeCost: A.formatMoney(costFor(bp, L(h) + 1).money)
+        upgradeCost: [A.formatMoney(costFor(bp, L(h) + 1).money), enabled("resources") ? describeEntries(bp.resourceCosts, L(h) + 1) : ""].filter(Boolean).join(" + "),
+        produceText: enabled("resources") ? describeEntries(bp.resourceProduce, L(h)) : "",
+        resUpkeepText: enabled("resources") ? describeEntries(bp.resourceUpkeep, L(h)) : ""
       };
     });
 }
@@ -235,6 +267,12 @@ export function blueprintsView(actor = null, { playerOnly = false } = {}) {
   return getList("blueprints").filter(b => !playerOnly || b.playerBuildable).map(b => {
     const cost = costFor(b, 1);
     const afford = canAfford(actor, cost);
-    return { ...b, costText: A.formatMoney(cost.money), resourcesView: afford.resources, affordable: afford.ok, days: cost.days };
+    const R = enabled("resources");
+    return {
+      ...b, costText: A.formatMoney(cost.money), resourcesView: afford.resources, affordable: afford.ok, days: cost.days,
+      resourceRows: afford.custom,
+      upkeepText: [b.upkeep ? A.formatMoney(b.upkeep) : "", R ? describeEntries(b.resourceUpkeep) : ""].filter(Boolean).join(", "),
+      produceText: R ? describeEntries(b.resourceProduce) : ""
+    };
   });
 }

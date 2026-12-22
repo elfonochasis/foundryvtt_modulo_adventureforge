@@ -11,7 +11,8 @@ import {
 } from "../features/quests.js";
 import { standing, getRelations } from "../features/social.js";
 import { knownRumors } from "../features/rumors.js";
-import { recipesFor, recipeStatus, clientCraft, clientDowntime } from "../features/crafting.js";
+import { recipesFor, recipeStatus, clientCraft, clientDowntime, activityStatus } from "../features/crafting.js";
+import { resourcesPlayerView, changeResource, defById, describeEntries } from "../features/resources.js";
 import { getBank, clientBank } from "../features/bank.js";
 import { startTrade } from "../features/trade.js";
 import { QuestEditor } from "./quest-editor.js";
@@ -38,11 +39,12 @@ const TABS = [
   { id: "market", icon: "fa-scale-unbalanced-flip", feature: "market" },
   { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
   { id: "networks", icon: "fa-diagram-project", feature: "networks" },
-  { id: "domains", icon: "fa-building", feature: "buildings" }
+  { id: "domains", icon: "fa-building", feature: "buildings" },
+  { id: "resources", icon: "fa-cubes", feature: "resources" }
 ];
 
 export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
+  static refreshOn = ["resources", "calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
 
   static DEFAULT_OPTIONS = {
     id: "af-quest-log",
@@ -52,6 +54,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     actions: {
       afTab: QuestLog.#tab,
       openCalendar: () => CalendarView.open(),
+      resStep: QuestLog.#resStep,
       select: QuestLog.#select,
       newQuest: QuestLog.#newQuest,
       editQuest: QuestLog.#editQuest,
@@ -112,7 +115,8 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "rumors": ctx.rumors = this.#rumorsContext(); break;
       case "achievements": ctx.achievements = this.#achievementsContext(); break;
       case "crafting": ctx.recipes = this.#craftingContext(actor); break;
-      case "downtime": ctx.activities = getList("downtime").filter(a => a.enabled || isGM); break;
+      case "downtime": ctx.activities = getList("downtime").filter(a => a.enabled || isGM).map(a => ({ ...a, ...activityStatus(a, actor) })); break;
+      case "resources": ctx.res = resourcesPlayerView(actor); ctx.resActor = actor?.name ?? ""; break;
       case "bank": Object.assign(ctx, this.#bankContext(actor)); break;
       case "market": ctx.market = isGM || marketIsPublic() ? marketView() : null; break;
       case "clocks": ctx.clocks = clocksView({ forPlayers: !isGM }); break;
@@ -165,7 +169,8 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         rewards,
         currencyText: rewards.currency ? A.formatMoney(rewards.currency) : null,
         reputation: (rewards.reputation ?? []).map(r => ({ ...r, name: factions.find(f => f.id === r.factionId)?.name ?? "?" })),
-        hasRewards: !!(rewards.items?.length || rewards.currency || rewards.xp || rewards.other || rewards.reputation?.length),
+        resRewards: enabled("resources") ? (rewards.resources ?? []).map(e => ({ text: describeEntries([e]), color: defById(e.resourceId)?.color })).filter(e => e.text) : [],
+        hasRewards: !!(rewards.items?.length || rewards.currency || rewards.xp || rewards.other || rewards.reputation?.length || (enabled("resources") && rewards.resources?.length)),
         tracked: setting("trackedQuests").includes(sel.id),
         deadline: deadlineText(sel),
         outcomeLabel: outcome?.label ?? null,
@@ -218,6 +223,13 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     });
   }
 
+  static async #resStep(event, target) {
+    const c = target.closest("[data-res-cell]");
+    const def = defById(c.dataset.defId);
+    const step = (10 ** -(Math.max(0, Number(def?.decimals) || 0))) * (event.shiftKey ? 10 : 1);
+    await changeResource(c.dataset.defId, c.dataset.owner, { delta: Number(target.dataset.dir) * step }).catch(err => ui.notifications.error(err.message));
+  }
+
   #craftingContext(actor) {
     return recipesFor(actor).map(r => {
       const st = recipeStatus(r, actor);
@@ -238,6 +250,12 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   async _onRender(context, options) {
     await super._onRender(context, options);
     const el = this.element;
+    for (const input of el.querySelectorAll("[data-res-value]")) {
+      input.addEventListener("change", ev => {
+        const c = ev.currentTarget.closest("[data-res-cell]");
+        changeResource(c.dataset.defId, c.dataset.owner, { set: Number(ev.currentTarget.value) || 0 }).catch(err => ui.notifications.error(err.message));
+      });
+    }
     el.querySelector("[data-quest-search]")?.addEventListener("input", ev => {
       this._search = ev.currentTarget.value;
       const q = this._search.toLowerCase();

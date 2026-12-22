@@ -28,7 +28,8 @@ export const FEATURES = {
   clocks: [],
   networks: [],
   buildings: [],
-  calendar: []
+  calendar: [],
+  resources: []
 };
 
 export function registerFeatureSettings() {

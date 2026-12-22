@@ -138,6 +138,10 @@
       "calendar": {
         "Name": "Calendarios personalizados",
         "Hint": "Calendarios propios con meses, semanas, bisiestos, estaciones, lunas y eventos, con vista mensual e indicador de fecha."
+      },
+      "resources": {
+        "Name": "Recursos personalizados",
+        "Hint": "Define recursos propios (madera, suministros, influencia, maná…) por personaje, grupo, facción o mundo, y úsalos en recetas, construcción, recompensas y generación automática."
       }
     },
     "Checks": {
@@ -485,7 +489,8 @@
       "Rumor": "{actor} se entera de un rumor",
       "economy": "Economía",
       "clock": "Relojes",
-      "building": "Construcción"
+      "building": "Construcción",
+      "resource": "Recursos"
     },
     "Hub": {
       "Title": "Forja de Aventuras",
@@ -523,7 +528,8 @@
         "clocks": "Relojes",
         "networks": "Redes",
         "buildings": "Construcción",
-        "calendar": "Calendario"
+        "calendar": "Calendario",
+        "resources": "Recursos"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -550,7 +556,8 @@
         "market": "Mercados",
         "clocks": "Relojes",
         "networks": "Redes",
-        "domains": "Dominios"
+        "domains": "Dominios",
+        "resources": "Recursos"
       }
     },
     "Quest": {
@@ -693,7 +700,9 @@
       "Result": "Resultado",
       "Success": "{actor} fabrica {item}.",
       "Tools": "Herramientas",
-      "ToolsHint": "Nombres separados por comas"
+      "ToolsHint": "Nombres separados por comas",
+      "ResourceCosts": "Consume recursos",
+      "ResourceGains": "Produce recursos"
     },
     "Downtime": {
       "Days": "Días",
@@ -707,7 +716,9 @@
       "None": "No hay actividades disponibles.",
       "Success": "{actor} aprovecha bien estos {days} días.",
       "SuccessMoney": "Dinero si sale bien",
-      "SuccessText": "Texto si sale bien"
+      "SuccessText": "Texto si sale bien",
+      "ResourceCosts": "Coste en recursos",
+      "ResourceGains": "Recursos si tiene éxito"
     },
     "Economy": {
       "Active": "Activo",
@@ -1315,7 +1326,15 @@
         "building": "En obras",
         "active": "Activo",
         "inactive": "Inactivo"
-      }
+      },
+      "ResourceCosts": "Coste en recursos",
+      "ResourceCostsHint": "Se multiplica por el nivel al mejorar",
+      "ResourceUpkeep": "Mantenimiento en recursos",
+      "ResourceUpkeepHint": "Por periodo y nivel; si no se puede pagar, el edificio queda inactivo",
+      "ResourceProduce": "Produce recursos",
+      "ResourceProduceHint": "Por periodo y nivel; admite tiradas. Sin propietario, los recursos de personaje van a todo el grupo",
+      "UnpaidResource": "{name} no puede pagar su mantenimiento ({resource}): queda inactivo.",
+      "UpkeepOf": "Mantenimiento de {name}"
     },
     "Calendar": {
       "Title": "Calendario",
@@ -1430,6 +1449,52 @@
         "Drag": "Arrastrar"
       },
       "Create": "Crear"
+    },
+    "Resource": {
+      "Title": "Recurso",
+      "NewName": "Nuevo recurso",
+      "Definitions": "Definir recursos",
+      "Value": "Valor",
+      "ScopeLabel": "Ámbito",
+      "ScopeHint": "Quién tiene el recurso: cada personaje, el grupo entero, cada facción o el mundo",
+      "Scope": {
+        "actor": "Personaje",
+        "party": "Grupo",
+        "faction": "Facción",
+        "world": "Mundo"
+      },
+      "Unit": "Unidad",
+      "ColorHint": "Color en formato #rrggbb",
+      "Initial": "Valor inicial",
+      "Min": "Mínimo",
+      "Max": "Máximo",
+      "LimitHint": "Vacío = sin límite (sin mínimo se permiten deudas)",
+      "Decimals": "Decimales",
+      "RegenAmount": "Cambio automático",
+      "RegenHint": "Fórmula que se aplica a cada dueño (p. ej. 2, 1d4 o -1 para consumo)",
+      "RegenEvery": "Cada (días)",
+      "Visible": "Visible para los jugadores",
+      "PlayerEditable": "Los jugadores pueden ajustarlo",
+      "PlayerEditableHint": "Sólo en sus propios personajes (útil para maná, cordura, inspiración…)",
+      "HubHint": "Los recursos pueden ser de cada personaje, del grupo, de cada facción o del mundo. Se usan como coste o resultado en recetas, actividades, construcción, mantenimiento y producción de edificios, y como recompensa de misiones. Pulsa − / + (con Mayús, ×10) o escribe el valor.",
+      "Shared": "Grupo y mundo",
+      "PerCharacter": "Por personaje",
+      "PerFaction": "Por facción",
+      "Log": "Últimos cambios",
+      "NoDefs": "Primero define recursos en Panel → Recursos.",
+      "None": "Todavía no hay recursos.",
+      "AnyFaction": "Facción…",
+      "StepHint": "Con Mayús: ×10",
+      "CostHint": "Personaje: lo paga quien actúa. Grupo, mundo o facción: sale de esa reserva.",
+      "GainHint": "Admite tiradas como 1d4+1",
+      "Rewards": "Recursos",
+      "RewardsHint": "Los recursos de personaje se dan a cada receptor; los de grupo, mundo o facción, una sola vez.",
+      "NotEnough": "No hay suficiente {name} ({owner}): tiene {have}, necesita {need}.",
+      "Missing": "Faltan recursos.",
+      "Depleted": "{owner} se ha quedado sin {name}.",
+      "Full": "{owner} tiene {name} al máximo.",
+      "Regen": "Paso del tiempo",
+      "ByPlayer": "Ajustado por {user}"
     }
   }
 }

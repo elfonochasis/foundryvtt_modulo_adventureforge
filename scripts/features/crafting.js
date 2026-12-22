@@ -5,6 +5,8 @@ import { chat, logActivity, callPre, callPost } from "../core/events.js";
 import { getList } from "../core/store.js";
 import { adapter } from "../adapters/index.js";
 import { getOwnedActor, giveItem, countByName, consumeByName } from "./forge.js";
+import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
+import { enabled } from "../core/features.js";
 
 /* ================= Recetas ================= */
 
@@ -12,7 +14,8 @@ export function newRecipe() {
   return {
     id: randomId(), name: t("Craft.NewName"), img: "icons/svg/sword.svg", description: "",
     ingredients: [], tools: "", check: "", dc: 12, hours: 0, consumeOnFail: false,
-    result: null, resultQty: 1, hidden: false, known: []
+    result: null, resultQty: 1, hidden: false, known: [],
+    resourceCosts: [], resourceGains: []
   };
 }
 
@@ -24,8 +27,10 @@ export function recipesFor(actor) {
 export function recipeStatus(recipe, actor) {
   const ing = (recipe.ingredients ?? []).map(i => ({ ...i, have: actor ? countByName(actor, i.name) : 0 }));
   const tools = String(recipe.tools ?? "").split(",").map(s => s.trim()).filter(Boolean).map(name => ({ name, have: actor ? countByName(actor, name) > 0 : false }));
-  const ready = ing.every(i => i.have >= i.qty) && tools.every(x => x.have);
-  return { ingredients: ing, tools, ready };
+  const res = enabled("resources") ? checkCosts(recipe.resourceCosts, { actor }) : { rows: [], ok: true };
+  const ready = ing.every(i => i.have >= i.qty) && tools.every(x => x.have) && (!actor || res.ok);
+  const gains = enabled("resources") ? describeEntries(recipe.resourceGains) : "";
+  return { ingredients: ing, tools, resourceRows: res.rows, gainsText: gains, ready };
 }
 
 registerHandler("craft", async ({ recipeId, actorUuid, success }, user) => {
@@ -37,10 +42,16 @@ registerHandler("craft", async ({ recipeId, actorUuid, success }, user) => {
   const ctx = { recipe, actor, success };
   if (!callPre("craft", ctx)) throw new Error(t("Errors.Cancelled"));
   const ok = ctx.success !== false;
-  if (ok || recipe.consumeOnFail) for (const i of recipe.ingredients) await consumeByName(actor, i.name, i.qty);
+  const why = t("Craft.Flavor", { item: recipe.name });
+  if (ok || recipe.consumeOnFail) {
+    if (enabled("resources")) await payCosts(recipe.resourceCosts, { actor }, 1, why);
+    for (const i of recipe.ingredients) await consumeByName(actor, i.name, i.qty);
+  }
   if (ok && recipe.result?.data) await giveItem(actor, recipe.result.data, recipe.resultQty || 1);
+  const gained = ok && enabled("resources") ? await grantGains(recipe.resourceGains, { actor }, 1, why) : [];
   if (recipe.hours > 0 && setting("craftAdvancesTime")) await game.time.advance(recipe.hours * 3600);
-  await chat(t(ok ? "Craft.Success" : "Craft.Failure", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, item: `<strong>${escapeHTML(recipe.result?.name ?? recipe.name)}</strong>` }), { actor });
+  await chat(t(ok ? "Craft.Success" : "Craft.Failure", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, item: `<strong>${escapeHTML(recipe.result?.name ?? recipe.name)}</strong>` })
+    + (gained.length ? `<ul>${gained.map(l => `<li>${l}</li>`).join("")}</ul>` : ""), { actor });
   await logActivity("craft", t(ok ? "Craft.Success" : "Craft.Failure", { actor: escapeHTML(actor.name), item: escapeHTML(recipe.result?.name ?? recipe.name) }));
   callPost("craft", ctx);
   return { ok };
@@ -59,7 +70,8 @@ export async function clientCraft(recipe, actor) {
 export function newActivity() {
   return {
     id: randomId(), name: t("Downtime.NewName"), img: "icons/svg/sun.svg", description: "", days: 7, check: "", dc: 12,
-    successMoney: "", successText: "", failureMoney: "", failureText: "", table: "", enabled: true
+    successMoney: "", successText: "", failureMoney: "", failureText: "", table: "", enabled: true,
+    resourceCosts: [], resourceGains: []
   };
 }
 
@@ -69,6 +81,9 @@ registerHandler("downtime", async ({ activityId, actorUuid, success }, user) => 
   if (!act) throw new Error(t("Errors.NotFound"));
   const ok = success !== false;
   const A = adapter();
+  // El coste en recursos se paga siempre (es el esfuerzo de la actividad); las ganancias sólo con éxito
+  if (enabled("resources")) await payCosts(act.resourceCosts, { actor }, 1, act.name);
+  const gained = ok && enabled("resources") ? await grantGains(act.resourceGains, { actor }, 1, act.name) : [];
   const formula = ok ? act.successMoney : act.failureMoney;
   let money = 0;
   if (formula) {
@@ -81,6 +96,7 @@ registerHandler("downtime", async ({ activityId, actorUuid, success }, user) => 
   const text = ok ? act.successText : act.failureText;
   if (text) html += `<p>${escapeHTML(text)}</p>`;
   if (money) html += `<p>${money > 0 ? "+" : ""}${A.formatMoney(money)}</p>`;
+  if (gained.length) html += `<ul>${gained.map(l => `<li>${l}</li>`).join("")}</ul>`;
   await chat(html, { actor });
   if (act.table) {
     const table = await fromUuid(act.table);
@@ -90,7 +106,14 @@ registerHandler("downtime", async ({ activityId, actorUuid, success }, user) => 
   callPost("downtime", { activity: act, actor, success: ok, money });
 });
 
+export function activityStatus(act, actor) {
+  if (!enabled("resources")) return { resourceRows: [], gainsText: "", ready: true };
+  const res = checkCosts(act.resourceCosts, { actor });
+  return { resourceRows: res.rows, gainsText: describeEntries(act.resourceGains), ready: !actor || res.ok };
+}
+
 export async function clientDowntime(activity, actor) {
+  if (!activityStatus(activity, actor).ready) return ui.notifications.warn(t("Resource.Missing"));
   const r = await adapter().rollCheck(actor, activity.check, { dc: activity.dc, flavor: activity.name, purpose: "downtime" });
   if (!r) return null;
   return call("downtime", { activityId: activity.id, actorUuid: actor.uuid, success: r.success });

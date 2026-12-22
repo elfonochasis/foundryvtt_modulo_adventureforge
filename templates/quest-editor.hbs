@@ -99,6 +99,19 @@
       </div>
       {{/each}}
       {{/if}}
+      {{#if hasResources}}
+      <h3><i class="fa-solid fa-cubes"></i> {{localize "AF.Resource.Rewards"}} <button type="button" class="af-inline" data-action="addResReward"><i class="fa-solid fa-plus"></i></button></h3>
+      <p class="af-hint">{{localize "AF.Resource.RewardsHint"}}</p>
+      {{#each resRewards}}
+      <div class="af-row">
+        <select name="rewards.resources.{{index}}.resourceId">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <input type="text" class="af-num" name="rewards.resources.{{index}}.amount" value="{{amount}}" placeholder="1d4" aria-label="{{localize 'AF.Common.Quantity'}}">
+        {{#if isFaction}}<select name="rewards.resources.{{index}}.factionId"><option value="">—</option>{{#each factions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+        <small>{{scopeLabel}}</small>
+        <a data-action="removeResReward" data-index="{{index}}"><i class="fa-solid fa-trash"></i></a>
+      </div>
+      {{/each}}
+      {{/if}}
     {{/if}}
 
     {{#if (eq tab "flow")}}

@@ -1,0 +1,8 @@
+<span class="af-res-cell" data-res-cell data-def-id="{{defId}}" data-owner="{{owner}}">
+  {{#if editable}}
+    <a data-action="resStep" data-dir="-1" data-tooltip="AF.Resource.StepHint"><i class="fa-solid fa-minus"></i></a>
+    <input type="number" step="{{step}}" value="{{value}}" data-res-value aria-label="{{localize 'AF.Resource.Value'}}">
+    <a data-action="resStep" data-dir="1" data-tooltip="AF.Resource.StepHint"><i class="fa-solid fa-plus"></i></a>
+  {{else}}<strong>{{text}}</strong>{{/if}}
+  {{#if pct}}<span class="af-res-bar"><span style="width: {{pct}}%"></span></span>{{/if}}
+</span>

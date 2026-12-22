@@ -374,7 +374,7 @@
           <img src="{{img}}" alt="">
           <div class="af-grow">
             <input type="text" value="{{name}}" data-holding-field="name" aria-label="{{localize 'AF.Common.Name'}}">
-            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}</small>
+            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
             {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
           </div>
           <select data-holding-field="ownerId" aria-label="{{localize 'AF.Building.Owner'}}">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
@@ -389,6 +389,54 @@
       </ul>
 
       <h3><i class="fa-solid fa-compass-drafting"></i> {{localize "AF.Building.Blueprints"}}</h3>
+      {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "resources")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.resources"}}</h2>
+        <div class="af-hub-actions"><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Resource.HubHint"}}</p>
+      {{#if res.hasDefs}}
+      <div class="af-res-panels">
+        {{#if res.shared.length}}
+        <section class="af-res-panel">
+          <h3><i class="fa-solid fa-people-group"></i> {{localize "AF.Resource.Shared"}}</h3>
+          <ul class="af-res-list">
+            {{#each res.shared}}
+            <li style="--af-res: {{color}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong> <small>{{scopeLabel}}{{#if regen}} · <i class="fa-solid fa-rotate"></i> {{regen}}{{/if}}</small></span>{{> af-res-cell cell}}</li>
+            {{/each}}
+          </ul>
+        </section>
+        {{/if}}
+        {{#if res.actors.length}}
+        <section class="af-res-panel">
+          <h3><i class="fa-solid fa-user"></i> {{localize "AF.Resource.PerCharacter"}}</h3>
+          <table class="af-res-table">
+            <thead><tr><th></th>{{#each res.actorDefs}}<th style="--af-res: {{color}}" title="{{description}}"><img src="{{img}}" alt=""> {{name}}{{#if regen}}<br><small><i class="fa-solid fa-rotate"></i> {{regen}}</small>{{/if}}</th>{{/each}}</tr></thead>
+            <tbody>{{#each res.actors}}<tr><th><img src="{{img}}" alt=""> {{name}}</th>{{#each cells}}<td>{{> af-res-cell this}}</td>{{/each}}</tr>{{/each}}</tbody>
+          </table>
+        </section>
+        {{/if}}
+        {{#if res.factions.length}}
+        <section class="af-res-panel">
+          <h3><i class="fa-solid fa-flag"></i> {{localize "AF.Resource.PerFaction"}}</h3>
+          <table class="af-res-table">
+            <thead><tr><th></th>{{#each res.factionDefs}}<th style="--af-res: {{color}}"><img src="{{img}}" alt=""> {{name}}</th>{{/each}}</tr></thead>
+            <tbody>{{#each res.factions}}<tr><th>{{#if img}}<img src="{{img}}" alt=""> {{/if}}{{name}}</th>{{#each cells}}<td>{{> af-res-cell this}}</td>{{/each}}</tr>{{/each}}</tbody>
+          </table>
+        </section>
+        {{/if}}
+        {{#if res.log.length}}
+        <section class="af-res-panel">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> {{localize "AF.Resource.Log"}}</h3>
+          <ol class="af-res-log">
+            {{#each res.log}}<li><small>{{when}}</small> <span class="af-dot" style="background: {{color}}"></span> <strong>{{name}}</strong> <span class="{{#if positive}}af-res-up{{else}}af-res-down{{/if}}">{{deltaText}}</span> → {{valueText}} · {{owner}}{{#if reason}} <small>({{reason}})</small>{{/if}}</li>{{/each}}
+          </ol>
+        </section>
+        {{/if}}
+      </div>
+      {{/if}}
+      <h3><i class="fa-solid fa-cubes"></i> {{localize "AF.Resource.Definitions"}}</h3>
       {{> af-collection collection}}
     {{/if}}
 

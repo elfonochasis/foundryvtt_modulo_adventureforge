@@ -104,6 +104,7 @@
         {{#if detail.currencyText}}<li><i class="fa-solid fa-coins"></i> {{detail.currencyText}}</li>{{/if}}
         {{#if detail.rewards.xp}}<li><i class="fa-solid fa-star"></i> {{detail.rewards.xp}} XP</li>{{/if}}
         {{#each detail.reputation}}<li><i class="fa-solid fa-flag"></i> {{name}} {{#if (gt amount 0)}}+{{/if}}{{amount}}</li>{{/each}}
+        {{#each detail.resRewards}}<li><span class="af-dot" style="background: {{color}}"></span> {{text}}</li>{{/each}}
         {{#if detail.rewards.other}}<li><i class="fa-solid fa-plus"></i> {{detail.rewards.other}}</li>{{/if}}
       </ul>
       {{#if isGM}}<button type="button" data-action="distribute"><i class="fa-solid fa-hand-holding-heart"></i> {{localize "AF.Quest.Distribute"}}</button>{{/if}}
@@ -176,7 +177,7 @@
         <li data-holding-id="{{id}}" class="af-holding-{{status}}">
           <img src="{{img}}" alt="">
           <div class="af-grow"><strong>{{name}}</strong>
-            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}} · {{ownerName}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}</small>
+            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}} · {{ownerName}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
             {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
           </div>
           {{#if canUpgrade}}<button type="button" data-action="upgradeMine" data-tooltip="AF.Building.Upgrade"><i class="fa-solid fa-arrow-up"></i> {{upgradeCost}}</button>{{/if}}
@@ -189,11 +190,37 @@
         <div class="af-recipe {{#if affordable}}ready{{/if}}" data-blueprint-id="{{id}}">
           <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3><small>{{costText}} · {{days}} {{localize "AF.Time.Days"}}</small></div></header>
           {{#if description}}<p>{{description}}</p>{{/if}}
-          <ul>{{#each resourcesView}}<li class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{name}} {{have}}/{{qty}}</li>{{/each}}</ul>
+          <ul>{{#each resourcesView}}<li class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{name}} {{have}}/{{qty}}</li>{{/each}}
+          {{#each resourceRows}}<li class="{{#if ok}}ok{{else}}missing{{/if}}"><span class="af-dot" style="background: {{color}}"></span> {{name}} {{haveText}}/{{amountText}}</li>{{/each}}
+          {{#if gainsText}}<li class="af-gain"><i class="fa-solid fa-arrow-right"></i> {{gainsText}}</li>{{/if}}
+          {{#if upkeepText}}<li class="af-hint"><i class="fa-solid fa-coins"></i> {{localize "AF.Building.Upkeep"}}: {{upkeepText}}</li>{{/if}}
+          {{#if produceText}}<li class="af-gain"><i class="fa-solid fa-industry"></i> {{produceText}}</li>{{/if}}</ul>
           <button type="button" class="af-primary" data-action="buildHere" {{#unless affordable}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "AF.Building.Start"}}</button>
         </div>
         {{else}}<p class="af-empty">{{localize "AF.Building.NoBlueprints"}}</p>{{/each}}
       </div>
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "resources")}}
+    <div class="af-log-pad af-res-diary">
+      {{#unless res.hasAny}}<div class="af-empty-state"><i class="fa-solid fa-cubes fa-3x"></i><p>{{localize "AF.Resource.None"}}</p></div>{{/unless}}
+      {{#if res.mine.length}}
+      <h3><i class="fa-solid fa-user"></i> {{resActor}}</h3>
+      <ul class="af-res-list">{{#each res.mine}}<li style="--af-res: {{color}}" title="{{description}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong>{{#if regen}} <small><i class="fa-solid fa-rotate"></i> {{regen}}</small>{{/if}}</span>{{> af-res-cell cell}}</li>{{/each}}</ul>
+      {{/if}}
+      {{#if res.party.length}}
+      <h3><i class="fa-solid fa-people-group"></i> {{localize "AF.Resource.Scope.party"}}</h3>
+      <ul class="af-res-list">{{#each res.party}}<li style="--af-res: {{color}}" title="{{description}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong>{{#if regen}} <small><i class="fa-solid fa-rotate"></i> {{regen}}</small>{{/if}}</span>{{> af-res-cell cell}}</li>{{/each}}</ul>
+      {{/if}}
+      {{#if res.world.length}}
+      <h3><i class="fa-solid fa-globe"></i> {{localize "AF.Resource.Scope.world"}}</h3>
+      <ul class="af-res-list">{{#each res.world}}<li style="--af-res: {{color}}" title="{{description}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong></span>{{> af-res-cell cell}}</li>{{/each}}</ul>
+      {{/if}}
+      {{#each res.factions}}
+      <h3>{{#if img}}<img class="af-res-ficon" src="{{img}}" alt="">{{else}}<i class="fa-solid fa-flag"></i>{{/if}} {{name}}</h3>
+      <ul class="af-res-list">{{#each rows}}<li style="--af-res: {{color}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong></span>{{> af-res-cell cell}}</li>{{/each}}</ul>
+      {{/each}}
     </div>
     {{/if}}
 
@@ -257,6 +284,8 @@
         <ul>
           {{#each ingredients}}<li class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{name}} {{have}}/{{qty}}</li>{{/each}}
           {{#each tools}}<li class="{{#if have}}ok{{else}}missing{{/if}}"><i class="fa-solid fa-screwdriver-wrench"></i> {{name}}</li>{{/each}}
+          {{#each resourceRows}}<li class="{{#if ok}}ok{{else}}missing{{/if}}"><span class="af-dot" style="background: {{color}}"></span> {{name}} {{haveText}}/{{amountText}}</li>{{/each}}
+          {{#if gainsText}}<li class="af-gain"><i class="fa-solid fa-arrow-right"></i> {{gainsText}}</li>{{/if}}
         </ul>
         <button type="button" class="af-primary" data-action="craft" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "AF.Craft.Do"}}</button>
       </div>
@@ -270,7 +299,11 @@
       <div class="af-recipe" data-activity-id="{{id}}">
         <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3><small>{{localize "AF.Downtime.DaysN" n=days}}</small></div></header>
         {{#if description}}<p>{{description}}</p>{{/if}}
-        <button type="button" class="af-primary" data-action="downtime"><i class="fa-solid fa-mug-hot"></i> {{localize "AF.Downtime.Do"}}</button>
+        {{#if (or resourceRows.length gainsText)}}<ul>
+          {{#each resourceRows}}<li class="{{#if ok}}ok{{else}}missing{{/if}}"><span class="af-dot" style="background: {{color}}"></span> {{name}} {{haveText}}/{{amountText}}</li>{{/each}}
+          {{#if gainsText}}<li class="af-gain"><i class="fa-solid fa-arrow-right"></i> {{gainsText}}</li>{{/if}}
+        </ul>{{/if}}
+        <button type="button" class="af-primary" data-action="downtime" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-mug-hot"></i> {{localize "AF.Downtime.Do"}}</button>
       </div>
       {{else}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Downtime.None"}}</p></div>{{/each}}
     </div>

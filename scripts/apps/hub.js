@@ -24,6 +24,7 @@ import { NetworkEditor } from "./network-editor.js";
 import { CalendarView } from "./calendar-view.js";
 import { CalendarManager } from "./calendar-manager.js";
 import { activeCalendar, getCalendars } from "../features/calendar.js";
+import { entriesContext, getDefs, newEntry, resourcesGMView, changeResource, defById } from "../features/resources.js";
 import { getMarket, saveMarket, marketView, newRegion, newCategory, newRoute } from "../features/economy-sim.js";
 import { clocksView, newClock, newLink, advanceClock, setClock } from "../features/clocks.js";
 import { newNetwork } from "../features/networks.js";
@@ -45,6 +46,7 @@ const TABS = [
   { id: "networks", icon: "fa-diagram-project", feature: "networks" },
   { id: "buildings", icon: "fa-building", feature: "buildings" },
   { id: "calendar", icon: "fa-calendar-days", feature: "calendar" },
+  { id: "resources", icon: "fa-cubes", feature: "resources" },
   { id: "factions", icon: "fa-flag", feature: "factions" },
   { id: "relations", icon: "fa-people-arrows", feature: "relations" },
   { id: "rumors", icon: "fa-ear-listen", feature: "rumors" },
@@ -59,7 +61,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
+  static refreshOn = ["resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -119,6 +121,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       toggleHolding: ForgeHub.#toggleHolding,
       demolish: ForgeHub.#demolish,
       openCalendar: () => CalendarView.open(),
+      resAdd: ForgeHub.#resAdd,
+      resStep: ForgeHub.#resStep,
+      resRemove: ForgeHub.#resRemove,
       manageCalendars: () => CalendarManager.open()
     }
   };
@@ -243,6 +248,10 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
+      case "resources":
+        ctx.collection = this.#collectionContext("resourceDefs");
+        ctx.res = resourcesGMView();
+        break;
       case "calendar": {
         const cal = activeCalendar();
         ctx.calendarInfo = {
@@ -276,12 +285,13 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         title: def.title(item),
         img: item.img,
         awards: def.award ? party.map(a => ({ id: a.id, name: a.name, img: a.img, checked: !!item.awarded?.[a.id] })) : null,
-        fields: def.fields.filter(f => f.type !== "image").map(f => {
+        fields: def.fields.filter(f => f.type !== "image" && (!f.feature || enabled(f.feature))).map(f => {
           const value = item[f.name];
           const v = { ...f, label: L(f.label), hint: L(f.hint), value, [`is_${f.type}`]: true };
           if (f.type === "select") v.options = Object.entries(f.options()).map(([val, label]) => ({ value: val, label, selected: String(val) === String(value ?? "") }));
           if (f.type === "check") v.picker = checkPicker(value, `data-coll-field="${f.name}"`, { purpose: f.purpose });
           if (f.type === "pairs") v.rows = (value ?? []).map((p, i) => ({ ...p, index: i }));
+          if (f.type === "rescosts") { v.rows = entriesContext(value); v.noDefs = !getDefs().length; }
           if (f.type === "actors") v.actors = party.map(a => ({ id: a.id, name: a.name, checked: (value ?? []).includes(a.id) }));
           return v;
         })
@@ -366,6 +376,23 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const idx = Number(i.dataset.index);
         const value = i.dataset.pairField === "qty" ? Math.max(1, Number(i.value) || 1) : i.value;
         this.#collPatch(i, item => { if (item[field]?.[idx]) item[field][idx][i.dataset.pairField] = value; });
+      });
+    }
+    for (const input of el.querySelectorAll("[data-res-value]")) {
+      input.addEventListener("change", ev => {
+        const i = ev.currentTarget;
+        const c = i.closest("[data-res-cell]");
+        changeResource(c.dataset.defId, c.dataset.owner, { set: Number(i.value) || 0 }).catch(err => ui.notifications.error(err.message));
+      });
+    }
+    for (const input of el.querySelectorAll("[data-res-field]")) {
+      input.addEventListener("change", ev => {
+        const i = ev.currentTarget;
+        const field = i.closest("[data-rescosts]").dataset.rescosts;
+        const idx = Number(i.dataset.index);
+        let value = i.value;
+        if (i.dataset.resField === "amount") value = value.trim() !== "" && Number.isFinite(Number(value)) ? Number(value) : value.trim();
+        this.#collPatch(i, item => { if (item[field]?.[idx]) item[field][idx][i.dataset.resField] = value; });
       });
     }
     for (const input of el.querySelectorAll("[data-coll-actor]")) {
@@ -607,6 +634,25 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #pairAdd(event, target) {
     const field = target.dataset.field;
     await this.#collPatch(target, x => { (x[field] ??= []).push({ name: "", qty: 1 }); });
+  }
+
+  /** Botones −/+ de un valor (con Mayús: ×10). */
+  static async #resStep(event, target) {
+    const c = target.closest("[data-res-cell]");
+    const def = defById(c.dataset.defId);
+    const step = (10 ** -(Math.max(0, Number(def?.decimals) || 0))) * (event.shiftKey ? 10 : 1);
+    await changeResource(c.dataset.defId, c.dataset.owner, { delta: Number(target.dataset.dir) * step }).catch(err => ui.notifications.error(err.message));
+  }
+
+  static async #resAdd(event, target) {
+    const field = target.dataset.field;
+    await this.#collPatch(target, x => { (x[field] ??= []).push(newEntry()); });
+  }
+
+  static async #resRemove(event, target) {
+    const field = target.closest("[data-rescosts]").dataset.rescosts;
+    const idx = Number(target.dataset.index);
+    await this.#collPatch(target, x => { x[field]?.splice(idx, 1); });
   }
 
   static async #pairRemove(event, target) {

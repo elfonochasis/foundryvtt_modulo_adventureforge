@@ -134,7 +134,8 @@ const rewardsSchema = () => schema({
   xp: num(0),
   other: str(),
   choice: bool(false),
-  reputation: arr(schema({ factionId: str(), amount: num(0) }))
+  reputation: arr(schema({ factionId: str(), amount: num(0) })),
+  resources: arr(schema({ resourceId: str(), amount: str("1"), factionId: str() }))
 });
 
 export class QuestData extends foundry.abstract.TypeDataModel {
