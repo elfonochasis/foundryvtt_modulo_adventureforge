@@ -1,5 +1,7 @@
 # Adventure Forge · Forja de Aventuras
 
+[![Versión](https://img.shields.io/github/v/release/elfonochasis/foundryvtt_modulo_adventureforge?label=versi%C3%B3n&color=2b6cb0)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest) [![Foundry](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Felfonochasis%2Ffoundryvtt_modulo_adventureforge%2Fmain%2Fmodule.json&query=%24.compatibility.verified&label=Foundry&prefix=v&color=ff6400)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge) [![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_modulo_adventureforge/total?label=descargas&color=4c9a2a)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B83H7BQ)
+
 **Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, redes de personajes y mucho más.
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
@@ -514,10 +516,12 @@ Las compras y ventas se deshacen desde el *Historial* de la tienda, y los cambio
 - **Pruebas:** cada versión pasa pruebas automáticas (carga del módulo, plantillas, traducciones, cálculos de calendario, recursos, economía y comercio), pero conviene probar el módulo en un mundo de pruebas antes de usarlo en partida.
 
 ### Soporte y otros sistemas
-Desde Foundry, en **Configurar ajustes → Adventure Forge → Soporte y otros sistemas**, puedes:
-- **Abrir una incidencia** en [GitHub](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues) con las versiones ya rellenadas.
-- **Escribir un correo** a [elfonochasis@gmail.com](mailto:elfonochasis@gmail.com) si no tienes cuenta de GitHub.
-- **Descubrir el resto de sistemas y módulos** del autor en el [recopilatorio](https://github.com/elfonochasis/recopilatorio_foundryvtt).
+
+Dentro de Foundry, en **Configurar ajustes → Adventure Forge · Forja de Aventuras → Soporte y otros sistemas** o con los botones de la sección **Soporte y comunidad** de la pestaña de ajustes, tienes:
+
+- **Informar de un error:** abre una [incidencia en GitHub](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues) o un correo a [elfonochasis@gmail.com](mailto:elfonochasis@gmail.com) con el diagnóstico ya rellenado (versiones, módulos activos y últimos errores de la consola). También puedes copiarlo para pegarlo donde quieras.
+- **Más sistemas y módulos:** el catálogo del [recopilatorio](https://github.com/elfonochasis/recopilatorio_foundryvtt), con lo que ya usas marcado, aviso cuando hay una versión nueva y el manifiesto de cada uno listo para copiar.
+- **Apoyar el proyecto** en [Ko-fi](https://ko-fi.com/elfonochasis): todo esto se hace en ratos libres y es gratis.
 
 Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
