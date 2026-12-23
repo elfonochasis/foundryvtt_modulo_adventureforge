@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate, worldTime, secondsPerDay, formatDuration
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
@@ -34,6 +34,7 @@ import { newNetwork } from "../features/networks.js";
 import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
 import { promptResolve } from "../features/time.js";
 import { RealmMap } from "./realm-map.js";
+import { threatsView } from "../features/threats.js";
 import { BattleSim } from "./battle-sim.js";
 import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
@@ -82,14 +83,17 @@ function overviewContext() {
   }
   if (enabled("armies")) {
     const ters = getTerritories();
-    out.battles = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: c.armies.map(a => a.name).join(" · ") }));
+    out.battles = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: [...c.armies, ...(c.threats ?? [])].map(a => a.name).join(" · ") }));
     out.marching = armiesView().filter(a => a.marching).slice(0, 5).map(a => ({ id: a.id, name: a.name, dest: a.destName, color: a.realmColor }));
   }
   if (enabled("realms")) {
     out.unrest = getTerritories().filter(x => Number(x.stability) <= 25).sort((a, b) => a.stability - b.stability).slice(0, 5)
       .map(x => ({ id: x.id, name: x.name, stability: x.stability }));
   }
-  out.empty = !(out.battles?.length || out.marching?.length || out.unrest?.length || out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
+  const seen = setting("tutorialsSeen") ?? {};
+  out.firstRun = game.user.isGM && !Object.keys(seen).length;
+  if (enabled("realms")) out.threats = threatsView().filter(x => Number(x.level) >= 3).slice(0, 5);
+  out.empty = !(out.threats?.length || out.battles?.length || out.marching?.length || out.unrest?.length || out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
   return out;
 }
 
@@ -185,7 +189,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       demolish: ForgeHub.#demolish,
       openCalendar: () => CalendarView.open(),
       toggleNav: ForgeHub.#toggleNav,
-      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId }),
+      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId, threatId: target.dataset.threatId }),
       openBattleSim: (event, target) => ForgeHub.#battleFor(target.dataset.terId),
       terrainPack: async () => { const n = await addTerrainPack(); ui.notifications.info(n ? t("Realm.PackAdded", { n }) : t("Resource.PackNothing")); },
       unitPack: async () => { const n = await addUnitPack(); ui.notifications.info(n ? t("Army.PackAdded", { n }) : t("Resource.PackNothing")); },
@@ -198,6 +202,10 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       goTab: ForgeHub.#goTab,
       openQuest: (event, target) => QuestLog.open(target.dataset.questId),
       resAdd: ForgeHub.#resAdd,
+      unitRowAdd: ForgeHub.#unitRowAdd,
+      openTutorial: async (event, target) => { const { Tutorials } = await import("./tutorials.js"); Tutorials.open(target.dataset.topic ?? null); },
+      loadExample: async (event, target) => { const { loadExample } = await import("../features/examples.js"); await loadExample(target.dataset.example).catch(err => ui.notifications.error(err.message)); },
+      unitRowRemove: ForgeHub.#unitRowRemove,
       collDuplicate: ForgeHub.#collDuplicate,
       resStep: ForgeHub.#resStep,
       resPack: ForgeHub.#resPack,
@@ -342,6 +350,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.collRealms = this.#collectionContext("realms");
         ctx.collTraits = this.#collectionContext("territoryTraits");
         ctx.collTerrains = this.#collectionContext("terrains");
+        ctx.collThreats = this.#collectionContext("threats");
+        ctx.threatsList = threatsView();
         ctx.realmPeriod = setting("realmPeriodDays");
         break;
       }
@@ -358,7 +368,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         }));
         ctx.hasTerritories = ters.length > 0;
         ctx.marchOptions = ters.map(x => ({ value: x.id, label: x.name }));
-        ctx.pending = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: c.armies.map(a => a.name).join(" · ") }));
+        ctx.pending = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: [...c.armies, ...(c.threats ?? [])].map(a => a.name).join(" · ") }));
         ctx.collection = this.#collectionContext("unitTypes");
         break;
       }
@@ -408,6 +418,12 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           if (f.type === "pairs") v.rows = (value ?? []).map((p, i) => ({ ...p, index: i }));
           if (f.type === "rescosts") { v.rows = entriesContext(value); v.noDefs = !getDefs().length; }
           if (f.type === "actors") v.actors = party.map(a => ({ id: a.id, name: a.name, checked: (value ?? []).includes(a.id) }));
+          if (f.type === "multi") v.multi = Object.entries(f.options()).map(([val, label]) => ({ value: val, label, checked: (value ?? []).includes(val) }));
+          if (f.type === "units") {
+            const types = getList("unitTypes");
+            v.rows = (value ?? []).map((u, i) => ({ ...u, index: i, options: types.map(ty => ({ value: ty.id, label: ty.name, selected: ty.id === u.unitTypeId })) }));
+            v.noTypes = !types.length;
+          }
           return v;
         })
       }))
@@ -534,6 +550,15 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         let value = i.value;
         if (i.dataset.resField === "amount") value = value.trim() !== "" && Number.isFinite(Number(value)) ? Number(value) : value.trim();
         this.#collPatch(i, item => { if (item[field]?.[idx]) item[field][idx][i.dataset.resField] = value; });
+      });
+    }
+    for (const input of el.querySelectorAll("[data-unit-row]")) {
+      input.addEventListener("change", ev => {
+        const i = ev.currentTarget;
+        const field = i.closest("[data-unitrows]").dataset.unitrows;
+        const idx = Number(i.dataset.index);
+        const value = i.dataset.unitRow === "count" ? Math.max(0, Number(i.value) || 0) : i.value;
+        this.#collPatch(i, item => { if (item[field]?.[idx]) item[field][idx][i.dataset.unitRow] = value; });
       });
     }
     for (const input of el.querySelectorAll("[data-coll-actor]")) {
@@ -686,6 +711,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (!c) return BattleSim.open({ territoryId: territoryId ?? "" });
     const ter = getTerritories().find(x => x.id === territoryId);
     const realms = [...new Set(c.armies.map(a => a.realmId || a.id))];
+    if (c.threats?.length && realms.length <= 1) return BattleSim.open({ armiesA: c.armies.map(a => a.id), armiesB: c.threats.map(x => `threat:${x.id}`), territoryId, defender: 1 });
     const defRealm = realms.includes(ter?.realmId) ? ter.realmId : realms[1];
     BattleSim.open({
       armiesA: c.armies.filter(a => (a.realmId || a.id) !== defRealm).map(a => a.id),
@@ -875,6 +901,19 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #resAdd(event, target) {
     const field = target.dataset.field;
     await this.#collPatch(target, x => { (x[field] ??= []).push(newEntry()); });
+  }
+
+  static async #unitRowAdd(event, target) {
+    const field = target.dataset.field;
+    const first = getList("unitTypes")[0];
+    if (!first) return ui.notifications.warn(t("Battle.NoTypes"));
+    await this.#collPatch(target, x => { (x[field] ??= []).push({ id: randomId(), unitTypeId: first.id, count: 10 }); });
+  }
+
+  static async #unitRowRemove(event, target) {
+    const field = target.closest("[data-unitrows]").dataset.unitrows;
+    const idx = Number(target.dataset.index);
+    await this.#collPatch(target, x => { x[field]?.splice(idx, 1); });
   }
 
   static async #resRemove(event, target) {

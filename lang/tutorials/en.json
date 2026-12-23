@@ -1,0 +1,811 @@
+{
+ "groups": {
+  "basics": "Basics",
+  "adventure": "Adventure",
+  "world": "World",
+  "domains": "4X domains",
+  "system": "System"
+ },
+ "topics": [
+  {
+   "id": "start",
+   "group": "basics",
+   "icon": "fa-flag-checkered",
+   "feature": null,
+   "title": "Getting started",
+   "intro": "A five-minute tour of the module: where everything lives and how to try it all with sample data.",
+   "steps": [
+    {
+     "title": "Open the GM Hub",
+     "text": "The **Hub** (🔨 button in the token controls or `Shift+H`) gathers every tool. The **Overview** tab summarises what matters: active quests, clocks, pending battles, low resources…",
+     "action": {
+      "open": "hub:overview"
+     }
+    },
+    {
+     "title": "Choose which parts to use",
+     "text": "In *Configure Adventure Forge* (module settings) you switch each feature on or off and pick the system adapter. Anything disabled disappears from the menus.",
+     "action": {
+      "open": "config"
+     }
+    },
+    {
+     "title": "Load examples",
+     "text": "Every tutorial has a **Load example** button that creates sample data. You can remove all of it with **Remove examples** at the bottom of this window."
+    },
+    {
+     "title": "Find anything",
+     "text": "`Shift+K` opens **Quick Find**: quests, shops, territories, armies, commands… Type and press Enter.",
+     "action": {
+      "open": "quickFind"
+     }
+    },
+    {
+     "title": "Your players",
+     "text": "Players use the **Journal** (`Shift+J`): quests, resources, realms, factions and history.",
+     "action": {
+      "open": "diary"
+     }
+    }
+   ],
+   "example": null,
+   "tips": [
+    "Hover any button to see what it does.",
+    "Everything can be exported and imported from Hub → Data."
+   ]
+  },
+  {
+   "id": "hub",
+   "group": "basics",
+   "icon": "fa-hammer",
+   "feature": null,
+   "title": "The GM Hub",
+   "intro": "How to move around the hub, its tab groups and quick actions.",
+   "steps": [
+    {
+     "title": "Tab groups",
+     "text": "Tabs are grouped into *Home*, *Scene*, *Story*, *Economy*, *Domains* and *System*. Each group can be collapsed; compact mode shows icons only.",
+     "action": {
+      "open": "hub:overview"
+     }
+    },
+    {
+     "title": "Editable collections",
+     "text": "Many tabs use cards with fields: **Add**, edit in place, **Duplicate** and **Delete**. Changes save automatically."
+    },
+    {
+     "title": "Resolve days",
+     "text": "The **Resolve days** button moves the world forward: clocks, markets, construction, resources, territories, armies and threats. Afterwards you get a “Meanwhile…” summary."
+    },
+    {
+     "title": "Chat commands",
+     "text": "Type `/af help` in chat to see the commands: resources, time, quests…"
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "quests",
+   "group": "adventure",
+   "icon": "fa-scroll",
+   "feature": "quests",
+   "title": "Quests",
+   "intro": "Quests with objectives, deadlines, branches and rewards, plus the journal where players follow them.",
+   "steps": [
+    {
+     "title": "Create a quest",
+     "text": "*Hub → Quests → New quest*. In **General** set title, status, category, location and drag in the quest giver.",
+     "action": {
+      "open": "hub:quests"
+     }
+    },
+    {
+     "title": "Objectives",
+     "text": "Add plain objectives, **counters** (“5 scales”) or **hidden** ones. **Triggers** advance them automatically when an item is obtained, an enemy defeated or a region entered."
+    },
+    {
+     "title": "Rewards",
+     "text": "Drag items, add money, XP, reputation and resources. You can let the player choose **one** of the items."
+    },
+    {
+     "title": "Deadlines and branches",
+     "text": "A **deadline** in days fails the quest when it expires. **Requirements** chain quests and **outcomes** give different rewards."
+    },
+    {
+     "title": "At the table",
+     "text": "Players see it in their journal. When completed, **Distribute rewards** asks who gets what. The ⌖ tracker pins it on screen.",
+     "action": {
+      "open": "diary"
+     }
+    }
+   ],
+   "example": "quests",
+   "tips": []
+  },
+  {
+   "id": "shops",
+   "group": "adventure",
+   "icon": "fa-store",
+   "feature": "shops",
+   "title": "Shops",
+   "intro": "Shops with cart, stock, haggling, opening hours, barter and reputation-based prices.",
+   "steps": [
+    {
+     "title": "Create the shop",
+     "text": "*Hub → Shops → New* or **From preset** (blacksmith, apothecary, tavern, black market, temple).",
+     "action": {
+      "open": "hub:shops"
+     }
+    },
+    {
+     "title": "Stock it",
+     "text": "Drag items, whole folders or tables onto the sheet. In *Inventory* set price, stock (`-1` = unlimited), rarity and special orders."
+    },
+    {
+     "title": "Tune the rules",
+     "text": "In *Settings*: shopkeeper, price multiplier, how much it pays for party sales, opening hours, haggling, faction discounts and restocking."
+    },
+    {
+     "title": "Put it on the scene",
+     "text": "📍 places its token; 👁 shows it to everyone. 🕵 *View as player* shows exactly what they will see."
+    }
+   ],
+   "example": "shops",
+   "tips": []
+  },
+  {
+   "id": "containers",
+   "group": "adventure",
+   "icon": "fa-box-open",
+   "feature": "containers",
+   "title": "Chests, locks and traps",
+   "intro": "Containers with locks, traps, mimics, hidden caches, capacity and loot splitting.",
+   "steps": [
+    {
+     "title": "Create a chest",
+     "text": "*Hub → Containers → From preset* (chest, locked, trapped, hidden, mimic…).",
+     "action": {
+      "open": "hub:containers"
+     }
+    },
+    {
+     "title": "Loot",
+     "text": "Drag items and add coins. You can also generate it from a table."
+    },
+    {
+     "title": "Lock and trap",
+     "text": "Pick checks and DCs using the system's rolls: detect, disarm, save and open."
+    },
+    {
+     "title": "Splitting",
+     "text": "When emptied, **Split loot**: evenly, randomly or need/greed."
+    }
+   ],
+   "example": "shops",
+   "tips": [
+    "With “Lootable corpses” every defeated enemy leaves a container with its inventory."
+   ]
+  },
+  {
+   "id": "tables",
+   "group": "adventure",
+   "icon": "fa-table-list",
+   "feature": "tables",
+   "title": "Random tables",
+   "intro": "Visual table builder with weights, nested results and rolls from the hub.",
+   "steps": [
+    {
+     "title": "Open the builder",
+     "text": "*Hub → Tables → New table*. Type results one per line or drag items and actors.",
+     "action": {
+      "open": "hub:tables"
+     }
+    },
+    {
+     "title": "Weights and ranges",
+     "text": "Change each result's weight; ranges and formula update themselves."
+    },
+    {
+     "title": "Use it",
+     "text": "Roll from the hub, use it to restock shops, fill chests or as a terrain encounter table."
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "travel",
+   "group": "adventure",
+   "icon": "fa-route",
+   "feature": "travel",
+   "title": "Travel",
+   "intro": "Travel across terrains with speed, encounters and resource use.",
+   "steps": [
+    {
+     "title": "Terrains",
+     "text": "*Hub → Travel*: each terrain has speed, encounter chance and table. They are the same terrains as the realm map.",
+     "action": {
+      "open": "hub:travel"
+     }
+    },
+    {
+     "title": "Plan",
+     "text": "Choose legs with distance and terrain; the module works out the days."
+    },
+    {
+     "title": "Travel",
+     "text": "On confirm, time advances, encounters are rolled and supplies spent if you use survival resources."
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "downtime",
+   "group": "adventure",
+   "icon": "fa-mug-hot",
+   "feature": "downtime",
+   "title": "Downtime and crafting",
+   "intro": "Downtime activities and crafting recipes with checks, costs and results.",
+   "steps": [
+    {
+     "title": "Activities",
+     "text": "*Hub → Activities*: define days, check, cost and gains (money, items, resources, reputation).",
+     "action": {
+      "open": "hub:downtime"
+     }
+    },
+    {
+     "title": "Recipes",
+     "text": "*Hub → Crafting*: ingredients (items or resources), tool, check and result.",
+     "action": {
+      "open": "hub:recipes"
+     }
+    },
+    {
+     "title": "Players",
+     "text": "They run them from their journal; the GM gets the result in chat."
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "trade",
+   "group": "adventure",
+   "icon": "fa-handshake",
+   "feature": "trade",
+   "title": "Trade, bank and wallets",
+   "intro": "Safe player trading, bank with interest and shared wallets.",
+   "steps": [
+    {
+     "title": "Trade",
+     "text": "Select another character's token and press 🤝: both add items and money and confirm."
+    },
+    {
+     "title": "Bank",
+     "text": "*Hub → Bank*: accounts, deposits, loans and interest per period.",
+     "action": {
+      "open": "hub:bank"
+     }
+    },
+    {
+     "title": "Wallets",
+     "text": "*Hub → Wallets*: a shared party fund with history.",
+     "action": {
+      "open": "hub:wallets"
+     }
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "rumors",
+   "group": "adventure",
+   "icon": "fa-ear-listen",
+   "feature": "rumors",
+   "title": "Rumours and achievements",
+   "intro": "Rumours bought or discovered with checks, and achievements to reward players.",
+   "steps": [
+    {
+     "title": "Rumours",
+     "text": "*Hub → Rumours*: text, truth, price and check. Assign them to a shop to sell them.",
+     "action": {
+      "open": "hub:rumors"
+     }
+    },
+    {
+     "title": "Achievements",
+     "text": "*Hub → Achievements*: create achievements (also secret ones) and award them in one click.",
+     "action": {
+      "open": "hub:achievements"
+     }
+    }
+   ],
+   "example": "social",
+   "tips": []
+  },
+  {
+   "id": "factions",
+   "group": "world",
+   "icon": "fa-people-group",
+   "feature": "factions",
+   "title": "Factions and relations",
+   "intro": "Faction reputation and personal relations with NPCs.",
+   "steps": [
+    {
+     "title": "Factions",
+     "text": "*Hub → Factions*: each character's reputation from −100 to +100. Shops, quests and buildings can change it.",
+     "action": {
+      "open": "hub:factions"
+     }
+    },
+    {
+     "title": "Relations",
+     "text": "*Hub → Relations*: drag NPCs and set their attitude towards each character.",
+     "action": {
+      "open": "hub:relations"
+     }
+    },
+    {
+     "title": "Realm treasury",
+     "text": "A faction also works as a realm **treasury**: its faction-scoped resources pay for buildings and armies."
+    }
+   ],
+   "example": "social",
+   "tips": []
+  },
+  {
+   "id": "networks",
+   "group": "world",
+   "icon": "fa-diagram-project",
+   "feature": "networks",
+   "title": "Influence networks and family trees",
+   "intro": "Family trees and political networks linked to actors.",
+   "steps": [
+    {
+     "title": "Create a network",
+     "text": "*Hub → Networks → New*: political or family.",
+     "action": {
+      "open": "hub:networks"
+     }
+    },
+    {
+     "title": "Nodes and links",
+     "text": "Drag actors (or create loose nodes) and connect them: parents, spouses, allies, rivals, vassals, patrons…"
+    },
+    {
+     "title": "Layout and compute",
+     "text": "**Layout** arranges nodes; **Influence** works out who pulls the strings."
+    }
+   ],
+   "example": "network",
+   "tips": []
+  },
+  {
+   "id": "clocks",
+   "group": "world",
+   "icon": "fa-clock",
+   "feature": "clocks",
+   "title": "Faction clocks",
+   "intro": "Clocks that advance between sessions and push each other.",
+   "steps": [
+    {
+     "title": "Create a clock",
+     "text": "*Hub → Clocks → New*: segments, colour, faction and player visibility.",
+     "action": {
+      "open": "hub:clocks"
+     }
+    },
+    {
+     "title": "Automatic advance",
+     "text": "In **Configure**, every how many days it advances: fixed amount, roll, or roll against a threshold."
+    },
+    {
+     "title": "Links and effects",
+     "text": "With **Links** a clock advances, delays or resets others. **On completion** it can announce, change a quest, grant reputation or run a macro."
+    }
+   ],
+   "example": "clocks",
+   "tips": []
+  },
+  {
+   "id": "calendar",
+   "group": "world",
+   "icon": "fa-calendar-days",
+   "feature": "calendar",
+   "title": "Calendars",
+   "intro": "Custom calendars with months, weeks, seasons, moons and events.",
+   "steps": [
+    {
+     "title": "Manage calendars",
+     "text": "*Hub → Calendar → Manage*: start from a preset or from your system's calendar.",
+     "action": {
+      "open": "hub:calendar"
+     }
+    },
+    {
+     "title": "Edit and activate",
+     "text": "Months, intercalary days, weeks, seasons, moons and date format. Press **Activate** and set the date."
+    },
+    {
+     "title": "Month view",
+     "text": "`Shift+C`: events, quest deadlines and construction ends appear automatically.",
+     "action": {
+      "open": "calendar"
+     }
+    }
+   ],
+   "example": "calendar",
+   "tips": []
+  },
+  {
+   "id": "market",
+   "group": "world",
+   "icon": "fa-chart-line",
+   "feature": "market",
+   "title": "Living economy",
+   "intro": "Supply and demand by region, inflation and trade routes that change shop prices.",
+   "steps": [
+    {
+     "title": "Categories and regions",
+     "text": "*Hub → Markets*: create goods categories and regions; assign each shop to a region.",
+     "action": {
+      "open": "hub:market"
+     }
+    },
+    {
+     "title": "Routes",
+     "text": "Routes move goods between regions every N days, with a risk of loss."
+    },
+    {
+     "title": "Events",
+     "text": "*Hub → Economic events*: shortages or booms that multiply prices.",
+     "action": {
+      "open": "hub:economyEvents"
+     }
+    }
+   ],
+   "example": "market",
+   "tips": []
+  },
+  {
+   "id": "resources",
+   "group": "world",
+   "icon": "fa-cubes",
+   "feature": "resources",
+   "title": "Custom resources",
+   "intro": "Resources per character, party, faction or world, used by recipes, construction, armies and rewards.",
+   "steps": [
+    {
+     "title": "Define resources",
+     "text": "*Hub → Resources*: add a **pack** or create your own with scope, limits and automatic change.",
+     "action": {
+      "open": "hub:resources"
+     }
+    },
+    {
+     "title": "Use them",
+     "text": "Recipes, activities, blueprints, units, quest rewards and shop currencies accept resources."
+    },
+    {
+     "title": "Adjust and undo",
+     "text": "− / + (Shift: by 10), typing, or `/af resource`. Any change can be undone from the history."
+    }
+   ],
+   "example": "resources",
+   "tips": []
+  },
+  {
+   "id": "buildings",
+   "group": "world",
+   "icon": "fa-building",
+   "feature": "buildings",
+   "title": "Construction",
+   "intro": "Blueprints with cost, build time, upkeep, production, levels and upgrades.",
+   "steps": [
+    {
+     "title": "Define blueprints",
+     "text": "*Hub → Construction → Blueprints*: cost, days, upkeep, production and max level.",
+     "action": {
+      "open": "hub:buildings"
+     }
+    },
+    {
+     "title": "City fields",
+     "text": "With *Territories and realms* on, each blueprint has a **category**, **effects** (defence, stability, growth, influence, slots), **requirements**, **upgrade to** another blueprint, **adjacency** and a **party benefit**."
+    },
+    {
+     "title": "Build",
+     "text": "From the hub (for characters or the party) or by dragging blueprints in a territory's **city view**.",
+     "action": {
+      "open": "realmMap"
+     }
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "realmMap",
+   "group": "domains",
+   "icon": "fa-map",
+   "feature": "realms",
+   "title": "The realm map",
+   "intro": "The hex map: painting terrain, creating territories and moving between scales.",
+   "steps": [
+    {
+     "title": "Open it",
+     "text": "`Shift+M`, the 🗺️ control button or *Hub → Realms → Open map*. With no terrains, press **Example terrains** (14 terrains with artwork, move cost, defence and slots).",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Paint",
+     "text": "🖌 tool: pick a terrain and drag; empty cells become territories. 🚩 assigns realms and the eraser deletes."
+    },
+    {
+     "title": "Three scales",
+     "text": "**World** (the whole map) → **Realm** (click a realm's big name or double-click its territory) → **City** (double-click a territory or *View city*). The breadcrumb bar and `Esc` take you back up."
+    },
+    {
+     "title": "Layers",
+     "text": "The buttons on the right toggle names, artwork, **influence**, **threats**, armies, buildings and the grid."
+    },
+    {
+     "title": "Each terrain's style",
+     "text": "In *Hub → Realms → Terrains*, the **Artwork** field picks the decoration (forest, mountain, city, lake…). The colour is free.",
+     "action": {
+      "open": "hub:realms"
+     }
+    }
+   ],
+   "example": "realms",
+   "tips": [
+    "The wheel zooms; drag the background to pan.",
+    "Players only see territories and realms marked visible."
+   ]
+  },
+  {
+   "id": "realms",
+   "group": "domains",
+   "icon": "fa-chess-rook",
+   "feature": "realms",
+   "title": "Realms, territories and influence",
+   "intro": "How a realm grows: production, stability, population, influence and expansion.",
+   "steps": [
+    {
+     "title": "Create realms",
+     "text": "*Hub → Realms → Realms*: colour, banner, **faction** (its treasury), ruler and capital.",
+     "action": {
+      "open": "hub:realms"
+     }
+    },
+    {
+     "title": "Territories",
+     "text": "Select a territory on the map: population, stability, development, fortification, slots and **traits** (fertile, mines, frontier…).",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Each period",
+     "text": "When resolving days, each territory produces for its realm (×0.5 to ×1.5 by stability) and changes stability and population."
+    },
+    {
+     "title": "Influence",
+     "text": "Each territory radiates influence based on development, fortification, capital, buildings and stability, decaying with distance. Toggle it with the 🎯 button."
+    },
+    {
+     "title": "Cultural expansion",
+     "text": "A free territory with dominant influence ≥ the threshold (*“Annexation by influence” setting*) for three periods joins the realm. If another realm has far more influence than the owner, stability drops."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "cities",
+   "group": "domains",
+   "icon": "fa-city",
+   "feature": "realms",
+   "title": "Cities and buildings",
+   "intro": "The city view: build by dragging, upgrade, adjacency and party benefits.",
+   "steps": [
+    {
+     "title": "Enter a city",
+     "text": "Double-click a territory (or *View city*). The grid has as many unlocked cells as **slots**; the rest show a padlock.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Build",
+     "text": "Drag a blueprint from the **palette** onto a free cell (or press 🧱). The **realm treasury** pays; with `Shift` it's free. Blueprints whose requirements fail are locked with the reason."
+    },
+    {
+     "title": "Upgrade",
+     "text": "Select a building: **Level up** or **Upgrade to** the next blueprint in its chain (Farm → Large farm). You'll see cost, production, upkeep and effects."
+    },
+    {
+     "title": "Adjacency",
+     "text": "A blueprint with “food:+10, water:+15” produces more for each neighbour of that category or cell. Selecting the building draws the bonuses."
+    },
+    {
+     "title": "Design the city",
+     "text": "🛣 tool: paint roads, plazas, water, walls, gardens or blocked cells. In *Layout* you change the size."
+    },
+    {
+     "title": "Benefits",
+     "text": "Each blueprint can describe a **party benefit** (discounts, healing, lodging…). Players see it in the city and their journal."
+    }
+   ],
+   "example": "realms",
+   "tips": [
+    "Drag a building to another cell to move it (it swaps if occupied)."
+   ]
+  },
+  {
+   "id": "armies",
+   "group": "domains",
+   "icon": "fa-chess-knight",
+   "feature": "armies",
+   "title": "Armies and movement",
+   "intro": "Recruit, maintain and move troops on the map, with reach, arrival times and zones of control.",
+   "steps": [
+    {
+     "title": "Units",
+     "text": "*Hub → Armies → Example units*; edit attack, defence, health, speed, advantages, cost and upkeep.",
+     "action": {
+      "open": "hub:armies"
+     }
+    },
+    {
+     "title": "Recruit",
+     "text": "Pick unit and amount: the realm treasury pays. If a building **unlocks** that unit (e.g. Barracks for knights), the army must be in a territory that has one."
+    },
+    {
+     "title": "Reach",
+     "text": "Select an army on the map: territories reachable within a week are marked with marching days (green: 3 days or less).",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "March",
+     "text": "Drag the army: you'll see the route and days before dropping. It advances when resolving days; `Shift` arrives instantly."
+    },
+    {
+     "title": "Zone of control",
+     "text": "An enemy army or a threat stops the march on entering its territory; a pending battle then appears."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "battles",
+   "group": "domains",
+   "icon": "fa-khanda",
+   "feature": "armies",
+   "title": "Battle simulator",
+   "intro": "Resolve battles round by round, compute odds and apply the result.",
+   "steps": [
+    {
+     "title": "Open the simulator",
+     "text": "From a pending battle (**Resolve battle**), the map side panel or *Hub → Armies*.",
+     "action": {
+      "open": "battleSim"
+     }
+    },
+    {
+     "title": "Sides",
+     "text": "Tick armies (also **threats**) on each side and add loose units to try “what if…?”."
+    },
+    {
+     "title": "Field",
+     "text": "The territory adds terrain, defence and fortification; choose who defends."
+    },
+    {
+     "title": "Simulate and apply",
+     "text": "**Odds** repeats the battle 400 times. **Apply result** updates troops and morale, retreats the loser and can conquer the territory. If a threat loses, it disappears and pays its reward."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "threats",
+   "group": "domains",
+   "icon": "fa-skull",
+   "feature": "realms",
+   "title": "Threats",
+   "intro": "Bandits, monsters, rebels, plagues, cults or invasions that grow, spread and must be fought.",
+   "steps": [
+    {
+     "title": "Create a threat",
+     "text": "Select a territory on the map → **Threat**, or *Hub → Realms → Threats*. Each kind comes with default values and troops.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "It grows",
+     "text": "Each period adds its **growth** to progress; at 100 it levels up. At max level, if it **spreads**, another appears in a neighbouring territory."
+    },
+    {
+     "title": "It harms",
+     "text": "Per level, it subtracts stability and a % of production from the territory, and blocks armies."
+    },
+    {
+     "title": "Fight it",
+     "text": "Move an army into its territory and press **Fight**: the simulator opens with the threat as the enemy (its troops grow 25% per level)."
+    },
+    {
+     "title": "Use them in the story",
+     "text": "Tie a threat to a quest (for example, the players find the camp) and give it a resource **reward**."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "data",
+   "group": "system",
+   "icon": "fa-database",
+   "feature": null,
+   "title": "Data, backups and import",
+   "intro": "Export, import, backups and removing examples.",
+   "steps": [
+    {
+     "title": "Export",
+     "text": "*Hub → Data → Export*: a JSON with all module data (quests, realms, armies…).",
+     "action": {
+      "open": "hub:data"
+     }
+    },
+    {
+     "title": "Automatic backups",
+     "text": "The module keeps backups before big changes; restore them from the same tab."
+    },
+    {
+     "title": "Remove examples",
+     "text": "**Remove examples** (bottom of the tutorials) deletes data marked as example. Example quests are deleted manually."
+    }
+   ],
+   "example": null,
+   "tips": []
+  },
+  {
+   "id": "api",
+   "group": "system",
+   "icon": "fa-code",
+   "feature": null,
+   "title": "API, macros and hooks",
+   "intro": "Automate with macros: the whole module lives in `game.modules.get('adventure-forge').api`.",
+   "steps": [
+    {
+     "title": "Realms",
+     "text": "`af.realms.openMap({ realmId })`, `af.realms.stats(id)`, `af.realms.influence()`."
+    },
+    {
+     "title": "Armies and threats",
+     "text": "`af.armies.march(id, terId)`, `af.armies.reachable(id, 7)`, `af.threats.spawn(terId, 'bandits')`."
+    },
+    {
+     "title": "Cities",
+     "text": "`af.cities.grid(terId)`, `af.cities.build(terId, blueprintId, '2,3')`."
+    },
+    {
+     "title": "Hooks",
+     "text": "`adventure-forge.battle`, `adventure-forge.realmsTick`, `adventure-forge.threatsTick`, `adventure-forge.build`…"
+    }
+   ],
+   "example": null,
+   "tips": []
+  }
+ ]
+}

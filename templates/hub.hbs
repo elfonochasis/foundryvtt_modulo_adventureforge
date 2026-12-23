@@ -406,9 +406,11 @@
     {{#if (eq tab "overview")}}
       <div class="af-hub-head"><h2><i class="fa-solid fa-sun"></i> {{overview.date}}</h2>
         <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial"><i class="fa-solid fa-graduation-cap"></i> {{localize "AF.Tutorial.Title"}}</button>
           <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
         </div></div>
       <p class="af-hint">{{localize "AF.Overview.Hint"}}</p>
+      {{#if overview.firstRun}}<div class="af-tut-banner"><i class="fa-solid fa-graduation-cap fa-2x"></i><div class="af-grow"><strong>{{localize "AF.Tutorial.WelcomeTitle"}}</strong><p>{{localize "AF.Tutorial.WelcomeText"}}</p></div><button type="button" class="af-primary" data-action="openTutorial" data-topic="start">{{localize "AF.Tutorial.Start"}}</button></div>{{/if}}
       {{#if overview.empty}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Overview.Calm"}}</p></div>{{/if}}
       <div class="af-ov-grid">
         {{#if overview.battles.length}}
@@ -449,6 +451,12 @@
         <section class="af-ov-card">
           <h3><i class="fa-solid fa-person-walking-arrow-right"></i> {{localize "AF.Overview.Marching"}} <a class="af-ov-more" data-action="goTab" data-tab="armies"><i class="fa-solid fa-arrow-right"></i></a></h3>
           <ul class="af-ov-list">{{#each overview.marching}}<li data-action="openRealmMap" data-army-id="{{id}}"><span class="af-dot" style="background: {{color}}"></span> <span class="af-grow">{{name}}</span> <small>→ {{dest}}</small></li>{{/each}}</ul>
+        </section>
+        {{/if}}
+        {{#if overview.threats.length}}
+        <section class="af-ov-card af-ov-alert">
+          <h3><i class="fa-solid fa-skull"></i> {{localize "AF.Overview.Threats"}}</h3>
+          <ul class="af-ov-list">{{#each overview.threats}}<li data-action="openRealmMap" data-threat-id="{{id}}"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{territoryName}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
         </section>
         {{/if}}
         {{#if overview.unrest.length}}
@@ -521,6 +529,8 @@
     {{#if (eq tab "realms")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.realms"}}</h2>
         <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial" data-topic="realms" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
+          <button type="button" data-action="loadExample" data-example="realms" data-tooltip="AF.Example.RealmsHint"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Example.Name.realms"}}</button>
           <button type="button" data-action="terrainPack" data-tooltip="AF.Realm.TerrainPackHint"><i class="fa-solid fa-box-archive"></i> {{localize "AF.Realm.AddTerrainPack"}}</button>
           <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
           <button type="button" class="af-primary" data-action="openRealmMap"><i class="fa-solid fa-map"></i> {{localize "AF.Realm.OpenMap"}}</button>
@@ -556,6 +566,7 @@
       {{/if}}
       <details data-remember="hub-realms-coll" open><summary><h3><i class="fa-solid fa-chess-rook"></i> {{localize "AF.Realm.Realms"}}</h3></summary>{{> af-collection collRealms}}</details>
       <details data-remember="hub-traits-coll"><summary><h3><i class="fa-solid fa-star"></i> {{localize "AF.Realm.Traits"}}</h3></summary><p class="af-hint">{{localize "AF.Realm.TraitsHint"}}</p>{{> af-collection collTraits}}</details>
+      <details data-remember="hub-threats-coll"><summary><h3><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}} <small>{{threatsList.length}}</small></h3></summary><p class="af-hint">{{localize "AF.Threat.HubHint"}}</p>{{> af-collection collThreats}}</details>
       <details data-remember="hub-terrains-coll"><summary><h3><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Realm.Terrains"}}</h3></summary><p class="af-hint">{{localize "AF.Realm.TerrainsHint"}}</p>{{> af-collection collTerrains}}</details>
     {{/if}}
 

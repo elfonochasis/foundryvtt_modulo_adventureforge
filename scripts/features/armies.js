@@ -50,8 +50,7 @@ export async function addUnitPack() {
   for (const p of UNIT_PACK) {
     const name = t(`Army.Unit.${p.key}`);
     if (names.has(name.toLowerCase())) continue;
-    const { key, ...rest } = p;
-    added.push({ ...newUnitType(), ...rest, name, img: UNIT_IMG[p.category] ?? "icons/svg/sword.svg" });
+    added.push({ ...newUnitType(), ...p, name, img: UNIT_IMG[p.category] ?? "icons/svg/sword.svg" });
   }
   if (added.length) await saveList("unitTypes", [...list, ...added]);
   return added.length;
@@ -119,14 +118,61 @@ export function occupied() {
 }
 setOccupiedProvider(occupied);
 
-/** Territorios donde coinciden ejércitos de reinos distintos (batalla pendiente). */
+/** Territorios donde coinciden ejércitos de reinos distintos, o un ejército y una amenaza (batalla pendiente). */
 export function contested() {
   const by = new Map();
   for (const a of getArmies()) {
     if (!a.territoryId || armySize(a) <= 0) continue;
     (by.get(a.territoryId) ?? by.set(a.territoryId, []).get(a.territoryId)).push(a);
   }
-  return [...by.entries()].filter(([, as]) => new Set(as.map(a => a.realmId || a.id)).size > 1).map(([territoryId, armies]) => ({ territoryId, armies }));
+  const threats = getList("threats");
+  return [...by.entries()].map(([territoryId, armies]) => ({ territoryId, armies, threats: threats.filter(x => x.territoryId === territoryId) }))
+    .filter(c => new Set(c.armies.map(a => a.realmId || a.id)).size > 1 || c.threats.length);
+}
+
+/** ¿Hay en el territorio un ejército enemigo o una amenaza para este ejército? (zona de control) */
+export function hostileAt(army, territoryId, armies = getArmies(), threats = getList("threats")) {
+  return threats.some(x => x.territoryId === territoryId)
+    || armies.some(o => o.id !== army.id && o.territoryId === territoryId && armySize(o) > 0 && (o.realmId || o.id) !== (army.realmId || army.id));
+}
+
+/** Territorios alcanzables en «days» días: Map id → días necesarios. */
+export function reachable(armyId, days = 7) {
+  const army = getArmies().find(a => a.id === armyId);
+  const ters = getTerritories();
+  const byId = new Map(ters.map(x => [x.id, x]));
+  if (!army || !byId.has(army.territoryId)) return new Map();
+  const speed = armySpeed(army);
+  const budget = days * speed;
+  const { neighbors } = territoryIndex(ters);
+  const armies = getArmies(), threats = getList("threats");
+  const dist = new Map([[army.territoryId, 0]]), open = new Set([army.territoryId]);
+  while (open.size) {
+    let cur = null;
+    for (const id of open) if (cur === null || dist.get(id) < dist.get(cur)) cur = id;
+    open.delete(cur);
+    // No se atraviesa una zona enemiga: se puede entrar, pero no seguir
+    if (cur !== army.territoryId && hostileAt(army, cur, armies, threats)) continue;
+    for (const n of neighbors(byId.get(cur))) {
+      const d = dist.get(cur) + (n0(terrainOf(n).moveCost) || 1);
+      if (d <= budget + 1e-9 && d < (dist.get(n.id) ?? Infinity)) { dist.set(n.id, d); open.add(n.id); }
+    }
+  }
+  dist.delete(army.territoryId);
+  return new Map([...dist].map(([id, c]) => [id, Math.max(1, Math.ceil(c / speed - 1e-9))]));
+}
+
+/** Días que faltan para acabar la marcha. */
+export function etaDays(army, types = getUnitTypes()) {
+  if (!army.path?.length) return 0;
+  const ters = new Map(getTerritories().map(x => [x.id, x]));
+  const cost = army.path.reduce((a, id) => a + (n0(terrainOf(ters.get(id)).moveCost) || 1), 0) - n0(army.progress);
+  return Math.max(1, Math.ceil(cost / armySpeed(army, types) - 1e-9));
+}
+
+/** Edificios que desbloquean un tipo de unidad (si alguno lo hace, sólo se recluta donde haya uno). */
+export function unlockersOf(unitTypeId) {
+  return getList("blueprints").filter(b => (b.unlockUnits ?? []).includes(unitTypeId));
 }
 
 /* ---------------- Órdenes (GM) ---------------- */
@@ -146,6 +192,11 @@ export async function recruit(armyId, unitTypeId, count, { free = false } = {}) 
   count = Math.max(1, Math.floor(n0(count)));
   if (!ty) throw new Error(t("Errors.NotFound"));
   return patchArmy(armyId, async a => {
+    const need = unlockersOf(unitTypeId);
+    if (need.length && !free) {
+      const ok = getList("holdings").some(h => h.territoryId === a.territoryId && h.status !== "building" && h.status !== "inactive" && need.some(b => b.id === h.blueprintId));
+      if (!ok) throw new Error(t("Army.NeedsBuilding", { unit: ty.name, building: need.map(b => b.name).join(" / ") }));
+    }
     if (!free && ty.cost?.length && enabled("resources")) await payCosts(ty.cost, realmCtx(a.realmId), count, t("Army.RecruitReason", { unit: ty.name, army: a.name }));
     const row = a.units.find(u => u.unitTypeId === unitTypeId);
     if (row) row.count = n0(row.count) + count;
@@ -187,16 +238,25 @@ export async function armiesTick(days) {
   const types = getUnitTypes();
   const ters = new Map(getTerritories().map(x => [x.id, x]));
   // Marcha: cada día avanza «velocidad» puntos; entrar en un territorio cuesta su coste de marcha
+  const threats = getList("threats");
   for (const a of list) {
     if (a.status !== "marching" || !a.path?.length) continue;
     a.progress = n0(a.progress) + days * armySpeed(a, types);
+    let stopped = false;
     while (a.path.length) {
       const next = ters.get(a.path[0]);
       const cost = n0(terrainOf(next).moveCost) || 1;
       if (a.progress + 1e-9 < cost) break;
       a.progress -= cost;
       a.territoryId = a.path.shift();
+      // Zona de control: un ejército enemigo o una amenaza detiene la marcha
+      if (a.path.length && hostileAt(a, a.territoryId, list, threats)) {
+        a.path = []; stopped = true;
+        lines.push(t("Army.Intercepted", { army: escapeHTML(a.name), place: escapeHTML(ters.get(a.territoryId)?.name ?? "?") }));
+        break;
+      }
     }
+    if (stopped) { a.status = "idle"; a.progress = 0; continue; }
     if (!a.path.length) {
       a.status = "idle"; a.progress = 0;
       lines.push(t("Army.Arrived", { army: escapeHTML(a.name), place: escapeHTML(ters.get(a.territoryId)?.name ?? "?") }));
@@ -223,7 +283,7 @@ export async function armiesTick(days) {
     }
   }
   await saveList("armies", list);
-  for (const c of contested()) lines.push(t("Army.BattlePending", { place: escapeHTML(ters.get(c.territoryId)?.name ?? "?"), armies: c.armies.map(a => escapeHTML(a.name)).join(" · ") }));
+  for (const c of contested()) lines.push(t("Army.BattlePending", { place: escapeHTML(ters.get(c.territoryId)?.name ?? "?"), armies: [...c.armies, ...c.threats].map(a => escapeHTML(a.name)).join(" · ") }));
   for (const l of lines) await logActivity("army", l);
   return lines;
 }
@@ -235,12 +295,18 @@ export function sidesFromArmies(armyIdsA, armyIdsB, { defender = 1, territoryId 
   const armies = getArmies();
   const types = getUnitTypes();
   const realms = getRealms();
+  const threats = getList("threats");
   const side = (ids, i) => {
-    const as = armies.filter(a => ids.includes(a.id));
+    // Las amenazas entran como «ejércitos» con id «threat:ID» y tropas escaladas por nivel
+    const ths = threats.filter(x => ids.includes(`threat:${x.id}`)).map(x => {
+      const k = 1 + 0.25 * (Math.max(1, n0(x.level)) - 1);
+      return { id: `threat:${x.id}`, name: x.name, color: x.color, morale: 60 + 5 * n0(x.level), command: 5 * n0(x.level), units: (x.units ?? []).map(u => ({ ...u, count: Math.round(n0(u.count) * k) })) };
+    });
+    const as = [...armies.filter(a => ids.includes(a.id)), ...ths];
     const realm = realms.find(r => r.id === as[0]?.realmId);
     const size = as.reduce((s, a) => s + armySize(a), 0) || 1;
     return {
-      name: as.map(a => a.name).join(" + ") || "—", color: realm?.color ?? (i ? "#d0524a" : "#4a86d8"), defender: defender === i,
+      name: as.map(a => a.name).join(" + ") || "—", color: realm?.color ?? ths[0]?.color ?? (i ? "#d0524a" : "#4a86d8"), defender: defender === i,
       morale: Math.round(as.reduce((s, a) => s + n0(a.morale) * armySize(a), 0) / size) || 70,
       command: Math.max(0, ...as.map(a => n0(a.command))),
       units: as.flatMap(a => armyUnits(a, types))
@@ -285,6 +351,27 @@ export async function applyBattle(result, { territoryId = "", conquer = false } 
     }
   }
   await saveList("armies", list.filter(a => armySize(a) > 0 || (a.units ?? []).length));
+  // Amenazas: si pierden, desaparecen (y dan su recompensa); si no, conservan las tropas que les queden
+  const threatSides = new Map();
+  result.sides.forEach((s, i) => s.units.forEach(u => { if (String(u.armyId).startsWith("threat:")) threatSides.set(u.armyId.slice(7), i); }));
+  if (threatSides.size) {
+    const { defeatThreat } = await import("./threats.js");
+    const winnerRealm = getRealms().find(r => r.id === list.find(a => byArmy.get(a.id)?.side === result.winner)?.realmId) ?? null;
+    const tl = getList("threats");
+    for (const [id, side] of threatSides) {
+      const th = tl.find(x => x.id === id);
+      if (!th) continue;
+      if (result.winner !== null && side !== result.winner) { await defeatThreat(id, { realm: winnerRealm }); continue; }
+      const k = 1 + 0.25 * (Math.max(1, n0(th.level)) - 1);
+      for (const u of result.sides[side].units.filter(x => x.armyId === `threat:${id}`)) {
+        const row = th.units.find(r => r.unitTypeId === u.unitTypeId);
+        if (row) row.count = Math.max(0, Math.round(u.count / k));
+      }
+      th.units = th.units.filter(u => u.count > 0);
+      const fresh = getList("threats").map(x => x.id === id ? th : x);
+      await saveList("threats", fresh);
+    }
+  }
   // Conquista
   if (conquer && result.winner !== null && territoryId) {
     const winnerArmy = list.find(a => byArmy.get(a.id)?.side === result.winner);
@@ -321,6 +408,7 @@ export function armiesView() {
     return {
       ...a, size: armySize(a), realmName: realm?.name ?? "", realmColor: realm?.color ?? "#888",
       territoryName: ter?.name ?? "", destName: dest?.name ?? "", marching: a.status === "marching",
+      eta: a.path?.length ? etaDays(a, types) : 0, speed: Math.round(armySpeed(a, types) * 100) / 100,
       commanderName: a.commanderId ? game.actors.get(a.commanderId)?.name ?? "" : "",
       upkeepText: enabled("resources") ? describeEntries(armyUpkeep(a, types)) : "",
       unitsView: armyUnits(a, types).map(u => ({ ...u, catLabel: t(`Army.Cat.${u.category}`) })),

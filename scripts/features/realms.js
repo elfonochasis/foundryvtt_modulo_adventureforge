@@ -18,7 +18,7 @@ import { grantGains, describeEntries } from "./resources.js";
 /* ---------------- Modelos ---------------- */
 
 export function terrainDefaults() {
-  return { color: "#7a9a5a", icon: "fa-seedling", moveCost: 1, defense: 0, slots: 2, yields: [], battleMods: "" };
+  return { color: "#7a9a5a", icon: "fa-seedling", pattern: "", moveCost: 1, defense: 0, slots: 2, yields: [], battleMods: "" };
 }
 
 export function newTrait() {
@@ -38,17 +38,37 @@ export function newTerritory(data = {}) {
 
 /* ---------------- Terrenos predefinidos ---------------- */
 
-const TP = (key, color, icon, o) => ({ key, color, icon, ...o });
+const TP = (key, color, icon, o) => ({ key, color, icon, pattern: key, ...o });
 export const TERRAIN_PACK = [
   TP("plains", "#9bbf5a", "fa-wheat-awn", { speed: 1, moveCost: 1, defense: 0, slots: 3, battleMods: "cavalry:+20" }),
+  TP("farmland", "#c3b45a", "fa-seedling", { speed: 1, moveCost: 1, defense: 0, slots: 3, battleMods: "cavalry:+10" }),
   TP("forest", "#3f7a3a", "fa-tree", { speed: 0.75, moveCost: 1.5, defense: 15, slots: 2, battleMods: "cavalry:-25, ranged:-15" }),
+  TP("jungle", "#2f6b3f", "fa-leaf", { speed: 0.5, moveCost: 2, defense: 20, slots: 1, battleMods: "cavalry:-40, ranged:-25" }),
   TP("hills", "#a8925a", "fa-mound", { speed: 0.75, moveCost: 1.5, defense: 25, slots: 2, battleMods: "ranged:+15" }),
   TP("mountains", "#8a8a8a", "fa-mountain", { speed: 0.5, moveCost: 2.5, defense: 40, slots: 1, battleMods: "cavalry:-50, siege:-30" }),
+  TP("tundra", "#dfe8ee", "fa-snowflake", { speed: 0.6, moveCost: 2, defense: 5, slots: 1, battleMods: "infantry:-10, cavalry:-15" }),
   TP("swamp", "#5a7a6a", "fa-water", { speed: 0.5, moveCost: 2, defense: 10, slots: 1, battleMods: "cavalry:-40, infantry:-10" }),
   TP("desert", "#d8c080", "fa-sun", { speed: 0.75, moveCost: 1.5, defense: 0, slots: 1, battleMods: "infantry:-10" }),
+  TP("volcano", "#6b4a42", "fa-volcano", { speed: 0.4, moveCost: 3, defense: 20, slots: 0, battleMods: "cavalry:-50" }),
   TP("coast", "#6aa0c8", "fa-anchor", { speed: 1, moveCost: 1, defense: 5, slots: 2, battleMods: "naval:+30" }),
-  TP("city", "#c8a080", "fa-city", { speed: 1, moveCost: 1, defense: 30, slots: 5, battleMods: "cavalry:-20, siege:+20" })
+  TP("lake", "#3d78b5", "fa-water", { speed: 0.3, moveCost: 6, defense: 0, slots: 0, battleMods: "naval:+50, cavalry:-60" }),
+  TP("city", "#c8a080", "fa-city", { speed: 1, moveCost: 1, defense: 30, slots: 5, battleMods: "cavalry:-20, siege:+20" }),
+  TP("ruins", "#9a8f7e", "fa-landmark", { speed: 0.75, moveCost: 1.5, defense: 15, slots: 1, battleMods: "ranged:+10" })
 ];
+
+/** Estilos de dibujo de terreno disponibles (decoración del hexágono en el mapa). */
+export const TERRAIN_PATTERNS = ["plains", "farmland", "forest", "jungle", "hills", "mountains", "tundra", "swamp", "desert", "volcano", "coast", "lake", "city", "ruins", "none"];
+
+/** Adivina el estilo de un terreno sin «pattern» (terrenos creados antes de la v2.7) por su icono o nombre. */
+export function patternOf(terrain) {
+  if (terrain?.pattern) return terrain.pattern;
+  const hay = `${terrain?.icon ?? ""} ${terrain?.name ?? ""}`.toLowerCase();
+  const guess = [["fa-tree|bosque|forest", "forest"], ["mountain|monta", "mountains"], ["mound|colina|hill", "hills"], ["swamp|pantano|ciénaga|marsh", "swamp"],
+    ["sun|desier|desert", "desert"], ["anchor|costa|coast", "coast"], ["city|ciudad", "city"], ["snow|nieve|tundra", "tundra"], ["water|lago|lake|mar|sea", "lake"],
+    ["volcan", "volcano"], ["leaf|selva|jungle", "jungle"], ["landmark|ruina|ruin", "ruins"], ["seedling|cultivo|farm", "farmland"]];
+  for (const [re, key] of guess) if (new RegExp(re).test(hay)) return key;
+  return "plains";
+}
 
 /** Añade los terrenos predefinidos que falten (por nombre). */
 export async function addTerrainPack() {
@@ -141,26 +161,88 @@ export function findPath(fromId, toId, list = getTerritories()) {
 
 const n0 = v => Number(v) || 0;
 
+/** Efectos de los edificios activos de un territorio (sumados y multiplicados por nivel). */
+export function buildingEffects(ter, holdings = getList("holdings"), blueprints = getList("blueprints")) {
+  const out = { defense: 0, stability: 0, growth: 0, influence: 0, slots: 0 };
+  for (const h of holdings) {
+    if (h.territoryId !== ter.id || h.status === "building" && !h.upgrading) continue;
+    if (h.status === "inactive") continue;
+    const bp = blueprints.find(b => b.id === h.blueprintId);
+    if (!bp) continue;
+    const lvl = Math.max(1, n0(h.level));
+    out.defense += n0(bp.effDefense) * lvl; out.stability += n0(bp.effStability) * lvl; out.growth += n0(bp.effGrowth) * lvl;
+    out.influence += n0(bp.effInfluence) * lvl; out.slots += n0(bp.effSlots);
+  }
+  return out;
+}
+
+/** Amenazas presentes en un territorio. */
+export const threatsIn = (ter, threats = getList("threats")) => enabled("realms") ? threats.filter(x => x.territoryId === ter.id) : [];
+
 /** Estadísticas efectivas de un territorio. */
 export function territoryStats(ter, holdings = getList("holdings")) {
   const terrain = terrainOf(ter);
   const traits = traitsOf(ter);
   const sum = k => traits.reduce((a, x) => a + n0(x[k]), 0);
+  const eff = buildingEffects(ter, holdings);
+  const threats = threatsIn(ter);
   const slotsTotal = ter.slots !== "" && ter.slots !== null && ter.slots !== undefined
     ? n0(ter.slots)
-    : Math.max(0, n0(terrain.slots) + sum("slots") + Math.max(0, n0(ter.development) - 1));
+    : Math.max(0, n0(terrain.slots) + sum("slots") + eff.slots + Math.max(0, n0(ter.development) - 1));
   const buildings = holdings.filter(h => h.territoryId === ter.id);
   const battleMods = parseMods([terrain.battleMods, ...traits.map(x => x.battleMods)].filter(Boolean).join(","));
+  // Amenazas: restan estabilidad y producción según su nivel
+  const threatStab = threats.reduce((a, x) => a + n0(x.stability ?? -2) * Math.max(1, n0(x.level)), 0);
+  const threatYield = threats.reduce((a, x) => a + n0(x.yieldPct ?? -10) * Math.max(1, n0(x.level)), 0);
+  const realm = realmOf(ter);
+  const capital = realm?.capitalId === ter.id;
   return {
-    terrain, traits, realm: realmOf(ter),
-    defense: n0(terrain.defense) + sum("defense") + n0(ter.fort) * 15,
+    terrain, traits, realm, effects: eff, threats, capital,
+    defense: n0(terrain.defense) + sum("defense") + n0(ter.fort) * 15 + eff.defense,
     slotsTotal, slotsUsed: buildings.length, slotsFree: Math.max(0, slotsTotal - buildings.length), buildings,
-    stabilityDrift: sum("stability"), growth: sum("growth"),
+    stabilityDrift: sum("stability") + eff.stability + threatStab, growth: sum("growth") + eff.growth,
     yields: [...(terrain.yields ?? []), ...traits.flatMap(x => x.yields ?? []), ...(ter.yields ?? [])],
     battleMods,
-    /** La estabilidad escala la producción entre ×0,5 (0) y ×1,5 (100). */
-    yieldMult: 0.5 + Math.max(0, Math.min(100, n0(ter.stability))) / 100
+    /** Fuerza de influencia que irradia el territorio (sólo si pertenece a un reino) */
+    influence: realm ? Math.round(10 + n0(ter.development) * 5 + n0(ter.fort) * 3 + (capital ? 20 : 0) + eff.influence + n0(ter.stability) / 10) : 0,
+    /** La estabilidad escala la producción entre ×0,5 (0) y ×1,5 (100); las amenazas la reducen. */
+    yieldMult: Math.max(0, (0.5 + Math.max(0, Math.min(100, n0(ter.stability))) / 100) * (1 + threatYield / 100))
   };
+}
+
+/* ---------------- Influencia ---------------- */
+
+/** Pérdida de influencia por cada paso de distancia hexagonal. */
+export const INFLUENCE_DECAY = 15;
+const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r)) / 2;
+
+/**
+ * Campo de influencia: cada territorio de un reino irradia su fuerza, que baja con la distancia.
+ * Devuelve Map territorio → { values: {reino: valor}, top, second, dominant, strength, contested }.
+ */
+export function influenceMap(list = getTerritories(), holdings = getList("holdings")) {
+  const sources = list.filter(x => x.realmId).map(x => ({ ter: x, value: territoryStats(x, holdings).influence }));
+  const out = new Map();
+  for (const ter of list) {
+    // La fuente más fuerte de cada reino cuenta entera; las demás suman un 10 % (máximo +15)
+    const parts = {};
+    for (const s of sources) {
+      const v = s.value - hexDist(ter, s.ter) * INFLUENCE_DECAY;
+      if (v > 0) (parts[s.ter.realmId] ??= []).push(v);
+    }
+    const values = {};
+    for (const [rid, vs] of Object.entries(parts)) {
+      const max = Math.max(...vs);
+      values[rid] = max + Math.min(15, (vs.reduce((a, v) => a + v, 0) - max) * 0.1);
+    }
+    const sorted = Object.entries(values).sort((a, b) => b[1] - a[1]);
+    const [top, second] = sorted;
+    out.set(ter.id, {
+      values, dominant: top?.[0] ?? "", strength: Math.round(top?.[1] ?? 0), second: second?.[0] ?? "",
+      contested: !!(top && second && second[1] >= top[1] * 0.8)
+    });
+  }
+  return out;
 }
 
 /** Resumen de un reino: territorios, población, estabilidad media. */
@@ -188,11 +270,25 @@ export async function realmsTick(days) {
   const holdings = getList("holdings");
   const occupied = occupiedTerritories();
   const perRealm = new Map();
+  const infl = influenceMap(list, holdings);
+  const annexAt = Number(setting("influenceAnnex")) || 0;
+  const realmsById = new Map(state.map(r => [r.id, r]));
   for (const ter of list) {
     const st = territoryStats(ter, holdings);
+    const inf = infl.get(ter.id);
+    // Expansión cultural: un territorio libre con influencia dominante suficiente se une al reino
+    if (!ter.realmId && annexAt > 0 && inf?.dominant && inf.strength >= annexAt && !inf.contested) {
+      ter.claim = ter.claim?.realmId === inf.dominant ? { realmId: inf.dominant, n: n0(ter.claim.n) + n } : { realmId: inf.dominant, n };
+      if (ter.claim.n >= 3) {
+        ter.realmId = inf.dominant; delete ter.claim;
+        lines.push(t("Realm.Annexed", { name: escapeHTML(ter.name), realm: escapeHTML(realmsById.get(inf.dominant)?.name ?? "?") }));
+      }
+    } else if (!ter.realmId) delete ter.claim;
     for (let i = 0; i < n; i++) {
       // Estabilidad: rasgos + ocupación enemiga + tendencia suave hacia 50
-      let drift = st.stabilityDrift + (occupied.has(ter.id) ? -5 : 0) + Math.sign(50 - ter.stability);
+      // Presión cultural: otro reino con mucha más influencia aquí
+      const foreign = ter.realmId && inf?.dominant && inf.dominant !== ter.realmId && inf.strength > n0(inf.values[ter.realmId]) * 1.5 ? -2 : 0;
+      let drift = st.stabilityDrift + foreign + (occupied.has(ter.id) ? -5 : 0) + Math.sign(50 - ter.stability);
       ter.stability = Math.max(0, Math.min(100, n0(ter.stability) + drift));
       // Población: crece con estabilidad alta y con los rasgos
       const g = (n0(ter.stability) - 50) / 1000 + n0(st.growth) / 100;
@@ -246,6 +342,8 @@ export function territoryView(ter, { holdings = getList("holdings") } = {}) {
     realmName: st.realm?.name ?? "", realmColor: st.realm?.color ?? "", defense: st.defense,
     slotsTotal: st.slotsTotal, slotsUsed: st.slotsUsed, slotsFree: st.slotsFree,
     buildings: st.buildings.map(h => ({ id: h.id, name: h.name, status: h.status, level: h.level })),
+    influence: st.influence, capital: st.capital, effects: st.effects,
+    threats: st.threats.map(x => ({ id: x.id, name: x.name, img: x.img, level: x.level, kind: x.kind })),
     traits: st.traits.map(x => ({ id: x.id, name: x.name, icon: x.icon, color: x.color, description: x.description })),
     yieldsText: st.yields.length ? describeEntries(st.yields, Math.round(st.yieldMult * 100) / 100) : "",
     yieldPct: Math.round(st.yieldMult * 100), modsText: Object.entries(st.battleMods).map(([k, v]) => `${t(`Army.Cat.${k}`) !== `Army.Cat.${k}` ? t(`Army.Cat.${k}`) : k} ${v > 0 ? "+" : ""}${v}%`).join(", ")

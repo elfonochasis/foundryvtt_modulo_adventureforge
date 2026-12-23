@@ -44,6 +44,10 @@ import { BattleSim } from "./apps/battle-sim.js";
 import * as Realms from "./features/realms.js";
 import * as Armies from "./features/armies.js";
 import * as Battles from "./features/battles.js";
+import * as Threats from "./features/threats.js";
+import * as Cities from "./features/cities.js";
+import { Tutorials } from "./apps/tutorials.js";
+import { loadExample, removeExamples, EXAMPLES } from "./features/examples.js";
 import { registerChatCommands } from "./features/chat-commands.js";
 import {
   activeCalendar, applyToCore, reinitCore, decompose, compose, formatDate, getCalendars, presetCalendar, fromCore, toCoreConfig
@@ -168,14 +172,32 @@ Hooks.once("init", () => {
       stats: territoryId => { const ter = Realms.getTerritories().find(x => x.id === territoryId); return ter ? Realms.territoryStats(ter) : null; },
       path: (fromId, toId) => Realms.findPath(fromId, toId),
       tick: days => Realms.realmsTick(days),
+      influence: () => Object.fromEntries(Realms.influenceMap()),
       addTerrainPack: () => Realms.addTerrainPack()
     },
+    threats: {
+      getAll: () => Threats.getThreats(),
+      spawn: (territoryId, kind = "bandits", extra = {}) => Threats.spawnThreat(territoryId, kind, extra),
+      defeat: (threatId, opts) => Threats.defeatThreat(threatId, opts),
+      tick: days => Threats.threatsTick(days),
+      kinds: Object.keys(Threats.THREAT_KINDS)
+    },
+    cities: {
+      grid: territoryId => { const ter = Realms.getTerritories().find(x => x.id === territoryId); return ter ? Cities.cityGrid(ter) : null; },
+      build: (territoryId, blueprintId, cell, opts = {}) => clientBuild({ territoryId, blueprintId, cell, realmPays: true, ...opts }),
+      move: (holdingId, cell) => Cities.moveHolding(holdingId, cell),
+      paint: (territoryId, cell, type) => Cities.paintCell(territoryId, cell, type),
+      open: territoryId => RealmMap.open({ cityId: territoryId })
+    },
+    tutorials: { open: topic => Tutorials.open(topic) },
+    examples: { load: id => loadExample(id), remove: () => removeExamples(), list: Object.keys(EXAMPLES) },
     armies: {
       getAll: () => Armies.getArmies(),
       recruit: (armyId, unitTypeId, count, opts) => Armies.recruit(armyId, unitTypeId, count, opts),
       march: (armyId, territoryId, opts) => Armies.orderMarch(armyId, territoryId, opts),
       halt: armyId => Armies.haltArmy(armyId),
       contested: () => Armies.contested(),
+      reachable: (armyId, days = 7) => Object.fromEntries(Armies.reachable(armyId, days)),
       addUnitPack: () => Armies.addUnitPack()
     },
     battles: {
@@ -280,6 +302,7 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afHub", "AF.Hub.Title", "fa-solid fa-hammer", game.user.isGM, () => openHub());
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
+  add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());

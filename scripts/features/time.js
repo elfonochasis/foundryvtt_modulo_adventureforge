@@ -11,6 +11,7 @@ import { buildingsTick } from "./buildings.js";
 import { resourcesTick } from "./resources.js";
 import { realmsTick } from "./realms.js";
 import { armiesTick } from "./armies.js";
+import { threatsTick } from "./threats.js";
 import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
@@ -66,6 +67,7 @@ export async function runSimulation(days) {
   lines.push(...(await clocksTick(days)));
   lines.push(...(await resourcesTick(days)));
   lines.push(...(await armiesTick(days)));
+  lines.push(...(await threatsTick(days)));
   lines.push(...(await realmsTick(days)));
   refreshApps("simulation");
   return lines;

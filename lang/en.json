@@ -149,7 +149,7 @@
       },
       "realms": {
         "Name": "Territories and realms",
-        "Hint": "Hex map of territories with terrain, traits, population, stability, production and building slots, grouped into realms."
+        "Hint": "4X-style hex map: illustrated terrain, realms, influence, cities with buildings and threats."
       },
       "armies": {
         "Name": "Armies and battles",
@@ -234,7 +234,9 @@
       "Color": "Color",
       "MoveUp": "Move up",
       "MoveDown": "Move down",
-      "Close": "Close"
+      "Close": "Close",
+      "Create": "Create",
+      "Notes": "Notes"
     },
     "Rarity": {
       "Label": "Rarity",
@@ -1180,6 +1182,10 @@
       "armyPeriodDays": {
         "Name": "Army period (days)",
         "Hint": "How many days between army upkeep payments."
+      },
+      "influenceAnnex": {
+        "Name": "Annexation by influence",
+        "Hint": "A free territory joins the realm whose dominant influence is equal or higher for three periods. 0 disables cultural expansion."
       }
     },
     "Sim": {
@@ -1379,7 +1385,9 @@
       "ResourceProduce": "Produces resources",
       "ResourceProduceHint": "Per period and level; rolls allowed. With no owner, character resources go to the whole party",
       "UnpaidResource": "{name} can't pay its upkeep ({resource}): it is now inactive.",
-      "UpkeepOf": "Upkeep of {name}"
+      "UpkeepOf": "Upkeep of {name}",
+      "Demolished": "Building demolished: {name}.",
+      "Transforming": "{name} is being upgraded to {into} ({days} days)."
     },
     "Calendar": {
       "Title": "Calendar",
@@ -1581,7 +1589,8 @@
       "LowResources": "Low resources",
       "Battles": "Pending battles",
       "Marching": "Armies on the march",
-      "Unrest": "Unstable territories"
+      "Unrest": "Unstable territories",
+      "Threats": "Dangerous threats"
     },
     "QuickFind": {
       "Title": "Quick find",
@@ -1601,7 +1610,8 @@
         "export": "Export module data",
         "search": "Search my surroundings",
         "realmMap": "Open the realm map",
-        "battle": "Battle simulator"
+        "battle": "Battle simulator",
+        "tutorials": "Tutorials"
       }
     },
     "ChatCmd": {
@@ -1647,13 +1657,16 @@
         "select": "Select and move",
         "paint": "Paint terrain",
         "realm": "Assign realm",
-        "erase": "Erase territories"
+        "erase": "Erase territories",
+        "cell": "Paint cells"
       },
       "ModeHint": {
         "select": "Click a territory to view and edit it; click an empty cell to create one. Drag the background to pan, the wheel zooms, and you can drag armies (Shift: arrive instantly).",
         "paint": "Paint by dragging: changes the terrain of territories or creates new ones on empty cells.",
         "realm": "Paint by dragging to assign territories to a realm (or remove them with \"No realm\").",
-        "erase": "Drag over the territories you want to delete."
+        "erase": "Drag over the territories you want to delete.",
+        "city_select": "Drag blueprints from the palette onto a free cell to build (Shift: free). Click a building to see it; drag it to move it.",
+        "city_cell": "Pick a cell type above and paint by dragging: roads, plazas, water, walls, gardens or blocked."
       },
       "ShowLabels": "Show names",
       "ShowArmies": "Show armies",
@@ -1698,7 +1711,13 @@
         "swamp": "Swamp",
         "desert": "Desert",
         "coast": "Coast",
-        "city": "City"
+        "city": "City",
+        "farmland": "Farmland",
+        "jungle": "Jungle",
+        "tundra": "Tundra",
+        "volcano": "Volcano",
+        "lake": "Lake",
+        "ruins": "Ruins"
       },
       "AddTerrainPack": "Example terrains",
       "TerrainPackHint": "Adds plains, forest, hills, mountains, swamp, desert, coast and city with their values (no duplicates)",
@@ -1716,7 +1735,41 @@
       "DragArmyHint": "Drag the army to another territory on the map to march (Shift: arrive instantly).",
       "Marching": "Marching to {place}.",
       "Moved": "Army moved.",
-      "Unrest": "Revolt in {name}: stability has collapsed."
+      "Unrest": "Revolt in {name}: stability has collapsed.",
+      "Annexed": "{name} joins {realm} through its influence.",
+      "Contested": "contested",
+      "DaysShort": "{n} d",
+      "Influence": "Influence",
+      "InfluenceHere": "Dominant influence",
+      "NavHint": "Click a realm's name to enter it and double-click a territory to see its city. Esc goes back.",
+      "Navigation": "Navigation",
+      "Pattern": "Artwork",
+      "PatternAuto": "Automatic",
+      "PatternHint": "Hex decoration on the realm map",
+      "PatternName": {
+        "plains": "Plains",
+        "farmland": "Farmland",
+        "forest": "Forest",
+        "jungle": "Jungle",
+        "hills": "Hills",
+        "mountains": "Mountains",
+        "tundra": "Snowy tundra",
+        "swamp": "Swamp",
+        "desert": "Desert",
+        "volcano": "Volcano",
+        "coast": "Coast",
+        "lake": "Lake or sea",
+        "city": "City",
+        "ruins": "Ruins",
+        "none": "No artwork"
+      },
+      "ReachHint": "Reachable territories and marching days (green: 3 days or less) within the next week.",
+      "RealmScaleHint": "Double-click a territory to open its city. Press “World” or Esc to go back.",
+      "ShowDecor": "Show terrain artwork",
+      "ShowInfluence": "Show influence",
+      "ShowThreats": "Show threats",
+      "Treasury": "Treasury",
+      "World": "World"
     },
     "Army": {
       "Army": "Army",
@@ -1784,7 +1837,9 @@
       "Conquered": "{place} changes hands.",
       "Delete": "Delete army",
       "ConfirmDelete": "Delete the army \"{name}\"?",
-      "HubHint": "Armies belong to a realm, which pays recruitment and upkeep from its treasury. They march across the map according to terrain; when they meet an enemy, a battle becomes pending."
+      "HubHint": "Armies belong to a realm, which pays recruitment and upkeep from its treasury. They march across the map according to terrain; when they meet an enemy, a battle becomes pending.",
+      "Intercepted": "{army} stops at {place}: enemies ahead.",
+      "NeedsBuilding": "To recruit {unit} the army must be in a territory with: {building}."
     },
     "Battle": {
       "Simulator": "Battle simulator",
@@ -1819,6 +1874,166 @@
       "Applied": "Result applied to the armies.",
       "Conquer": "The winner conquers the territory",
       "Resolve": "Resolve battle"
+    },
+    "City": {
+      "Adjacency": "Adjacency",
+      "AdjacencyBonus": "Adjacency +{pct}%",
+      "AdjacencyHint": "Extra production per neighbour of that category or cell, e.g. “food:+10, water:+15, plaza:+10” (a blueprint name also works)",
+      "Benefits": "Party benefits",
+      "BuildHint": "Build on the selected cell or the first free one (Shift: free)",
+      "Category": "Category",
+      "Cat": {
+        "economy": "Economy",
+        "food": "Food",
+        "military": "Military",
+        "defense": "Defence",
+        "culture": "Culture",
+        "religion": "Religion",
+        "science": "Learning",
+        "infrastructure": "Infrastructure",
+        "special": "Special"
+      },
+      "Cell": {
+        "clear": "Buildable",
+        "road": "Road",
+        "plaza": "Plaza",
+        "water": "Water",
+        "wall": "Wall",
+        "garden": "Garden",
+        "blocked": "Blocked"
+      },
+      "CellBrush": "Cell type",
+      "Cols": "Columns",
+      "Rows": "Rows",
+      "ConfirmDemolish": "Demolish “{name}”? Nothing is refunded.",
+      "Demolish": "Demolish",
+      "Eff": {
+        "defense": "defence",
+        "growth": "growth",
+        "influence": "influence",
+        "slots": "slots",
+        "stability": "stability"
+      },
+      "EffDefense": "Defence (%)",
+      "EffGrowth": "Growth (%)",
+      "EffInfluence": "Influence",
+      "EffStability": "Stability per period",
+      "EffSlots": "Extra slots",
+      "EffHint": "Per level, in its territory",
+      "EffSlotsHint": "Slots it adds to the territory (not per level)",
+      "Free": "Free",
+      "Layout": "Layout",
+      "LayoutHint": "Empty = automatic size from slots. Cells unlock from the centre outwards.",
+      "LevelUp": "Level up",
+      "Locked": "Locked cell: not enough slots (raise development or build slot-granting buildings).",
+      "MinDevelopment": "Minimum development",
+      "MoveHint": "Drag the building to another cell to move it.",
+      "NoCell": "That cell doesn't exist.",
+      "NotBuildable": "You can't build on that cell.",
+      "Occupied": "That cell is taken.",
+      "Open": "View city",
+      "Palette": "Blueprints",
+      "PaletteHint": "Drag a blueprint onto a cell. The realm treasury pays; with Shift it's free.",
+      "PartyBenefit": "Party benefit",
+      "PartyBenefitHint": "What the party gains while the building works (players see it)",
+      "ReqBuilding": "Needs {name}",
+      "ReqDevelopment": "Needs development {n}",
+      "ReqTerrain": "Invalid terrain",
+      "Requires": "Requires",
+      "RequiresHint": "Building that must already exist in the same territory",
+      "ShiftFree": "Shift: no cost",
+      "Terrains": "Allowed terrains",
+      "TerrainsHint": "If you tick any, it can only be built on those",
+      "TransformInto": "Upgrade to {name}",
+      "UnlockUnits": "Unlocks units",
+      "UnlockUnitsHint": "Those units can only be recruited in territories with this building",
+      "UpgradeTo": "Upgrades to",
+      "UpgradeToHint": "Blueprint it turns into when upgraded"
+    },
+    "Threat": {
+      "Threat": "Threat",
+      "Threats": "Threats",
+      "Add": "Threat",
+      "NewHere": "New threat in {name}",
+      "ConfirmDelete": "Delete the threat “{name}”?",
+      "Defeated": "{name} has been defeated.",
+      "EffectText": "Per level: {stab} stability and {pct}% production.",
+      "Fight": "Fight",
+      "FightHint": "Move an army into its territory to fight it.",
+      "Growth": "Growth",
+      "GrowthHint": "Progress added each period (100 = level up)",
+      "HubHint": "Threats grow every period, drain stability and production and may spread. Fight them with armies.",
+      "KindLabel": "Kind",
+      "Kind": {
+        "bandits": "Bandits",
+        "monsters": "Monsters",
+        "rebels": "Rebels",
+        "plague": "Plague",
+        "undead": "Undead",
+        "invasion": "Invasion",
+        "cult": "Cult",
+        "custom": "Other"
+      },
+      "Level": "Level",
+      "LevelUp": "{name} grows in {place}: level {level}.",
+      "LevelUpBtn": "Raise level",
+      "LevelDownBtn": "Lower level",
+      "MaxLevel": "Max level",
+      "PerLevelHint": "Multiplied by level (use negatives)",
+      "Progress": "Progress",
+      "ProgressHint": "From 0 to 100",
+      "Reward": "Reward",
+      "RewardHint": "Resources for the realm that defeats it",
+      "Spread": "{name} spreads from {from} to {to}.",
+      "SpreadHint": "At max level it spreads to a neighbouring territory.",
+      "SpreadLabel": "Spreads",
+      "Stability": "Stability",
+      "Units": "Troops",
+      "UnitsHint": "Its army in the simulator (+25% per level)",
+      "YieldPct": "Production (%)"
+    },
+    "Tutorial": {
+      "Title": "Tutorials",
+      "Open": "Tutorials",
+      "ExampleHint": "Want to try it now? Load sample data.",
+      "ExamplesFoot": "Sample data for the whole module.",
+      "LoadExample": "Load example",
+      "MarkSeen": "Done",
+      "Progress": "Tutorials completed",
+      "Show": "Show me",
+      "Start": "Start",
+      "Tips": "Tips",
+      "WelcomeTitle": "Welcome to Adventure Forge!",
+      "WelcomeText": "The tutorials explain every part step by step and load ready-to-try examples."
+    },
+    "Example": {
+      "Name": {
+        "realms": "Example realms",
+        "quests": "Example quests",
+        "shops": "Shops and chests",
+        "social": "Factions and rumours",
+        "market": "Markets",
+        "clocks": "Linked clocks",
+        "network": "Court network",
+        "calendar": "Fantasy calendar",
+        "resources": "Resources"
+      },
+      "RealmsHint": "Creates a map with two realms, cities with buildings, armies and threats",
+      "RealmsDone": "Realms example loaded: {territories} territories and {buildings} buildings.",
+      "ClocksDone": "Three linked clocks created.",
+      "NetworkDone": "Example political network created.",
+      "MarketDone": "Example markets created.",
+      "SocialDone": "{n} factions and three rumours created.",
+      "CalendarDone": "Fantasy calendar created.",
+      "ResourcesDone": "{n} resources added.",
+      "ShopsDone": "Created: {list}.",
+      "QuestsDone": "Two example quests created.",
+      "FeatureOff": "Enable “{feature}” to load this example.",
+      "LoadAll": "Load all",
+      "LoadAllConfirm": "Sample data will be created in every enabled part. Continue?",
+      "Remove": "Remove examples",
+      "RemoveConfirm": "Data marked as example will be deleted (example quests are deleted manually). Continue?",
+      "Removed": "{n} example items deleted."
     }
   }
 }

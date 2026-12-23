@@ -6,7 +6,7 @@
 ![Foundry v13–v14](https://img.shields.io/badge/Foundry-v13%20%E2%80%93%20v14-orange)
 [![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_modulo_adventureforge/total?label=descargas)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases)
 
-**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de territorios y reinos, ejércitos con simulador de batallas, redes de personajes y mucho más.
+**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, ejércitos con simulador de batallas, tutoriales y ejemplos integrados, redes de personajes y mucho más.
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
@@ -55,6 +55,7 @@ Después:
 3. **Ponla en la escena:** botón <kbd>📍</kbd> *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
 4. **Crea una misión:** *Misiones → Nueva misión*. Escribe título, objetivos y recompensas y guarda. Los jugadores la ven en su diario (`Mayús+J`).
 5. **Busca cualquier cosa** con `Mayús+K`: misiones, tiendas, recursos o acciones como *Resolver días*.
+6. **¿Prefieres aprender probando?** Abre los **Tutoriales** (botón 🎓 de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
 
 A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con calma.
 
@@ -64,7 +65,7 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 
 | Dónde | Qué encontrarás |
 |---|---|
-| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🗺️ Mapa del reino · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
+| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🗺️ Mapa del reino · 🎓 Tutoriales · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
 | **Directorio de diarios** | Botones *Diario de aventuras* y *Forja de Aventuras* |
 | **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+M` mapa del reino · `Mayús+B` buscar (se cambian en *Configurar controles*) |
 | **Chat** | `/af` · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
@@ -257,26 +258,31 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
 
 ### 9. Dibujar el mapa de territorios y reinos
 
-![Mapa del reino con un territorio seleccionado](docs/screenshots/mapa-reino.webp)
+![Mapa del mundo con dos reinos, amenazas y ejércitos](docs/screenshots/mapa-mundo.webp)
 
 1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón 🗺️ de los controles o *Panel → Reinos → Abrir mapa*.
-2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: llanura, bosque, colinas, montaña, pantano, desierto, costa y ciudad, cada uno con su color, coste de marcha, defensa, huecos y modificadores de combate.
+2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: 14 terrenos (llanura, cultivos, bosque, selva, colinas, montaña, tundra, pantano, desierto, volcán, costa, lago, ciudad y ruinas), cada uno con su dibujo, color, coste de marcha, defensa, huecos y modificadores de combate. El campo **Dibujo** de cada terreno elige su decoración (árboles, picos, olas, casas…).
 3. **Dibuja** con las herramientas de la barra superior:
    - **Pintar terreno** (🖌): elige un terreno y arrastra sobre las casillas. Las casillas vacías se convierten en territorios nuevos.
    - **Asignar reino** (🚩): elige un reino y arrastra para repartir territorios. Con «Sin reino» los dejas libres.
    - **Borrar** (goma): arrastra sobre los territorios que sobren.
    - **Seleccionar** (flecha): pulsa un territorio para ver y editar sus datos en el panel lateral.
-4. **Ajusta cada territorio** en el panel lateral: nombre, terreno, reino, población, estabilidad, desarrollo, fortificación, huecos (si quieres fijarlos a mano), características, notas y si lo ven los jugadores.
-5. **Crea los reinos** en *Panel → Reinos → Reinos*: nombre, color, escudo, **facción** (su tesoro son los recursos de esa facción), gobernante y capital.
-6. **Define características** en *Panel → Reinos → Características*: rasgos como «Fértil», «Minas de plata» o «Frontera» que suman defensa, huecos, estabilidad, crecimiento, producción o modificadores de combate.
-7. **Construye en un territorio** con el botón *Construir* del panel lateral. Cada edificio ocupa un hueco; el número de huecos sale del terreno, las características y el desarrollo.
+4. **Navega por escalas**, como en un juego 4X:
+   - **Mundo:** todo el mapa, con el nombre grande de cada reino.
+   - **Reino:** pulsa el nombre de un reino (o doble clic en uno de sus territorios). El mapa lo encuadra, atenúa el resto y el panel muestra su tesoro, producción por periodo, territorios, ejércitos y amenazas.
+   - **Ciudad:** doble clic en un territorio o *Ver ciudad* (guía 12).
+   - La barra de migas (*Mundo › Reino › Ciudad*) y `Esc` te devuelven arriba.
+5. **Capas:** los botones de la derecha muestran u ocultan nombres, dibujos del terreno, **influencia**, **amenazas**, ejércitos, edificios y la rejilla.
+6. **Ajusta cada territorio** en el panel lateral: nombre, terreno, reino, población, estabilidad, desarrollo, fortificación, huecos (si quieres fijarlos a mano), características, notas y si lo ven los jugadores.
+7. **Crea los reinos** en *Panel → Reinos → Reinos*: nombre, color, escudo, **facción** (su tesoro son los recursos de esa facción), gobernante y capital.
+8. **Define características** en *Panel → Reinos → Características*: rasgos como «Fértil», «Minas de plata» o «Frontera» que suman defensa, huecos, estabilidad, crecimiento, producción o modificadores de combate.
 
 Cada periodo (7 días por defecto, en *Ajustes → Periodo de los territorios*), al **resolver días**:
-- Los territorios **producen** para su reino. La producción escala con la estabilidad, de ×0,5 a ×1,5.
-- La **estabilidad** cambia con las características, baja si hay un ejército enemigo dentro y tiende poco a poco hacia 50. Con 10 o menos, aparece un aviso de **revuelta**.
-- La **población** crece con estabilidad alta y con los rasgos de crecimiento.
+- Los territorios **producen** para su reino. La producción escala con la estabilidad, de ×0,5 a ×1,5, y las amenazas la reducen.
+- La **estabilidad** cambia con las características, los edificios, las amenazas, la ocupación enemiga y la presión cultural, y tiende poco a poco hacia 50. Con 10 o menos, aparece un aviso de **revuelta**.
+- La **población** crece con estabilidad alta, con los rasgos y con los edificios de crecimiento.
 
-En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadraditos son edificios y el círculo rojo parpadeante señala un territorio inestable.
+En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadraditos son edificios, el círculo rojo parpadeante señala un territorio inestable y los círculos con puntos rojos son amenazas (un punto por nivel).
 
 ### 10. Ejércitos: reclutar, mantener y marchar
 
@@ -289,30 +295,86 @@ En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadradito
 5. **Marcha**: elige un destino y pulsa *Marchar*, o **arrastra el ejército en el mapa**. La ruta más barata se calcula según el coste de marcha de cada terreno y avanza al resolver días. Con `Mayús` llega al instante.
 6. Cada periodo el reino paga el **mantenimiento**. Si no puede, el ejército pierde moral y sufre deserciones.
 
-![Mapa con un ejército en marcha y una batalla pendiente](docs/screenshots/mapa-reino-ejercito.webp)
+![Ejército seleccionado: alcance en días de marcha y ruta](docs/screenshots/mapa-reino-alcance.webp)
 
-Cuando dos ejércitos de reinos distintos coinciden en un territorio, aparece una ❌ en el mapa y un aviso de **batalla pendiente** en *Inicio* y en *Ejércitos*.
+**Movimiento en el mapa:**
+- Al **seleccionar un ejército** se marcan los territorios a los que llega en una semana, con los días de marcha (en verde, 3 días o menos).
+- Al **arrastrarlo** verás la ruta y los días que tardará antes de soltarlo. En marcha, el destino muestra los días que faltan.
+- **Zona de control:** un ejército enemigo o una amenaza detiene la marcha al entrar en su territorio.
+- **Unidades de élite:** si un plano *desbloquea* una unidad (el Cuartel, los caballeros), sólo se recluta en territorios con ese edificio.
+
+Cuando dos ejércitos de reinos distintos coinciden en un territorio (o un ejército y una amenaza), aparece una ❌ en el mapa y un aviso de **batalla pendiente** en *Inicio* y en *Ejércitos*.
 
 ### 11. Resolver batallas con el simulador
 
 ![Simulador de batallas con resultado y probabilidades](docs/screenshots/simulador-batallas.webp)
 
-1. Pulsa **Resolver batalla** en el aviso, o abre el **Simulador de batallas** desde *Panel → Ejércitos* o desde el panel lateral del mapa. Si vienes de una batalla pendiente, los bandos ya están rellenos.
+1. Pulsa **Resolver batalla** en el aviso (o **Combatir** en una amenaza), o abre el **Simulador de batallas** desde *Panel → Ejércitos* o desde el panel lateral del mapa. Si vienes de una batalla pendiente, los bandos ya están rellenos.
 2. **Campo de batalla:** elige el territorio (aporta su terreno, defensa, fortificación y modificadores) o, sin territorio, un terreno y una fortificación a mano. Indica qué bando **defiende** y el máximo de rondas.
-3. **Bandos:** marca los ejércitos de cada lado y añade unidades sueltas si quieres probar «¿y si…?». Ajusta moral y mando.
+3. **Bandos:** marca los ejércitos (y amenazas) de cada lado y añade unidades sueltas si quieres probar «¿y si…?». Ajusta moral y mando.
 4. **Simular batalla** resuelve ronda a ronda: daño según ataque, ventajas, terreno, moral, mando y una tirada de fortuna; bajas según defensa y salud; y la moral baja con las bajas hasta que un bando huye. Verás el ganador, las bajas por unidad, la gráfica de fuerza y el detalle de cada ronda.
 5. **Probabilidad de victoria** repite la batalla 400 veces y muestra el porcentaje de cada bando y las bajas medias. Es ideal para que el GM calibre un encuentro antes de la sesión.
 6. **Aplicar resultado** actualiza las tropas y la moral de los ejércitos. El perdedor se retira a un territorio vecino y, si lo marcas, el ganador **conquista** el territorio (su estabilidad baja 25). **Publicar en el chat** deja el parte de batalla.
 
 > El motor es independiente del sistema de juego y también se puede usar desde macros (mira la [API](#api)).
 
-### 12. Comerciar entre jugadores
+### 12. Ciudades: construir, mejorar y aprovechar la adyacencia
+
+![Vista de ciudad con un mercado seleccionado y sus bonificaciones de adyacencia](docs/screenshots/ciudad.webp)
+
+1. **Entra en la ciudad** con doble clic en un territorio o con *Ver ciudad* en su panel. La cuadrícula tiene tantas casillas desbloqueadas como **huecos** tenga el territorio; se abren desde el centro y el resto aparece con candado. Subir el **desarrollo** o construir edificios que dan huecos (por ejemplo, un taller) abre más.
+2. **Construye arrastrando** un plano de la **paleta** a una casilla libre, o pulsa 🧱 para usar la casilla elegida (o la primera libre). Paga el **tesoro del reino**; con `Mayús`, gratis. Cada plano muestra coste, días, efectos, producción, adyacencia y mejora.
+3. **Requisitos:** un plano puede pedir **terrenos** concretos (el puerto, la costa), un **desarrollo mínimo** o **otro edificio** previo (el molino necesita una granja). Si no se cumplen, aparece bloqueado con el motivo.
+4. **Selecciona un edificio** para ver su nivel, producción por periodo (con la adyacencia ya sumada), mantenimiento, efectos y **beneficio para el grupo**. Desde ahí:
+   - **Subir de nivel** (hasta su nivel máximo).
+   - **Mejorar a** el siguiente plano de su cadena (Granja → Granja grande; Mercado → Gran mercado), que se ve como *Granja → Granja grande*.
+   - **Derribar** o **moverlo** arrastrándolo a otra casilla (si está ocupada, se intercambian).
+5. **Adyacencia:** un plano con `economy:+10, plaza:+15, water:+25` produce un % más por cada vecino de esa categoría, tipo de casilla o nombre de plano. Al seleccionar el edificio se dibujan las líneas y los porcentajes.
+6. **Diseña la ciudad** con la herramienta 🛣: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño de la cuadrícula. La fortificación del territorio dibuja una muralla alrededor.
+
+**Efectos de los edificios en el territorio** (por nivel): defensa, estabilidad, crecimiento, influencia y huecos extra. Los edificios sin dueño trabajan para el reino: pagan su mantenimiento y entregan su producción a la facción del reino. Los jugadores ven los **beneficios para el grupo** en la ciudad y en la pestaña *Reinos* de su diario.
+
+![Pintar casillas de la ciudad](docs/screenshots/ciudad-casillas.webp)
+
+### 13. Influencia y expansión cultural
+
+![Capa de influencia: color del reino dominante y fuerza en cada territorio](docs/screenshots/mapa-influencia.webp)
+
+1. Activa la capa con el botón 🎯 del mapa. Cada territorio muestra el color del reino que más influye y su fuerza; el rayado indica una zona **disputada**.
+2. Cada territorio de un reino **irradia** influencia: 10 + desarrollo × 5 + fortificación × 3 + 20 si es la capital + la influencia de sus edificios + estabilidad / 10. Pierde 15 puntos por cada paso de distancia.
+3. **Expansión:** un territorio libre con influencia dominante igual o mayor que el umbral (*Ajustes → Anexión por influencia*, 50 por defecto; 0 la desactiva) durante tres periodos seguidos se une al reino.
+4. **Presión cultural:** si otro reino tiene una vez y media más influencia que el dueño en un territorio, este pierde 2 de estabilidad por periodo.
+
+Templos, teatros, bibliotecas o fortalezas con *Influencia* son la forma de crecer sin ejércitos.
+
+### 14. Amenazas: bandidos, monstruos, plagas…
+
+![Amenaza seleccionada en el mapa](docs/screenshots/mapa-amenaza.webp)
+
+1. **Crea una amenaza:** selecciona un territorio y pulsa **Amenaza**, o usa *Panel → Reinos → Amenazas*. Hay 8 tipos (bandidos, monstruos, rebeldes, plaga, no muertos, invasión, culto y otra), cada uno con valores y tropas por defecto.
+2. **Crece:** cada periodo suma su *crecimiento* al progreso; al llegar a 100 sube de nivel. A nivel máximo, si *se extiende*, aparece otra en un territorio vecino.
+3. **Daña:** por nivel, resta estabilidad y un % de producción al territorio, y detiene a los ejércitos que entren.
+4. **Combátela:** lleva un ejército a su territorio y pulsa **Combatir**. El simulador la pone como enemigo; sus tropas crecen un 25 % por nivel. Si pierde, desaparece y entrega su **recompensa** (en recursos) al reino vencedor; si gana, conserva las tropas que le queden.
+
+Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las visibles en su diario. Son un buen gancho para misiones.
+
+### 15. Tutoriales y ejemplos integrados
+
+![Tutoriales integrados](docs/screenshots/tutoriales.webp)
+
+- Abre los **Tutoriales** con el botón 🎓 de los controles, desde *Panel → Inicio*, desde el mapa o con `Mayús+K` → *Tutoriales*. Hay 25 temas, de los primeros pasos a la API, en español e inglés.
+- Cada paso tiene un botón **Muéstramelo** que abre la ventana correcta.
+- **Cargar ejemplo** crea datos de muestra: reinos 4X completos (77 territorios, dos reinos, ciudades con edificios, cadenas de mejoras, ejércitos y amenazas), misiones, tiendas y cofres, facciones y rumores, mercados, relojes enlazados, una red de la corte, un calendario y recursos.
+- **Quitar ejemplos** borra todo lo creado como ejemplo (las misiones de ejemplo se borran a mano).
+- Marca cada tema como **Hecho** para seguir tu progreso.
+
+### 16. Comerciar entre jugadores
 
 1. Un jugador pulsa 🤝 **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 13. Guardar, migrar y resumir sesiones
+### 17. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -378,19 +440,25 @@ Cuando dos ejércitos de reinos distintos coinciden en un territorio, aparece un
 - **Redes:** árboles genealógicos y redes políticas vinculadas a actores, con cálculo de influencia, ordenación automática y elementos ocultables.
 
 ### Territorios, reinos y ejércitos
-- **Mapa hexagonal** interactivo: pintar terreno, asignar reinos y borrar arrastrando; zoom con la rueda, desplazamiento arrastrando, fronteras de reino, nombres, capitales, fortificaciones, edificios, revueltas, rutas de marcha y batallas pendientes. Cada capa se puede ocultar.
-- **Terrenos** compartidos con los viajes: color, icono, coste de marcha, defensa, huecos para construir, producción por periodo y modificadores de combate por tipo de unidad.
+- **Mapa hexagonal al estilo 4X** con tres escalas (*mundo → reino → ciudad*): pintar terreno, asignar reinos y borrar arrastrando; zoom con la rueda, desplazamiento arrastrando, relieve y decoración dibujada de cada terreno, fronteras y nombres de reino, capitales, fortificaciones, edificios, revueltas, rutas de marcha, alcance, influencia, amenazas y batallas pendientes. Cada capa se puede ocultar.
+- **Terrenos** compartidos con los viajes: dibujo (14 estilos), color, icono, coste de marcha, defensa, huecos para construir, producción por periodo y modificadores de combate por tipo de unidad.
+- **Ciudades:** cuadrícula de cada territorio con casillas que se desbloquean con los huecos, construcción arrastrando planos, niveles, cadenas de mejoras, requisitos (terreno, desarrollo, edificio previo), bonificación de **adyacencia**, casillas especiales (calle, plaza, agua, muralla, jardín) y beneficios para el grupo.
+- **Edificios con efectos** en el territorio (defensa, estabilidad, crecimiento, influencia, huecos) y que pueden **desbloquear unidades**.
+- **Influencia** con expansión cultural y presión sobre territorios ajenos.
+- **Amenazas** que crecen, se extienden, dañan territorios, bloquean la marcha y se combaten en el simulador.
 - **Territorios:** población, estabilidad, desarrollo, fortificación, huecos (calculados o fijos), características, notas y visibilidad para los jugadores.
 - **Características** combinables que modifican defensa, huecos, estabilidad, crecimiento, producción y combate.
 - **Reinos** con color, escudo, facción (tesoro), gobernante y capital; resumen de territorios, población y estabilidad media.
 - **Simulación por periodos:** producción escalada por estabilidad, deriva de estabilidad, ocupación enemiga, crecimiento de población y avisos de revuelta.
-- **Edificios en territorios:** cada obra ocupa un hueco del territorio.
 - **Tipos de unidad** totalmente editables, con coste y mantenimiento en cualquier recurso.
-- **Ejércitos** con reino, comandante, mando, moral y unidades; reclutamiento pagado, marcha por la ruta más barata, mantenimiento con deserciones y detección de batallas pendientes.
+- **Ejércitos** con reino, comandante, mando, moral y unidades; reclutamiento pagado, marcha por la ruta más barata con vista previa y días de llegada, alcance semanal, zona de control, mantenimiento con deserciones y detección de batallas pendientes.
 - **Simulador de batallas:** por rondas, con terreno, fortificación, defensor, ventajas entre tipos, moral, mando y fortuna; resultado con gráfica y registro de rondas; probabilidades con 400 simulaciones; aplicar bajas, retirada y conquista; parte en el chat.
-- **Diario del jugador:** pestaña *Reinos* con los reinos, territorios y ejércitos visibles y acceso al mapa (solo lectura).
+- **Diario del jugador:** pestaña *Reinos* con los reinos, territorios, beneficios para el grupo, amenazas y ejércitos visibles, y acceso al mapa y a las ciudades (solo lectura).
+- **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ![Pestaña de reinos en el panel](docs/screenshots/panel-reinos.webp)
+
+![Inicio con amenazas, obras y ejércitos en marcha](docs/screenshots/panel-inicio-amenazas.webp)
 
 ### Calendarios
 - Meses, días bisiestos, **meses intercalares**, semana con días de descanso, estaciones, lunas con fases, era y formato de fecha.
@@ -536,6 +604,14 @@ const r = af.battles.simulate([
   { name: "Guardia", defender: true, units: [{ name: "Piqueros", category: "infantry", count: 120, attack: 2, defense: 3, health: 1, bonusVs: { cavalry: 100 } }] }
 ], { terrain: { defense: 25, mods: {} }, fort: 1 });
 af.battles.odds(sides, opts, 500);            // { win: [%A, %B], draw, avgLosses }
+af.realms.openMap({ realmId });               // entrar en un reino ({ cityId } abre una ciudad)
+af.realms.influence();                        // { territorio: { values, dominant, strength, contested } }
+af.armies.reachable(armyId, 7);               // { territorio: días }
+await af.threats.spawn(territoryId, "bandits", { level: 2 });
+af.cities.grid(territoryId);                  // { cols, rows, cells: [...] }
+await af.cities.build(territoryId, blueprintId, "2,3");
+af.tutorials.open("cities");
+await af.examples.load("realms");             // y af.examples.remove()
 ```
 
 ### Hooks públicos
@@ -558,6 +634,7 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.downtime` · `travel` · `tradeCompleted` · `lootGenerated` · `rumorRevealed` · `achievementAwarded` | — |
 | `adventure-forge.battle` | `{ result, territoryId, conquer }` al aplicar una batalla |
 | `adventure-forge.realmsTick` | `{ periods }` tras cada periodo de territorios |
+| `adventure-forge.threatsTick` | `{ threats }` tras el crecimiento de las amenazas |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.

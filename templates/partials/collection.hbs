@@ -43,6 +43,20 @@
               {{#unless noDefs}}<a data-action="resAdd" data-field="{{name}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</a>{{/unless}}
             </span>
           {{/if}}
+          {{#if is_multi}}
+            <span class="af-inline-checks">{{#each multi}}<label class="af-check"><input type="checkbox" value="{{value}}" data-coll-actor="{{../name}}" {{checked checked}}> {{label}}</label>{{else}}<small class="af-hint">—</small>{{/each}}</span>
+          {{/if}}
+          {{#if is_units}}
+            <span class="af-rescosts" data-unitrows="{{name}}">
+              {{#if noTypes}}<small class="af-hint">{{localize "AF.Battle.NoTypes"}}</small>{{/if}}
+              {{#each rows}}<span class="af-rescost">
+                <select data-unit-row="unitTypeId" data-index="{{index}}" aria-label="{{localize 'AF.Army.UnitType'}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                <input type="number" min="0" value="{{count}}" data-unit-row="count" data-index="{{index}}" class="af-num" aria-label="{{localize 'AF.Common.Quantity'}}">
+                <a data-action="unitRowRemove" data-index="{{index}}"><i class="fa-solid fa-xmark"></i></a>
+              </span>{{/each}}
+              {{#unless noTypes}}<a data-action="unitRowAdd" data-field="{{name}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</a>{{/unless}}
+            </span>
+          {{/if}}
           {{#if is_actors}}
             <span class="af-inline-checks">{{#each actors}}<label class="af-check"><input type="checkbox" value="{{id}}" data-coll-actor="{{../name}}" {{checked checked}}> {{name}}</label>{{/each}}</span>
           {{/if}}

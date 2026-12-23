@@ -1,5 +1,8 @@
-<section class="af-rm" data-mode="{{mode}}">
+<section class="af-rm" data-mode="{{mode}}" data-scale="{{scale}}">
   <header class="af-rm-toolbar">
+    <nav class="af-rm-crumbs" aria-label="{{localize 'AF.Realm.Navigation'}}">
+      {{#each crumbs}}{{#unless @first}}<i class="fa-solid fa-chevron-right af-rm-crumb-sep"></i>{{/unless}}<button type="button" class="af-rm-crumb {{#if active}}active{{/if}}" data-action="{{action}}" data-id="{{id}}" {{#if color}}style="--af-realm: {{color}}"{{/if}}><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+    </nav>
     {{#if isGM}}
     <div class="af-seg" role="group" aria-label="{{localize 'AF.Realm.Tools'}}">
       {{#each modes}}<button type="button" class="{{#if active}}active{{/if}}" data-action="setMode" data-mode="{{id}}" data-tooltip="{{label}}" aria-pressed="{{active}}"><i class="fa-solid {{icon}}"></i></button>{{/each}}
@@ -14,13 +17,26 @@
       <select data-brush-realm aria-label="{{localize 'AF.Realm.Realm'}}">{{#each realmsBrush}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
     {{/if}}
+    {{#if (eq mode "cell")}}
+    <div class="af-rm-cellbrush" role="group" aria-label="{{localize 'AF.City.CellBrush'}}">
+      {{#each cellBrushes}}<button type="button" class="af-cell-swatch cell-{{#if id}}{{id}}{{else}}clear{{/if}} {{#if selected}}active{{/if}}" data-action="setBrush" data-brush="{{id}}" data-tooltip="{{label}}"></button>{{/each}}
+    </div>
+    {{/if}}
     {{/if}}
     <span class="af-rm-spacer"></span>
-    <button type="button" class="{{#if show.labels}}active{{/if}}" data-action="toggle" data-key="labels" data-tooltip="AF.Realm.ShowLabels"><i class="fa-solid fa-font"></i></button>
-    <button type="button" class="{{#if show.armies}}active{{/if}}" data-action="toggle" data-key="armies" data-tooltip="AF.Realm.ShowArmies"><i class="fa-solid fa-chess-knight"></i></button>
-    <button type="button" class="{{#if show.buildings}}active{{/if}}" data-action="toggle" data-key="buildings" data-tooltip="AF.Realm.ShowBuildings"><i class="fa-solid fa-house"></i></button>
-    {{#if isGM}}<button type="button" class="{{#if show.grid}}active{{/if}}" data-action="toggle" data-key="grid" data-tooltip="AF.Realm.ShowGrid"><i class="fa-solid fa-border-all"></i></button>{{/if}}
+    {{#unless isCity}}
+    <div class="af-rm-toggles">
+      <button type="button" class="{{#if show.labels}}active{{/if}}" data-action="toggle" data-key="labels" data-tooltip="AF.Realm.ShowLabels"><i class="fa-solid fa-font"></i></button>
+      <button type="button" class="{{#if show.decor}}active{{/if}}" data-action="toggle" data-key="decor" data-tooltip="AF.Realm.ShowDecor"><i class="fa-solid fa-tree"></i></button>
+      <button type="button" class="{{#if show.influence}}active{{/if}}" data-action="toggle" data-key="influence" data-tooltip="AF.Realm.ShowInfluence"><i class="fa-solid fa-bullseye"></i></button>
+      <button type="button" class="{{#if show.threats}}active{{/if}}" data-action="toggle" data-key="threats" data-tooltip="AF.Realm.ShowThreats"><i class="fa-solid fa-skull"></i></button>
+      <button type="button" class="{{#if show.armies}}active{{/if}}" data-action="toggle" data-key="armies" data-tooltip="AF.Realm.ShowArmies"><i class="fa-solid fa-chess-knight"></i></button>
+      <button type="button" class="{{#if show.buildings}}active{{/if}}" data-action="toggle" data-key="buildings" data-tooltip="AF.Realm.ShowBuildings"><i class="fa-solid fa-house"></i></button>
+      {{#if isGM}}<button type="button" class="{{#if show.grid}}active{{/if}}" data-action="toggle" data-key="grid" data-tooltip="AF.Realm.ShowGrid"><i class="fa-solid fa-border-all"></i></button>{{/if}}
+    </div>
+    {{/unless}}
     <button type="button" data-action="fit" data-tooltip="AF.Network.Fit"><i class="fa-solid fa-expand"></i></button>
+    <button type="button" data-action="openTutorial" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
   </header>
 
   <div class="af-rm-body">
@@ -33,98 +49,248 @@
     </div>
 
     <aside class="af-rm-side">
-      {{#if ter}}
-        <div class="af-rm-head" style="--af-ter: {{ter.terrainColor}}; --af-realm: {{#if ter.realmColor}}{{ter.realmColor}}{{else}}transparent{{/if}}">
-          <span class="af-rm-swatch"></span>
-          {{#if isGM}}<input type="text" class="af-title-input" value="{{ter.name}}" data-ter-field="name" aria-label="{{localize 'AF.Common.Name'}}">{{else}}<h3>{{ter.name}}</h3>{{/if}}
-          <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
-        </div>
-        <p class="af-rm-sub"><i class="fa-solid {{ter.terrainIcon}}"></i> {{ter.terrainName}}{{#if ter.realmName}} · <span style="color: {{ter.realmColor}}">■</span> {{ter.realmName}}{{/if}}</p>
+    {{#if city}}
+      {{!-- ================= Ciudad ================= --}}
+      <div class="af-rm-head" style="--af-ter: {{city.terrainColor}}; --af-realm: {{#if city.realmColor}}{{city.realmColor}}{{else}}transparent{{/if}}">
+        <span class="af-rm-swatch"></span>
+        <h3 class="af-grow">{{city.name}}{{#if city.capital}} <i class="fa-solid fa-star af-gold" data-tooltip="AF.Realm.Capital"></i>{{/if}}</h3>
+      </div>
+      <p class="af-rm-sub"><i class="fa-solid {{city.terrainIcon}}"></i> {{city.terrainName}}{{#if city.realmName}} · <span style="color: {{city.realmColor}}">■</span> {{city.realmName}}{{/if}}</p>
+      <div class="af-rm-stats af-rm-stats-4">
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{city.population}}</span>
+        <span data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{city.stability}}</span>
+        <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{city.defense}}%</span>
+        <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{city.slotsUsed}}/{{city.slotsTotal}}</span>
+        <span data-tooltip="AF.Realm.Influence"><i class="fa-solid fa-bullseye"></i> {{city.influence}}</span>
+        <span data-tooltip="AF.Realm.Development"><i class="fa-solid fa-arrow-up-right-dots"></i> {{city.development}}</span>
+      </div>
+      {{#if city.effectsText}}<p class="af-rm-yield"><i class="fa-solid fa-building-circle-arrow-right"></i> {{city.effectsText}}</p>{{/if}}
+      {{#if city.treasury.length}}<ul class="af-realm-treasury">{{#each city.treasury}}<li><img src="{{img}}" alt=""> {{text}}</li>{{/each}}</ul>{{/if}}
 
-        <div class="af-rm-stats">
-          <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{ter.population}}</span>
-          <span class="{{ter.stabilityClass}}" data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{ter.stability}}</span>
-          <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{ter.defense}}%</span>
-          <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{ter.slotsUsed}}/{{ter.slotsTotal}}</span>
-        </div>
-
-        {{#if ter.yieldsText}}<p class="af-rm-yield"><i class="fa-solid fa-wheat-awn"></i> {{ter.yieldsText}} <small>({{ter.yieldPct}}% · {{localize "AF.Realm.PerPeriod"}})</small></p>{{/if}}
-        {{#if ter.modsText}}<p class="af-rm-mods"><i class="fa-solid fa-swords"></i> {{ter.modsText}}</p>{{/if}}
-
-        {{#if ter.traits.length}}<div class="af-rm-traits">{{#each ter.traits}}<span class="af-chip" style="--af-chip: {{color}}" title="{{description}}"><i class="fa-solid {{icon}}"></i> {{name}}</span>{{/each}}</div>{{/if}}
-
+      {{#if city.sel}}
+      <section class="af-city-sel" style="--af-cat: {{city.sel.cat.color}}">
+        <header><img src="{{city.sel.img}}" alt=""><div class="af-grow"><strong>{{city.sel.name}}</strong><small><i class="fa-solid {{city.sel.cat.icon}}"></i> {{city.sel.cat.label}} · {{localize "AF.Building.Level"}} {{city.sel.level}}/{{city.sel.maxLevel}}</small></div><a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a></header>
+        {{#if city.sel.building}}<div class="af-progress"><span style="width: {{city.sel.progress}}%"></span></div><p class="af-hint">{{city.sel.statusLabel}} · {{city.sel.remaining}} {{localize "AF.Time.Days"}}</p>{{/if}}
+        {{#if (eq city.sel.status "inactive")}}<p class="af-bad"><i class="fa-solid fa-triangle-exclamation"></i> {{city.sel.statusLabel}}</p>{{/if}}
+        {{#if city.sel.effectsText}}<p><i class="fa-solid fa-wand-magic-sparkles"></i> {{city.sel.effectsText}}</p>{{/if}}
+        {{#if city.sel.produceText}}<p class="af-good"><i class="fa-solid fa-arrow-trend-up"></i> {{city.sel.produceText}} <small>{{localize "AF.Realm.PerPeriod"}}</small></p>{{/if}}
+        {{#if city.sel.upkeepText}}<p class="af-bad"><i class="fa-solid fa-arrow-trend-down"></i> {{city.sel.upkeepText}} <small>{{localize "AF.Realm.PerPeriod"}}</small></p>{{/if}}
+        {{#if city.sel.adjFrom.length}}<p><i class="fa-solid fa-link"></i> {{localize "AF.City.AdjacencyBonus" pct=city.sel.adjPct}}: {{#each city.sel.adjFrom}}{{name}} {{#if (gt pct 0)}}+{{/if}}{{pct}}%{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+        {{#if city.sel.partyBenefit}}<p class="af-city-benefit"><i class="fa-solid fa-people-group"></i> {{city.sel.partyBenefit}}</p>{{/if}}
+        {{#if city.sel.chain.length}}<p class="af-city-chain">{{#each city.sel.chain}}{{#unless @first}} <i class="fa-solid fa-arrow-right"></i> {{/unless}}<span class="{{#if current}}current{{/if}}">{{name}}</span>{{/each}}</p>{{/if}}
         {{#if isGM}}
-        <details class="af-rm-edit" data-remember="rm-edit" open>
-          <summary><i class="fa-solid fa-sliders"></i> {{localize "AF.Clock.Configure"}}</summary>
-          <div class="af-rm-form">
-            <label>{{localize "AF.Realm.Terrain"}} <select data-ter-field="terrainId">{{#each ter.terrainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>{{localize "AF.Realm.Realm"}} <select data-ter-field="realmId">{{#each ter.realmOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>{{localize "AF.Realm.Population"}} <input type="number" min="0" value="{{ter.population}}" data-ter-field="population" data-type="number"></label>
-            <label>{{localize "AF.Realm.Stability"}} <span class="af-row"><input type="range" min="0" max="100" value="{{ter.stability}}" data-ter-field="stability" data-type="number"> <output>{{ter.stability}}</output></span></label>
-            <label>{{localize "AF.Realm.Development"}} <input type="number" min="1" value="{{ter.development}}" data-ter-field="development" data-type="number"></label>
-            <label>{{localize "AF.Realm.Fort"}} <input type="number" min="0" max="5" value="{{ter.fort}}" data-ter-field="fort" data-type="number"></label>
-            <label data-tooltip="AF.Realm.SlotsOverrideHint">{{localize "AF.Realm.SlotsOverride"}} <input type="number" min="0" value="{{ter.slots}}" placeholder="{{ter.slotsTotal}}" data-ter-field="slots" data-type="number"></label>
-            <label class="af-check"><input type="checkbox" data-ter-field="visible" {{checked ter.visible}}> {{localize "AF.Realm.Visible"}}</label>
-          </div>
-          {{#if ter.traitOptions.length}}
-          <p class="af-rm-label">{{localize "AF.Realm.Traits"}}</p>
-          <div class="af-rm-traitpick">{{#each ter.traitOptions}}<label class="af-chip-check" style="--af-chip: {{color}}" title="{{description}}"><input type="checkbox" value="{{id}}" data-ter-field="trait" {{checked checked}}> <i class="fa-solid {{icon}}"></i> {{name}}</label>{{/each}}</div>
-          {{/if}}
-          <label class="af-rm-notes">{{localize "AF.Network.Notes"}} <textarea data-ter-field="notes" rows="2">{{ter.notes}}</textarea></label>
-        </details>
-        {{else}}{{#if ter.notes}}<p class="af-rm-notes-view">{{ter.notes}}</p>{{/if}}{{/if}}
-
-        <h4><i class="fa-solid fa-house-chimney"></i> {{localize "AF.Building.Holdings"}} <small>{{ter.slotsUsed}}/{{ter.slotsTotal}}</small></h4>
-        <ul class="af-rm-list">
-          {{#each ter.buildings}}<li><i class="fa-solid fa-building"></i> <span class="af-grow">{{name}}</span> <small>{{localize "AF.Building.Level"}} {{level}}</small></li>
-          {{else}}<li class="af-hint">{{localize "AF.Realm.NoBuildings"}}</li>{{/each}}
-        </ul>
-        {{#if ter.canBuild}}<button type="button" data-action="buildHere"><i class="fa-solid fa-trowel-bricks"></i> {{localize "AF.Building.Build"}}</button>{{/if}}
-
-        {{#if ter.armies.length}}
-        <h4><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</h4>
-        <ul class="af-rm-list">{{#each ter.armies}}<li data-army-id="{{id}}" data-action="selectArmy"><span class="af-dot" style="background: {{realmColor}}"></span> <span class="af-grow">{{name}}</span> <small>{{size}}</small></li>{{/each}}</ul>
+        <div class="af-city-upgrades">
+          {{#if city.sel.canLevel}}<button type="button" data-action="levelUp" class="{{#unless city.sel.levelAfford}}af-warn{{/unless}}" data-tooltip="AF.City.ShiftFree"><i class="fa-solid fa-angles-up"></i> {{localize "AF.City.LevelUp"}} <small>{{city.sel.levelCost}}</small></button>{{/if}}
+          {{#if city.sel.next}}<button type="button" data-action="transform" class="{{#unless city.sel.next.afford}}af-warn{{/unless}}" {{#if city.sel.next.fails}}data-tooltip="{{city.sel.next.fails}}"{{else}}data-tooltip="AF.City.ShiftFree"{{/if}}><i class="fa-solid fa-circle-up"></i> {{localize "AF.City.TransformInto" name=city.sel.next.name}} <small>{{city.sel.next.cost}}</small></button>{{/if}}
+          <button type="button" data-action="demolish" class="af-danger-btn"><i class="fa-solid fa-hammer"></i> {{localize "AF.City.Demolish"}}</button>
+        </div>
+        <p class="af-hint">{{localize "AF.City.MoveHint"}}</p>
         {{/if}}
-        <div class="af-row af-rm-actions">
-          {{#if ter.contested}}<button type="button" class="af-primary" data-action="battleHere"><i class="fa-solid fa-swords"></i> {{localize "AF.Battle.Resolve"}}</button>{{/if}}
-          {{#if ter.canArmy}}<button type="button" data-action="newArmyHere"><i class="fa-solid fa-flag"></i> {{localize "AF.Army.NewHere"}}</button>{{/if}}
-          {{#if isGM}}<button type="button" data-action="deleteTer" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>{{/if}}
-        </div>
-
-      {{else if army}}
-        <div class="af-rm-head" style="--af-realm: {{army.realmColor}}">
-          <img src="{{army.img}}" alt="" class="af-rm-army-img">
-          <h3 class="af-grow">{{army.name}}</h3>
-          <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
-        </div>
-        <p class="af-rm-sub">{{#if army.realmName}}<span style="color: {{army.realmColor}}">■</span> {{army.realmName}} · {{/if}}{{#if army.commanderName}}<i class="fa-solid fa-crown"></i> {{army.commanderName}}{{/if}}</p>
-        <div class="af-rm-stats">
-          <span data-tooltip="AF.Army.Size"><i class="fa-solid fa-users"></i> {{army.size}}</span>
-          <span class="{{army.moraleClass}}" data-tooltip="AF.Battle.Morale"><i class="fa-solid fa-fire-flame-curved"></i> {{army.morale}}</span>
-          <span data-tooltip="AF.Army.Location"><i class="fa-solid fa-location-dot"></i> {{army.territoryName}}</span>
-        </div>
-        {{#if army.marching}}<p class="af-rm-yield"><i class="fa-solid fa-person-walking-arrow-right"></i> {{localize "AF.Army.MarchingTo" place=army.destName}}</p>{{/if}}
-        <ul class="af-rm-units">{{#each army.unitsView}}<li><img src="{{img}}" alt=""> <span class="af-grow">{{name}} <small>{{catLabel}}</small></span> <strong>{{count}}</strong></li>{{else}}<li class="af-hint">{{localize "AF.Army.NoUnits"}}</li>{{/each}}</ul>
-        {{#if army.upkeepText}}<p class="af-hint"><i class="fa-solid fa-coins"></i> {{localize "AF.Army.Upkeep"}}: {{army.upkeepText}}</p>{{/if}}
-        {{#if isGM}}
-        <p class="af-hint">{{localize "AF.Realm.DragArmyHint"}}</p>
-        <div class="af-row af-rm-actions" data-army-id="{{army.id}}">
-          {{#if army.marching}}<button type="button" data-action="haltArmy"><i class="fa-solid fa-hand"></i> {{localize "AF.Army.Halt"}}</button>{{/if}}
-          <button type="button" data-action="battleHere" data-ter-id="{{army.territoryId}}"><i class="fa-solid fa-swords"></i> {{localize "AF.Battle.Simulator"}}</button>
-          <button type="button" data-action="openArmies"><i class="fa-solid fa-pen"></i> {{localize "AF.Common.Edit"}}</button>
-        </div>
-        {{/if}}
-
-      {{else}}
-        <h3><i class="fa-solid fa-chess-rook"></i> {{localize "AF.Realm.Realms"}}</h3>
-        <ul class="af-rm-legend">
-          {{#each realms}}<li><span class="af-rm-flag" style="background: {{color}}"></span> <span class="af-grow"><strong>{{name}}</strong><small>{{territories}} {{localize "AF.Realm.TerritoriesShort"}} · {{population}} <i class="fa-solid fa-people-group"></i> · {{localize "AF.Realm.Stability"}} {{stability}}</small></span></li>
-          {{else}}<li class="af-hint">{{localize "AF.Realm.NoRealms"}}</li>{{/each}}
-        </ul>
-        <h3><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Realm.Terrains"}}</h3>
-        <ul class="af-rm-legend af-rm-legend-terrain">{{#each terrains}}<li><span class="af-rm-flag" style="background: {{color}}"></span> {{name}}</li>{{/each}}</ul>
-        {{#if empty}}{{#if isGM}}<p class="af-hint">{{localize "AF.Realm.EmptyHint"}}</p>{{/if}}{{/if}}
+      </section>
       {{/if}}
+
+      <h4><i class="fa-solid fa-compass-drafting"></i> {{localize "AF.City.Palette"}}</h4>
+      {{#if isGM}}<p class="af-hint">{{localize "AF.City.PaletteHint"}}</p>{{/if}}
+      <ul class="af-city-palette">
+        {{#each city.palette}}
+        <li class="{{#unless ok}}af-req-fail{{/unless}} {{#unless afford}}af-cant-afford{{/unless}}" style="--af-cat: {{cat.color}}" data-bp-id="{{id}}" {{#if ../isGM}}draggable="true" data-bp-drag="{{id}}"{{/if}}>
+          <img src="{{img}}" alt="">
+          <div class="af-grow">
+            <strong>{{name}}</strong> <small class="af-cat-tag"><i class="fa-solid {{cat.icon}}"></i> {{cat.label}}</small>
+            <small class="af-city-cost"><i class="fa-solid fa-coins"></i> {{costText}} · <i class="fa-solid fa-hourglass-half"></i> {{days}} {{localize "AF.Time.Days"}}</small>
+            {{#if effectsText}}<small>{{effectsText}}</small>{{/if}}
+            {{#if produceText}}<small class="af-good">+ {{produceText}}</small>{{/if}}
+            {{#if adjacency}}<small><i class="fa-solid fa-link"></i> {{adjacency}}</small>{{/if}}
+            {{#if upgradeName}}<small><i class="fa-solid fa-circle-up"></i> {{upgradeName}}</small>{{/if}}
+            {{#if fails}}<small class="af-bad"><i class="fa-solid fa-lock"></i> {{fails}}</small>{{/if}}
+          </div>
+          {{#if ../isGM}}<button type="button" data-action="buildBp" data-tooltip="AF.City.BuildHint" {{#unless ok}}disabled{{/unless}}><i class="fa-solid fa-trowel-bricks"></i></button>{{/if}}
+        </li>
+        {{else}}<li class="af-hint">{{localize "AF.Building.NoBlueprints"}} {{#if isGM}}<a data-action="openHubTab" data-tab="buildings">{{localize "AF.Hub.Tab.buildings"}}</a>{{/if}}</li>{{/each}}
+      </ul>
+
+      {{#if city.benefits.length}}
+      <h4><i class="fa-solid fa-people-group"></i> {{localize "AF.City.Benefits"}}</h4>
+      <ul class="af-rm-list">{{#each city.benefits}}<li style="--af-cat: {{color}}"><span class="af-dot" style="background: {{color}}"></span> <span class="af-grow"><strong>{{name}}</strong> <small>{{text}}</small></span></li>{{/each}}</ul>
+      {{/if}}
+
+      {{#if isGM}}
+      <details class="af-rm-edit" data-remember="rm-city-layout">
+        <summary><i class="fa-solid fa-table-cells"></i> {{localize "AF.City.Layout"}}</summary>
+        <p class="af-hint">{{localize "AF.City.LayoutHint"}}</p>
+        <div class="af-rm-form">
+          <label>{{localize "AF.City.Cols"}} <input type="number" min="3" max="16" value="{{city.layoutCols}}" placeholder="{{city.grid.cols}}" data-city-size="cols"></label>
+          <label>{{localize "AF.City.Rows"}} <input type="number" min="3" max="16" value="{{city.layoutRows}}" placeholder="{{city.grid.rows}}" data-city-size="rows"></label>
+          <label>{{localize "AF.Realm.Development"}} <input type="number" min="1" value="{{city.development}}" data-ter-field="development" data-type="number"></label>
+          <label>{{localize "AF.Realm.Fort"}} <input type="number" min="0" max="5" value="{{city.fort}}" data-ter-field="fort" data-type="number"></label>
+        </div>
+      </details>
+      {{/if}}
+
+    {{else if ter}}
+      {{!-- ================= Territorio ================= --}}
+      <div class="af-rm-head" style="--af-ter: {{ter.terrainColor}}; --af-realm: {{#if ter.realmColor}}{{ter.realmColor}}{{else}}transparent{{/if}}">
+        <span class="af-rm-swatch"></span>
+        {{#if isGM}}<input type="text" class="af-title-input" value="{{ter.name}}" data-ter-field="name" aria-label="{{localize 'AF.Common.Name'}}">{{else}}<h3>{{ter.name}}</h3>{{/if}}
+        <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+      <p class="af-rm-sub"><i class="fa-solid {{ter.terrainIcon}}"></i> {{ter.terrainName}}{{#if ter.realmName}} · <span style="color: {{ter.realmColor}}">■</span> {{ter.realmName}}{{/if}}{{#if ter.capital}} · <i class="fa-solid fa-star af-gold"></i> {{localize "AF.Realm.Capital"}}{{/if}}</p>
+
+      <div class="af-rm-stats af-rm-stats-4">
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{ter.population}}</span>
+        <span class="{{ter.stabilityClass}}" data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{ter.stability}}</span>
+        <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{ter.defense}}%</span>
+        <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{ter.slotsUsed}}/{{ter.slotsTotal}}</span>
+        <span data-tooltip="AF.Realm.Influence"><i class="fa-solid fa-bullseye"></i> {{ter.influence}}</span>
+        <span data-tooltip="AF.Realm.Development"><i class="fa-solid fa-arrow-up-right-dots"></i> {{ter.development}}</span>
+      </div>
+
+      <button type="button" class="af-primary af-rm-citybtn" data-action="goCity" data-ter-id="{{ter.id}}"><i class="fa-solid fa-city"></i> {{localize "AF.City.Open"}}</button>
+      {{#if ter.yieldsText}}<p class="af-rm-yield"><i class="fa-solid fa-wheat-awn"></i> {{ter.yieldsText}} <small>({{ter.yieldPct}}% · {{localize "AF.Realm.PerPeriod"}})</small></p>{{/if}}
+      {{#if ter.effectsText}}<p class="af-rm-yield"><i class="fa-solid fa-building-circle-arrow-right"></i> {{ter.effectsText}}</p>{{/if}}
+      {{#if ter.modsText}}<p class="af-rm-mods"><i class="fa-solid fa-swords"></i> {{ter.modsText}}</p>{{/if}}
+      {{#if ter.influenceText}}<p class="af-rm-yield"><i class="fa-solid fa-bullseye"></i> {{localize "AF.Realm.InfluenceHere"}}: {{ter.influenceText}}</p>{{/if}}
+      {{#if ter.traits.length}}<div class="af-rm-traits">{{#each ter.traits}}<span class="af-chip" style="--af-chip: {{color}}" title="{{description}}"><i class="fa-solid {{icon}}"></i> {{name}}</span>{{/each}}</div>{{/if}}
+
+      {{#if ter.threatsList.length}}
+      <h4><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}}</h4>
+      <ul class="af-rm-list">{{#each ter.threatsList}}<li data-action="selectThreat" data-threat-id="{{id}}" style="--af-chip: {{color}}"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{kindLabel}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
+      {{/if}}
+
+      {{#if isGM}}
+      <details class="af-rm-edit" data-remember="rm-edit">
+        <summary><i class="fa-solid fa-sliders"></i> {{localize "AF.Clock.Configure"}}</summary>
+        <div class="af-rm-form">
+          <label>{{localize "AF.Realm.Terrain"}} <select data-ter-field="terrainId">{{#each ter.terrainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Realm.Realm"}} <select data-ter-field="realmId">{{#each ter.realmOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Realm.Population"}} <input type="number" min="0" value="{{ter.population}}" data-ter-field="population" data-type="number"></label>
+          <label>{{localize "AF.Realm.Stability"}} <span class="af-row"><input type="range" min="0" max="100" value="{{ter.stability}}" data-ter-field="stability" data-type="number"> <output>{{ter.stability}}</output></span></label>
+          <label>{{localize "AF.Realm.Development"}} <input type="number" min="1" value="{{ter.development}}" data-ter-field="development" data-type="number"></label>
+          <label>{{localize "AF.Realm.Fort"}} <input type="number" min="0" max="5" value="{{ter.fort}}" data-ter-field="fort" data-type="number"></label>
+          <label data-tooltip="AF.Realm.SlotsOverrideHint">{{localize "AF.Realm.SlotsOverride"}} <input type="number" min="0" value="{{ter.slots}}" placeholder="{{ter.slotsTotal}}" data-ter-field="slots" data-type="number"></label>
+          <label class="af-check"><input type="checkbox" data-ter-field="visible" {{checked ter.visible}}> {{localize "AF.Realm.Visible"}}</label>
+        </div>
+        {{#if ter.traitOptions.length}}
+        <p class="af-rm-label">{{localize "AF.Realm.Traits"}}</p>
+        <div class="af-rm-traitpick">{{#each ter.traitOptions}}<label class="af-chip-check" style="--af-chip: {{color}}" title="{{description}}"><input type="checkbox" value="{{id}}" data-ter-field="trait" {{checked checked}}> <i class="fa-solid {{icon}}"></i> {{name}}</label>{{/each}}</div>
+        {{/if}}
+        <label class="af-rm-notes">{{localize "AF.Network.Notes"}} <textarea data-ter-field="notes" rows="2">{{ter.notes}}</textarea></label>
+      </details>
+      {{else}}{{#if ter.notes}}<p class="af-rm-notes-view">{{ter.notes}}</p>{{/if}}{{/if}}
+
+      <h4><i class="fa-solid fa-house-chimney"></i> {{localize "AF.Building.Holdings"}} <small>{{ter.slotsUsed}}/{{ter.slotsTotal}}</small></h4>
+      <ul class="af-rm-list">
+        {{#each ter.buildings}}<li><i class="fa-solid fa-building"></i> <span class="af-grow">{{name}}</span> <small>{{localize "AF.Building.Level"}} {{level}}</small></li>
+        {{else}}<li class="af-hint">{{localize "AF.Realm.NoBuildings"}}</li>{{/each}}
+      </ul>
+
+      {{#if ter.armies.length}}
+      <h4><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</h4>
+      <ul class="af-rm-list">{{#each ter.armies}}<li data-army-id="{{id}}" data-action="selectArmy"><span class="af-dot" style="background: {{realmColor}}"></span> <span class="af-grow">{{name}}</span> <small>{{size}}</small></li>{{/each}}</ul>
+      {{/if}}
+      <div class="af-row af-rm-actions">
+        {{#if ter.contested}}<button type="button" class="af-primary" data-action="battleHere"><i class="fa-solid fa-swords"></i> {{localize "AF.Battle.Resolve"}}</button>{{/if}}
+        {{#if ter.canArmy}}<button type="button" data-action="newArmyHere"><i class="fa-solid fa-flag"></i> {{localize "AF.Army.NewHere"}}</button>{{/if}}
+        {{#if isGM}}<button type="button" data-action="threatHere"><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Add"}}</button>{{/if}}
+        {{#if isGM}}<button type="button" data-action="deleteTer" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      </div>
+
+    {{else if army}}
+      {{!-- ================= Ejército ================= --}}
+      <div class="af-rm-head" style="--af-realm: {{army.realmColor}}">
+        <img src="{{army.img}}" alt="" class="af-rm-army-img">
+        <h3 class="af-grow">{{army.name}}</h3>
+        <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+      <p class="af-rm-sub">{{#if army.realmName}}<span style="color: {{army.realmColor}}">■</span> {{army.realmName}} · {{/if}}{{#if army.commanderName}}<i class="fa-solid fa-crown"></i> {{army.commanderName}}{{/if}}</p>
+      <div class="af-rm-stats af-rm-stats-4">
+        <span data-tooltip="AF.Army.Size"><i class="fa-solid fa-users"></i> {{army.size}}</span>
+        <span class="{{army.moraleClass}}" data-tooltip="AF.Battle.Morale"><i class="fa-solid fa-fire-flame-curved"></i> {{army.morale}}</span>
+        <span data-tooltip="AF.Army.Speed"><i class="fa-solid fa-person-running"></i> {{army.speed}}</span>
+        <span data-tooltip="AF.Army.Location"><i class="fa-solid fa-location-dot"></i> {{army.territoryName}}</span>
+      </div>
+      {{#if army.marching}}<p class="af-rm-yield"><i class="fa-solid fa-person-walking-arrow-right"></i> {{localize "AF.Army.MarchingTo" place=army.destName}} · {{localize "AF.Realm.DaysShort" n=army.eta}}</p>{{/if}}
+      <p class="af-hint"><span class="af-reach-key"></span> {{localize "AF.Realm.ReachHint"}}</p>
+      <ul class="af-rm-units">{{#each army.unitsView}}<li><img src="{{img}}" alt=""> <span class="af-grow">{{name}} <small>{{catLabel}}</small></span> <strong>{{count}}</strong></li>{{else}}<li class="af-hint">{{localize "AF.Army.NoUnits"}}</li>{{/each}}</ul>
+      {{#if army.upkeepText}}<p class="af-hint"><i class="fa-solid fa-coins"></i> {{localize "AF.Army.Upkeep"}}: {{army.upkeepText}}</p>{{/if}}
+      {{#if isGM}}
+      <p class="af-hint">{{localize "AF.Realm.DragArmyHint"}}</p>
+      <div class="af-row af-rm-actions" data-army-id="{{army.id}}">
+        {{#if army.marching}}<button type="button" data-action="haltArmy"><i class="fa-solid fa-hand"></i> {{localize "AF.Army.Halt"}}</button>{{/if}}
+        <button type="button" data-action="battleHere" data-ter-id="{{army.territoryId}}"><i class="fa-solid fa-swords"></i> {{localize "AF.Battle.Simulator"}}</button>
+        <button type="button" data-action="openArmies"><i class="fa-solid fa-pen"></i> {{localize "AF.Common.Edit"}}</button>
+      </div>
+      {{/if}}
+
+    {{else if threat}}
+      {{!-- ================= Amenaza ================= --}}
+      <div class="af-rm-head" style="--af-realm: {{threat.color}}">
+        <img src="{{threat.img}}" alt="" class="af-rm-army-img">
+        <h3 class="af-grow">{{threat.name}}</h3>
+        <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+      <p class="af-rm-sub"><i class="fa-solid fa-skull"></i> {{threat.kindLabel}} · <i class="fa-solid fa-location-dot"></i> {{threat.territoryName}}</p>
+      <p class="af-threat-level">{{localize "AF.Threat.Level"}} <span class="af-pips big">{{#each threat.pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></p>
+      <label class="af-threat-grow">{{localize "AF.Threat.Progress"}} <span class="af-progress af-progress-bad"><span style="width: {{threat.progressPct}}%"></span></span> <small>+{{threat.growth}}% {{localize "AF.Realm.PerPeriod"}}</small></label>
+      <p class="af-bad"><i class="fa-solid fa-arrow-trend-down"></i> {{localize "AF.Threat.EffectText" stab=threat.stability pct=threat.yieldPct}}</p>
+      {{#if threat.spread}}<p class="af-hint"><i class="fa-solid fa-virus"></i> {{localize "AF.Threat.SpreadHint"}}</p>{{/if}}
+      {{#if threat.units.length}}<ul class="af-rm-units">{{#each threat.units}}<li><img src="{{img}}" alt=""> <span class="af-grow">{{name}}</span> <strong>{{scaled}}</strong></li>{{/each}}</ul>{{/if}}
+      {{#if threat.notes}}<p class="af-rm-notes-view">{{threat.notes}}</p>{{/if}}
+      {{#if isGM}}
+      <div class="af-row af-rm-actions">
+        {{#if threat.canFight}}<button type="button" class="af-primary" data-action="battleHere"><i class="fa-solid fa-swords"></i> {{localize "AF.Threat.Fight"}}</button>{{/if}}
+        <button type="button" data-action="threatLevel" data-delta="1" data-tooltip="AF.Threat.LevelUpBtn"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" data-action="threatLevel" data-delta="-1" data-tooltip="AF.Threat.LevelDownBtn"><i class="fa-solid fa-minus"></i></button>
+        <button type="button" data-action="openHubTab" data-tab="realms"><i class="fa-solid fa-pen"></i> {{localize "AF.Common.Edit"}}</button>
+        <button type="button" data-action="threatDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      {{#unless threat.canFight}}<p class="af-hint">{{localize "AF.Threat.FightHint"}}</p>{{/unless}}
+      {{/if}}
+
+    {{else if realmPanel}}
+      {{!-- ================= Reino ================= --}}
+      <div class="af-rm-head af-rm-realmhead" style="--af-realm: {{realmPanel.color}}">
+        <img src="{{realmPanel.img}}" alt="" class="af-rm-army-img">
+        <div class="af-grow"><h3>{{realmPanel.name}}</h3><small>{{#if realmPanel.rulerName}}<i class="fa-solid fa-crown"></i> {{realmPanel.rulerName}}{{/if}}{{#if realmPanel.capitalName}} · <i class="fa-solid fa-star af-gold"></i> {{realmPanel.capitalName}}{{/if}}</small></div>
+      </div>
+      <div class="af-rm-stats af-rm-stats-4">
+        <span data-tooltip="AF.Realm.Territories"><i class="fa-solid fa-map-location-dot"></i> {{realmPanel.territories}}</span>
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{realmPanel.population}}</span>
+        <span data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{realmPanel.stability}}</span>
+        <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{realmPanel.slotsUsed}}/{{realmPanel.slotsTotal}}</span>
+        <span data-tooltip="AF.Realm.Influence"><i class="fa-solid fa-bullseye"></i> {{realmPanel.influence}}</span>
+        <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{realmPanel.avgDefense}}%</span>
+      </div>
+      {{#if realmPanel.treasury.length}}<h4><i class="fa-solid fa-sack-dollar"></i> {{localize "AF.Realm.Treasury"}}</h4><ul class="af-realm-treasury">{{#each realmPanel.treasury}}<li style="--af-res: {{color}}"><img src="{{img}}" alt=""> {{text}}</li>{{/each}}</ul>{{/if}}
+      {{#if realmPanel.incomeText}}<p class="af-good"><i class="fa-solid fa-arrow-trend-up"></i> {{realmPanel.incomeText}} <small>{{localize "AF.Realm.PerPeriod"}}</small></p>{{/if}}
+      <h4><i class="fa-solid fa-map-location-dot"></i> {{localize "AF.Realm.Territories"}}</h4>
+      <ul class="af-rm-list">{{#each realmPanel.territoriesList}}<li data-action="selectTer" data-ter-id="{{id}}"><i class="fa-solid {{terrainIcon}}" style="color: {{terrainColor}}"></i> <span class="af-grow">{{name}}{{#if capital}} <i class="fa-solid fa-star af-gold"></i>{{/if}}{{#if threats}} <i class="fa-solid fa-skull af-bad"></i>{{/if}}</span> <small><i class="fa-solid fa-scale-balanced"></i> {{stability}} · <i class="fa-solid fa-house-chimney"></i> {{slotsUsed}}/{{slotsTotal}}</small></li>{{/each}}</ul>
+      {{#if realmPanel.armies.length}}
+      <h4><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</h4>
+      <ul class="af-rm-list">{{#each realmPanel.armies}}<li data-army-id="{{id}}" data-action="selectArmy"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{territoryName}}{{#if marching}} → {{destName}}{{/if}}</small></span> <strong>{{size}}</strong></li>{{/each}}</ul>
+      {{/if}}
+      {{#if realmPanel.threats.length}}
+      <h4><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}}</h4>
+      <ul class="af-rm-list">{{#each realmPanel.threats}}<li data-action="selectThreat" data-threat-id="{{id}}"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{territoryName}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
+      {{/if}}
+      <p class="af-hint">{{localize "AF.Realm.RealmScaleHint"}}</p>
+
+    {{else}}
+      {{!-- ================= Leyenda ================= --}}
+      <h3><i class="fa-solid fa-chess-rook"></i> {{localize "AF.Realm.Realms"}}</h3>
+      <ul class="af-rm-legend">
+        {{#each realms}}<li data-action="goRealm" data-id="{{id}}" class="af-rm-legend-realm"><span class="af-rm-flag" style="background: {{color}}"></span> <span class="af-grow"><strong>{{name}}</strong><small>{{territories}} {{localize "AF.Realm.TerritoriesShort"}} · {{population}} <i class="fa-solid fa-people-group"></i> · {{localize "AF.Realm.Stability"}} {{stability}}</small></span> <i class="fa-solid fa-magnifying-glass-plus"></i></li>
+        {{else}}<li class="af-hint">{{localize "AF.Realm.NoRealms"}}</li>{{/each}}
+      </ul>
+      {{#if threatsAll.length}}
+      <h3><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}}</h3>
+      <ul class="af-rm-list">{{#each threatsAll}}<li data-action="selectThreat" data-threat-id="{{id}}"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{territoryName}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
+      {{/if}}
+      <h3><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Realm.Terrains"}}</h3>
+      <ul class="af-rm-legend af-rm-legend-terrain">{{#each terrains}}<li><span class="af-rm-flag" style="background: {{color}}"></span> {{name}}</li>{{/each}}</ul>
+      <p class="af-hint">{{localize "AF.Realm.NavHint"}}</p>
+      {{#if empty}}{{#if isGM}}<p class="af-hint">{{localize "AF.Realm.EmptyHint"}}</p><button type="button" data-action="openTutorial"><i class="fa-solid fa-graduation-cap"></i> {{localize "AF.Tutorial.Open"}}</button>{{/if}}{{/if}}
+    {{/if}}
     </aside>
   </div>
 </section>

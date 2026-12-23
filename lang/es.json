@@ -149,7 +149,7 @@
       },
       "realms": {
         "Name": "Territorios y reinos",
-        "Hint": "Mapa hexagonal de territorios con terreno, características, población, estabilidad, producción y huecos para edificios, agrupados en reinos."
+        "Hint": "Mapa hexagonal al estilo 4X: terrenos dibujados, reinos, influencia, ciudades con edificios y amenazas."
       },
       "armies": {
         "Name": "Ejércitos y batallas",
@@ -234,7 +234,9 @@
       "Color": "Color",
       "MoveUp": "Subir",
       "MoveDown": "Bajar",
-      "Close": "Cerrar"
+      "Close": "Cerrar",
+      "Create": "Crear",
+      "Notes": "Notas"
     },
     "Rarity": {
       "Label": "Rareza",
@@ -1180,6 +1182,10 @@
       "armyPeriodDays": {
         "Name": "Periodo de los ejércitos (días)",
         "Hint": "Cada cuántos días pagan los ejércitos su mantenimiento."
+      },
+      "influenceAnnex": {
+        "Name": "Anexión por influencia",
+        "Hint": "Un territorio libre se une al reino con influencia dominante igual o mayor durante tres periodos. 0 desactiva la expansión cultural."
       }
     },
     "Sim": {
@@ -1379,7 +1385,9 @@
       "ResourceProduce": "Produce recursos",
       "ResourceProduceHint": "Por periodo y nivel; admite tiradas. Sin propietario, los recursos de personaje van a todo el grupo",
       "UnpaidResource": "{name} no puede pagar su mantenimiento ({resource}): queda inactivo.",
-      "UpkeepOf": "Mantenimiento de {name}"
+      "UpkeepOf": "Mantenimiento de {name}",
+      "Demolished": "Edificio derribado: {name}.",
+      "Transforming": "{name} se está mejorando a {into} ({days} días)."
     },
     "Calendar": {
       "Title": "Calendario",
@@ -1581,7 +1589,8 @@
       "LowResources": "Recursos bajo mínimos",
       "Battles": "Batallas pendientes",
       "Marching": "Ejércitos en marcha",
-      "Unrest": "Territorios inestables"
+      "Unrest": "Territorios inestables",
+      "Threats": "Amenazas peligrosas"
     },
     "QuickFind": {
       "Title": "Buscador rápido",
@@ -1601,7 +1610,8 @@
         "export": "Exportar datos del módulo",
         "search": "Buscar a mi alrededor",
         "realmMap": "Abrir el mapa del reino",
-        "battle": "Simulador de batallas"
+        "battle": "Simulador de batallas",
+        "tutorials": "Tutoriales"
       }
     },
     "ChatCmd": {
@@ -1647,13 +1657,16 @@
         "select": "Seleccionar y mover",
         "paint": "Pintar terreno",
         "realm": "Asignar reino",
-        "erase": "Borrar territorios"
+        "erase": "Borrar territorios",
+        "cell": "Pintar casillas"
       },
       "ModeHint": {
         "select": "Pulsa un territorio para ver y editar sus datos; pulsa una casilla vacía para crear uno. Arrastra el fondo para moverte, la rueda hace zoom y puedes arrastrar los ejércitos (con Mayús llegan al instante).",
         "paint": "Pinta arrastrando: cambia el terreno de los territorios o crea territorios nuevos en las casillas vacías.",
         "realm": "Pinta arrastrando para asignar territorios a un reino (o quitarlos con «Sin reino»).",
-        "erase": "Arrastra sobre los territorios que quieras borrar."
+        "erase": "Arrastra sobre los territorios que quieras borrar.",
+        "city_select": "Arrastra planos de la paleta a una casilla libre para construir (Mayús: gratis). Pulsa un edificio para verlo; arrástralo para moverlo.",
+        "city_cell": "Elige un tipo de casilla arriba y pinta arrastrando: calles, plazas, agua, murallas, jardines o bloqueadas."
       },
       "ShowLabels": "Mostrar nombres",
       "ShowArmies": "Mostrar ejércitos",
@@ -1698,7 +1711,13 @@
         "swamp": "Pantano",
         "desert": "Desierto",
         "coast": "Costa",
-        "city": "Ciudad"
+        "city": "Ciudad",
+        "farmland": "Cultivos",
+        "jungle": "Selva",
+        "tundra": "Tundra",
+        "volcano": "Volcán",
+        "lake": "Lago",
+        "ruins": "Ruinas"
       },
       "AddTerrainPack": "Terrenos de ejemplo",
       "TerrainPackHint": "Añade llanura, bosque, colinas, montaña, pantano, desierto, costa y ciudad con sus valores (no duplica)",
@@ -1716,7 +1735,41 @@
       "DragArmyHint": "Arrastra el ejército a otro territorio en el mapa para que marche (con Mayús llega al instante).",
       "Marching": "En marcha hacia {place}.",
       "Moved": "Ejército movido.",
-      "Unrest": "Revuelta en {name}: la estabilidad está por los suelos."
+      "Unrest": "Revuelta en {name}: la estabilidad está por los suelos.",
+      "Annexed": "{name} se une a {realm} por su influencia.",
+      "Contested": "disputada",
+      "DaysShort": "{n} d",
+      "Influence": "Influencia",
+      "InfluenceHere": "Influencia dominante",
+      "NavHint": "Pulsa el nombre de un reino para entrar en él y haz doble clic en un territorio para ver su ciudad. Esc vuelve atrás.",
+      "Navigation": "Navegación",
+      "Pattern": "Dibujo",
+      "PatternAuto": "Automático",
+      "PatternHint": "Decoración del hexágono en el mapa del reino",
+      "PatternName": {
+        "plains": "Llanura",
+        "farmland": "Cultivos",
+        "forest": "Bosque",
+        "jungle": "Selva",
+        "hills": "Colinas",
+        "mountains": "Montañas",
+        "tundra": "Tundra nevada",
+        "swamp": "Pantano",
+        "desert": "Desierto",
+        "volcano": "Volcán",
+        "coast": "Costa",
+        "lake": "Lago o mar",
+        "city": "Ciudad",
+        "ruins": "Ruinas",
+        "none": "Sin dibujo"
+      },
+      "ReachHint": "Territorios alcanzables y días de marcha (verde: 3 días o menos) en la próxima semana.",
+      "RealmScaleHint": "Doble clic en un territorio para abrir su ciudad. Pulsa «Mundo» o Esc para volver.",
+      "ShowDecor": "Mostrar dibujos del terreno",
+      "ShowInfluence": "Mostrar influencia",
+      "ShowThreats": "Mostrar amenazas",
+      "Treasury": "Tesoro",
+      "World": "Mundo"
     },
     "Army": {
       "Army": "Ejército",
@@ -1784,7 +1837,9 @@
       "Conquered": "{place} cambia de manos.",
       "Delete": "Borrar ejército",
       "ConfirmDelete": "¿Borrar el ejército «{name}»?",
-      "HubHint": "Los ejércitos pertenecen a un reino, que paga su reclutamiento y su mantenimiento con su tesoro. Marchan por el mapa según el terreno; si coinciden con un enemigo, aparece una batalla pendiente."
+      "HubHint": "Los ejércitos pertenecen a un reino, que paga su reclutamiento y su mantenimiento con su tesoro. Marchan por el mapa según el terreno; si coinciden con un enemigo, aparece una batalla pendiente.",
+      "Intercepted": "{army} se detiene en {place}: hay enemigos.",
+      "NeedsBuilding": "Para reclutar {unit} el ejército debe estar en un territorio con: {building}."
     },
     "Battle": {
       "Simulator": "Simulador de batallas",
@@ -1819,6 +1874,166 @@
       "Applied": "Resultado aplicado a los ejércitos.",
       "Conquer": "El ganador conquista el territorio",
       "Resolve": "Resolver batalla"
+    },
+    "City": {
+      "Adjacency": "Adyacencia",
+      "AdjacencyBonus": "Adyacencia +{pct}%",
+      "AdjacencyHint": "Producción extra por cada vecino de esa categoría o casilla, p. ej. «food:+10, water:+15, plaza:+10» (también vale el nombre de un plano)",
+      "Benefits": "Beneficios para el grupo",
+      "BuildHint": "Construir en la casilla elegida o en la primera libre (Mayús: gratis)",
+      "Category": "Categoría",
+      "Cat": {
+        "economy": "Economía",
+        "food": "Alimentos",
+        "military": "Militar",
+        "defense": "Defensa",
+        "culture": "Cultura",
+        "religion": "Religión",
+        "science": "Saber",
+        "infrastructure": "Infraestructura",
+        "special": "Especial"
+      },
+      "Cell": {
+        "clear": "Edificable",
+        "road": "Calle",
+        "plaza": "Plaza",
+        "water": "Agua",
+        "wall": "Muralla",
+        "garden": "Jardín",
+        "blocked": "Bloqueada"
+      },
+      "CellBrush": "Tipo de casilla",
+      "Cols": "Columnas",
+      "Rows": "Filas",
+      "ConfirmDemolish": "¿Derribar «{name}»? No se devuelve nada.",
+      "Demolish": "Derribar",
+      "Eff": {
+        "defense": "defensa",
+        "growth": "crecimiento",
+        "influence": "influencia",
+        "slots": "huecos",
+        "stability": "estabilidad"
+      },
+      "EffDefense": "Defensa (%)",
+      "EffGrowth": "Crecimiento (%)",
+      "EffInfluence": "Influencia",
+      "EffStability": "Estabilidad por periodo",
+      "EffSlots": "Huecos extra",
+      "EffHint": "Por nivel, en el territorio donde esté",
+      "EffSlotsHint": "Huecos que añade al territorio (no depende del nivel)",
+      "Free": "Gratis",
+      "Layout": "Distribución",
+      "LayoutHint": "Vacío = tamaño automático según los huecos. Las casillas se desbloquean desde el centro.",
+      "LevelUp": "Subir de nivel",
+      "Locked": "Casilla bloqueada: faltan huecos (sube el desarrollo o construye edificios que den huecos).",
+      "MinDevelopment": "Desarrollo mínimo",
+      "MoveHint": "Arrastra el edificio a otra casilla para moverlo.",
+      "NoCell": "No existe esa casilla.",
+      "NotBuildable": "En esa casilla no se puede construir.",
+      "Occupied": "La casilla está ocupada.",
+      "Open": "Ver ciudad",
+      "Palette": "Planos",
+      "PaletteHint": "Arrastra un plano a una casilla. Paga el tesoro del reino; con Mayús es gratis.",
+      "PartyBenefit": "Beneficio para el grupo",
+      "PartyBenefitHint": "Qué gana el grupo mientras el edificio funciona (lo ven los jugadores)",
+      "ReqBuilding": "Necesita {name}",
+      "ReqDevelopment": "Necesita desarrollo {n}",
+      "ReqTerrain": "Terreno no válido",
+      "Requires": "Requiere",
+      "RequiresHint": "Edificio que debe existir antes en el mismo territorio",
+      "ShiftFree": "Mayús: sin pagar",
+      "Terrains": "Terrenos permitidos",
+      "TerrainsHint": "Si marcas alguno, sólo se construye en esos terrenos",
+      "TransformInto": "Mejorar a {name}",
+      "UnlockUnits": "Desbloquea unidades",
+      "UnlockUnitsHint": "Esas unidades sólo se reclutan en territorios con este edificio",
+      "UpgradeTo": "Mejora a",
+      "UpgradeToHint": "Plano en el que se convierte al mejorarlo"
+    },
+    "Threat": {
+      "Threat": "Amenaza",
+      "Threats": "Amenazas",
+      "Add": "Amenaza",
+      "NewHere": "Nueva amenaza en {name}",
+      "ConfirmDelete": "¿Borrar la amenaza «{name}»?",
+      "Defeated": "{name} ha sido derrotada.",
+      "EffectText": "Por nivel: {stab} estabilidad y {pct}% de producción.",
+      "Fight": "Combatir",
+      "FightHint": "Lleva un ejército a su territorio para combatirla.",
+      "Growth": "Crecimiento",
+      "GrowthHint": "Progreso que suma cada periodo (100 = sube de nivel)",
+      "HubHint": "Las amenazas crecen cada periodo, restan estabilidad y producción y pueden extenderse. Se combaten con ejércitos.",
+      "KindLabel": "Tipo",
+      "Kind": {
+        "bandits": "Bandidos",
+        "monsters": "Monstruos",
+        "rebels": "Rebeldes",
+        "plague": "Plaga",
+        "undead": "No muertos",
+        "invasion": "Invasión",
+        "cult": "Culto",
+        "custom": "Otra"
+      },
+      "Level": "Nivel",
+      "LevelUp": "{name} crece en {place}: nivel {level}.",
+      "LevelUpBtn": "Subir nivel",
+      "LevelDownBtn": "Bajar nivel",
+      "MaxLevel": "Nivel máximo",
+      "PerLevelHint": "Se multiplica por el nivel (usa negativos)",
+      "Progress": "Progreso",
+      "ProgressHint": "De 0 a 100",
+      "Reward": "Recompensa",
+      "RewardHint": "Recursos para el reino que la derrote",
+      "Spread": "{name} se extiende de {from} a {to}.",
+      "SpreadHint": "A nivel máximo se extiende a un territorio vecino.",
+      "SpreadLabel": "Se extiende",
+      "Stability": "Estabilidad",
+      "Units": "Tropas",
+      "UnitsHint": "Su ejército en el simulador (+25 % por nivel)",
+      "YieldPct": "Producción (%)"
+    },
+    "Tutorial": {
+      "Title": "Tutoriales",
+      "Open": "Tutoriales",
+      "ExampleHint": "¿Quieres probarlo ya? Carga datos de ejemplo.",
+      "ExamplesFoot": "Datos de ejemplo de todo el módulo.",
+      "LoadExample": "Cargar ejemplo",
+      "MarkSeen": "Hecho",
+      "Progress": "Tutoriales completados",
+      "Show": "Muéstramelo",
+      "Start": "Empezar",
+      "Tips": "Consejos",
+      "WelcomeTitle": "¡Bienvenido a Adventure Forge!",
+      "WelcomeText": "Los tutoriales explican cada parte paso a paso y cargan ejemplos listos para probar."
+    },
+    "Example": {
+      "Name": {
+        "realms": "Reinos de ejemplo",
+        "quests": "Misiones de ejemplo",
+        "shops": "Tiendas y cofres",
+        "social": "Facciones y rumores",
+        "market": "Mercados",
+        "clocks": "Relojes enlazados",
+        "network": "Red de la corte",
+        "calendar": "Calendario de fantasía",
+        "resources": "Recursos"
+      },
+      "RealmsHint": "Crea un mapa con dos reinos, ciudades con edificios, ejércitos y amenazas",
+      "RealmsDone": "Ejemplo de reinos cargado: {territories} territorios y {buildings} edificios.",
+      "ClocksDone": "Tres relojes enlazados creados.",
+      "NetworkDone": "Red política de ejemplo creada.",
+      "MarketDone": "Mercados de ejemplo creados.",
+      "SocialDone": "{n} facciones y tres rumores creados.",
+      "CalendarDone": "Calendario de fantasía creado.",
+      "ResourcesDone": "{n} recursos añadidos.",
+      "ShopsDone": "Creados: {list}.",
+      "QuestsDone": "Dos misiones de ejemplo creadas.",
+      "FeatureOff": "Activa «{feature}» para cargar este ejemplo.",
+      "LoadAll": "Cargar todos",
+      "LoadAllConfirm": "Se crearán datos de ejemplo en todas las partes activas. ¿Seguir?",
+      "Remove": "Quitar ejemplos",
+      "RemoveConfirm": "Se borrarán los datos marcados como ejemplo (las misiones de ejemplo se borran a mano). ¿Seguir?",
+      "Removed": "{n} elementos de ejemplo borrados."
     }
   }
 }

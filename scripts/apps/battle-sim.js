@@ -11,7 +11,7 @@ const n0 = v => Number(v) || 0;
 const blankSide = () => ({ armies: [], custom: [], morale: 70, command: 0, name: "" });
 
 export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["armies", "unitTypes", "territories"];
+  static refreshOn = ["armies", "unitTypes", "territories", "threats"];
 
   static DEFAULT_OPTIONS = {
     id: "af-battle-sim",
@@ -88,7 +88,14 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
       const total = s.units.reduce((a, u) => a + u.count, 0);
       return {
         index: i, color: s.color, name: s.name, defender: s.defender, morale: s.morale, command: n0(cfg.command), total,
-        armies: armies.map(a => ({ id: a.id, name: a.name, size: armySize(a), color: realms.find(r => r.id === a.realmId)?.color ?? "#888", checked: cfg.armies.includes(a.id), taken: this._sides[1 - i].armies.includes(a.id) })),
+        armies: [
+          ...armies.map(a => ({ id: a.id, name: a.name, size: armySize(a), color: realms.find(r => r.id === a.realmId)?.color ?? "#888", checked: cfg.armies.includes(a.id), taken: this._sides[1 - i].armies.includes(a.id) })),
+          // Las amenazas del mapa también pueden luchar (id «threat:…»)
+          ...getList("threats").filter(x => (x.units ?? []).length).map(x => {
+            const id = `threat:${x.id}`;
+            return { id, name: x.name, threat: true, size: Math.round((x.units ?? []).reduce((a, u) => a + n0(u.count), 0) * (1 + 0.25 * (Math.max(1, n0(x.level)) - 1))), color: x.color ?? "#a02a2a", checked: cfg.armies.includes(id), taken: this._sides[1 - i].armies.includes(id) };
+          })
+        ],
         units: s.units.map(u => {
           const custom = String(u.id).startsWith("c-");
           return { ...u, custom, index: custom ? cfg.custom.findIndex(c => c.unitTypeId === u.unitTypeId) : -1, catLabel: t(`Army.Cat.${u.category}`) };

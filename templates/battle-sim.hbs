@@ -29,7 +29,7 @@
         {{#if armies.length}}
         <details data-remember="bs-armies-{{index}}" open>
           <summary><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</summary>
-          <div class="af-bs-armies">{{#each armies}}<label class="af-chip-check {{#if taken}}af-disabled{{/if}}" style="--af-chip: {{color}}"><input type="checkbox" value="{{id}}" data-side-field="army" {{checked checked}} {{#if taken}}disabled{{/if}}> {{name}} <small>{{size}}</small></label>{{/each}}</div>
+          <div class="af-bs-armies">{{#each armies}}<label class="af-chip-check {{#if taken}}af-disabled{{/if}}" style="--af-chip: {{color}}"><input type="checkbox" value="{{id}}" data-side-field="army" {{checked checked}} {{#if taken}}disabled{{/if}}> {{#if threat}}<i class="fa-solid fa-skull"></i> {{/if}}{{name}} <small>{{size}}</small></label>{{/each}}</div>
         </details>
         {{/if}}
         <ul class="af-bs-units">

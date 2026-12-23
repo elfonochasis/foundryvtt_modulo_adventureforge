@@ -27,6 +27,7 @@ import { CalendarView } from "./calendar-view.js";
 import { RealmMap } from "./realm-map.js";
 import { realmsView, getTerritories, territoryView } from "../features/realms.js";
 import { armiesView } from "../features/armies.js";
+import { threatsView } from "../features/threats.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -48,7 +49,7 @@ const TABS = [
 ];
 
 export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "armies", "resources", "calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
+  static refreshOn = ["realms", "territories", "armies", "threats", "holdings", "resources", "calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
 
   static DEFAULT_OPTIONS = {
     id: "af-quest-log",
@@ -58,7 +59,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     actions: {
       afTab: QuestLog.#tab,
       openCalendar: () => CalendarView.open(),
-      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId }),
+      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId, threatId: target.dataset.threatId, cityId: target.dataset.cityId }),
       resStep: QuestLog.#resStep,
       select: QuestLog.#select,
       newQuest: QuestLog.#newQuest,
@@ -128,6 +129,14 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           ...r, territoriesList: ters.filter(x => x.realmId === r.id).map(x => territoryView(x))
         }));
         ctx.armiesVisible = enabled("armies") ? armiesView().filter(a => isGM || a.visible) : [];
+        ctx.threatsVisible = threatsView({ isGM });
+        // Beneficios para el grupo de los edificios activos en territorios visibles
+        const bps = getList("blueprints");
+        const terIds = new Map(ters.map(x => [x.id, x.name]));
+        ctx.partyBenefits = getList("holdings").filter(h => h.status === "active" && terIds.has(h.territoryId)).map(h => {
+          const bp = bps.find(b => b.id === h.blueprintId);
+          return bp?.partyBenefit ? { name: h.name, place: terIds.get(h.territoryId), text: bp.partyBenefit, territoryId: h.territoryId } : null;
+        }).filter(Boolean);
         break;
       }
       case "bank": Object.assign(ctx, this.#bankContext(actor)); break;

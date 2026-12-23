@@ -234,6 +234,14 @@
         <ul class="af-res-list">{{#each territoriesList}}<li style="--af-res: {{terrainColor}}" data-action="openRealmMap" data-ter-id="{{id}}"><i class="fa-solid {{terrainIcon}}"></i> <span class="af-grow"><strong>{{name}}</strong> <small>{{terrainName}}{{#each traits}} · {{name}}{{/each}}</small></span> <small><i class="fa-solid fa-scale-balanced"></i> {{stability}} · <i class="fa-solid fa-house-chimney"></i> {{slotsUsed}}/{{slotsTotal}}</small></li>{{/each}}</ul>
       </section>
       {{else}}<div class="af-empty-state"><i class="fa-solid fa-chess-rook fa-3x"></i><p>{{localize "AF.Realm.NoRealms"}}</p></div>{{/each}}
+      {{#if partyBenefits.length}}
+      <h3><i class="fa-solid fa-people-group"></i> {{localize "AF.City.Benefits"}}</h3>
+      <ul class="af-res-list">{{#each partyBenefits}}<li data-action="openRealmMap" data-city-id="{{territoryId}}"><i class="fa-solid fa-building"></i> <span class="af-grow"><strong>{{name}}</strong> <small>{{place}}</small><br><small>{{text}}</small></span></li>{{/each}}</ul>
+      {{/if}}
+      {{#if threatsVisible.length}}
+      <h3><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}}</h3>
+      <ul class="af-res-list">{{#each threatsVisible}}<li style="--af-res: {{color}}" data-action="openRealmMap" data-threat-id="{{id}}"><img src="{{img}}" alt=""> <span class="af-grow"><strong>{{name}}</strong> <small>{{territoryName}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
+      {{/if}}
       {{#if armiesVisible.length}}
       <h3><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</h3>
       <ul class="af-res-list">{{#each armiesVisible}}<li style="--af-res: {{realmColor}}" data-action="openRealmMap" data-army-id="{{id}}"><img src="{{img}}" alt=""> <span class="af-grow"><strong>{{name}}</strong> <small>{{territoryName}}{{#if marching}} → {{destName}}{{/if}}</small></span> <strong>{{size}}</strong></li>{{/each}}</ul>

@@ -56,6 +56,7 @@ function index() {
   cmd("fa-calendar-plus", "manageCalendars", () => api().calendar.manage(), isGM && enabled("calendar"));
   cmd("fa-database", "export", () => api().exportData(), isGM);
   cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
+  cmd("fa-graduation-cap", "tutorials", () => api().tutorials.open(), true);
   cmd("fa-swords", "battle", () => api().battles.open(), isGM && enabled("armies"));
   cmd("fa-magnifying-glass", "search", () => api().search(), enabled("containers"));
 
@@ -83,8 +84,11 @@ function index() {
   coll("resourceDefs", "resources", "fa-cubes", "resources");
   coll("recipes", "crafting", "fa-hammer", "recipes");
   coll("rumors", "rumors", "fa-ear-listen", "rumors", x => x.text ?? x.name ?? "");
-  coll("realms", "realms", "fa-chess-rook", "realms");
   coll("unitTypes", "armies", "fa-person-military-rifle", "armies");
+  if (enabled("realms")) {
+    for (const x of getList("threats")) if (isGM || x.visible) push("threat", "fa-skull", x.name, () => api().realms.openMap({ threatId: x.id }), t("Threat.Threat"));
+    for (const r of getList("realms")) if (isGM || r.visible) push("realm", "fa-chess-rook", r.name, () => api().realms.openMap({ realmId: r.id }), t("Realm.Realm"));
+  }
   if (enabled("realms")) {
     for (const x of getList("territories")) if (isGM || x.visible) push("territory", "fa-map-location-dot", x.name, () => api().realms.openMap({ territoryId: x.id }), t("Realm.Territory"));
   }

@@ -16,6 +16,7 @@ import { advanceClock } from "./clocks.js";
 import { getMarket, saveMarket } from "./economy-sim.js";
 import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
 import { territoryStats } from "./realms.js";
+import { cityGrid, cellAvailable, adjacencyBonus, requirementsFor, BUILDING_CATEGORIES } from "./cities.js";
 
 export function newBlueprint() {
   return {
@@ -24,7 +25,10 @@ export function newBlueprint() {
     produceItem: null, produceQty: "1", reputationFaction: "", reputationAmount: 0,
     clockId: "", clockAmount: 1, marketCategory: "", marketSupply: 0,
     maxLevel: 3, playerBuildable: false,
-    resourceCosts: [], resourceUpkeep: [], resourceProduce: []
+    resourceCosts: [], resourceUpkeep: [], resourceProduce: [],
+    // Ciudades y reinos (v2.7)
+    category: "economy", effDefense: 0, effStability: 0, effGrowth: 0, effInfluence: 0, effSlots: 0,
+    adjacency: "", upgradeTo: "", requires: "", minDevelopment: 0, terrainIds: [], unlockUnits: [], partyBenefit: ""
   };
 }
 
@@ -68,16 +72,31 @@ async function pay(actor, cost, reason = "") {
   if (cost.custom.length) await payCosts(cost.custom, resCtx(actor), cost.mult, reason);
 }
 
+/** Pago con el tesoro del reino dueño del territorio: sólo los recursos personalizados (la facción paga). */
+async function payRealm(ter, cost, reason = "") {
+  const realm = getList("realms").find(r => r.id === ter?.realmId);
+  if (!realm || !cost.custom.length) return;
+  const ctx = { factionId: realm.factionId || undefined, actor: realm.rulerId ? game.actors.get(realm.rulerId) : null };
+  const st = checkCosts(cost.custom, ctx, cost.mult);
+  const missing = st.rows.find(r => !r.ok);
+  if (missing) throw new Error(t("Resource.NotEnough", { name: missing.name, owner: missing.ownerName, have: missing.haveText, need: missing.amountText }));
+  await payCosts(cost.custom, ctx, cost.mult, reason);
+}
+
 /* ---------------- Obras (las ejecuta el GM) ---------------- */
 
-registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockpile, ownerId, territoryId }, user) => {
+registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockpile, ownerId, territoryId, cell, realmPays, free }, user) => {
   const bp = getList("blueprints").find(b => b.id === blueprintId);
   if (!bp) throw new Error(t("Errors.NotFound"));
-  // Un edificio en un territorio ocupa uno de sus huecos
+  // Un edificio en un territorio ocupa uno de sus huecos (y una casilla de su ciudad)
+  let ter = null;
   if (territoryId) {
-    const ter = getList("territories").find(x => x.id === territoryId);
+    ter = getList("territories").find(x => x.id === territoryId);
     if (!ter) throw new Error(t("Errors.NotFound"));
     if (territoryStats(ter).slotsFree <= 0) throw new Error(t("Realm.NoSlots", { name: ter.name }));
+    const req = requirementsFor(bp, ter);
+    if (!req.ok && !(user.isGM && free)) throw new Error(req.fails.join(" · "));
+    if (cell) { const av = cellAvailable(ter, cell); if (!av.ok) throw new Error(av.reason); }
   }
   if (!user.isGM && !bp.playerBuildable) throw new Error(t("Errors.GMOnly"));
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
@@ -85,11 +104,14 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   const cost = costFor(bp, 1);
   const ctx = { blueprint: bp, payer, user, cost };
   if (!callPre("build", ctx)) throw new Error(t("Errors.Cancelled"));
-  await pay(payer, cost, bp.name);
+  if (!(user.isGM && free)) {
+    if (realmPays && ter && user.isGM) await payRealm(ter, cost, bp.name);
+    else await pay(payer, cost, bp.name);
+  }
   const holding = {
     id: randomId(), blueprintId, name: name || bp.name, ownerId: ownerId ?? payer?.id ?? "",
     regionId: regionId ?? "", stockpile: stockpile ?? "", status: cost.days > 0 ? "building" : "active",
-    remaining: cost.days, level: 1, upgrading: false, acc: 0, notes: "", territoryId: territoryId ?? ""
+    remaining: cost.days, level: 1, upgrading: false, acc: 0, notes: "", territoryId: territoryId ?? "", cell: cell ?? ""
   };
   await saveList("holdings", [...getList("holdings"), holding]);
   await chat(t("Building.Started", { name: `<strong>${escapeHTML(holding.name)}</strong>`, days: cost.days }), { actor: payer });
@@ -98,24 +120,46 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   return holding;
 });
 
-registerHandler("upgradeBuilding", async ({ holdingId, payerUuid }, user) => {
+registerHandler("upgradeBuilding", async ({ holdingId, payerUuid, transform, realmPays, free }, user) => {
   const list = getList("holdings");
   const h = list.find(x => x.id === holdingId);
-  const bp = getList("blueprints").find(b => b.id === h?.blueprintId);
+  const blueprints = getList("blueprints");
+  const bp = blueprints.find(b => b.id === h?.blueprintId);
   if (!h || !bp) throw new Error(t("Errors.NotFound"));
   if (h.status === "building") throw new Error(t("Building.Busy"));
-  if (L(h) >= (Number(bp.maxLevel) || 1)) throw new Error(t("Building.MaxLevel"));
+  // Mejora: subir de nivel el mismo edificio o transformarlo en el plano de «upgradeTo»
+  const next = transform ? blueprints.find(b => b.id === bp.upgradeTo) : null;
+  if (transform && !next) throw new Error(t("Errors.NotFound"));
+  if (!transform && L(h) >= (Number(bp.maxLevel) || 1)) throw new Error(t("Building.MaxLevel"));
+  const ter = getList("territories").find(x => x.id === h.territoryId);
+  if (next && ter) { const req = requirementsFor(next, ter, list.filter(x => x.id !== h.id)); if (!req.ok && !(user.isGM && free)) throw new Error(req.fails.join(" · ")); }
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
   if (!user.isGM && (!payer || !bp.playerBuildable)) throw new Error(t("Errors.GMOnly"));
-  const cost = costFor(bp, L(h) + 1);
-  await pay(payer, cost, h.name);
-  Object.assign(h, { status: "building", remaining: cost.days, upgrading: true });
+  const cost = next ? costFor(next, 1) : costFor(bp, L(h) + 1);
+  if (!(user.isGM && free)) {
+    if (realmPays && ter && user.isGM) await payRealm(ter, cost, h.name);
+    else await pay(payer, cost, h.name);
+  }
+  Object.assign(h, { status: "building", remaining: cost.days, upgrading: true, upgradeTo: next?.id ?? "" });
   await saveList("holdings", list);
-  await chat(t("Building.Upgrading", { name: `<strong>${escapeHTML(h.name)}</strong>`, level: L(h) + 1, days: cost.days }), { actor: payer });
+  await chat(next
+    ? t("Building.Transforming", { name: `<strong>${escapeHTML(h.name)}</strong>`, into: escapeHTML(next.name), days: cost.days })
+    : t("Building.Upgrading", { name: `<strong>${escapeHTML(h.name)}</strong>`, level: L(h) + 1, days: cost.days }), { actor: payer });
+});
+
+/** Derriba un edificio y libera su casilla (el GM). */
+registerHandler("demolishBuilding", async ({ holdingId }, user) => {
+  if (!user.isGM) throw new Error(t("Errors.GMOnly"));
+  const list = getList("holdings");
+  const h = list.find(x => x.id === holdingId);
+  if (!h) throw new Error(t("Errors.NotFound"));
+  await saveList("holdings", list.filter(x => x.id !== holdingId));
+  await logActivity("building", t("Building.Demolished", { name: escapeHTML(h.name) }));
 });
 
 export async function clientBuild(data) { return call("build", data); }
-export async function clientUpgrade(holdingId, payer) { return call("upgradeBuilding", { holdingId, payerUuid: payer?.uuid ?? null }); }
+export async function clientUpgrade(holdingId, payer, opts = {}) { return call("upgradeBuilding", { holdingId, payerUuid: payer?.uuid ?? null, ...opts }); }
+export async function clientDemolish(holdingId) { return call("demolishBuilding", { holdingId }); }
 
 /* ---------------- Paso del tiempo ---------------- */
 
@@ -157,6 +201,9 @@ export async function buildingsTick(days) {
   const lines = [];
   const clockSteps = [];
   const marketSteps = [];
+  const territories = getList("territories");
+  const realms = getList("realms");
+  const grids = new Map();
   for (const h of list) {
     const bp = blueprints.find(b => b.id === h.blueprintId);
     if (!bp) continue;
@@ -166,7 +213,11 @@ export async function buildingsTick(days) {
       h.remaining = Math.max(0, left - days);
       if (h.remaining <= 0) {
         span = days - left; // los días sobrantes ya cuentan como edificio activo
-        if (h.upgrading) { h.level = L(h) + 1; h.upgrading = false; }
+        if (h.upgrading && h.upgradeTo) {
+          const into = blueprints.find(b => b.id === h.upgradeTo);
+          if (into) { if (h.name === bp.name) h.name = into.name; h.blueprintId = into.id; h.level = 1; }
+          h.upgrading = false; h.upgradeTo = "";
+        } else if (h.upgrading) { h.level = L(h) + 1; h.upgrading = false; }
         h.status = "active";
         h.acc = 0;
         lines.push(t("Building.Finished", { name: escapeHTML(h.name), level: L(h) }));
@@ -176,8 +227,16 @@ export async function buildingsTick(days) {
     }
     if (h.status !== "active") continue;
     const n = periods(h, span, period);
+    // Edificio de un territorio sin dueño: trabaja para el reino (su facción y su gobernante)
+    const ter = h.territoryId ? territories.find(x => x.id === h.territoryId) : null;
+    const realm = ter ? realms.find(r => r.id === ter.realmId) : null;
+    const realmCtx = realm && !h.ownerId ? { factionId: realm.factionId || undefined, actor: realm.rulerId ? game.actors.get(realm.rulerId) : null } : null;
+    // Adyacencia: % extra de producción
+    const adj = ter ? adjacencyBonus(h, grids.get(ter.id) ?? grids.set(ter.id, cityGrid(ter, { holdings: list })).get(ter.id), { holdings: list, blueprints }).pct : 0;
+    const curBp = blueprints.find(b => b.id === h.blueprintId) ?? bp;
     for (let i = 0; i < n; i++) {
       const lvl = L(h);
+      const prodMult = lvl * (1 + adj / 100);
       // Mantenimiento
       const upkeep = (Number(bp.upkeep) || 0) * lvl;
       if (upkeep) {
@@ -191,14 +250,15 @@ export async function buildingsTick(days) {
       }
       // Mantenimiento en recursos: lo paga el dueño (o el grupo / la facción según el recurso)
       const owner = game.actors.get(h.ownerId) ?? null;
-      if (enabled("resources") && bp.resourceUpkeep?.length) {
-        const st = checkCosts(bp.resourceUpkeep, resCtx(owner, { free: !owner }), lvl);
+      if (enabled("resources") && curBp.resourceUpkeep?.length) {
+        const upCtx = realmCtx ?? resCtx(owner, { free: !owner });
+        const st = checkCosts(curBp.resourceUpkeep, upCtx, lvl);
         if (!st.ok) {
           h.status = "inactive";
           lines.push(t("Building.UnpaidResource", { name: escapeHTML(h.name), resource: escapeHTML(st.rows.find(r => !r.ok)?.name ?? "") }));
           break;
         }
-        await payCosts(bp.resourceUpkeep, resCtx(owner, { free: !owner }), lvl, t("Building.UpkeepOf", { name: h.name }));
+        await payCosts(curBp.resourceUpkeep, upCtx, lvl, t("Building.UpkeepOf", { name: h.name }));
       }
       // Ingresos
       const income = (Number(bp.income) || 0) * lvl;
@@ -212,9 +272,9 @@ export async function buildingsTick(days) {
         }
       }
       // Producción de recursos (se reparte al dueño; sin dueño, los recursos de personaje van a todo el grupo)
-      if (enabled("resources") && bp.resourceProduce?.length) {
-        const ctx = owner ? resCtx(owner) : resCtx(null, { actors: partyActors() });
-        const got = await grantGains(bp.resourceProduce, ctx, lvl, h.name);
+      if (enabled("resources") && curBp.resourceProduce?.length) {
+        const ctx = owner ? resCtx(owner) : realmCtx ?? resCtx(null, { actors: partyActors() });
+        const got = await grantGains(curBp.resourceProduce, ctx, prodMult, h.name);
         lines.push(...got.map(g => `${escapeHTML(h.name)}: ${g}`));
       }
       // Reputación, relojes y mercado

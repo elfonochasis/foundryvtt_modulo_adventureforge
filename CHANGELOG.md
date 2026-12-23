@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.7.0
+### Mapa del reino al estilo 4X
+- **Terrenos dibujados:** cada hexágono lleva relieve y decoración vectorial según su estilo (árboles, pinos, palmeras, picos nevados, colinas, dunas, juncos, olas, barcas, casas, torres, volcanes, ruinas…). Hay 14 terrenos de ejemplo (nuevos: cultivos, selva, tundra, volcán, lago y ruinas) y un campo **Dibujo** para elegir el estilo de cada terreno.
+- **Tres escalas con navegación:** *Mundo → Reino → Ciudad*, con barra de migas, `Esc` para subir y nombres grandes de reino que se pulsan para entrar. La escala de reino encuadra el reino, atenúa el resto y muestra su tesoro, producción por periodo, territorios, ejércitos y amenazas.
+- **Ciudades:** cuadrícula por territorio con casillas que se desbloquean con los huecos; construcción **arrastrando planos** desde la paleta con pago del tesoro del reino; niveles y **cadenas de mejoras** (*Mejorar a*); requisitos de terreno, desarrollo y edificio previo; bonificaciones de **adyacencia** dibujadas sobre la ciudad; casillas especiales pintables (calle, plaza, agua, muralla, jardín, bloqueada); mover, intercambiar y derribar edificios; tamaño configurable y muralla según la fortificación.
+- **Planos ampliados:** categoría, efectos en el territorio (defensa, estabilidad, crecimiento, influencia, huecos), requisitos, mejora a otro plano, adyacencia, terrenos permitidos, unidades que desbloquea y **beneficio para el grupo**. Los edificios sin dueño trabajan para el reino.
+- **Influencia:** capa en el mapa con el reino dominante y su fuerza, zonas disputadas, **expansión cultural** de territorios libres y presión sobre la estabilidad de territorios ajenos (ajuste *Anexión por influencia*).
+- **Movimiento de tropas:** alcance semanal con días de marcha al seleccionar un ejército, ruta y días previstos al arrastrarlo, días restantes en las marchas y **zona de control** (enemigos y amenazas detienen la marcha).
+- **Amenazas:** 8 tipos con nivel, progreso, crecimiento, propagación a territorios vecinos, efectos sobre estabilidad y producción, tropas que crecen con el nivel y recompensa al derrotarlas. Se crean desde el mapa o el panel y se combaten en el simulador.
+- **Unidades de élite:** un plano puede desbloquear unidades que sólo se reclutan en territorios con ese edificio.
+
+### Tutoriales y ejemplos
+- **Tutoriales integrados** (botón 🎓, *Panel → Inicio*, mapa o buscador rápido): 25 temas en español e inglés, con pasos, botones *Muéstramelo*, consejos y seguimiento del progreso. Aviso de bienvenida para el GM.
+- **Ejemplos con un clic:** reinos 4X completos (77 territorios, dos reinos, capitales con edificios, cadenas de mejoras, ejércitos y amenazas), misiones, tiendas y cofres, facciones y rumores, mercados, relojes enlazados, red de la corte, calendario y recursos. **Quitar ejemplos** los borra.
+
+### Interfaz y otras mejoras
+- *Inicio* muestra las amenazas peligrosas; el diario de los jugadores muestra beneficios para el grupo y amenazas; el buscador rápido encuentra reinos, amenazas y tutoriales.
+- El simulador de batallas acepta amenazas como bando.
+- Editor de colecciones con dos tipos de campo nuevos: casillas múltiples y lista de tropas.
+- API: `realms.influence`, `armies.reachable`, `threats`, `cities`, `tutorials` y `examples`; hook `adventure-forge.threatsTick`.
+
 ## 2.6.0
 ### Territorios, reinos y ejércitos (nuevo)
 - **Mapa del reino** hexagonal e interactivo (`Mayús+M`, botón 🗺️ en los controles o *Panel → Reinos*):

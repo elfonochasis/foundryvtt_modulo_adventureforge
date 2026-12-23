@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -99,6 +99,8 @@ export function registerSettings() {
   reg("buildingPeriodDays", { type: Number, default: 7 });
   reg("realmPeriodDays", { type: Number, default: 7 });
   reg("armyPeriodDays", { type: Number, default: 7 });
+  reg("influenceAnnex", { type: Number, default: 50 });
+  reg("tutorialsSeen", { ...hidden, type: Object, default: {}, scope: "client" });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial
   const resChanged = () => { refreshApps("resources"); refreshApps("collections"); Hooks.callAll(`${MODULE_ID}.resourcesChanged`); };

@@ -15,7 +15,9 @@ import { getList } from "../core/store.js";
 import { newBlueprint } from "../features/buildings.js";
 import { getMarket } from "../features/economy-sim.js";
 import { newResource, SCOPES } from "../features/resources.js";
-import { newTrait, newRealm } from "../features/realms.js";
+import { newTrait, newRealm, TERRAIN_PATTERNS } from "../features/realms.js";
+import { newThreat, THREAT_KINDS } from "../features/threats.js";
+import { BUILDING_CATEGORIES } from "../features/cities.js";
 import { newUnitType, UNIT_CATEGORIES } from "../features/armies.js";
 
 export const COLLECTIONS = {
@@ -129,6 +131,7 @@ export const COLLECTIONS = {
       { name: "table", type: "select", label: "Travel.EncounterTable", options: tableOptions },
       { name: "color", type: "text", label: "Common.Color", hint: "Resource.ColorHint", feature: "realms" },
       { name: "icon", type: "text", label: "Realm.Icon", hint: "Realm.IconHint", feature: "realms" },
+      { name: "pattern", type: "select", label: "Realm.Pattern", hint: "Realm.PatternHint", feature: "realms", options: () => ({ "": t("Realm.PatternAuto"), ...Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.PatternName.${k}`)])) }) },
       { name: "moveCost", type: "number", label: "Realm.MoveCost", hint: "Realm.MoveCostHint", step: 0.25, feature: "realms" },
       { name: "defense", type: "number", label: "Realm.Defense", hint: "Realm.DefenseHint", feature: "realms" },
       { name: "slots", type: "number", label: "Realm.Slots", hint: "Realm.SlotsHint", feature: "realms" },
@@ -215,7 +218,44 @@ export const COLLECTIONS = {
       { name: "marketCategory", type: "select", label: "Building.MarketCategory", options: () => ({ "": "—", ...Object.fromEntries(getMarket().categories.map(c => [c.id, c.name])) }) },
       { name: "marketSupply", type: "number", label: "Building.MarketSupply" },
       { name: "playerBuildable", type: "checkbox", label: "Building.PlayerBuildable" },
+      { name: "category", type: "select", label: "City.Category", feature: "realms", options: () => Object.fromEntries(Object.keys(BUILDING_CATEGORIES).map(k => [k, t(`City.Cat.${k}`)])) },
+      { name: "effDefense", type: "number", label: "City.EffDefense", hint: "City.EffHint", feature: "realms" },
+      { name: "effStability", type: "number", label: "City.EffStability", hint: "City.EffHint", feature: "realms" },
+      { name: "effGrowth", type: "number", label: "City.EffGrowth", hint: "City.EffHint", step: 0.1, feature: "realms" },
+      { name: "effInfluence", type: "number", label: "City.EffInfluence", hint: "City.EffHint", feature: "realms" },
+      { name: "effSlots", type: "number", label: "City.EffSlots", hint: "City.EffSlotsHint", feature: "realms" },
+      { name: "minDevelopment", type: "number", label: "City.MinDevelopment", feature: "realms" },
+      { name: "requires", type: "select", label: "City.Requires", hint: "City.RequiresHint", feature: "realms", options: () => ({ "": "—", ...Object.fromEntries(getList("blueprints").map(b => [b.id, b.name])) }) },
+      { name: "upgradeTo", type: "select", label: "City.UpgradeTo", hint: "City.UpgradeToHint", feature: "realms", options: () => ({ "": "—", ...Object.fromEntries(getList("blueprints").map(b => [b.id, b.name])) }) },
+      { name: "adjacency", type: "text", label: "City.Adjacency", hint: "City.AdjacencyHint", wide: true, feature: "realms" },
+      { name: "terrainIds", type: "multi", label: "City.Terrains", hint: "City.TerrainsHint", wide: true, feature: "realms", options: () => Object.fromEntries(getList("terrains").map(x => [x.id, x.name])) },
+      { name: "unlockUnits", type: "multi", label: "City.UnlockUnits", hint: "City.UnlockUnitsHint", wide: true, feature: "armies", options: () => Object.fromEntries(getList("unitTypes").map(x => [x.id, x.name])) },
+      { name: "partyBenefit", type: "textarea", label: "City.PartyBenefit", hint: "City.PartyBenefitHint", wide: true, feature: "realms" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  threats: {
+    feature: "realms",
+    icon: "fa-skull",
+    create: newThreat,
+    title: x => `${x.name} · ${t(`Threat.Kind.${x.kind}`)} · ${t("Threat.Level")} ${x.level}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "kind", type: "select", label: "Threat.KindLabel", options: () => Object.fromEntries(Object.keys(THREAT_KINDS).map(k => [k, t(`Threat.Kind.${k}`)])) },
+      { name: "territoryId", type: "select", label: "Realm.Territory", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, x.name])) }) },
+      { name: "color", type: "text", label: "Common.Color" },
+      { name: "level", type: "number", label: "Threat.Level" },
+      { name: "maxLevel", type: "number", label: "Threat.MaxLevel" },
+      { name: "progress", type: "number", label: "Threat.Progress", hint: "Threat.ProgressHint" },
+      { name: "growth", type: "number", label: "Threat.Growth", hint: "Threat.GrowthHint" },
+      { name: "stability", type: "number", label: "Threat.Stability", hint: "Threat.PerLevelHint" },
+      { name: "yieldPct", type: "number", label: "Threat.YieldPct", hint: "Threat.PerLevelHint" },
+      { name: "spread", type: "checkbox", label: "Threat.SpreadLabel", hint: "Threat.SpreadHint" },
+      { name: "visible", type: "checkbox", label: "Realm.Visible" },
+      { name: "units", type: "units", label: "Threat.Units", hint: "Threat.UnitsHint", wide: true, feature: "armies" },
+      { name: "reward", type: "rescosts", label: "Threat.Reward", hint: "Threat.RewardHint", wide: true, feature: "resources" },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
     ]
   },
   economyEvents: {

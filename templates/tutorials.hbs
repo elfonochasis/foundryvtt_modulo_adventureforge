@@ -1,0 +1,55 @@
+<section class="af-tut">
+  <nav class="af-tut-nav" aria-label="{{localize 'AF.Tutorial.Title'}}">
+    <div class="af-tut-progress" data-tooltip="AF.Tutorial.Progress">
+      <i class="fa-solid fa-graduation-cap"></i> {{progress.done}}/{{progress.total}}
+      <span class="af-progress"><span style="width: calc({{progress.done}} / {{progress.total}} * 100%)"></span></span>
+    </div>
+    {{#each groups}}
+    <h4>{{label}}</h4>
+    <ul>{{#each topics}}<li class="{{#if active}}active{{/if}} {{#if seen}}seen{{/if}}" data-action="pick" data-topic="{{id}}"><i class="fa-solid {{icon}}"></i> <span class="af-grow">{{title}}</span>{{#if seen}} <i class="fa-solid fa-check af-good"></i>{{/if}}</li>{{/each}}</ul>
+    {{/each}}
+  </nav>
+
+  <article class="af-tut-main">
+    {{#if topic}}
+    <header class="af-tut-head">
+      <i class="fa-solid {{topic.icon}} af-tut-icon"></i>
+      <div class="af-grow"><h2>{{topic.title}}</h2><p>{{{topic.introHTML}}}</p></div>
+    </header>
+    {{#if topic.example}}
+    <div class="af-tut-example">
+      <i class="fa-solid {{topic.example.icon}}"></i>
+      <span class="af-grow">{{localize "AF.Tutorial.ExampleHint"}}</span>
+      <button type="button" class="af-primary" data-action="example" data-example="{{topic.example.id}}"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Tutorial.LoadExample"}}: {{topic.example.label}}</button>
+    </div>
+    {{/if}}
+    <ol class="af-tut-steps">
+      {{#each topic.steps}}
+      <li>
+        <span class="af-tut-n">{{n}}</span>
+        <div class="af-grow">
+          <strong>{{title}}</strong>
+          <p>{{{html}}}</p>
+          {{#if action}}{{#if (or ../isGM (not gmOnly))}}<button type="button" class="af-tut-do" data-action="run" data-run="{{action}}"><i class="fa-solid fa-arrow-up-right-from-square"></i> {{localize "AF.Tutorial.Show"}}</button>{{/if}}{{/if}}
+        </div>
+      </li>
+      {{/each}}
+    </ol>
+    {{#if topic.tips.length}}
+    <aside class="af-tut-tips"><h4><i class="fa-solid fa-lightbulb"></i> {{localize "AF.Tutorial.Tips"}}</h4><ul>{{#each topic.tips}}<li>{{{this}}}</li>{{/each}}</ul></aside>
+    {{/if}}
+    <footer class="af-tut-foot">
+      <button type="button" data-action="markSeen" class="{{#if topic.seen}}active{{/if}}"><i class="fa-solid {{#if topic.seen}}fa-square-check{{else}}fa-square{{/if}}"></i> {{localize "AF.Tutorial.MarkSeen"}}</button>
+      <span class="af-grow"></span>
+      {{#if topic.next}}<button type="button" data-action="next" data-topic="{{topic.next.id}}">{{topic.next.title}} <i class="fa-solid fa-arrow-right"></i></button>{{/if}}
+    </footer>
+    {{/if}}
+    {{#if isGM}}
+    <div class="af-tut-examples">
+      <i class="fa-solid fa-flask"></i> <span class="af-grow">{{localize "AF.Tutorial.ExamplesFoot"}}</span>
+      <button type="button" data-action="allExamples"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Example.LoadAll"}}</button>
+      <button type="button" data-action="removeExamples"><i class="fa-solid fa-broom"></i> {{localize "AF.Example.Remove"}}</button>
+    </div>
+    {{/if}}
+  </article>
+</section>
