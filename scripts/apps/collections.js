@@ -15,6 +15,8 @@ import { getList } from "../core/store.js";
 import { newBlueprint } from "../features/buildings.js";
 import { getMarket } from "../features/economy-sim.js";
 import { newResource, SCOPES } from "../features/resources.js";
+import { newTrait, newRealm } from "../features/realms.js";
+import { newUnitType, UNIT_CATEGORIES } from "../features/armies.js";
 
 export const COLLECTIONS = {
   resourceDefs: {
@@ -124,7 +126,67 @@ export const COLLECTIONS = {
       { name: "name", type: "text", label: "Common.Name" },
       { name: "speed", type: "number", label: "Travel.Speed", step: 0.05 },
       { name: "chance", type: "number", label: "Travel.Chance" },
-      { name: "table", type: "select", label: "Travel.EncounterTable", options: tableOptions }
+      { name: "table", type: "select", label: "Travel.EncounterTable", options: tableOptions },
+      { name: "color", type: "text", label: "Common.Color", hint: "Resource.ColorHint", feature: "realms" },
+      { name: "icon", type: "text", label: "Realm.Icon", hint: "Realm.IconHint", feature: "realms" },
+      { name: "moveCost", type: "number", label: "Realm.MoveCost", hint: "Realm.MoveCostHint", step: 0.25, feature: "realms" },
+      { name: "defense", type: "number", label: "Realm.Defense", hint: "Realm.DefenseHint", feature: "realms" },
+      { name: "slots", type: "number", label: "Realm.Slots", hint: "Realm.SlotsHint", feature: "realms" },
+      { name: "battleMods", type: "text", label: "Realm.BattleMods", hint: "Realm.BattleModsHint", wide: true, feature: "realms" },
+      { name: "yields", type: "rescosts", label: "Realm.Yields", hint: "Realm.YieldsHint", wide: true, formula: true, feature: "resources" }
+    ]
+  },
+  territoryTraits: {
+    feature: "realms",
+    icon: "fa-star",
+    create: newTrait,
+    title: x => x.name,
+    fields: [
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "icon", type: "text", label: "Realm.Icon", hint: "Realm.IconHint" },
+      { name: "color", type: "text", label: "Common.Color" },
+      { name: "defense", type: "number", label: "Realm.Defense" },
+      { name: "slots", type: "number", label: "Realm.Slots" },
+      { name: "stability", type: "number", label: "Realm.StabilityDrift", hint: "Realm.StabilityDriftHint" },
+      { name: "growth", type: "number", label: "Realm.Growth", hint: "Realm.GrowthHint", step: 0.1 },
+      { name: "battleMods", type: "text", label: "Realm.BattleMods", hint: "Realm.BattleModsHint", wide: true },
+      { name: "yields", type: "rescosts", label: "Realm.Yields", hint: "Realm.YieldsHint", wide: true, formula: true, feature: "resources" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  realms: {
+    feature: "realms",
+    icon: "fa-chess-rook",
+    create: newRealm,
+    title: x => x.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "color", type: "text", label: "Common.Color" },
+      { name: "factionId", type: "select", label: "Realm.Faction", hint: "Realm.FactionHint", options: () => ({ "": "—", ...Object.fromEntries(getList("factions").map(f => [f.id, f.name])) }) },
+      { name: "rulerId", type: "select", label: "Realm.Ruler", options: () => ({ "": "—", ...Object.fromEntries(game.actors.filter(a => !a.getFlag("adventure-forge", "kind")).map(a => [a.id, a.name])) }) },
+      { name: "capitalId", type: "select", label: "Realm.Capital", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, x.name])) }) },
+      { name: "visible", type: "checkbox", label: "Realm.Visible" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  unitTypes: {
+    feature: "armies",
+    icon: "fa-person-military-rifle",
+    create: newUnitType,
+    title: x => `${x.name} · ${t(`Army.Cat.${x.category}`)}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "category", type: "select", label: "Army.Category", options: () => Object.fromEntries(UNIT_CATEGORIES.map(c => [c, t(`Army.Cat.${c}`)])) },
+      { name: "attack", type: "number", label: "Army.Attack", step: 0.5 },
+      { name: "defense", type: "number", label: "Army.Defense", step: 0.5 },
+      { name: "health", type: "number", label: "Army.Health", hint: "Army.HealthHint", step: 0.5 },
+      { name: "speed", type: "number", label: "Army.Speed", hint: "Army.SpeedHint", step: 0.25 },
+      { name: "bonusVs", type: "text", label: "Army.BonusVs", hint: "Army.BonusVsHint", wide: true },
+      { name: "cost", type: "rescosts", label: "Army.Cost", hint: "Army.CostHint", wide: true, feature: "resources" },
+      { name: "upkeep", type: "rescosts", label: "Army.Upkeep", hint: "Army.UpkeepHint", wide: true, feature: "resources" },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
   },
   blueprints: {

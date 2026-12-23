@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.6.0
+### Territorios, reinos y ejércitos (nuevo)
+- **Mapa del reino** hexagonal e interactivo (`Mayús+M`, botón 🗺️ en los controles o *Panel → Reinos*):
+  - Herramientas para pintar terreno, asignar reinos y borrar arrastrando; zoom con la rueda y desplazamiento con el ratón.
+  - Fronteras de reino, capitales, fortificaciones, edificios, revueltas, rutas de marcha y batallas pendientes, con capas que se pueden ocultar.
+  - Panel lateral para ver y editar cada territorio o ejército, y leyenda de reinos y terrenos.
+- **Terrenos** ampliados (compartidos con los viajes): color, icono, coste de marcha, defensa, huecos para construir, producción y modificadores de combate. Incluye un paquete de 8 terrenos de ejemplo.
+- **Territorios** con población, estabilidad, desarrollo, fortificación, huecos, características, notas y visibilidad.
+- **Características** de territorio que modifican defensa, huecos, estabilidad, crecimiento, producción y combate.
+- **Reinos** con color, escudo, facción como tesoro, gobernante y capital.
+- **Simulación por periodos** al resolver días: producción según la estabilidad, deriva de estabilidad, ocupación enemiga, crecimiento de población y avisos de revuelta. El chat recibe una sola línea por reino.
+- **Edificios en territorios:** cada obra ocupa un hueco y no se puede construir si no quedan.
+- **Tipos de unidad** editables (tipo, ataque, defensa, salud, velocidad, ventajas contra otros tipos, coste y mantenimiento en recursos), con un paquete de 9 unidades de ejemplo.
+- **Ejércitos:** reclutamiento pagado por el reino, marcha por la ruta más barata (también arrastrando en el mapa), mantenimiento con pérdida de moral y deserciones si no se paga, y detección de batallas pendientes.
+- **Simulador de batallas:** combate por rondas con terreno, fortificación, defensor, ventajas, moral, mando y fortuna. Muestra resultado, gráfica y registro de rondas; calcula probabilidades con 400 simulaciones; aplica bajas, retirada y conquista; publica el parte en el chat.
+- Pestañas **Reinos** y **Ejércitos** en el panel (grupo *Dominios*), avisos de batallas pendientes, ejércitos en marcha y territorios inestables en *Inicio*, y pestaña **Reinos** de solo lectura en el diario de los jugadores.
+- Buscador rápido con territorios, ejércitos y las órdenes *Abrir el mapa del reino* y *Simulador de batallas*.
+- API `realms`, `armies` y `battles`, y hooks `adventure-forge.battle` y `adventure-forge.realmsTick`.
+- Exportar e importar incluye reinos, territorios, características, unidades y ejércitos.
+
+### Interfaz
+- Los deslizadores de todas las ventanas muestran su valor mientras se arrastran.
+- Los desplegables con título (`Territorios`, `Tipos de unidad`, colecciones…) muestran el triángulo y el título en la misma línea.
+- El mantenimiento de un ejército se suma por recurso («56 Oro» en vez de «30 Oro, 20 Oro, 6 Oro»).
+
 ## 2.5.0
 ### Interfaz
 - **Tiendas:**

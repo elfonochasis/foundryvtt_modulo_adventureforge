@@ -39,6 +39,11 @@ import { CalendarManager } from "./apps/calendar-manager.js";
 import { renderCalendarWidget } from "./apps/calendar-widget.js";
 import * as Res from "./features/resources.js";
 import { QuickFind } from "./apps/quick-find.js";
+import { RealmMap } from "./apps/realm-map.js";
+import { BattleSim } from "./apps/battle-sim.js";
+import * as Realms from "./features/realms.js";
+import * as Armies from "./features/armies.js";
+import * as Battles from "./features/battles.js";
 import { registerChatCommands } from "./features/chat-commands.js";
 import {
   activeCalendar, applyToCore, reinitCore, decompose, compose, formatDate, getCalendars, presetCalendar, fromCore, toCoreConfig
@@ -103,6 +108,11 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyK", modifiers: ["Shift"] }],
     onDown: () => { QuickFind.open(); return true; }
   });
+  game.keybindings.register(MODULE_ID, "realmMap", {
+    name: "AF.Keys.RealmMap",
+    editable: [{ key: "KeyM", modifiers: ["Shift"] }],
+    onDown: () => { if (enabled("realms")) RealmMap.open(); return true; }
+  });
   game.keybindings.register(MODULE_ID, "openCalendar", {
     name: "AF.Keys.OpenCalendar",
     editable: [{ key: "KeyC", modifiers: ["Shift"] }],
@@ -151,6 +161,31 @@ Hooks.once("init", () => {
     clocks: { advance: advanceClock, set: setClock },
     networks: { getAll: getNetworks, open: id => new NetworkEditor({ networkId: id }).render({ force: true }), openFor: actor => NetworkEditor.openFor(actor), layoutFamily, layoutForce, influence },
     buildings: { build: clientBuild },
+    realms: {
+      openMap: (opts = {}) => RealmMap.open(opts),
+      getAll: () => Realms.getRealms(),
+      territories: () => Realms.getTerritories(),
+      stats: territoryId => { const ter = Realms.getTerritories().find(x => x.id === territoryId); return ter ? Realms.territoryStats(ter) : null; },
+      path: (fromId, toId) => Realms.findPath(fromId, toId),
+      tick: days => Realms.realmsTick(days),
+      addTerrainPack: () => Realms.addTerrainPack()
+    },
+    armies: {
+      getAll: () => Armies.getArmies(),
+      recruit: (armyId, unitTypeId, count, opts) => Armies.recruit(armyId, unitTypeId, count, opts),
+      march: (armyId, territoryId, opts) => Armies.orderMarch(armyId, territoryId, opts),
+      halt: armyId => Armies.haltArmy(armyId),
+      contested: () => Armies.contested(),
+      addUnitPack: () => Armies.addUnitPack()
+    },
+    battles: {
+      open: opts => BattleSim.open(opts),
+      /** Motor puro: simulate(bandos, opciones) y odds(bandos, opciones, tiradas) */
+      simulate: (sides, opts) => Battles.simulateBattle(sides, opts),
+      odds: (sides, opts, runs) => Battles.battleOdds(sides, opts, runs),
+      fromArmies: (a, b, opts) => Armies.sidesFromArmies(a, b, opts),
+      apply: (result, opts) => Armies.applyBattle(result, opts)
+    },
     resources: {
       /** Definiciones de recursos */
       defs: () => Res.getDefs(),
@@ -244,6 +279,7 @@ Hooks.on("getSceneControlButtons", controls => {
   if (enabled("quests")) add("afQuestLog", "AF.Log.Title", "fa-solid fa-book-open", true, () => QuestLog.open());
   add("afHub", "AF.Hub.Title", "fa-solid fa-hammer", game.user.isGM, () => openHub());
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
+  if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());

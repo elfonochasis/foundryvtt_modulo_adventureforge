@@ -1,8 +1,8 @@
 {
   "id": "adventure-forge",
   "title": "Adventure Forge · Forja de Aventuras",
-  "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos.",
-  "version": "2.5.0",
+  "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores, logros, calendarios, recursos, construcción, mapas de territorios y reinos, ejércitos y simulador de batallas. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos.",
+  "version": "2.6.0",
   "authors": [
     {
       "name": "Adventure Forge"
@@ -63,6 +63,14 @@
     {
       "type": "screenshot",
       "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/tienda-jugador.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mapa-reino-ejercito.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/simulador-batallas.webp"
     },
     {
       "type": "screenshot",

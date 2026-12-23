@@ -24,6 +24,9 @@ import { getNetworks } from "../features/networks.js";
 import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
 import { NetworkEditor } from "./network-editor.js";
 import { CalendarView } from "./calendar-view.js";
+import { RealmMap } from "./realm-map.js";
+import { realmsView, getTerritories, territoryView } from "../features/realms.js";
+import { armiesView } from "../features/armies.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -40,11 +43,12 @@ const TABS = [
   { id: "clocks", icon: "fa-hourglass-half", feature: "clocks" },
   { id: "networks", icon: "fa-diagram-project", feature: "networks" },
   { id: "domains", icon: "fa-building", feature: "buildings" },
-  { id: "resources", icon: "fa-cubes", feature: "resources" }
+  { id: "resources", icon: "fa-cubes", feature: "resources" },
+  { id: "realms", icon: "fa-chess-rook", feature: "realms" }
 ];
 
 export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["resources", "calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
+  static refreshOn = ["realms", "territories", "armies", "resources", "calendar", "market", "clocks", "networks", "holdings", "blueprints", "simulation", "quests", "factions", "relations", "rumors", "achievements", "recipes", "downtime", "bank", "collections", "time"];
 
   static DEFAULT_OPTIONS = {
     id: "af-quest-log",
@@ -54,6 +58,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     actions: {
       afTab: QuestLog.#tab,
       openCalendar: () => CalendarView.open(),
+      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId }),
       resStep: QuestLog.#resStep,
       select: QuestLog.#select,
       newQuest: QuestLog.#newQuest,
@@ -117,6 +122,14 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "crafting": ctx.recipes = this.#craftingContext(actor); break;
       case "downtime": ctx.activities = getList("downtime").filter(a => a.enabled || isGM).map(a => ({ ...a, ...activityStatus(a, actor) })); break;
       case "resources": ctx.res = resourcesPlayerView(actor); ctx.resActor = actor?.name ?? ""; break;
+      case "realms": {
+        const ters = getTerritories().filter(x => isGM || x.visible);
+        ctx.realmsList = realmsView().filter(r => isGM || r.visible).map(r => ({
+          ...r, territoriesList: ters.filter(x => x.realmId === r.id).map(x => territoryView(x))
+        }));
+        ctx.armiesVisible = enabled("armies") ? armiesView().filter(a => isGM || a.visible) : [];
+        break;
+      }
       case "bank": Object.assign(ctx, this.#bankContext(actor)); break;
       case "market": ctx.market = isGM || marketIsPublic() ? marketView() : null; break;
       case "clocks": ctx.clocks = clocksView({ forPlayers: !isGM }); break;

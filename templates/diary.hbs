@@ -177,7 +177,7 @@
         <li data-holding-id="{{id}}" class="af-holding-{{status}}">
           <img src="{{img}}" alt="">
           <div class="af-grow"><strong>{{name}}</strong>
-            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}} · {{ownerName}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
+            <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if territoryName}} · <i class="fa-solid fa-location-dot"></i> {{territoryName}}{{/if}} · {{ownerName}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
             {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
           </div>
           {{#if canUpgrade}}<button type="button" data-action="upgradeMine" data-tooltip="AF.Building.Upgrade"><i class="fa-solid fa-arrow-up"></i> {{upgradeCost}}</button>{{/if}}
@@ -221,6 +221,23 @@
       <h3>{{#if img}}<img class="af-res-ficon" src="{{img}}" alt="">{{else}}<i class="fa-solid fa-flag"></i>{{/if}} {{name}}</h3>
       <ul class="af-res-list">{{#each rows}}<li style="--af-res: {{color}}"><img src="{{img}}" alt=""><span class="af-grow"><strong>{{name}}</strong></span>{{> af-res-cell cell}}</li>{{/each}}</ul>
       {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq tab "realms")}}
+    <div class="af-log-pad af-res-diary">
+      <p class="af-row"><button type="button" class="af-primary" data-action="openRealmMap"><i class="fa-solid fa-map"></i> {{localize "AF.Realm.OpenMap"}}</button></p>
+      {{#each realmsList}}
+      <section class="af-realm-block" style="--af-realm: {{color}}">
+        <h3><img src="{{img}}" alt="" class="af-res-ficon"> {{name}} <small>{{territories}} · <i class="fa-solid fa-people-group"></i> {{population}}</small></h3>
+        {{#if description}}<p class="af-hint">{{description}}</p>{{/if}}
+        <ul class="af-res-list">{{#each territoriesList}}<li style="--af-res: {{terrainColor}}" data-action="openRealmMap" data-ter-id="{{id}}"><i class="fa-solid {{terrainIcon}}"></i> <span class="af-grow"><strong>{{name}}</strong> <small>{{terrainName}}{{#each traits}} · {{name}}{{/each}}</small></span> <small><i class="fa-solid fa-scale-balanced"></i> {{stability}} · <i class="fa-solid fa-house-chimney"></i> {{slotsUsed}}/{{slotsTotal}}</small></li>{{/each}}</ul>
+      </section>
+      {{else}}<div class="af-empty-state"><i class="fa-solid fa-chess-rook fa-3x"></i><p>{{localize "AF.Realm.NoRealms"}}</p></div>{{/each}}
+      {{#if armiesVisible.length}}
+      <h3><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</h3>
+      <ul class="af-res-list">{{#each armiesVisible}}<li style="--af-res: {{realmColor}}" data-action="openRealmMap" data-army-id="{{id}}"><img src="{{img}}" alt=""> <span class="af-grow"><strong>{{name}}</strong> <small>{{territoryName}}{{#if marching}} → {{destName}}{{/if}}</small></span> <strong>{{size}}</strong></li>{{/each}}</ul>
+      {{/if}}
     </div>
     {{/if}}
 

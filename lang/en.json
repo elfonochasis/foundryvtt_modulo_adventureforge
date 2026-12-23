@@ -21,7 +21,8 @@
       "Search": "Search the surroundings for hidden things",
       "OpenCalendar": "Open the calendar",
       "QuickFind": "Quick find",
-      "QuickFindHint": "Jump to any quest, shop, resource… or run an action."
+      "QuickFindHint": "Jump to any quest, shop, resource… or run an action.",
+      "RealmMap": "Open the realm map"
     },
     "Time": {
       "Days": "d",
@@ -145,6 +146,14 @@
       "resources": {
         "Name": "Custom resources",
         "Hint": "Define your own resources (wood, supplies, influence, mana…) per character, party, faction or world, and use them in recipes, construction, rewards and automatic generation."
+      },
+      "realms": {
+        "Name": "Territories and realms",
+        "Hint": "Hex map of territories with terrain, traits, population, stability, production and building slots, grouped into realms."
+      },
+      "armies": {
+        "Name": "Armies and battles",
+        "Hint": "Unit types, armies with recruitment, marching and upkeep, and a battle simulator."
       }
     },
     "Checks": {
@@ -224,7 +233,8 @@
       "Up": "Move up",
       "Color": "Color",
       "MoveUp": "Move up",
-      "MoveDown": "Move down"
+      "MoveDown": "Move down",
+      "Close": "Close"
     },
     "Rarity": {
       "Label": "Rarity",
@@ -499,7 +509,9 @@
       "economy": "Economy",
       "clock": "Clocks",
       "building": "Construction",
-      "resource": "Resources"
+      "resource": "Resources",
+      "realm": "Realms",
+      "army": "Armies"
     },
     "Hub": {
       "Title": "Adventure Forge",
@@ -539,7 +551,9 @@
         "buildings": "Construction",
         "calendar": "Calendar",
         "resources": "Resources",
-        "overview": "Home"
+        "overview": "Home",
+        "realms": "Realms",
+        "armies": "Armies"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -556,7 +570,8 @@
         "scene": "Scene",
         "story": "Story",
         "economy": "Economy",
-        "system": "System"
+        "system": "System",
+        "domain": "Domains"
       }
     },
     "Log": {
@@ -576,7 +591,8 @@
         "clocks": "Clocks",
         "networks": "Networks",
         "domains": "Holdings",
-        "resources": "Resources"
+        "resources": "Resources",
+        "realms": "Realms"
       }
     },
     "Quest": {
@@ -1156,6 +1172,14 @@
       "calendarWidget": {
         "Name": "Floating bar",
         "Hint": "Shows a draggable bar with the date, time, season, moons and pinned resources."
+      },
+      "realmPeriodDays": {
+        "Name": "Territory period (days)",
+        "Hint": "How many days between territory production and stability/population changes."
+      },
+      "armyPeriodDays": {
+        "Name": "Army period (days)",
+        "Hint": "How many days between army upkeep payments."
       }
     },
     "Sim": {
@@ -1554,7 +1578,10 @@
       "Works": "Construction in progress",
       "Inactive": "{n} building(s) inactive for lack of upkeep",
       "Orders": "Pending orders",
-      "LowResources": "Low resources"
+      "LowResources": "Low resources",
+      "Battles": "Pending battles",
+      "Marching": "Armies on the march",
+      "Unrest": "Unstable territories"
     },
     "QuickFind": {
       "Title": "Quick find",
@@ -1572,7 +1599,9 @@
         "newQuest": "New quest",
         "manageCalendars": "Manage calendars",
         "export": "Export module data",
-        "search": "Search my surroundings"
+        "search": "Search my surroundings",
+        "realmMap": "Open the realm map",
+        "battle": "Battle simulator"
       }
     },
     "ChatCmd": {
@@ -1597,6 +1626,199 @@
         "Usage": "/af help",
         "Hint": "shows this list"
       }
+    },
+    "Realm": {
+      "MapTitle": "Realm map",
+      "OpenMap": "Open map",
+      "Tools": "Tools",
+      "Realm": "Realm",
+      "Realms": "Realms",
+      "Territory": "Territory",
+      "Territories": "Territories",
+      "TerritoriesShort": "territories",
+      "Terrain": "Terrain",
+      "Terrains": "Terrains",
+      "Traits": "Traits",
+      "NewRealm": "New realm",
+      "NewTerritory": "Territory",
+      "NewTrait": "New trait",
+      "NoRealm": "No realm",
+      "Mode": {
+        "select": "Select and move",
+        "paint": "Paint terrain",
+        "realm": "Assign realm",
+        "erase": "Erase territories"
+      },
+      "ModeHint": {
+        "select": "Click a territory to view and edit it; click an empty cell to create one. Drag the background to pan, the wheel zooms, and you can drag armies (Shift: arrive instantly).",
+        "paint": "Paint by dragging: changes the terrain of territories or creates new ones on empty cells.",
+        "realm": "Paint by dragging to assign territories to a realm (or remove them with \"No realm\").",
+        "erase": "Drag over the territories you want to delete."
+      },
+      "ShowLabels": "Show names",
+      "ShowArmies": "Show armies",
+      "ShowBuildings": "Show buildings",
+      "ShowGrid": "Show empty cells",
+      "ShowOnMap": "Show on map",
+      "Population": "Population",
+      "Stability": "Stability",
+      "Development": "Development",
+      "Fort": "Fortification",
+      "Defense": "Defense (%)",
+      "DefenseHint": "Defense bonus for whoever defends here in a battle",
+      "Slots": "Building slots",
+      "SlotsHint": "How many buildings fit (development adds one per level from 2)",
+      "SlotsOverride": "Slots (fixed)",
+      "SlotsOverrideHint": "Leave empty to compute from terrain, traits and development",
+      "Visible": "Visible to players",
+      "PerPeriod": "per period",
+      "NoBuildings": "No buildings.",
+      "NoSlots": "No building slots left in {name}.",
+      "Icon": "Icon",
+      "IconHint": "Font Awesome class, e.g. fa-tree",
+      "MoveCost": "Move cost",
+      "MoveCostHint": "Days a speed-1 army takes to enter this terrain",
+      "BattleMods": "Battle modifiers",
+      "BattleModsHint": "Per unit type, e.g. \"cavalry:-25, ranged:+15\" (infantry, cavalry, ranged, siege, naval, monster)",
+      "Yields": "Production",
+      "YieldsHint": "Resources given each period to the owning realm (scaled by stability: ×0.5 to ×1.5)",
+      "StabilityDrift": "Stability per period",
+      "StabilityDriftHint": "Adds or removes stability each period",
+      "Growth": "Growth (%)",
+      "GrowthHint": "Extra population growth per period",
+      "Faction": "Faction",
+      "FactionHint": "The realm's treasury is this faction's resources; production and army costs go there",
+      "Ruler": "Ruler",
+      "Capital": "Capital",
+      "TerrainName": {
+        "plains": "Plains",
+        "forest": "Forest",
+        "hills": "Hills",
+        "mountains": "Mountains",
+        "swamp": "Swamp",
+        "desert": "Desert",
+        "coast": "Coast",
+        "city": "City"
+      },
+      "AddTerrainPack": "Example terrains",
+      "TerrainPackHint": "Adds plains, forest, hills, mountains, swamp, desert, coast and city with their values (no duplicates)",
+      "PackAdded": "Added {n} terrains.",
+      "NoTerrains": "You need terrains first to paint the map.",
+      "NoRealms": "No realms yet.",
+      "EmptyHint": "Choose \"Paint terrain\" and drag over the cells to draw your map.",
+      "HubHint": "Each territory is a cell on the hex map. Every {days} days they produce resources for their realm (scaled by stability) and change stability and population. A realm's treasury is its faction's resources.",
+      "NoFactionHint": "Link a faction to the realm to give it a treasury.",
+      "TraitsHint": "Traits that modify defense, slots, stability, growth, production and combat (fertile, silver mines, frontier…).",
+      "TerrainsHint": "The same terrains used by travel, with color, move cost, defense, slots, production and battle modifiers.",
+      "BuildHere": "Build in {name}",
+      "DeleteTerritory": "Delete territory",
+      "ConfirmDelete": "Delete the territory \"{name}\"?",
+      "DragArmyHint": "Drag the army to another territory on the map to march (Shift: arrive instantly).",
+      "Marching": "Marching to {place}.",
+      "Moved": "Army moved.",
+      "Unrest": "Revolt in {name}: stability has collapsed."
+    },
+    "Army": {
+      "Army": "Army",
+      "Armies": "Armies",
+      "NewArmy": "New army",
+      "NewHere": "Army here",
+      "NewUnit": "New unit",
+      "UnitType": "Unit type",
+      "UnitTypes": "Unit types",
+      "Category": "Type",
+      "Cat": {
+        "infantry": "Infantry",
+        "cavalry": "Cavalry",
+        "ranged": "Ranged",
+        "siege": "Siege",
+        "naval": "Naval",
+        "monster": "Monster"
+      },
+      "Attack": "Attack",
+      "Defense": "Defense",
+      "Health": "Health",
+      "HealthHint": "Hits each soldier withstands (2 = twice as tough)",
+      "Speed": "Speed",
+      "SpeedHint": "Cost-1 territories per day; the army moves at its slowest unit's pace",
+      "BonusVs": "Advantages",
+      "BonusVsHint": "Against other types, e.g. \"cavalry:+100\" for pikemen",
+      "Cost": "Cost per soldier",
+      "CostHint": "Resources the realm pays when recruiting (per soldier)",
+      "Upkeep": "Upkeep",
+      "UpkeepHint": "Resources per soldier and period; unpaid troops lose morale and desert",
+      "Unit": {
+        "levy": "Levy",
+        "spearmen": "Spearmen",
+        "swordsmen": "Swordsmen",
+        "archers": "Archers",
+        "crossbowmen": "Crossbowmen",
+        "lightCavalry": "Light cavalry",
+        "knights": "Knights",
+        "catapult": "Catapult",
+        "ogre": "Ogres"
+      },
+      "AddUnitPack": "Example units",
+      "UnitPackHint": "Adds levy, spearmen, swordsmen, archers, crossbowmen, cavalry, knights, catapults and ogres",
+      "PackAdded": "Added {n} unit types.",
+      "Size": "Size",
+      "Location": "Location",
+      "Commander": "Commander",
+      "NoUnits": "No units.",
+      "None": "No armies yet.",
+      "Recruit": "Recruit",
+      "RecruitHint": "Pays the cost from the realm's treasury",
+      "AddFreeHint": "Add without paying",
+      "RecruitReason": "Recruitment: {unit} ({army})",
+      "Recruited": "{army} recruits {n}× {unit}.",
+      "March": "March",
+      "MarchTo": "Destination",
+      "MarchHint": "Choose a destination; Shift: arrive instantly",
+      "MarchingTo": "Marching to {place}",
+      "Halt": "Halt",
+      "NoPath": "There's no path to that territory.",
+      "Arrived": "{army} arrives at {place}.",
+      "Unpaid": "{army} wasn't paid: morale drops and soldiers desert.",
+      "UpkeepOf": "Upkeep of {army}",
+      "BattlePending": "Battle pending at {place}: {armies}.",
+      "Conquered": "{place} changes hands.",
+      "Delete": "Delete army",
+      "ConfirmDelete": "Delete the army \"{name}\"?",
+      "HubHint": "Armies belong to a realm, which pays recruitment and upkeep from its treasury. They march across the map according to terrain; when they meet an enemy, a battle becomes pending."
+    },
+    "Battle": {
+      "Simulator": "Battle simulator",
+      "SideA": "Attacker",
+      "SideB": "Defender",
+      "Defender": "Defends",
+      "NoDefender": "Nobody (open field)",
+      "OpenField": "Open field",
+      "MaxRounds": "Max rounds",
+      "Morale": "Morale",
+      "Command": "Command",
+      "EmptySide": "Choose armies or add units.",
+      "AddUnits": "Add units",
+      "Swap": "Swap sides",
+      "Reset": "Start over",
+      "NoTypes": "Define unit types in Hub → Armies (or add the example ones).",
+      "Simulate": "Simulate battle",
+      "Odds": "Odds of victory",
+      "OddsText": "Over {runs} simulated battles: {a} wins {pa}% and {b} {pb}%. Average losses: {la} and {lb}.",
+      "Victory": "Victory for {side}",
+      "Draw": "Indecisive result",
+      "Routed": "Routed",
+      "Rounds": "{n} rounds",
+      "RoundLog": "Round by round",
+      "Reason": {
+        "rout": "one side fled",
+        "annihilated": "one side was wiped out",
+        "rounds": "rounds ran out"
+      },
+      "Post": "Post to chat",
+      "Apply": "Apply result",
+      "Applied": "Result applied to the armies.",
+      "Conquer": "The winner conquers the territory",
+      "Resolve": "Resolve battle"
     }
   }
 }

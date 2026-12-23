@@ -12,12 +12,13 @@ const PROFILE_KEYS = [
   "adapter", "currencyMode", "currencyLabel", "currencyDenominations", "pricePath", "quantityPath", "weightPath", "hpPath", "xpPath",
   "levelPath", "unlootableTypes", "actorMode", "actorType", "showDC", "interactionDistance", "searchRadius", "chatLog", "sounds",
   "lootCorpses", "corpseOriginal", "corpseDelete", "budgetPerLevel", "bankInterest", "bankPeriodDays", "craftAdvancesTime",
-  "distanceUnit", "templateOverrides", "buildingPeriodDays", "meanwhileSummary", "calendarSyncCore", "activeCalendar",
+  "distanceUnit", "templateOverrides", "buildingPeriodDays", "realmPeriodDays", "armyPeriodDays", "meanwhileSummary", "calendarSyncCore", "activeCalendar",
   "check.haggle", "check.lock", "check.detect", "check.disarm", "check.save", "check.search", "check.craft", "check.downtime", "check.rumor"
 ];
 const LIST_KEYS = [
   "factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields",
-  "clocks", "networks", "blueprints", "holdings", "calendars", "resourceDefs", "orders"
+  "clocks", "networks", "blueprints", "holdings", "calendars", "resourceDefs", "orders",
+  "realms", "territories", "territoryTraits", "unitTypes", "armies"
 ];
 const OBJECT_KEYS = ["relations", "bank", "market", "resourcePools"];
 

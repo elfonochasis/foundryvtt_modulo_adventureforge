@@ -55,6 +55,8 @@ function index() {
   cmd("fa-plus", "newQuest", () => api().openQuestEditor(null), isGM && enabled("quests"));
   cmd("fa-calendar-plus", "manageCalendars", () => api().calendar.manage(), isGM && enabled("calendar"));
   cmd("fa-database", "export", () => api().exportData(), isGM);
+  cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
+  cmd("fa-swords", "battle", () => api().battles.open(), isGM && enabled("armies"));
   cmd("fa-magnifying-glass", "search", () => api().search(), enabled("containers"));
 
   // Misiones
@@ -81,6 +83,14 @@ function index() {
   coll("resourceDefs", "resources", "fa-cubes", "resources");
   coll("recipes", "crafting", "fa-hammer", "recipes");
   coll("rumors", "rumors", "fa-ear-listen", "rumors", x => x.text ?? x.name ?? "");
+  coll("realms", "realms", "fa-chess-rook", "realms");
+  coll("unitTypes", "armies", "fa-person-military-rifle", "armies");
+  if (enabled("realms")) {
+    for (const x of getList("territories")) if (isGM || x.visible) push("territory", "fa-map-location-dot", x.name, () => api().realms.openMap({ territoryId: x.id }), t("Realm.Territory"));
+  }
+  if (enabled("armies")) {
+    for (const a of getList("armies")) if (isGM || a.visible) push("army", "fa-chess-knight", a.name, () => api().realms.openMap({ armyId: a.id }), t("Army.Army"));
+  }
   // Redes (también los jugadores, si son visibles)
   if (enabled("networks")) {
     for (const n of api().networks?.getAll?.({ forPlayers: !isGM }) ?? []) push("network", "fa-diagram-project", n.name, () => api().networks.open(n.id), t("Network.Title"));

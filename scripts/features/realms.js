@@ -1,0 +1,264 @@
+/**
+ * Territorios, reinos y terrenos.
+ *  - Terrenos: la colección «terrains» (también la usan los viajes), ampliada con color, icono, coste de marcha,
+ *    defensa, huecos para construir, producción por periodo y modificadores de combate por tipo de unidad.
+ *  - Características («territoryTraits»): rasgos que se aplican a un territorio (fértil, minas de plata, frontera…).
+ *  - Reinos («realms»): color, estandarte, gobernante y facción. El tesoro del reino son los recursos de su facción.
+ *  - Territorios («territories»): casillas de un mapa hexagonal con terreno, reino, características, población,
+ *    estabilidad, desarrollo, fortificación y huecos para edificios (los edificios del módulo pueden ocupar huecos).
+ * Todo avanza con el tiempo del mundo o con «Resolver días».
+ */
+import { t, randomId, escapeHTML, setting } from "../core/utils.js";
+import { getList, saveList } from "../core/store.js";
+import { enabled } from "../core/features.js";
+import { logActivity, callPost } from "../core/events.js";
+import { periods } from "./sim-utils.js";
+import { grantGains, describeEntries } from "./resources.js";
+
+/* ---------------- Modelos ---------------- */
+
+export function terrainDefaults() {
+  return { color: "#7a9a5a", icon: "fa-seedling", moveCost: 1, defense: 0, slots: 2, yields: [], battleMods: "" };
+}
+
+export function newTrait() {
+  return { id: randomId(), name: t("Realm.NewTrait"), icon: "fa-star", color: "#b5762c", description: "", defense: 0, slots: 0, stability: 0, growth: 0, yields: [], battleMods: "" };
+}
+
+export function newRealm() {
+  return { id: randomId(), name: t("Realm.NewRealm"), color: "#4a86d8", img: "icons/svg/castle.svg", factionId: "", rulerId: "", capitalId: "", description: "", visible: true, acc: 0 };
+}
+
+export function newTerritory(data = {}) {
+  return {
+    id: randomId(), name: t("Realm.NewTerritory"), q: 0, r: 0, terrainId: "", realmId: "", traitIds: [],
+    population: 1000, stability: 50, development: 1, fort: 0, slots: "", yields: [], notes: "", visible: true, ...data
+  };
+}
+
+/* ---------------- Terrenos predefinidos ---------------- */
+
+const TP = (key, color, icon, o) => ({ key, color, icon, ...o });
+export const TERRAIN_PACK = [
+  TP("plains", "#9bbf5a", "fa-wheat-awn", { speed: 1, moveCost: 1, defense: 0, slots: 3, battleMods: "cavalry:+20" }),
+  TP("forest", "#3f7a3a", "fa-tree", { speed: 0.75, moveCost: 1.5, defense: 15, slots: 2, battleMods: "cavalry:-25, ranged:-15" }),
+  TP("hills", "#a8925a", "fa-mound", { speed: 0.75, moveCost: 1.5, defense: 25, slots: 2, battleMods: "ranged:+15" }),
+  TP("mountains", "#8a8a8a", "fa-mountain", { speed: 0.5, moveCost: 2.5, defense: 40, slots: 1, battleMods: "cavalry:-50, siege:-30" }),
+  TP("swamp", "#5a7a6a", "fa-water", { speed: 0.5, moveCost: 2, defense: 10, slots: 1, battleMods: "cavalry:-40, infantry:-10" }),
+  TP("desert", "#d8c080", "fa-sun", { speed: 0.75, moveCost: 1.5, defense: 0, slots: 1, battleMods: "infantry:-10" }),
+  TP("coast", "#6aa0c8", "fa-anchor", { speed: 1, moveCost: 1, defense: 5, slots: 2, battleMods: "naval:+30" }),
+  TP("city", "#c8a080", "fa-city", { speed: 1, moveCost: 1, defense: 30, slots: 5, battleMods: "cavalry:-20, siege:+20" })
+];
+
+/** Añade los terrenos predefinidos que falten (por nombre). */
+export async function addTerrainPack() {
+  const list = getList("terrains");
+  const names = new Set(list.map(x => x.name.toLowerCase()));
+  const added = [];
+  for (const p of TERRAIN_PACK) {
+    const name = t(`Realm.TerrainName.${p.key}`);
+    if (names.has(name.toLowerCase())) continue;
+    const { key, ...rest } = p;
+    added.push({ id: randomId(), name, chance: 15, table: "", ...terrainDefaults(), ...rest });
+  }
+  if (added.length) await saveList("terrains", [...list, ...added]);
+  return added.length;
+}
+
+/* ---------------- Acceso ---------------- */
+
+export const getRealms = () => getList("realms");
+export const getTerritories = () => getList("territories");
+export const getTraits = () => getList("territoryTraits");
+export const terrainOf = ter => ({ ...terrainDefaults(), ...(getList("terrains").find(x => x.id === ter?.terrainId) ?? {}) });
+export const realmOf = ter => getRealms().find(r => r.id === ter?.realmId) ?? null;
+export const traitsOf = ter => getTraits().filter(x => (ter?.traitIds ?? []).includes(x.id));
+
+/** «cavalry:+20, ranged:-15» → { cavalry: 20, ranged: -15 } */
+export function parseMods(text) {
+  const out = {};
+  for (const part of String(text ?? "").split(/[,;]/)) {
+    const m = part.trim().match(/^([\p{L}\w-]+)\s*:\s*([+-]?\d+(?:[.,]\d+)?)\s*%?$/u);
+    if (m) out[m[1].toLowerCase()] = (out[m[1].toLowerCase()] ?? 0) + Number(m[2].replace(",", "."));
+  }
+  return out;
+}
+
+/* ---------------- Geometría hexagonal (axial, vértice arriba) ---------------- */
+
+export const HEX_DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+export const hexKey = (q, r) => `${q},${r}`;
+export function hexToPixel(q, r, size) {
+  return { x: size * Math.sqrt(3) * (q + r / 2), y: size * 1.5 * r };
+}
+export function pixelToHex(x, y, size) {
+  const q = ((Math.sqrt(3) / 3) * x - y / 3) / size;
+  const r = ((2 / 3) * y) / size;
+  // Redondeo cúbico
+  let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
+  const dx = Math.abs(rx - q), dy = Math.abs(ry + q + r), dz = Math.abs(rz - r);
+  if (dx > dy && dx > dz) rx = -ry - rz;
+  else if (dy <= dz) rz = -rx - ry;
+  return { q: rx, r: rz };
+}
+export function hexCorners(cx, cy, size) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    return `${(cx + size * Math.cos(a)).toFixed(1)},${(cy + size * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+}
+
+/** Mapa q,r → territorio y vecinos. */
+export function territoryIndex(list = getTerritories()) {
+  const byKey = new Map(list.map(x => [hexKey(x.q, x.r), x]));
+  const neighbors = ter => HEX_DIRS.map(([dq, dr]) => byKey.get(hexKey(ter.q + dq, ter.r + dr))).filter(Boolean);
+  return { byKey, neighbors };
+}
+
+/** Camino más barato entre dos territorios según el coste de marcha del terreno (Dijkstra). */
+export function findPath(fromId, toId, list = getTerritories()) {
+  const { neighbors } = territoryIndex(list);
+  const byId = new Map(list.map(x => [x.id, x]));
+  if (!byId.has(fromId) || !byId.has(toId)) return null;
+  const dist = new Map([[fromId, 0]]), prev = new Map(), open = new Set([fromId]);
+  while (open.size) {
+    let cur = null;
+    for (const id of open) if (cur === null || dist.get(id) < dist.get(cur)) cur = id;
+    open.delete(cur);
+    if (cur === toId) break;
+    for (const n of neighbors(byId.get(cur))) {
+      const d = dist.get(cur) + (Number(terrainOf(n).moveCost) || 1);
+      if (d < (dist.get(n.id) ?? Infinity)) { dist.set(n.id, d); prev.set(n.id, cur); open.add(n.id); }
+    }
+  }
+  if (!dist.has(toId)) return null;
+  const path = [toId];
+  while (path[0] !== fromId) path.unshift(prev.get(path[0]));
+  return { path, cost: dist.get(toId) };
+}
+
+/* ---------------- Valores derivados ---------------- */
+
+const n0 = v => Number(v) || 0;
+
+/** Estadísticas efectivas de un territorio. */
+export function territoryStats(ter, holdings = getList("holdings")) {
+  const terrain = terrainOf(ter);
+  const traits = traitsOf(ter);
+  const sum = k => traits.reduce((a, x) => a + n0(x[k]), 0);
+  const slotsTotal = ter.slots !== "" && ter.slots !== null && ter.slots !== undefined
+    ? n0(ter.slots)
+    : Math.max(0, n0(terrain.slots) + sum("slots") + Math.max(0, n0(ter.development) - 1));
+  const buildings = holdings.filter(h => h.territoryId === ter.id);
+  const battleMods = parseMods([terrain.battleMods, ...traits.map(x => x.battleMods)].filter(Boolean).join(","));
+  return {
+    terrain, traits, realm: realmOf(ter),
+    defense: n0(terrain.defense) + sum("defense") + n0(ter.fort) * 15,
+    slotsTotal, slotsUsed: buildings.length, slotsFree: Math.max(0, slotsTotal - buildings.length), buildings,
+    stabilityDrift: sum("stability"), growth: sum("growth"),
+    yields: [...(terrain.yields ?? []), ...traits.flatMap(x => x.yields ?? []), ...(ter.yields ?? [])],
+    battleMods,
+    /** La estabilidad escala la producción entre ×0,5 (0) y ×1,5 (100). */
+    yieldMult: 0.5 + Math.max(0, Math.min(100, n0(ter.stability))) / 100
+  };
+}
+
+/** Resumen de un reino: territorios, población, estabilidad media. */
+export function realmSummary(realm, list = getTerritories()) {
+  const mine = list.filter(x => x.realmId === realm.id);
+  const pop = mine.reduce((a, x) => a + n0(x.population), 0);
+  const stab = mine.length ? Math.round(mine.reduce((a, x) => a + n0(x.stability), 0) / mine.length) : 0;
+  return { territories: mine.length, population: pop, stability: stab };
+}
+
+/* ---------------- Paso del tiempo ---------------- */
+
+/** Producción, estabilidad y población de los territorios cada «realmPeriodDays». */
+export async function realmsTick(days) {
+  if (!enabled("realms") || days <= 0) return [];
+  const every = Math.max(1, Number(setting("realmPeriodDays")) || 7);
+  const state = getList("realms");
+  // Un acumulador común guardado en el primer reino evita otro ajuste
+  const holder = { acc: state[0]?.acc ?? 0 };
+  const n = periods(holder, days, every);
+  if (state[0]) { state[0].acc = holder.acc; await saveList("realms", state); }
+  if (!n) return [];
+  const lines = [];
+  const list = getTerritories();
+  const holdings = getList("holdings");
+  const occupied = occupiedTerritories();
+  const perRealm = new Map();
+  for (const ter of list) {
+    const st = territoryStats(ter, holdings);
+    for (let i = 0; i < n; i++) {
+      // Estabilidad: rasgos + ocupación enemiga + tendencia suave hacia 50
+      let drift = st.stabilityDrift + (occupied.has(ter.id) ? -5 : 0) + Math.sign(50 - ter.stability);
+      ter.stability = Math.max(0, Math.min(100, n0(ter.stability) + drift));
+      // Población: crece con estabilidad alta y con los rasgos
+      const g = (n0(ter.stability) - 50) / 1000 + n0(st.growth) / 100;
+      ter.population = Math.max(0, Math.round(n0(ter.population) * (1 + g)));
+    }
+    if (ter.stability <= 10) lines.push(t("Realm.Unrest", { name: escapeHTML(ter.name) }));
+    // Producción: se agrupa por reino para dar una sola línea por reino
+    const realm = st.realm;
+    if (realm && st.yields.length) {
+      const bucket = perRealm.get(realm.id) ?? { realm, entries: [] };
+      for (const y of st.yields) {
+        const amt = Number(y.amount);
+        bucket.entries.push(Number.isFinite(amt) ? { ...y, amount: amt * n * st.yieldMult } : { ...y, mult: n * st.yieldMult });
+      }
+      perRealm.set(realm.id, bucket);
+    }
+  }
+  for (const { realm, entries } of perRealm.values()) {
+    const ruler = realm.rulerId ? game.actors.get(realm.rulerId) : null;
+    // Suma las cantidades fijas del mismo recurso y redondea
+    const sum = new Map(), rolled = [];
+    for (const e of entries) {
+      if (e.mult !== undefined) { rolled.push(e); continue; }
+      const k = `${e.resourceId}|${e.factionId ?? ""}`;
+      sum.set(k, { ...e, amount: (sum.get(k)?.amount ?? 0) + e.amount });
+    }
+    const fixed = [...sum.values()].map(e => ({ ...e, amount: Math.round(e.amount * 100) / 100 }));
+    try {
+      const got = [...await grantGains(fixed, { factionId: realm.factionId || undefined, actor: ruler }, 1, realm.name)];
+      for (const e of rolled) got.push(...await grantGains([e], { factionId: realm.factionId || undefined, actor: ruler }, e.mult, realm.name));
+      if (got.length) lines.push(`<strong>${escapeHTML(realm.name)}</strong>: ${got.join(", ")}`);
+    } catch (err) { console.warn(err); }
+  }
+  await saveList("territories", list);
+  for (const l of lines) await logActivity("realm", l);
+  callPost("realmsTick", { periods: n });
+  return lines;
+}
+
+/** Territorios con un ejército de otro reino dentro (lo rellena armies.js para no crear dependencias circulares). */
+let occupiedProvider = () => new Set();
+export function setOccupiedProvider(fn) { occupiedProvider = fn; }
+export const occupiedTerritories = () => { try { return occupiedProvider(); } catch { return new Set(); } };
+
+/* ---------------- Vistas ---------------- */
+
+export function territoryView(ter, { holdings = getList("holdings") } = {}) {
+  const st = territoryStats(ter, holdings);
+  return {
+    ...ter, terrainName: st.terrain.name ?? "—", terrainColor: st.terrain.color, terrainIcon: st.terrain.icon,
+    realmName: st.realm?.name ?? "", realmColor: st.realm?.color ?? "", defense: st.defense,
+    slotsTotal: st.slotsTotal, slotsUsed: st.slotsUsed, slotsFree: st.slotsFree,
+    buildings: st.buildings.map(h => ({ id: h.id, name: h.name, status: h.status, level: h.level })),
+    traits: st.traits.map(x => ({ id: x.id, name: x.name, icon: x.icon, color: x.color, description: x.description })),
+    yieldsText: st.yields.length ? describeEntries(st.yields, Math.round(st.yieldMult * 100) / 100) : "",
+    yieldPct: Math.round(st.yieldMult * 100), modsText: Object.entries(st.battleMods).map(([k, v]) => `${t(`Army.Cat.${k}`) !== `Army.Cat.${k}` ? t(`Army.Cat.${k}`) : k} ${v > 0 ? "+" : ""}${v}%`).join(", ")
+  };
+}
+
+export function realmsView() {
+  const list = getTerritories();
+  const factions = getList("factions");
+  return getRealms().map(r => ({
+    ...r, ...realmSummary(r, list),
+    factionName: factions.find(f => f.id === r.factionId)?.name ?? "",
+    rulerName: r.rulerId ? game.actors.get(r.rulerId)?.name ?? "" : "",
+    capitalName: list.find(x => x.id === r.capitalId)?.name ?? ""
+  }));
+}

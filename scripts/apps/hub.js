@@ -33,6 +33,10 @@ import { clocksView, newClock, newLink, advanceClock, setClock } from "../featur
 import { newNetwork } from "../features/networks.js";
 import { holdingsView, blueprintsView, clientBuild, clientUpgrade } from "../features/buildings.js";
 import { promptResolve } from "../features/time.js";
+import { RealmMap } from "./realm-map.js";
+import { BattleSim } from "./battle-sim.js";
+import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
+import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -76,7 +80,16 @@ function overviewContext() {
     }
     out.lowRes = out.lowRes.slice(0, 8);
   }
-  out.empty = !(out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
+  if (enabled("armies")) {
+    const ters = getTerritories();
+    out.battles = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: c.armies.map(a => a.name).join(" · ") }));
+    out.marching = armiesView().filter(a => a.marching).slice(0, 5).map(a => ({ id: a.id, name: a.name, dest: a.destName, color: a.realmColor }));
+  }
+  if (enabled("realms")) {
+    out.unrest = getTerritories().filter(x => Number(x.stability) <= 25).sort((a, b) => a.stability - b.stability).slice(0, 5)
+      .map(x => ({ id: x.id, name: x.name, stability: x.stability }));
+  }
+  out.empty = !(out.battles?.length || out.marching?.length || out.unrest?.length || out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
   return out;
 }
 
@@ -104,12 +117,14 @@ const TABS = [
   { id: "downtime", group: "economy", icon: "fa-mug-hot", feature: "downtime" },
   { id: "bank", group: "economy", icon: "fa-building-columns", feature: "bank" },
   { id: "wallets", group: "economy", icon: "fa-coins", feature: "wallets" },
+  { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
+  { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
+  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -170,6 +185,16 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       demolish: ForgeHub.#demolish,
       openCalendar: () => CalendarView.open(),
       toggleNav: ForgeHub.#toggleNav,
+      openRealmMap: (event, target) => RealmMap.open({ territoryId: target.dataset.terId, armyId: target.dataset.armyId }),
+      openBattleSim: (event, target) => ForgeHub.#battleFor(target.dataset.terId),
+      terrainPack: async () => { const n = await addTerrainPack(); ui.notifications.info(n ? t("Realm.PackAdded", { n }) : t("Resource.PackNothing")); },
+      unitPack: async () => { const n = await addUnitPack(); ui.notifications.info(n ? t("Army.PackAdded", { n }) : t("Resource.PackNothing")); },
+      armyNew: ForgeHub.#armyNew,
+      armyDelete: ForgeHub.#armyDelete,
+      armyRecruit: ForgeHub.#armyRecruit,
+      armyMarch: ForgeHub.#armyMarch,
+      armyHalt: async (event, target) => haltArmy(target.closest("[data-army-id]").dataset.armyId),
+      armyUnitRemove: ForgeHub.#armyUnitRemove,
       goTab: ForgeHub.#goTab,
       openQuest: (event, target) => QuestLog.open(target.dataset.questId),
       resAdd: ForgeHub.#resAdd,
@@ -307,6 +332,36 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "overview":
         ctx.overview = overviewContext();
         break;
+      case "realms": {
+        const resDefs = enabled("resources") ? getDefs().filter(d => d.scope === "faction") : [];
+        ctx.realmsList = realmsView().map(r => ({
+          ...r,
+          treasury: r.factionId ? resDefs.map(d => ({ name: d.name, img: d.img, color: d.color, text: resFormat(d, resValue(d, `faction:${r.factionId}`)) })) : []
+        }));
+        ctx.territoryRows = getTerritories().map(ter => territoryView(ter)).sort((a, b) => (a.realmName || "~").localeCompare(b.realmName || "~") || a.name.localeCompare(b.name));
+        ctx.collRealms = this.#collectionContext("realms");
+        ctx.collTraits = this.#collectionContext("territoryTraits");
+        ctx.collTerrains = this.#collectionContext("terrains");
+        ctx.realmPeriod = setting("realmPeriodDays");
+        break;
+      }
+      case "armies": {
+        const types = getUnitTypes();
+        const ters = getTerritories();
+        ctx.armiesList = armiesView().map(a => ({
+          ...a,
+          realmOptions: [{ value: "", label: "—" }, ...getList("realms").map(r => ({ value: r.id, label: r.name, selected: r.id === a.realmId }))],
+          territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: x.name, selected: x.id === a.territoryId }))],
+          commanderOptions: [{ value: "", label: "—" }, ...game.actors.filter(x => !x.getFlag(MODULE_ID, "kind")).map(x => ({ value: x.id, label: x.name, selected: x.id === a.commanderId }))],
+          unitRows: (a.units ?? []).map((u, index) => ({ index, count: u.count, name: types.find(x => x.id === u.unitTypeId)?.name ?? "?", img: types.find(x => x.id === u.unitTypeId)?.img })),
+          unitOptions: types.map(x => ({ value: x.id, label: x.name }))
+        }));
+        ctx.hasTerritories = ters.length > 0;
+        ctx.marchOptions = ters.map(x => ({ value: x.id, label: x.name }));
+        ctx.pending = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: c.armies.map(a => a.name).join(" · ") }));
+        ctx.collection = this.#collectionContext("unitTypes");
+        break;
+      }
       case "resources":
         ctx.collection = this.#collectionContext("resourceDefs");
         ctx.res = resourcesGMView();
@@ -447,6 +502,21 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const idx = Number(i.dataset.index);
         const value = i.dataset.pairField === "qty" ? Math.max(1, Number(i.value) || 1) : i.value;
         this.#collPatch(i, item => { if (item[field]?.[idx]) item[field][idx][i.dataset.pairField] = value; });
+      });
+    }
+    for (const input of el.querySelectorAll("[data-army-field]")) {
+      input.addEventListener("change", async ev => {
+        const i = ev.currentTarget;
+        const id = i.closest("[data-army-id]").dataset.armyId;
+        const list = getList("armies");
+        const a = list.find(x => x.id === id);
+        if (!a) return;
+        const f = i.dataset.armyField;
+        if (f === "unitCount") { const u = a.units[Number(i.dataset.index)]; if (u) u.count = Math.max(0, Number(i.value) || 0); }
+        else if (i.type === "checkbox") a[f] = i.checked;
+        else if (i.type === "number" || i.type === "range") a[f] = Number(i.value) || 0;
+        else a[f] = i.value;
+        await saveList("armies", list);
       });
     }
     for (const input of el.querySelectorAll("[data-res-value]")) {
@@ -607,6 +677,55 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     this._search = "";
     game.user.setFlag("adventure-forge", "hubTab", this._tab).catch(() => {});
     this.render();
+  }
+
+  /* ---------------- Ejércitos ---------------- */
+
+  static async #battleFor(territoryId) {
+    const c = territoryId ? contested().find(x => x.territoryId === territoryId) : null;
+    if (!c) return BattleSim.open({ territoryId: territoryId ?? "" });
+    const ter = getTerritories().find(x => x.id === territoryId);
+    const realms = [...new Set(c.armies.map(a => a.realmId || a.id))];
+    const defRealm = realms.includes(ter?.realmId) ? ter.realmId : realms[1];
+    BattleSim.open({
+      armiesA: c.armies.filter(a => (a.realmId || a.id) !== defRealm).map(a => a.id),
+      armiesB: c.armies.filter(a => (a.realmId || a.id) === defRealm).map(a => a.id),
+      territoryId, defender: 1
+    });
+  }
+
+  static async #armyNew() {
+    await saveList("armies", [...getList("armies"), newArmy()]);
+  }
+
+  static async #armyDelete(event, target) {
+    const id = target.closest("[data-army-id]").dataset.armyId;
+    const a = getList("armies").find(x => x.id === id);
+    if (!a || !(await confirm(t("Army.Delete"), t("Army.ConfirmDelete", { name: escapeHTML(a.name) })))) return;
+    await saveList("armies", getList("armies").filter(x => x.id !== id));
+  }
+
+  static async #armyRecruit(event, target) {
+    const box = target.closest("[data-army-id]");
+    const unit = box.querySelector("[name=recruitUnit]")?.value;
+    const count = Number(box.querySelector("[name=recruitCount]")?.value) || 0;
+    if (!unit || count <= 0) return;
+    await recruit(box.dataset.armyId, unit, count, { free: target.dataset.free === "1" }).catch(err => ui.notifications.error(err.message));
+  }
+
+  static async #armyMarch(event, target) {
+    const box = target.closest("[data-army-id]");
+    const dest = box.querySelector("[name=marchTo]")?.value;
+    if (!dest) return;
+    await orderMarch(box.dataset.armyId, dest, { instant: event.shiftKey }).catch(err => ui.notifications.error(err.message));
+  }
+
+  static async #armyUnitRemove(event, target) {
+    const id = target.closest("[data-army-id]").dataset.armyId;
+    const list = getList("armies");
+    const a = list.find(x => x.id === id);
+    a?.units.splice(Number(target.dataset.index), 1);
+    await saveList("armies", list);
   }
 
   static #goTab(event, target) {

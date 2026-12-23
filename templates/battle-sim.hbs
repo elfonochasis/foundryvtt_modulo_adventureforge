@@ -1,0 +1,112 @@
+<section class="af-bs">
+  <header class="af-bs-field">
+    <label><i class="fa-solid fa-location-dot"></i> {{localize "AF.Realm.Territory"}}
+      <select data-field-key="territoryId">{{#each territoryOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    {{#unless field.territoryId}}
+    <label><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Realm.Terrain"}}
+      <select data-field-key="terrainId">{{#each terrainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label><i class="fa-brands fa-fort-awesome"></i> {{localize "AF.Realm.Fort"}} <input type="number" min="0" max="5" value="{{field.fort}}" data-field-key="fort" class="af-num"></label>
+    {{/unless}}
+    <label><i class="fa-solid fa-shield-halved"></i> {{localize "AF.Battle.Defender"}}
+      <select data-field-key="defender">
+        <option value="-1" {{#if (eq field.defender -1)}}selected{{/if}}>{{localize "AF.Battle.NoDefender"}}</option>
+        <option value="0" {{#if (eq field.defender 0)}}selected{{/if}}>{{localize "AF.Battle.SideA"}}</option>
+        <option value="1" {{#if (eq field.defender 1)}}selected{{/if}}>{{localize "AF.Battle.SideB"}}</option>
+      </select></label>
+    <label><i class="fa-solid fa-rotate"></i> {{localize "AF.Battle.MaxRounds"}} <input type="number" min="1" max="30" value="{{field.maxRounds}}" data-field-key="maxRounds" class="af-num"></label>
+    <span class="af-bs-fieldtext"><i class="fa-solid fa-flag"></i> {{fieldText}}{{#if fieldDefense}} · <i class="fa-solid fa-shield-halved" data-tooltip="AF.Realm.DefenseHint"></i> +{{fieldDefense}}%{{/if}}</span>
+  </header>
+
+  <div class="af-bs-main">
+    <div class="af-bs-sides">
+      {{#each sides}}
+      <section class="af-bs-side" data-side="{{index}}" style="--af-side: {{color}}">
+        <header>
+          <input type="text" class="af-title-input" value="{{name}}" data-side-field="name" aria-label="{{localize 'AF.Common.Name'}}">
+          {{#if defender}}<span class="af-badge" data-tooltip="AF.Battle.Defender"><i class="fa-solid fa-shield-halved"></i></span>{{/if}}
+          <strong class="af-bs-total" data-tooltip="AF.Army.Size"><i class="fa-solid fa-users"></i> {{total}}</strong>
+        </header>
+        {{#if armies.length}}
+        <details data-remember="bs-armies-{{index}}" open>
+          <summary><i class="fa-solid fa-chess-knight"></i> {{localize "AF.Army.Armies"}}</summary>
+          <div class="af-bs-armies">{{#each armies}}<label class="af-chip-check {{#if taken}}af-disabled{{/if}}" style="--af-chip: {{color}}"><input type="checkbox" value="{{id}}" data-side-field="army" {{checked checked}} {{#if taken}}disabled{{/if}}> {{name}} <small>{{size}}</small></label>{{/each}}</div>
+        </details>
+        {{/if}}
+        <ul class="af-bs-units">
+          {{#each units}}
+          <li><img src="{{img}}" alt=""> <span class="af-grow">{{name}} <small>{{catLabel}} · {{attack}}/{{defense}}/{{health}}</small></span>
+            {{#if custom}}<input type="number" min="0" value="{{count}}" data-side-field="count" data-index="{{index}}" class="af-num" aria-label="{{localize 'AF.Common.Quantity'}}">
+            <a data-action="removeUnit" data-index="{{index}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-xmark"></i></a>
+            {{else}}<strong>{{count}}</strong>{{/if}}
+          </li>
+          {{else}}<li class="af-hint">{{localize "AF.Battle.EmptySide"}}</li>{{/each}}
+        </ul>
+        {{#if unitOptions.length}}
+        <div class="af-row af-bs-add">
+          <select name="unitType" aria-label="{{localize 'AF.Army.UnitType'}}">{{#each unitOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+          <input type="number" name="unitCount" min="1" value="100" class="af-num" aria-label="{{localize 'AF.Common.Quantity'}}">
+          <button type="button" data-action="addUnit" data-tooltip="AF.Battle.AddUnits"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        {{/if}}
+        <div class="af-bs-sliders">
+          <label>{{localize "AF.Battle.Morale"}} <span class="af-row"><input type="range" min="0" max="100" value="{{morale}}" data-side-field="morale"> <output>{{morale}}</output></span></label>
+          <label>{{localize "AF.Battle.Command"}} <span class="af-row"><input type="number" min="0" max="100" value="{{command}}" data-side-field="command" class="af-num"> %</span></label>
+        </div>
+      </section>
+      {{#if (eq index 0)}}<div class="af-bs-vs"><button type="button" data-action="swap" data-tooltip="AF.Battle.Swap"><i class="fa-solid fa-right-left"></i></button><span>VS</span></div>{{/if}}
+      {{/each}}
+    </div>
+
+    <div class="af-bs-actions">
+      {{#unless hasTypes}}<p class="af-hint"><i class="fa-solid fa-circle-info"></i> {{localize "AF.Battle.NoTypes"}}</p>{{/unless}}
+      <button type="button" class="af-primary" data-action="simulate" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-dice"></i> {{localize "AF.Battle.Simulate"}}</button>
+      <button type="button" data-action="odds" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-chart-simple"></i> {{localize "AF.Battle.Odds"}}</button>
+      <button type="button" data-action="reset" data-tooltip="AF.Battle.Reset"><i class="fa-solid fa-rotate-left"></i></button>
+    </div>
+
+    {{#if odds}}
+    <div class="af-bs-odds">
+      <div class="af-bs-oddsbar">
+        <span style="width: {{odds.win.[0]}}%; background: {{odds.colors.[0]}}">{{#if (gt odds.win.[0] 8)}}{{odds.win.[0]}}%{{/if}}</span>
+        <span class="af-bs-draw" style="width: {{odds.draw}}%">{{#if (gt odds.draw 8)}}{{odds.draw}}%{{/if}}</span>
+        <span style="width: {{odds.win.[1]}}%; background: {{odds.colors.[1]}}">{{#if (gt odds.win.[1] 8)}}{{odds.win.[1]}}%{{/if}}</span>
+      </div>
+      <p class="af-hint">{{localize "AF.Battle.OddsText" runs=odds.runs a=odds.names.[0] pa=odds.win.[0] b=odds.names.[1] pb=odds.win.[1] la=odds.avgLosses.[0] lb=odds.avgLosses.[1]}}</p>
+    </div>
+    {{/if}}
+
+    {{#if result}}
+    <div class="af-bs-result">
+      <div class="af-bs-banner {{#if (eq result.winner null)}}draw{{/if}}">
+        <i class="fa-solid {{#if (eq result.winner null)}}fa-handshake{{else}}fa-trophy{{/if}}"></i>
+        {{#if result.winnerName}}{{localize "AF.Battle.Victory" side=result.winnerName}}{{else}}{{localize "AF.Battle.Draw"}}{{/if}}
+        <small>{{result.reason}}</small>
+      </div>
+      <div class="af-bs-resgrid">
+        {{#each result.sides}}
+        <div class="af-bs-resside" style="--af-side: {{color}}">
+          <h4>{{name}} {{#if routed}}<span class="af-badge bad">{{localize "AF.Battle.Routed"}}</span>{{/if}}</h4>
+          <p><strong>{{start}} → {{remaining}}</strong> <small>(−{{lost}}) · {{localize "AF.Battle.Morale"}} {{morale}}</small></p>
+          <ul class="af-bs-resunits">{{#each units}}<li><span class="af-grow">{{name}}</span> <small>{{count}}/{{start}}</small><span class="af-ov-bar"><span style="width: {{pct}}%"></span></span></li>{{/each}}</ul>
+        </div>
+        {{/each}}
+      </div>
+      <div class="af-bs-chartbox">{{{result.chart}}}</div>
+      <details data-remember="bs-rounds">
+        <summary><i class="fa-solid fa-list-ol"></i> {{localize "AF.Battle.RoundLog"}}</summary>
+        <table class="af-bs-rounds">
+          <thead><tr><th>#</th><th>{{result.sides.[0].name}}</th><th>{{result.sides.[1].name}}</th></tr></thead>
+          <tbody>{{#each result.rounds}}<tr><td>{{round}}</td><td>−{{a.lost}} · {{a.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{a.morale}}</td><td>−{{b.lost}} · {{b.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{b.morale}}</td></tr>{{/each}}</tbody>
+        </table>
+      </details>
+      <div class="af-row af-bs-apply">
+        <button type="button" data-action="post"><i class="fa-solid fa-comment"></i> {{localize "AF.Battle.Post"}}</button>
+        {{#if isGM}}{{#if hasArmies}}
+        {{#if field.territoryId}}<label class="af-check"><input type="checkbox" name="conquer"> {{localize "AF.Battle.Conquer"}}</label>{{/if}}
+        <button type="button" class="af-primary" data-action="apply"><i class="fa-solid fa-check"></i> {{localize "AF.Battle.Apply"}}</button>
+        {{/if}}{{/if}}
+      </div>
+    </div>
+    {{/if}}
+  </div>
+</section>

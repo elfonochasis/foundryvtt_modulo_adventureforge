@@ -9,6 +9,8 @@ import { economyTick } from "./economy-sim.js";
 import { clocksTick } from "./clocks.js";
 import { buildingsTick } from "./buildings.js";
 import { resourcesTick } from "./resources.js";
+import { realmsTick } from "./realms.js";
+import { armiesTick } from "./armies.js";
 import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
@@ -63,6 +65,8 @@ export async function runSimulation(days) {
   lines.push(...(await buildingsTick(days)));
   lines.push(...(await clocksTick(days)));
   lines.push(...(await resourcesTick(days)));
+  lines.push(...(await armiesTick(days)));
+  lines.push(...(await realmsTick(days)));
   refreshApps("simulation");
   return lines;
 }

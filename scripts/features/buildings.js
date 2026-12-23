@@ -15,6 +15,7 @@ import { changeRep } from "./social.js";
 import { advanceClock } from "./clocks.js";
 import { getMarket, saveMarket } from "./economy-sim.js";
 import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
+import { territoryStats } from "./realms.js";
 
 export function newBlueprint() {
   return {
@@ -69,9 +70,15 @@ async function pay(actor, cost, reason = "") {
 
 /* ---------------- Obras (las ejecuta el GM) ---------------- */
 
-registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockpile, ownerId }, user) => {
+registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockpile, ownerId, territoryId }, user) => {
   const bp = getList("blueprints").find(b => b.id === blueprintId);
   if (!bp) throw new Error(t("Errors.NotFound"));
+  // Un edificio en un territorio ocupa uno de sus huecos
+  if (territoryId) {
+    const ter = getList("territories").find(x => x.id === territoryId);
+    if (!ter) throw new Error(t("Errors.NotFound"));
+    if (territoryStats(ter).slotsFree <= 0) throw new Error(t("Realm.NoSlots", { name: ter.name }));
+  }
   if (!user.isGM && !bp.playerBuildable) throw new Error(t("Errors.GMOnly"));
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
   if (!user.isGM && !payer) throw new Error(t("Errors.NoActor"));
@@ -82,7 +89,7 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   const holding = {
     id: randomId(), blueprintId, name: name || bp.name, ownerId: ownerId ?? payer?.id ?? "",
     regionId: regionId ?? "", stockpile: stockpile ?? "", status: cost.days > 0 ? "building" : "active",
-    remaining: cost.days, level: 1, upgrading: false, acc: 0, notes: ""
+    remaining: cost.days, level: 1, upgrading: false, acc: 0, notes: "", territoryId: territoryId ?? ""
   };
   await saveList("holdings", [...getList("holdings"), holding]);
   await chat(t("Building.Started", { name: `<strong>${escapeHTML(holding.name)}</strong>`, days: cost.days }), { actor: payer });
@@ -240,6 +247,7 @@ export async function buildingsTick(days) {
 export function holdingsView({ actorIds = null } = {}) {
   const A = adapter();
   const blueprints = getList("blueprints");
+  const ters = getList("territories");
   return getList("holdings")
     .filter(h => !actorIds || !h.ownerId || actorIds.includes(h.ownerId))
     .map(h => {
@@ -250,6 +258,7 @@ export function holdingsView({ actorIds = null } = {}) {
         img: bp.img,
         blueprintName: bp.name ?? "?",
         ownerName: game.actors.get(h.ownerId)?.name ?? t("Building.Party"),
+        territoryName: ters.find(x => x.id === h.territoryId)?.name ?? "",
         progress: h.status === "building" ? Math.round(100 * (1 - h.remaining / total)) : 100,
         statusLabel: t(`Building.Status.${h.status}`),
         income: bp.income ? A.formatMoney((Number(bp.income) || 0) * L(h)) : null,

@@ -21,7 +21,8 @@
       "Search": "Buscar objetos ocultos alrededor",
       "OpenCalendar": "Abrir el calendario",
       "QuickFind": "Buscador rápido",
-      "QuickFindHint": "Salta a cualquier misión, tienda, recurso… o lanza una acción."
+      "QuickFindHint": "Salta a cualquier misión, tienda, recurso… o lanza una acción.",
+      "RealmMap": "Abrir el mapa del reino"
     },
     "Time": {
       "Days": "d",
@@ -145,6 +146,14 @@
       "resources": {
         "Name": "Recursos personalizados",
         "Hint": "Define recursos propios (madera, suministros, influencia, maná…) por personaje, grupo, facción o mundo, y úsalos en recetas, construcción, recompensas y generación automática."
+      },
+      "realms": {
+        "Name": "Territorios y reinos",
+        "Hint": "Mapa hexagonal de territorios con terreno, características, población, estabilidad, producción y huecos para edificios, agrupados en reinos."
+      },
+      "armies": {
+        "Name": "Ejércitos y batallas",
+        "Hint": "Tipos de unidad, ejércitos con reclutamiento, marcha y mantenimiento, y simulador de batallas."
       }
     },
     "Checks": {
@@ -224,7 +233,8 @@
       "Up": "Subir",
       "Color": "Color",
       "MoveUp": "Subir",
-      "MoveDown": "Bajar"
+      "MoveDown": "Bajar",
+      "Close": "Cerrar"
     },
     "Rarity": {
       "Label": "Rareza",
@@ -499,7 +509,9 @@
       "economy": "Economía",
       "clock": "Relojes",
       "building": "Construcción",
-      "resource": "Recursos"
+      "resource": "Recursos",
+      "realm": "Reinos",
+      "army": "Ejércitos"
     },
     "Hub": {
       "Title": "Forja de Aventuras",
@@ -539,7 +551,9 @@
         "buildings": "Construcción",
         "calendar": "Calendario",
         "resources": "Recursos",
-        "overview": "Inicio"
+        "overview": "Inicio",
+        "realms": "Reinos",
+        "armies": "Ejércitos"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -556,7 +570,8 @@
         "scene": "Escenario",
         "story": "Historia",
         "economy": "Economía",
-        "system": "Sistema"
+        "system": "Sistema",
+        "domain": "Dominios"
       }
     },
     "Log": {
@@ -576,7 +591,8 @@
         "clocks": "Relojes",
         "networks": "Redes",
         "domains": "Dominios",
-        "resources": "Recursos"
+        "resources": "Recursos",
+        "realms": "Reinos"
       }
     },
     "Quest": {
@@ -1156,6 +1172,14 @@
       "calendarWidget": {
         "Name": "Barra flotante",
         "Hint": "Muestra una barra arrastrable con la fecha, la hora, la estación, las lunas y los recursos fijados."
+      },
+      "realmPeriodDays": {
+        "Name": "Periodo de los territorios (días)",
+        "Hint": "Cada cuántos días producen los territorios y cambian su estabilidad y población."
+      },
+      "armyPeriodDays": {
+        "Name": "Periodo de los ejércitos (días)",
+        "Hint": "Cada cuántos días pagan los ejércitos su mantenimiento."
       }
     },
     "Sim": {
@@ -1554,7 +1578,10 @@
       "Works": "Obras en curso",
       "Inactive": "{n} edificio(s) inactivo(s) por falta de mantenimiento",
       "Orders": "Encargos pendientes",
-      "LowResources": "Recursos bajo mínimos"
+      "LowResources": "Recursos bajo mínimos",
+      "Battles": "Batallas pendientes",
+      "Marching": "Ejércitos en marcha",
+      "Unrest": "Territorios inestables"
     },
     "QuickFind": {
       "Title": "Buscador rápido",
@@ -1572,7 +1599,9 @@
         "newQuest": "Nueva misión",
         "manageCalendars": "Gestionar calendarios",
         "export": "Exportar datos del módulo",
-        "search": "Buscar a mi alrededor"
+        "search": "Buscar a mi alrededor",
+        "realmMap": "Abrir el mapa del reino",
+        "battle": "Simulador de batallas"
       }
     },
     "ChatCmd": {
@@ -1597,6 +1626,199 @@
         "Usage": "/af ayuda",
         "Hint": "muestra esta lista"
       }
+    },
+    "Realm": {
+      "MapTitle": "Mapa del reino",
+      "OpenMap": "Abrir mapa",
+      "Tools": "Herramientas",
+      "Realm": "Reino",
+      "Realms": "Reinos",
+      "Territory": "Territorio",
+      "Territories": "Territorios",
+      "TerritoriesShort": "territorios",
+      "Terrain": "Terreno",
+      "Terrains": "Terrenos",
+      "Traits": "Características",
+      "NewRealm": "Nuevo reino",
+      "NewTerritory": "Territorio",
+      "NewTrait": "Nueva característica",
+      "NoRealm": "Sin reino",
+      "Mode": {
+        "select": "Seleccionar y mover",
+        "paint": "Pintar terreno",
+        "realm": "Asignar reino",
+        "erase": "Borrar territorios"
+      },
+      "ModeHint": {
+        "select": "Pulsa un territorio para ver y editar sus datos; pulsa una casilla vacía para crear uno. Arrastra el fondo para moverte, la rueda hace zoom y puedes arrastrar los ejércitos (con Mayús llegan al instante).",
+        "paint": "Pinta arrastrando: cambia el terreno de los territorios o crea territorios nuevos en las casillas vacías.",
+        "realm": "Pinta arrastrando para asignar territorios a un reino (o quitarlos con «Sin reino»).",
+        "erase": "Arrastra sobre los territorios que quieras borrar."
+      },
+      "ShowLabels": "Mostrar nombres",
+      "ShowArmies": "Mostrar ejércitos",
+      "ShowBuildings": "Mostrar edificios",
+      "ShowGrid": "Mostrar casillas vacías",
+      "ShowOnMap": "Ver en el mapa",
+      "Population": "Población",
+      "Stability": "Estabilidad",
+      "Development": "Desarrollo",
+      "Fort": "Fortificación",
+      "Defense": "Defensa (%)",
+      "DefenseHint": "Bonificación de defensa para quien defiende aquí en una batalla",
+      "Slots": "Huecos para construir",
+      "SlotsHint": "Cuántos edificios caben (el desarrollo añade uno por nivel a partir del 2)",
+      "SlotsOverride": "Huecos (fijo)",
+      "SlotsOverrideHint": "Déjalo vacío para calcularlo con el terreno, las características y el desarrollo",
+      "Visible": "Visible para los jugadores",
+      "PerPeriod": "por periodo",
+      "NoBuildings": "Sin edificios.",
+      "NoSlots": "No quedan huecos para construir en {name}.",
+      "Icon": "Icono",
+      "IconHint": "Clase de Font Awesome, p. ej. fa-tree",
+      "MoveCost": "Coste de marcha",
+      "MoveCostHint": "Días que tarda un ejército de velocidad 1 en entrar en este terreno",
+      "BattleMods": "Modificadores de combate",
+      "BattleModsHint": "Por tipo de unidad, p. ej. «cavalry:-25, ranged:+15» (infantry, cavalry, ranged, siege, naval, monster)",
+      "Yields": "Producción",
+      "YieldsHint": "Recursos que da cada periodo al reino dueño (escala con la estabilidad: ×0,5 a ×1,5)",
+      "StabilityDrift": "Estabilidad por periodo",
+      "StabilityDriftHint": "Suma o resta estabilidad cada periodo",
+      "Growth": "Crecimiento (%)",
+      "GrowthHint": "Crecimiento de población adicional por periodo",
+      "Faction": "Facción",
+      "FactionHint": "El tesoro del reino son los recursos de esta facción; ahí van la producción y los costes de los ejércitos",
+      "Ruler": "Gobernante",
+      "Capital": "Capital",
+      "TerrainName": {
+        "plains": "Llanura",
+        "forest": "Bosque",
+        "hills": "Colinas",
+        "mountains": "Montaña",
+        "swamp": "Pantano",
+        "desert": "Desierto",
+        "coast": "Costa",
+        "city": "Ciudad"
+      },
+      "AddTerrainPack": "Terrenos de ejemplo",
+      "TerrainPackHint": "Añade llanura, bosque, colinas, montaña, pantano, desierto, costa y ciudad con sus valores (no duplica)",
+      "PackAdded": "Añadidos {n} terrenos.",
+      "NoTerrains": "Primero necesitas terrenos para pintar el mapa.",
+      "NoRealms": "Todavía no hay reinos.",
+      "EmptyHint": "Elige «Pintar terreno» y arrastra sobre las casillas para dibujar tu mapa.",
+      "HubHint": "Cada territorio es una casilla del mapa hexagonal. Cada {days} días producen recursos para su reino (escalados por la estabilidad), cambian su estabilidad y su población. El tesoro de un reino son los recursos de su facción.",
+      "NoFactionHint": "Vincula una facción al reino para tener tesoro.",
+      "TraitsHint": "Rasgos que modifican defensa, huecos, estabilidad, crecimiento, producción y combate (fértil, minas de plata, frontera…).",
+      "TerrainsHint": "Los mismos terrenos que usan los viajes, con color, coste de marcha, defensa, huecos, producción y modificadores de combate.",
+      "BuildHere": "Construir en {name}",
+      "DeleteTerritory": "Borrar territorio",
+      "ConfirmDelete": "¿Borrar el territorio «{name}»?",
+      "DragArmyHint": "Arrastra el ejército a otro territorio en el mapa para que marche (con Mayús llega al instante).",
+      "Marching": "En marcha hacia {place}.",
+      "Moved": "Ejército movido.",
+      "Unrest": "Revuelta en {name}: la estabilidad está por los suelos."
+    },
+    "Army": {
+      "Army": "Ejército",
+      "Armies": "Ejércitos",
+      "NewArmy": "Nuevo ejército",
+      "NewHere": "Ejército aquí",
+      "NewUnit": "Nueva unidad",
+      "UnitType": "Tipo de unidad",
+      "UnitTypes": "Tipos de unidad",
+      "Category": "Tipo",
+      "Cat": {
+        "infantry": "Infantería",
+        "cavalry": "Caballería",
+        "ranged": "A distancia",
+        "siege": "Asedio",
+        "naval": "Naval",
+        "monster": "Monstruo"
+      },
+      "Attack": "Ataque",
+      "Defense": "Defensa",
+      "Health": "Salud",
+      "HealthHint": "Golpes que aguanta cada soldado (2 = el doble de resistente)",
+      "Speed": "Velocidad",
+      "SpeedHint": "Territorios de coste 1 por día; el ejército va al ritmo de su unidad más lenta",
+      "BonusVs": "Ventajas",
+      "BonusVsHint": "Contra otros tipos, p. ej. «cavalry:+100» para piqueros",
+      "Cost": "Coste por soldado",
+      "CostHint": "Recursos que paga el reino al reclutar (por soldado)",
+      "Upkeep": "Mantenimiento",
+      "UpkeepHint": "Recursos por soldado y periodo; sin paga baja la moral y hay deserciones",
+      "Unit": {
+        "levy": "Leva",
+        "spearmen": "Piqueros",
+        "swordsmen": "Espadachines",
+        "archers": "Arqueros",
+        "crossbowmen": "Ballesteros",
+        "lightCavalry": "Caballería ligera",
+        "knights": "Caballeros",
+        "catapult": "Catapulta",
+        "ogre": "Ogros"
+      },
+      "AddUnitPack": "Unidades de ejemplo",
+      "UnitPackHint": "Añade leva, piqueros, espadachines, arqueros, ballesteros, caballería, caballeros, catapultas y ogros",
+      "PackAdded": "Añadidos {n} tipos de unidad.",
+      "Size": "Tamaño",
+      "Location": "Ubicación",
+      "Commander": "Comandante",
+      "NoUnits": "Sin unidades.",
+      "None": "Todavía no hay ejércitos.",
+      "Recruit": "Reclutar",
+      "RecruitHint": "Paga el coste con el tesoro del reino",
+      "AddFreeHint": "Añadir sin pagar",
+      "RecruitReason": "Reclutamiento: {unit} ({army})",
+      "Recruited": "{army} recluta {n}× {unit}.",
+      "March": "Marchar",
+      "MarchTo": "Destino",
+      "MarchHint": "Elige destino; con Mayús llega al instante",
+      "MarchingTo": "Marchando hacia {place}",
+      "Halt": "Detener",
+      "NoPath": "No hay camino hasta ese territorio.",
+      "Arrived": "{army} llega a {place}.",
+      "Unpaid": "{army} no ha cobrado: baja la moral y hay deserciones.",
+      "UpkeepOf": "Mantenimiento de {army}",
+      "BattlePending": "Batalla pendiente en {place}: {armies}.",
+      "Conquered": "{place} cambia de manos.",
+      "Delete": "Borrar ejército",
+      "ConfirmDelete": "¿Borrar el ejército «{name}»?",
+      "HubHint": "Los ejércitos pertenecen a un reino, que paga su reclutamiento y su mantenimiento con su tesoro. Marchan por el mapa según el terreno; si coinciden con un enemigo, aparece una batalla pendiente."
+    },
+    "Battle": {
+      "Simulator": "Simulador de batallas",
+      "SideA": "Atacante",
+      "SideB": "Defensor",
+      "Defender": "Defiende",
+      "NoDefender": "Nadie (campo abierto)",
+      "OpenField": "Campo abierto",
+      "MaxRounds": "Rondas máx.",
+      "Morale": "Moral",
+      "Command": "Mando",
+      "EmptySide": "Elige ejércitos o añade unidades.",
+      "AddUnits": "Añadir unidades",
+      "Swap": "Intercambiar bandos",
+      "Reset": "Empezar de nuevo",
+      "NoTypes": "Define tipos de unidad en Panel → Ejércitos (o añade las de ejemplo).",
+      "Simulate": "Simular batalla",
+      "Odds": "Probabilidad de victoria",
+      "OddsText": "En {runs} batallas simuladas: {a} gana el {pa} % y {b} el {pb} %. Bajas medias: {la} y {lb}.",
+      "Victory": "Victoria de {side}",
+      "Draw": "Resultado indeciso",
+      "Routed": "En desbandada",
+      "Rounds": "{n} rondas",
+      "RoundLog": "Ronda a ronda",
+      "Reason": {
+        "rout": "un bando ha huido",
+        "annihilated": "un bando ha sido aniquilado",
+        "rounds": "se acabaron las rondas"
+      },
+      "Post": "Publicar en el chat",
+      "Apply": "Aplicar resultado",
+      "Applied": "Resultado aplicado a los ejércitos.",
+      "Conquer": "El ganador conquista el territorio",
+      "Resolve": "Resolver batalla"
     }
   }
 }

@@ -28,6 +28,11 @@ export const AFMixin = Base => class extends Base {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // Los deslizadores muestran su valor en vivo en el <output> que tengan al lado
+    for (const r of this.element.querySelectorAll("input[type=range]")) {
+      const out = r.parentElement?.querySelector("output");
+      if (out) r.addEventListener("input", () => { out.textContent = r.value; });
+    }
     // Los desplegables <details data-remember="clave"> conservan su estado entre renders
     this._openDetails ??= new Map();
     for (const d of this.element.querySelectorAll("details[data-remember]")) {

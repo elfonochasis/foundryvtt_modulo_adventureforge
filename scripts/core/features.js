@@ -29,7 +29,9 @@ export const FEATURES = {
   networks: [],
   buildings: [],
   calendar: [],
-  resources: []
+  resources: [],
+  realms: [],
+  armies: []
 };
 
 export function registerFeatureSettings() {

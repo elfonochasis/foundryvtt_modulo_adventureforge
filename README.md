@@ -6,7 +6,7 @@
 ![Foundry v13–v14](https://img.shields.io/badge/Foundry-v13%20%E2%80%93%20v14-orange)
 [![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_modulo_adventureforge/total?label=descargas)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases)
 
-**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, redes de personajes y mucho más.
+**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de territorios y reinos, ejércitos con simulador de batallas, redes de personajes y mucho más.
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
@@ -64,16 +64,16 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 
 | Dónde | Qué encontrarás |
 |---|---|
-| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
+| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🗺️ Mapa del reino · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
 | **Directorio de diarios** | Botones *Diario de aventuras* y *Forja de Aventuras* |
-| **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+B` buscar (se cambian en *Configurar controles*) |
+| **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+M` mapa del reino · `Mayús+B` buscar (se cambian en *Configurar controles*) |
 | **Chat** | `/af` · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
 | **HUD del token** (GM) | Abrir/cerrar, cerrar con llave, llenar con botín, repartir, convertir en botín |
 | **Menú contextual de actores** | Convertir en tienda, contenedor o tablón; duplicar; volver a la hoja del sistema |
 | **Ficha de actor** | Botón *Redes* para ver sus árboles y redes de influencia |
 | **Barra flotante** (arriba) | Fecha, hora, estación, lunas y recursos fijados; el GM avanza el tiempo desde ahí |
 
-El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, fabricación, actividades, banco) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
+El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, fabricación, actividades, banco), *Dominios* (reinos y ejércitos) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
 
 ![Buscador rápido](docs/screenshots/buscador-rapido.webp)
 
@@ -255,13 +255,64 @@ Los jugadores ven sus recursos en la pestaña **Recursos** del diario.
 
 Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que aparece.
 
-### 9. Comerciar entre jugadores
+### 9. Dibujar el mapa de territorios y reinos
+
+![Mapa del reino con un territorio seleccionado](docs/screenshots/mapa-reino.webp)
+
+1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón 🗺️ de los controles o *Panel → Reinos → Abrir mapa*.
+2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: llanura, bosque, colinas, montaña, pantano, desierto, costa y ciudad, cada uno con su color, coste de marcha, defensa, huecos y modificadores de combate.
+3. **Dibuja** con las herramientas de la barra superior:
+   - **Pintar terreno** (🖌): elige un terreno y arrastra sobre las casillas. Las casillas vacías se convierten en territorios nuevos.
+   - **Asignar reino** (🚩): elige un reino y arrastra para repartir territorios. Con «Sin reino» los dejas libres.
+   - **Borrar** (goma): arrastra sobre los territorios que sobren.
+   - **Seleccionar** (flecha): pulsa un territorio para ver y editar sus datos en el panel lateral.
+4. **Ajusta cada territorio** en el panel lateral: nombre, terreno, reino, población, estabilidad, desarrollo, fortificación, huecos (si quieres fijarlos a mano), características, notas y si lo ven los jugadores.
+5. **Crea los reinos** en *Panel → Reinos → Reinos*: nombre, color, escudo, **facción** (su tesoro son los recursos de esa facción), gobernante y capital.
+6. **Define características** en *Panel → Reinos → Características*: rasgos como «Fértil», «Minas de plata» o «Frontera» que suman defensa, huecos, estabilidad, crecimiento, producción o modificadores de combate.
+7. **Construye en un territorio** con el botón *Construir* del panel lateral. Cada edificio ocupa un hueco; el número de huecos sale del terreno, las características y el desarrollo.
+
+Cada periodo (7 días por defecto, en *Ajustes → Periodo de los territorios*), al **resolver días**:
+- Los territorios **producen** para su reino. La producción escala con la estabilidad, de ×0,5 a ×1,5.
+- La **estabilidad** cambia con las características, baja si hay un ejército enemigo dentro y tiende poco a poco hacia 50. Con 10 o menos, aparece un aviso de **revuelta**.
+- La **población** crece con estabilidad alta y con los rasgos de crecimiento.
+
+En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadraditos son edificios y el círculo rojo parpadeante señala un territorio inestable.
+
+### 10. Ejércitos: reclutar, mantener y marchar
+
+![Pestaña de ejércitos en el panel](docs/screenshots/panel-ejercitos.webp)
+
+1. Activa **Ejércitos y batallas** en *Configurar*. En *Panel → Ejércitos* pulsa **Unidades de ejemplo**: leva, piqueros, espadachines, arqueros, ballesteros, caballería ligera, caballeros, catapultas y ogros.
+2. Edita los **tipos de unidad** a tu gusto: tipo (infantería, caballería, a distancia, asedio, naval, monstruo), ataque, defensa, salud, velocidad, **ventajas** contra otros tipos (p. ej. `cavalry:+100` en los piqueros), coste por soldado y mantenimiento por soldado y periodo.
+3. **Nuevo ejército** y, en *Configurar*, elige reino, comandante, mando (%), moral y ubicación.
+4. **Recluta** eligiendo unidad y cantidad. El coste sale del tesoro del reino; el botón ＋ añade tropas sin pagar.
+5. **Marcha**: elige un destino y pulsa *Marchar*, o **arrastra el ejército en el mapa**. La ruta más barata se calcula según el coste de marcha de cada terreno y avanza al resolver días. Con `Mayús` llega al instante.
+6. Cada periodo el reino paga el **mantenimiento**. Si no puede, el ejército pierde moral y sufre deserciones.
+
+![Mapa con un ejército en marcha y una batalla pendiente](docs/screenshots/mapa-reino-ejercito.webp)
+
+Cuando dos ejércitos de reinos distintos coinciden en un territorio, aparece una ❌ en el mapa y un aviso de **batalla pendiente** en *Inicio* y en *Ejércitos*.
+
+### 11. Resolver batallas con el simulador
+
+![Simulador de batallas con resultado y probabilidades](docs/screenshots/simulador-batallas.webp)
+
+1. Pulsa **Resolver batalla** en el aviso, o abre el **Simulador de batallas** desde *Panel → Ejércitos* o desde el panel lateral del mapa. Si vienes de una batalla pendiente, los bandos ya están rellenos.
+2. **Campo de batalla:** elige el territorio (aporta su terreno, defensa, fortificación y modificadores) o, sin territorio, un terreno y una fortificación a mano. Indica qué bando **defiende** y el máximo de rondas.
+3. **Bandos:** marca los ejércitos de cada lado y añade unidades sueltas si quieres probar «¿y si…?». Ajusta moral y mando.
+4. **Simular batalla** resuelve ronda a ronda: daño según ataque, ventajas, terreno, moral, mando y una tirada de fortuna; bajas según defensa y salud; y la moral baja con las bajas hasta que un bando huye. Verás el ganador, las bajas por unidad, la gráfica de fuerza y el detalle de cada ronda.
+5. **Probabilidad de victoria** repite la batalla 400 veces y muestra el porcentaje de cada bando y las bajas medias. Es ideal para que el GM calibre un encuentro antes de la sesión.
+6. **Aplicar resultado** actualiza las tropas y la moral de los ejércitos. El perdedor se retira a un territorio vecino y, si lo marcas, el ganador **conquista** el territorio (su estabilidad baja 25). **Publicar en el chat** deja el parte de batalla.
+
+> El motor es independiente del sistema de juego y también se puede usar desde macros (mira la [API](#api)).
+
+### 12. Comerciar entre jugadores
 
 1. Un jugador pulsa 🤝 **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 10. Guardar, migrar y resumir sesiones
+### 13. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -325,6 +376,21 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
   - Obras con duración, mejoras por niveles y mantenimiento que desactiva el edificio si no se paga.
   - Producción, ingresos, reputación, relojes y oferta de mercado por periodo.
 - **Redes:** árboles genealógicos y redes políticas vinculadas a actores, con cálculo de influencia, ordenación automática y elementos ocultables.
+
+### Territorios, reinos y ejércitos
+- **Mapa hexagonal** interactivo: pintar terreno, asignar reinos y borrar arrastrando; zoom con la rueda, desplazamiento arrastrando, fronteras de reino, nombres, capitales, fortificaciones, edificios, revueltas, rutas de marcha y batallas pendientes. Cada capa se puede ocultar.
+- **Terrenos** compartidos con los viajes: color, icono, coste de marcha, defensa, huecos para construir, producción por periodo y modificadores de combate por tipo de unidad.
+- **Territorios:** población, estabilidad, desarrollo, fortificación, huecos (calculados o fijos), características, notas y visibilidad para los jugadores.
+- **Características** combinables que modifican defensa, huecos, estabilidad, crecimiento, producción y combate.
+- **Reinos** con color, escudo, facción (tesoro), gobernante y capital; resumen de territorios, población y estabilidad media.
+- **Simulación por periodos:** producción escalada por estabilidad, deriva de estabilidad, ocupación enemiga, crecimiento de población y avisos de revuelta.
+- **Edificios en territorios:** cada obra ocupa un hueco del territorio.
+- **Tipos de unidad** totalmente editables, con coste y mantenimiento en cualquier recurso.
+- **Ejércitos** con reino, comandante, mando, moral y unidades; reclutamiento pagado, marcha por la ruta más barata, mantenimiento con deserciones y detección de batallas pendientes.
+- **Simulador de batallas:** por rondas, con terreno, fortificación, defensor, ventajas entre tipos, moral, mando y fortuna; resultado con gráfica y registro de rondas; probabilidades con 400 simulaciones; aplicar bajas, retirada y conquista; parte en el chat.
+- **Diario del jugador:** pestaña *Reinos* con los reinos, territorios y ejércitos visibles y acceso al mapa (solo lectura).
+
+![Pestaña de reinos en el panel](docs/screenshots/panel-reinos.webp)
 
 ### Calendarios
 - Meses, días bisiestos, **meses intercalares**, semana con días de descanso, estaciones, lunas con fases, era y formato de fecha.
@@ -457,6 +523,19 @@ af.calendar.open();                           // vista mensual
 af.calendar.format();                         // «Vientodía, 14 de Siembra de 1023 d.F.»
 af.calendar.now();                            // { year, month, day, weekday, hour, minute… }
 const s = af.calendar.toSeconds({ year: 1492, month: 5, day: 1 });
+af.realms.openMap({ territoryId });           // mapa del reino (también { armyId })
+af.realms.stats(territoryId);                 // defensa, huecos, producción, modificadores…
+af.realms.path(desdeId, hastaId);             // { path: [ids], cost }
+await af.armies.recruit(armyId, unitTypeId, 100);
+await af.armies.march(armyId, territoryId);   // { instant: true } para llegar ya
+af.armies.contested();                        // batallas pendientes
+af.battles.open({ armiesA: [id], armiesB: [id], territoryId });
+// Motor puro, sin datos del mundo:
+const r = af.battles.simulate([
+  { name: "Rebeldes", units: [{ name: "Leva", category: "infantry", count: 300, attack: 1, defense: 1, health: 1 }], morale: 60 },
+  { name: "Guardia", defender: true, units: [{ name: "Piqueros", category: "infantry", count: 120, attack: 2, defense: 3, health: 1, bonusVs: { cavalry: 100 } }] }
+], { terrain: { defense: 25, mods: {} }, fort: 1 });
+af.battles.odds(sides, opts, 500);            // { win: [%A, %B], draw, avgLosses }
 ```
 
 ### Hooks públicos
@@ -477,6 +556,8 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.preResources` / `resources` | `{ changes, reason }` |
 | `adventure-forge.resourcesChanged` · `calendarChanged` | — |
 | `adventure-forge.downtime` · `travel` · `tradeCompleted` · `lootGenerated` · `rumorRevealed` · `achievementAwarded` | — |
+| `adventure-forge.battle` | `{ result, territoryId, conquer }` al aplicar una batalla |
+| `adventure-forge.realmsTick` | `{ periods }` tras cada periodo de territorios |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.
