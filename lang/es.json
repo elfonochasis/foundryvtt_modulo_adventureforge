@@ -236,7 +236,8 @@
       "MoveDown": "Bajar",
       "Close": "Cerrar",
       "Create": "Crear",
-      "Notes": "Notas"
+      "Notes": "Notas",
+      "Yes": "Sí"
     },
     "Rarity": {
       "Label": "Rareza",
@@ -2002,16 +2003,16 @@
     "Tutorial": {
       "Title": "Tutoriales",
       "Open": "Tutoriales",
-      "ExampleHint": "¿Quieres probarlo ya? Carga datos de ejemplo.",
-      "ExamplesFoot": "Datos de ejemplo de todo el módulo.",
+      "ExampleHint": "Crea datos de muestra para seguir este tema.",
+      "ExamplesFoot": "Datos de muestra para todo el módulo.",
       "LoadExample": "Cargar ejemplo",
       "MarkSeen": "Hecho",
       "Progress": "Tutoriales completados",
-      "Show": "Muéstramelo",
-      "Start": "Empezar",
+      "Show": "Abrir",
+      "Start": "Abrir tutoriales",
       "Tips": "Consejos",
-      "WelcomeTitle": "¡Bienvenido a Adventure Forge!",
-      "WelcomeText": "Los tutoriales explican cada parte paso a paso y cargan ejemplos listos para probar."
+      "WelcomeTitle": "Tutoriales",
+      "WelcomeText": "Cada parte del módulo, paso a paso, con datos de ejemplo para probarla."
     },
     "Example": {
       "Name": {

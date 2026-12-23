@@ -17,7 +17,7 @@
    "steps": [
     {
      "title": "Abre el Panel del GM",
-     "text": "El **Panel** (botón 🔨 de los controles de token o `Mayús+H`) reúne todas las herramientas. La pestaña **Inicio** resume lo importante: misiones activas, relojes, batallas pendientes, recursos bajos…",
+     "text": "El **Panel** (botón {fa-hammer} de los controles de token o `Mayús+H`) reúne todas las herramientas. La pestaña **Inicio** resume lo importante: misiones activas, relojes, batallas pendientes, recursos bajos…",
      "action": {
       "open": "hub:overview"
      }
@@ -148,7 +148,7 @@
     },
     {
      "title": "Llévala a la escena",
-     "text": "📍 coloca su token; 👁 la muestra a todos. 🕵 *Ver como jugador* enseña exactamente lo que verán."
+     "text": "{fa-location-dot} coloca su token; {fa-eye} la muestra a todos. {fa-user-secret} *Ver como jugador* enseña exactamente lo que verán."
     }
    ],
    "example": "shops",
@@ -281,7 +281,7 @@
    "steps": [
     {
      "title": "Comerciar",
-     "text": "Selecciona el token de otro personaje y pulsa 🤝: ambos ponen objetos y dinero y confirman."
+     "text": "Selecciona el token de otro personaje y pulsa {fa-handshake}: ambos ponen objetos y dinero y confirman."
     },
     {
      "title": "Banco",
@@ -538,14 +538,14 @@
    "steps": [
     {
      "title": "Ábrelo",
-     "text": "`Mayús+M`, el botón 🗺️ de los controles o *Panel → Reinos → Abrir mapa*. Si no hay terrenos, pulsa **Terrenos de ejemplo** (14 terrenos con su dibujo, coste de marcha, defensa y huecos).",
+     "text": "`Mayús+M`, el botón {fa-map} de los controles o *Panel → Reinos → Abrir mapa*. Si no hay terrenos, pulsa **Terrenos de ejemplo** (14 terrenos con su dibujo, coste de marcha, defensa y huecos).",
      "action": {
       "open": "realmMap"
      }
     },
     {
      "title": "Pinta",
-     "text": "Herramienta 🖌: elige un terreno y arrastra; las casillas vacías se convierten en territorios. 🚩 asigna reinos y la goma borra."
+     "text": "Herramienta {fa-paintbrush}: elige un terreno y arrastra; las casillas vacías se convierten en territorios. {fa-flag} asigna reinos y la goma borra."
     },
     {
      "title": "Tres escalas",
@@ -597,7 +597,7 @@
     },
     {
      "title": "Influencia",
-     "text": "Cada territorio irradia influencia según desarrollo, fortificación, capital, edificios y estabilidad, y baja con la distancia. Actívala con el botón 🎯."
+     "text": "Cada territorio irradia influencia según desarrollo, fortificación, capital, edificios y estabilidad, y baja con la distancia. Actívala con el botón {fa-bullseye}."
     },
     {
      "title": "Expansión cultural",
@@ -624,7 +624,7 @@
     },
     {
      "title": "Construye",
-     "text": "Arrastra un plano de la **paleta** a una casilla libre (o pulsa 🧱). Paga el **tesoro del reino**; con `Mayús` es gratis. Los planos que no cumplen requisitos salen bloqueados con el motivo."
+     "text": "Arrastra un plano de la **paleta** a una casilla libre (o pulsa {fa-trowel-bricks}). Paga el **tesoro del reino**; con `Mayús` es gratis. Los planos que no cumplen requisitos salen bloqueados con el motivo."
     },
     {
      "title": "Mejora",
@@ -636,7 +636,7 @@
     },
     {
      "title": "Diseña la ciudad",
-     "text": "Herramienta 🛣: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño."
+     "text": "Herramienta {fa-road}: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño."
     },
     {
      "title": "Beneficios",

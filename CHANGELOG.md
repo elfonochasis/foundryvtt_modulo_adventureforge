@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.9.0
+### Revisión de diseño
+Revisión completa con los criterios de las skills de diseño *impeccable*, *taste-skill*, *make-interfaces-feel-better* y *ponytail*: el módulo es una herramienta dentro de Foundry y ahora se comporta como tal. Las reglas quedan en `DESIGN.md`.
+
+- **Fuera los adornos sin información:** barras de color en un lateral de tarjetas, filas y paneles (sustituidas por bordes completos teñidos o por un aro de color en el icono de rareza); halos y brillos; textura de pergamino y relieve en todas las tarjetas; filetes dorados; botones con degradado y brillo; viñeteado del mapa; animación continua de las rutas de marcha.
+- **Tipografía:** la interfaz vuelve a las fuentes de Foundry. Cinzel queda sólo para los nombres de reino del mapa; se retira EB Garamond y la cursiva «narrativa».
+- **Rótulos en minúsculas con mayúscula inicial:** grupos del panel, tutoriales, días de la semana y etiquetas pequeñas ya no van en mayúsculas espaciadas.
+- **Un solo botón principal:** en las tiendas, la compra rápida de cada fila pasa a botón secundario y el acento queda para *Pagar*. Selección activa coherente en el panel y en los tutoriales.
+- **Sin emojis como iconos:** los tutoriales usan iconos reales de Font Awesome y el README nombra los botones por su texto.
+- **Detalles de uso:** foco visible en todos los botones, zonas de pulsación de al menos 28 px en los iconos de cabecera, numerales tabulares en cifras que cambian, títulos equilibrados, nombres largos que no rompen las listas, cursor de «no disponible» y respeto a *reducir movimiento*.
+- **Textos más directos:** el aviso de bienvenida y los tutoriales dicen lo que hacen («Abrir tutoriales», «Abrir», «Crea datos de muestra…»).
+- Simulador de batallas: etiquetas del campo sin iconos redundantes y «VS» discreto.
+- Limpieza de código sin uso.
+
 ## 2.8.0
 ### Identidad visual
 - **Biblioteca de 140 iconos** con aspecto de ficha de juego (`assets/icons`), hechos a partir de game-icons.net (CC BY 3.0): 20 unidades, 40 edificios, 13 amenazas, 20 recursos, 20 estandartes heráldicos y 27 iconos para misiones, facciones, logros, tiendas, cofres, relojes, mapas y más. El script `tools/build-icons.mjs` los regenera.
@@ -30,7 +44,7 @@
 - **Unidades de élite:** un plano puede desbloquear unidades que sólo se reclutan en territorios con ese edificio.
 
 ### Tutoriales y ejemplos
-- **Tutoriales integrados** (botón 🎓, *Panel → Inicio*, mapa o buscador rápido): 25 temas en español e inglés, con pasos, botones *Muéstramelo*, consejos y seguimiento del progreso. Aviso de bienvenida para el GM.
+- **Tutoriales integrados** (botón *Tutoriales*, *Panel → Inicio*, mapa o buscador rápido): 25 temas en español e inglés, con pasos, botones *Muéstramelo*, consejos y seguimiento del progreso. Aviso de bienvenida para el GM.
 - **Ejemplos con un clic:** reinos 4X completos (77 territorios, dos reinos, capitales con edificios, cadenas de mejoras, ejércitos y amenazas), misiones, tiendas y cofres, facciones y rumores, mercados, relojes enlazados, red de la corte, calendario y recursos. **Quitar ejemplos** los borra.
 
 ### Interfaz y otras mejoras
@@ -41,7 +55,7 @@
 
 ## 2.6.0
 ### Territorios, reinos y ejércitos (nuevo)
-- **Mapa del reino** hexagonal e interactivo (`Mayús+M`, botón 🗺️ en los controles o *Panel → Reinos*):
+- **Mapa del reino** hexagonal e interactivo (`Mayús+M`, botón *Mapa del reino* en los controles o *Panel → Reinos*):
   - Herramientas para pintar terreno, asignar reinos y borrar arrastrando; zoom con la rueda y desplazamiento con el ratón.
   - Fronteras de reino, capitales, fortificaciones, edificios, revueltas, rutas de marcha y batallas pendientes, con capas que se pueden ocultar.
   - Panel lateral para ver y editar cada territorio o ejército, y leyenda de reinos y terrenos.

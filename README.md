@@ -50,12 +50,12 @@ Después:
 
 ## Inicio rápido en 5 minutos
 
-1. **Abre el panel del GM** con `Mayús+H` o el botón 🔨 de los controles de token. La pestaña **Inicio** resume lo urgente de la partida.
+1. **Abre el panel del GM** con `Mayús+H` o con el botón *Panel del GM* (martillo) de los controles de token. La pestaña **Inicio** resume lo urgente de la partida.
 2. **Crea una tienda:** *Tiendas → Desde plantilla → Herrería*. Se abre su ficha con artículos de ejemplo.
-3. **Ponla en la escena:** botón <kbd>📍</kbd> *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
+3. **Ponla en la escena:** botón *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
 4. **Crea una misión:** *Misiones → Nueva misión*. Escribe título, objetivos y recompensas y guarda. Los jugadores la ven en su diario (`Mayús+J`).
 5. **Busca cualquier cosa** con `Mayús+K`: misiones, tiendas, recursos o acciones como *Resolver días*.
-6. **¿Prefieres aprender probando?** Abre los **Tutoriales** (botón 🎓 de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
+6. **Aprende probando:** abre los **Tutoriales** (botón de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
 
 A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con calma.
 
@@ -65,7 +65,7 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 
 | Dónde | Qué encontrarás |
 |---|---|
-| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🗺️ Mapa del reino · 🎓 Tutoriales · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
+| **Controles de token** (barra izquierda) | Diario, Panel del GM, Buscador rápido, Calendario, Mapa del reino, Tutoriales, Buscar objetos ocultos y Comerciar |
 | **Directorio de diarios** | Botones *Diario de aventuras* y *Forja de Aventuras* |
 | **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+M` mapa del reino · `Mayús+B` buscar (se cambian en *Configurar controles*) |
 | **Chat** | `/af` · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
@@ -95,8 +95,8 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
    - **Regateo:** prueba, dificultad, descuento si se supera y recargo si se falla.
    - **Facción:** descuentos o recargos según la reputación del comprador.
    - **Reabastecimiento:** cada N días desde una tabla.
-5. **Comprueba cómo la ve un jugador** con el botón 🕵 *Ver como jugador*.
-6. **Colócala en la escena** con 📍 *Colocar token en la escena*, o enséñasela a todos con 👁 *Mostrar a los jugadores*.
+5. **Comprueba cómo la ve un jugador** con el botón *Ver como jugador*.
+6. **Colócala en la escena** con *Colocar token en la escena*, o enséñasela a todos con *Mostrar a los jugadores*.
 
 **Lo que hace el jugador:**
 - **Comprar:** elige su personaje, añade artículos al carrito y pulsa **Pagar**.
@@ -124,7 +124,7 @@ Si no le llega el dinero, el carrito lo avisa antes de pagar.
    - **Mímico:** arrastra una criatura para que salte al abrirlo.
    - **Escondido:** el token aparece cuando alguien supera *Buscar* cerca (`Mayús+B`).
    - **Capacidad:** límite por número de objetos o por peso.
-6. Colócalo en la escena con 📍.
+6. Colócalo en la escena con *Colocar token en la escena*.
 
 **Lo que hace el jugador:** primero *Buscar trampas*, luego *Desactivar trampa*, después *Abrir cerradura* y por último **Abrir**. Dentro, coge objetos uno a uno o **Cogerlo todo**. Al terminar, el GM puede **repartir el botín** de forma equitativa, al azar o por necesidad/codicia.
 
@@ -251,7 +251,7 @@ Los jugadores ven sus recursos en la pestaña **Recursos** del diario.
 2. **Arrastra actores** al lienzo. Su nombre e imagen se actualizan solos. También puedes añadir personas que no tengan actor.
 3. Pulsa **Conectar**, haz clic en una persona y luego en otra, y elige el tipo de lazo: progenitor, cónyuge, hermanos, aliados, rivales, vasallaje, mecenazgo, pertenencia o personalizado. Cada lazo tiene fuerza y etiqueta.
 4. Ordénalo con un clic como **árbol genealógico** o **por fuerzas**.
-5. En las redes políticas, el botón 👑 muestra la **influencia** calculada de cada persona.
+5. En las redes políticas, el botón *Influencia* muestra la **influencia** calculada de cada persona.
 6. Oculta personas o lazos que los jugadores no deban ver.
 
 Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que aparece.
@@ -260,11 +260,11 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
 
 ![Mapa del mundo con dos reinos, amenazas y ejércitos](docs/screenshots/mapa-mundo.webp)
 
-1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón 🗺️ de los controles o *Panel → Reinos → Abrir mapa*.
+1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón *Mapa del reino* de los controles o *Panel → Reinos → Abrir mapa*.
 2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: 14 terrenos (llanura, cultivos, bosque, selva, colinas, montaña, tundra, pantano, desierto, volcán, costa, lago, ciudad y ruinas), cada uno con su dibujo, color, coste de marcha, defensa, huecos y modificadores de combate. El campo **Dibujo** de cada terreno elige su decoración (árboles, picos, olas, casas…).
 3. **Dibuja** con las herramientas de la barra superior:
-   - **Pintar terreno** (🖌): elige un terreno y arrastra sobre las casillas. Las casillas vacías se convierten en territorios nuevos.
-   - **Asignar reino** (🚩): elige un reino y arrastra para repartir territorios. Con «Sin reino» los dejas libres.
+   - **Pintar terreno** (pincel): elige un terreno y arrastra sobre las casillas. Las casillas vacías se convierten en territorios nuevos.
+   - **Asignar reino** (bandera): elige un reino y arrastra para repartir territorios. Con «Sin reino» los dejas libres.
    - **Borrar** (goma): arrastra sobre los territorios que sobren.
    - **Seleccionar** (flecha): pulsa un territorio para ver y editar sus datos en el panel lateral.
 4. **Navega por escalas**, como en un juego 4X:
@@ -282,7 +282,7 @@ Cada periodo (7 días por defecto, en *Ajustes → Periodo de los territorios*),
 - La **estabilidad** cambia con las características, los edificios, las amenazas, la ocupación enemiga y la presión cultural, y tiende poco a poco hacia 50. Con 10 o menos, aparece un aviso de **revuelta**.
 - La **población** crece con estabilidad alta, con los rasgos y con los edificios de crecimiento.
 
-En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadraditos son edificios, el círculo rojo parpadeante señala un territorio inestable y los círculos con puntos rojos son amenazas (un punto por nivel).
+En el mapa, la estrella marca la capital, la torre indica fortificación, los cuadraditos son edificios, el círculo rojo parpadeante señala un territorio inestable y los círculos con puntos rojos son amenazas (un punto por nivel).
 
 ### 10. Ejércitos: reclutar, mantener y marchar
 
@@ -303,7 +303,7 @@ En el mapa, ⭐ marca la capital, la torre indica fortificación, los cuadradito
 - **Zona de control:** un ejército enemigo o una amenaza detiene la marcha al entrar en su territorio.
 - **Unidades de élite:** si un plano *desbloquea* una unidad (el Cuartel, los caballeros), sólo se recluta en territorios con ese edificio.
 
-Cuando dos ejércitos de reinos distintos coinciden en un territorio (o un ejército y una amenaza), aparece una ❌ en el mapa y un aviso de **batalla pendiente** en *Inicio* y en *Ejércitos*.
+Cuando dos ejércitos de reinos distintos coinciden en un territorio (o un ejército y una amenaza), aparecen dos espadas cruzadas en rojo sobre el mapa y un aviso de **batalla pendiente** en *Inicio* y en *Ejércitos*.
 
 ### 11. Resolver batallas con el simulador
 
@@ -323,14 +323,14 @@ Cuando dos ejércitos de reinos distintos coinciden en un territorio (o un ejér
 ![Vista de ciudad con un mercado seleccionado y sus bonificaciones de adyacencia](docs/screenshots/ciudad.webp)
 
 1. **Entra en la ciudad** con doble clic en un territorio o con *Ver ciudad* en su panel. La cuadrícula tiene tantas casillas desbloqueadas como **huecos** tenga el territorio; se abren desde el centro y el resto aparece con candado. Subir el **desarrollo** o construir edificios que dan huecos (por ejemplo, un taller) abre más.
-2. **Construye arrastrando** un plano de la **paleta** a una casilla libre, o pulsa 🧱 para usar la casilla elegida (o la primera libre). Paga el **tesoro del reino**; con `Mayús`, gratis. Cada plano muestra coste, días, efectos, producción, adyacencia y mejora.
+2. **Construye arrastrando** un plano de la **paleta** a una casilla libre, o pulsa *Construir* para usar la casilla elegida (o la primera libre). Paga el **tesoro del reino**; con `Mayús`, gratis. Cada plano muestra coste, días, efectos, producción, adyacencia y mejora.
 3. **Requisitos:** un plano puede pedir **terrenos** concretos (el puerto, la costa), un **desarrollo mínimo** o **otro edificio** previo (el molino necesita una granja). Si no se cumplen, aparece bloqueado con el motivo.
 4. **Selecciona un edificio** para ver su nivel, producción por periodo (con la adyacencia ya sumada), mantenimiento, efectos y **beneficio para el grupo**. Desde ahí:
    - **Subir de nivel** (hasta su nivel máximo).
    - **Mejorar a** el siguiente plano de su cadena (Granja → Granja grande; Mercado → Gran mercado), que se ve como *Granja → Granja grande*.
    - **Derribar** o **moverlo** arrastrándolo a otra casilla (si está ocupada, se intercambian).
 5. **Adyacencia:** un plano con `economy:+10, plaza:+15, water:+25` produce un % más por cada vecino de esa categoría, tipo de casilla o nombre de plano. Al seleccionar el edificio se dibujan las líneas y los porcentajes.
-6. **Diseña la ciudad** con la herramienta 🛣: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño de la cuadrícula. La fortificación del territorio dibuja una muralla alrededor.
+6. **Diseña la ciudad** con la herramienta *Pintar casillas*: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño de la cuadrícula. La fortificación del territorio dibuja una muralla alrededor.
 
 **Efectos de los edificios en el territorio** (por nivel): defensa, estabilidad, crecimiento, influencia y huecos extra. Los edificios sin dueño trabajan para el reino: pagan su mantenimiento y entregan su producción a la facción del reino. Los jugadores ven los **beneficios para el grupo** en la ciudad y en la pestaña *Reinos* de su diario.
 
@@ -340,7 +340,7 @@ Cuando dos ejércitos de reinos distintos coinciden en un territorio (o un ejér
 
 ![Capa de influencia: color del reino dominante y fuerza en cada territorio](docs/screenshots/mapa-influencia.webp)
 
-1. Activa la capa con el botón 🎯 del mapa. Cada territorio muestra el color del reino que más influye y su fuerza; el rayado indica una zona **disputada**.
+1. Activa la capa con el botón *Mostrar influencia* del mapa. Cada territorio muestra el color del reino que más influye y su fuerza; el rayado indica una zona **disputada**.
 2. Cada territorio de un reino **irradia** influencia: 10 + desarrollo × 5 + fortificación × 3 + 20 si es la capital + la influencia de sus edificios + estabilidad / 10. Pierde 15 puntos por cada paso de distancia.
 3. **Expansión:** un territorio libre con influencia dominante igual o mayor que el umbral (*Ajustes → Anexión por influencia*, 50 por defecto; 0 la desactiva) durante tres periodos seguidos se une al reino.
 4. **Presión cultural:** si otro reino tiene una vez y media más influencia que el dueño en un territorio, este pierde 2 de estabilidad por periodo.
@@ -362,7 +362,7 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 ![Tutoriales integrados](docs/screenshots/tutoriales.webp)
 
-- Abre los **Tutoriales** con el botón 🎓 de los controles, desde *Panel → Inicio*, desde el mapa o con `Mayús+K` → *Tutoriales*. Hay 25 temas, de los primeros pasos a la API, en español e inglés.
+- Abre los **Tutoriales** con el botón *Tutoriales* de los controles, desde *Panel → Inicio*, desde el mapa o con `Mayús+K` → *Tutoriales*. Hay 25 temas, de los primeros pasos a la API, en español e inglés.
 - Cada paso tiene un botón **Muéstramelo** que abre la ventana correcta.
 - **Cargar ejemplo** crea datos de muestra: reinos 4X completos (77 territorios, dos reinos, ciudades con edificios, cadenas de mejoras, ejércitos y amenazas), misiones, tiendas y cofres, facciones y rumores, mercados, relojes enlazados, una red de la corte, un calendario y recursos.
 - **Quitar ejemplos** borra todo lo creado como ejemplo (las misiones de ejemplo se borran a mano).
@@ -370,7 +370,7 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 ### 16. Comerciar entre jugadores
 
-1. Un jugador pulsa 🤝 **Comerciar** y elige con quién.
+1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
@@ -699,6 +699,6 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 
 ### Créditos
 - **Iconos del módulo** (`assets/icons`, 140 iconos de unidades, edificios, amenazas, recursos, estandartes y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
-- **Tipografías** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama y [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) de Georg Duffner y Octavio Pardo, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (textos incluidos).
+- **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

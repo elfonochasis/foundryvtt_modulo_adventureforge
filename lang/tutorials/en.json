@@ -17,7 +17,7 @@
    "steps": [
     {
      "title": "Open the GM Hub",
-     "text": "The **Hub** (🔨 button in the token controls or `Shift+H`) gathers every tool. The **Overview** tab summarises what matters: active quests, clocks, pending battles, low resources…",
+     "text": "The **Hub** ({fa-hammer} button in the token controls or `Shift+H`) gathers every tool. The **Overview** tab summarises what matters: active quests, clocks, pending battles, low resources…",
      "action": {
       "open": "hub:overview"
      }
@@ -148,7 +148,7 @@
     },
     {
      "title": "Put it on the scene",
-     "text": "📍 places its token; 👁 shows it to everyone. 🕵 *View as player* shows exactly what they will see."
+     "text": "{fa-location-dot} places its token; {fa-eye} shows it to everyone. {fa-user-secret} *View as player* shows exactly what they will see."
     }
    ],
    "example": "shops",
@@ -281,7 +281,7 @@
    "steps": [
     {
      "title": "Trade",
-     "text": "Select another character's token and press 🤝: both add items and money and confirm."
+     "text": "Select another character's token and press {fa-handshake}: both add items and money and confirm."
     },
     {
      "title": "Bank",
@@ -538,14 +538,14 @@
    "steps": [
     {
      "title": "Open it",
-     "text": "`Shift+M`, the 🗺️ control button or *Hub → Realms → Open map*. With no terrains, press **Example terrains** (14 terrains with artwork, move cost, defence and slots).",
+     "text": "`Shift+M`, the {fa-map} control button or *Hub → Realms → Open map*. With no terrains, press **Example terrains** (14 terrains with artwork, move cost, defence and slots).",
      "action": {
       "open": "realmMap"
      }
     },
     {
      "title": "Paint",
-     "text": "🖌 tool: pick a terrain and drag; empty cells become territories. 🚩 assigns realms and the eraser deletes."
+     "text": "{fa-paintbrush} tool: pick a terrain and drag; empty cells become territories. {fa-flag} assigns realms and the eraser deletes."
     },
     {
      "title": "Three scales",
@@ -597,7 +597,7 @@
     },
     {
      "title": "Influence",
-     "text": "Each territory radiates influence based on development, fortification, capital, buildings and stability, decaying with distance. Toggle it with the 🎯 button."
+     "text": "Each territory radiates influence based on development, fortification, capital, buildings and stability, decaying with distance. Toggle it with the {fa-bullseye} button."
     },
     {
      "title": "Cultural expansion",
@@ -624,7 +624,7 @@
     },
     {
      "title": "Build",
-     "text": "Drag a blueprint from the **palette** onto a free cell (or press 🧱). The **realm treasury** pays; with `Shift` it's free. Blueprints whose requirements fail are locked with the reason."
+     "text": "Drag a blueprint from the **palette** onto a free cell (or press {fa-trowel-bricks}). The **realm treasury** pays; with `Shift` it's free. Blueprints whose requirements fail are locked with the reason."
     },
     {
      "title": "Upgrade",
@@ -636,7 +636,7 @@
     },
     {
      "title": "Design the city",
-     "text": "🛣 tool: paint roads, plazas, water, walls, gardens or blocked cells. In *Layout* you change the size."
+     "text": "{fa-road} tool: paint roads, plazas, water, walls, gardens or blocked cells. In *Layout* you change the size."
     },
     {
      "title": "Benefits",

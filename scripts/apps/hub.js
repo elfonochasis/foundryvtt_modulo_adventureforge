@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, promptForm, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId
 } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";

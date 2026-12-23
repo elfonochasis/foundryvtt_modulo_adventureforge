@@ -24,12 +24,13 @@ export async function loadTutorials() {
 }
 export function setTutorialData(data) { CACHE = data; }
 
-/** **negrita**, *cursiva* y `código` sobre texto escapado. */
+/** **negrita**, *cursiva*, `teclas` y {fa-icono} sobre texto escapado. */
 export function richText(s) {
   return escapeHTML(String(s ?? ""))
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/`(.+?)`/g, "<kbd>$1</kbd>");
+    .replace(/`(.+?)`/g, "<kbd>$1</kbd>")
+    .replace(/\{(fa-[a-z0-9-]+)\}/g, '<i class="fa-solid $1" aria-hidden="true"></i>');
 }
 
 export class Tutorials extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {

@@ -179,7 +179,7 @@
           {{#unless soldOut}}
           <input class="af-qty" type="number" min="1" max="{{maxQty}}" value="1" aria-label="{{localize 'AF.Common.Quantity'}}">
           <button type="button" data-action="addToCart" data-tooltip="AF.Shop.AddToCart"><i class="fa-solid fa-cart-plus"></i>{{#if inCart}} {{inCart}}{{/if}}</button>
-          <button type="button" class="af-primary" data-action="buyNow" data-tooltip="AF.Shop.Buy"><i class="fa-solid fa-bolt"></i> <span class="af-btn-label">{{localize "AF.Shop.Buy"}}</span></button>
+          <button type="button" class="af-buy-now" data-action="buyNow" data-tooltip="AF.Shop.Buy"><i class="fa-solid fa-bolt"></i> <span class="af-btn-label">{{localize "AF.Shop.Buy"}}</span></button>
           {{else}}<span class="af-soldout">{{localize "AF.Shop.SoldOut"}}</span>{{/unless}}
         {{/if}}
       </li>

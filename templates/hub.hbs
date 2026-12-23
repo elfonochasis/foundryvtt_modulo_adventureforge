@@ -410,7 +410,7 @@
           <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
         </div></div>
       <p class="af-hint">{{localize "AF.Overview.Hint"}}</p>
-      {{#if overview.firstRun}}<div class="af-tut-banner"><i class="fa-solid fa-graduation-cap fa-2x"></i><div class="af-grow"><strong>{{localize "AF.Tutorial.WelcomeTitle"}}</strong><p>{{localize "AF.Tutorial.WelcomeText"}}</p></div><button type="button" class="af-primary" data-action="openTutorial" data-topic="start">{{localize "AF.Tutorial.Start"}}</button></div>{{/if}}
+      {{#if overview.firstRun}}<div class="af-tut-banner"><i class="fa-solid fa-graduation-cap"></i><div class="af-grow"><strong>{{localize "AF.Tutorial.WelcomeTitle"}}</strong><p>{{localize "AF.Tutorial.WelcomeText"}}</p></div><button type="button" class="af-primary" data-action="openTutorial" data-topic="start">{{localize "AF.Tutorial.Start"}}</button></div>{{/if}}
       {{#if overview.empty}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Overview.Calm"}}</p></div>{{/if}}
       <div class="af-ov-grid">
         {{#if overview.battles.length}}
@@ -648,7 +648,7 @@
           <li><i class="fa-solid fa-layer-group"></i> <span class="af-grow">{{localize "AF.Calendar.Calendars"}}</span> <strong>{{calendarInfo.count}}</strong></li>
           <li><i class="fa-solid fa-star"></i> <span class="af-grow">{{localize "AF.Calendar.Events"}}</span> <strong>{{calendarInfo.events}}</strong></li>
           {{#if calendarInfo.moons}}<li><i class="fa-solid fa-moon"></i> <span class="af-grow">{{localize "AF.Calendar.Moons"}}</span> <strong>{{calendarInfo.moons}}</strong></li>{{/if}}
-          <li><i class="fa-solid fa-link"></i> <span class="af-grow">{{localize "AF.Settings.calendarSyncCore.Name"}}</span> <strong>{{#if calendarInfo.sync}}✓{{else}}—{{/if}}</strong></li>
+          <li><i class="fa-solid fa-link"></i> <span class="af-grow">{{localize "AF.Settings.calendarSyncCore.Name"}}</span> <strong>{{#if calendarInfo.sync}}<i class="fa-solid fa-check" aria-label="{{localize 'AF.Common.Yes'}}"></i>{{else}}—{{/if}}</strong></li>
         </ul>
       </div>
     {{/if}}

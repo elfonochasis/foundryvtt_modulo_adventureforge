@@ -236,7 +236,8 @@
       "MoveDown": "Move down",
       "Close": "Close",
       "Create": "Create",
-      "Notes": "Notes"
+      "Notes": "Notes",
+      "Yes": "Yes"
     },
     "Rarity": {
       "Label": "Rarity",
@@ -2002,16 +2003,16 @@
     "Tutorial": {
       "Title": "Tutorials",
       "Open": "Tutorials",
-      "ExampleHint": "Want to try it now? Load sample data.",
+      "ExampleHint": "Create sample data to follow this topic.",
       "ExamplesFoot": "Sample data for the whole module.",
       "LoadExample": "Load example",
       "MarkSeen": "Done",
       "Progress": "Tutorials completed",
-      "Show": "Show me",
-      "Start": "Start",
+      "Show": "Open",
+      "Start": "Open tutorials",
       "Tips": "Tips",
-      "WelcomeTitle": "Welcome to Adventure Forge!",
-      "WelcomeText": "The tutorials explain every part step by step and load ready-to-try examples."
+      "WelcomeTitle": "Tutorials",
+      "WelcomeText": "Every part of the module, step by step, with sample data to try it."
     },
     "Example": {
       "Name": {
