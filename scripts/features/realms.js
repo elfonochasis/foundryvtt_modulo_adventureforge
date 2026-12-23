@@ -25,8 +25,17 @@ export function newTrait() {
   return { id: randomId(), name: t("Realm.NewTrait"), icon: "fa-star", color: "#b5762c", description: "", defense: 0, slots: 0, stability: 0, growth: 0, yields: [], battleMods: "" };
 }
 
+/** Estandartes y colores para reinos nuevos (se van alternando). */
+export const REALM_BANNERS = ["castle", "lion", "eagle", "wolf", "stag", "raven", "dragon", "griffin", "unicorn", "bear", "boar", "rose", "fleur", "sun", "moon", "oak", "swords", "crown", "shield", "tower"];
+const REALM_COLORS = ["#3a7bd5", "#c0392b", "#2e9e5b", "#8e44ad", "#d4a017", "#16a0a0", "#d35400", "#5d6d7e", "#b03a6e", "#6b8e23"];
+
 export function newRealm() {
-  return { id: randomId(), name: t("Realm.NewRealm"), color: "#4a86d8", img: "icons/svg/castle.svg", factionId: "", rulerId: "", capitalId: "", description: "", visible: true, acc: 0 };
+  const n = getList("realms").length;
+  return {
+    id: randomId(), name: t("Realm.NewRealm"), color: REALM_COLORS[n % REALM_COLORS.length],
+    img: `modules/adventure-forge/assets/icons/banners/${REALM_BANNERS[n % REALM_BANNERS.length]}.svg`,
+    factionId: "", rulerId: "", capitalId: "", description: "", visible: true, acc: 0
+  };
 }
 
 export function newTerritory(data = {}) {

@@ -27,7 +27,7 @@ export function standing(rep) {
 /* ---------------- Facciones ---------------- */
 
 export function newFaction() {
-  return { id: randomId(), name: t("Faction.NewName"), img: "icons/svg/mystery-man.svg", description: "", hidden: false, rep: {} };
+  return { id: randomId(), name: t("Faction.NewName"), img: "modules/adventure-forge/assets/icons/presets/faction.svg", description: "", hidden: false, rep: {} };
 }
 
 export async function changeRep(factionId, actorId, delta) {
@@ -59,7 +59,7 @@ export async function setRelation(npcId, pcId, value) {
 /* ---------------- Logros ---------------- */
 
 export function newAchievement() {
-  return { id: randomId(), name: t("Achievement.NewName"), img: "icons/svg/upgrade.svg", description: "", hidden: false, awarded: {} };
+  return { id: randomId(), name: t("Achievement.NewName"), img: "modules/adventure-forge/assets/icons/presets/achievement.svg", description: "", hidden: false, awarded: {} };
 }
 
 export async function toggleAchievement(id, actorId) {

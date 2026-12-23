@@ -5,7 +5,7 @@
  *  - Ciudad: la cuadrícula de un territorio con sus edificios; se construye arrastrando planos desde la paleta.
  * El GM edita (pintar terreno/reino/casillas, mover ejércitos y edificios); los jugadores sólo ven lo visible.
  */
-import { t, tpl, escapeHTML, promptForm, confirm } from "../core/utils.js";
+import { t, tpl, escapeHTML, promptForm, confirm, setting, formatGameDate, worldTime } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
 import {
@@ -65,6 +65,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       threatDelete: RealmMap.#threatDelete,
       openTutorial: async () => { const { Tutorials } = await import("./tutorials.js"); Tutorials.open("realmMap"); },
       openHubTab: RealmMap.#openHubTab,
+      nextTurn: RealmMap.#nextTurn,
       addTerrainPack: async () => { const { addTerrainPack } = await import("../features/realms.js"); const n = await addTerrainPack(); ui.notifications.info(n ? t("Realm.PackAdded", { n }) : t("Resource.PackNothing")); }
     }
   };
@@ -139,7 +140,9 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       cellBrushes: [{ id: "", label: t("City.Cell.clear") }, ...Object.keys(CELL_TYPES).map(k => ({ id: k, label: t(`City.Cell.${k}`) }))].map(b => ({ ...b, selected: b.id === this._cellBrush })),
       realms, hasTerrains: terrains.length > 0, empty: !getTerritories().length,
       hint: t(`Realm.ModeHint.${scale === "city" ? `city_${this._mode}` : this._mode}`),
-      crumbs: [{ action: "goWorld", icon: "fa-earth-europe", label: t("Realm.World"), active: scale === "world" }]
+      crumbs: [{ action: "goWorld", icon: "fa-earth-europe", label: t("Realm.World"), active: scale === "world" }],
+      date: (() => { try { return formatGameDate(worldTime()); } catch { return ""; } })(),
+      turnDays: Math.max(1, Number(setting("realmPeriodDays")) || 7)
     };
     if (realm && scale !== "world") ctx.crumbs.push({ action: "goRealm", icon: "fa-chess-rook", label: realm.name, color: realm.color, active: scale === "realm", id: realm.id });
     if (city) ctx.crumbs.push({ action: "goCity", icon: "fa-city", label: city.name, active: true, id: city.id });
@@ -520,6 +523,40 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const over = root.querySelector(".af-rm-threats, .af-rm-armies");
     if (over) over.before(gTop); else root.append(gTop);
     this.#el("g", { class: "af-rm-preview" }, root);
+    this.#drawMinimap(list, terrains, realms);
+  }
+
+  /** Minimapa: territorios por color de reino (o de terreno) y el recuadro de la vista; clic para centrar. */
+  #drawMinimap(list, terrains, realms) {
+    const mm = this.element?.querySelector(".af-rm-minimap");
+    if (!mm) return;
+    mm.replaceChildren();
+    if (!list.length) { mm.classList.add("is-empty"); return; }
+    mm.classList.remove("is-empty");
+    const b = this.#boundsView(list);
+    mm.setAttribute("viewBox", `${b.x} ${b.y} ${b.w} ${b.h}`);
+    for (const ter of list) {
+      const p = hexToPixel(ter.q, ter.r, SIZE);
+      const realm = realms.get(ter.realmId);
+      this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE), fill: realm?.color ?? shade(terrains.get(ter.terrainId)?.color ?? "#666", -0.35), class: realm ? "" : "af-mm-free" }, mm);
+    }
+    const v = this._view;
+    this.#el("rect", { x: v.x, y: v.y, width: v.w, height: v.h, class: "af-mm-view" }, mm);
+    if (!mm.dataset.bound) {
+      mm.dataset.bound = "1";
+      mm.addEventListener("pointerdown", ev => {
+        ev.stopPropagation();
+        const p = this.#toSvg(mm, ev.clientX, ev.clientY);
+        const svg = this.element.querySelector(".af-rm-svg");
+        this._view = { ...this._view, x: p.x - this._view.w / 2, y: p.y - this._view.h / 2 };
+        this.#setView(svg, this._view);
+        this.#syncMinimap();
+      });
+    }
+  }
+  #syncMinimap() {
+    const r = this.element?.querySelector(".af-mm-view");
+    if (r && this._view) { r.setAttribute("x", this._view.x); r.setAttribute("y", this._view.y); r.setAttribute("width", this._view.w); r.setAttribute("height", this._view.h); }
   }
 
   #drawCity(svg, defs) {
@@ -597,7 +634,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   }
 
   #getView() { return this._scale === "city" ? this._cityView : this._view; }
-  #putView(svg, v) { if (this._scale === "city") this._cityView = v; else this._view = v; this.#setView(svg, v); }
+  #putView(svg, v) { if (this._scale === "city") this._cityView = v; else { this._view = v; this.#syncMinimap(); } this.#setView(svg, v); }
   #cellAt(p) {
     const x = Math.floor(p.x / CELL), y = Math.floor(p.y / CELL);
     return `${x},${y}`;
@@ -937,6 +974,14 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const a = c.armies.filter(x => (x.realmId || x.id) !== defRealm).map(x => x.id);
     const b = c.armies.filter(x => (x.realmId || x.id) === defRealm).map(x => x.id);
     BattleSim.open({ armiesA: a, armiesB: b, territoryId: terId, defender: 1 });
+  }
+
+  /** «Siguiente turno»: avanza el reloj del mundo un periodo de los territorios (todo se simula). */
+  static async #nextTurn() {
+    const { resolveBetweenSessions } = await import("../features/time.js");
+    const days = Math.max(1, Number(setting("realmPeriodDays")) || 7);
+    await resolveBetweenSessions(days, { moveClock: true });
+    this.render();
   }
 
   static async #openArmies() { return RealmMap.#hub("armies"); }

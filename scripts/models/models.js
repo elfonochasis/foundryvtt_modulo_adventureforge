@@ -143,7 +143,7 @@ const rewardsSchema = () => schema({
 export class QuestData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      img: str("icons/svg/book.svg"),
+      img: str("modules/adventure-forge/assets/icons/presets/quest.svg"),
       status: str("hidden"),
       category: str(),
       location: str(),

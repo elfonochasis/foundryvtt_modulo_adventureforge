@@ -272,7 +272,7 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
    - **Reino:** pulsa el nombre de un reino (o doble clic en uno de sus territorios). El mapa lo encuadra, atenúa el resto y el panel muestra su tesoro, producción por periodo, territorios, ejércitos y amenazas.
    - **Ciudad:** doble clic en un territorio o *Ver ciudad* (guía 12).
    - La barra de migas (*Mundo › Reino › Ciudad*) y `Esc` te devuelven arriba.
-5. **Capas:** los botones de la derecha muestran u ocultan nombres, dibujos del terreno, **influencia**, **amenazas**, ejércitos, edificios y la rejilla.
+5. **Capas:** los botones de la derecha muestran u ocultan nombres, dibujos del terreno, **influencia**, **amenazas**, ejércitos, edificios y la rejilla. El **minimapa** de la esquina muestra los reinos y la parte visible; púlsalo para centrar la vista. El botón **Turno (+7 d)** avanza el reloj del mundo un periodo y lo simula todo.
 6. **Ajusta cada territorio** en el panel lateral: nombre, terreno, reino, población, estabilidad, desarrollo, fortificación, huecos (si quieres fijarlos a mano), características, notas y si lo ven los jugadores.
 7. **Crea los reinos** en *Panel → Reinos → Reinos*: nombre, color, escudo, **facción** (su tesoro son los recursos de esa facción), gobernante y capital.
 8. **Define características** en *Panel → Reinos → Características*: rasgos como «Fértil», «Minas de plata» o «Frontera» que suman defensa, huecos, estabilidad, crecimiento, producción o modificadores de combate.
@@ -551,6 +551,10 @@ Hooks.on("adventure-forge.registerAdapters", ({ register, GenericAdapter }) => {
 });
 ```
 
+### Biblioteca de iconos
+
+El módulo trae **140 iconos** con aspecto de ficha de juego, organizados en `modules/adventure-forge/assets/icons/`: `units`, `buildings`, `threats`, `resources`, `banners` y `presets`. Son los iconos por defecto de unidades, amenazas, recursos, edificios de ejemplo, reinos, facciones, logros, misiones, tiendas y cofres. Al pulsar una imagen en el panel, el selector se abre directamente en esa biblioteca. *Panel → Datos → Modernizar iconos* cambia los iconos genéricos de Foundry que usaban versiones anteriores por los nuevos (sólo los que coinciden con los antiguos valores por defecto).
+
 ### Temas, plantillas y campos propios
 - **Tema visual** (cada usuario elige el suyo): automático, pergamino, ciencia ficción, minimalista u oscuro. Todo usa variables CSS (`--af-accent`, `--af-soft`…).
 - **Sustituir plantillas:** en *Ajustes → Sustituir plantillas*, un JSON como `{"shop-sheet": "worlds/mi-mundo/tienda.hbs"}`.
@@ -694,5 +698,7 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Sin publicar:** añade `[skip release]` al mensaje del commit.
 
 ### Créditos
-- **Capturas:** generadas con las plantillas y estilos reales del módulo. Los iconos de objetos y personajes que aparecen en ellas son de [game-icons.net](https://game-icons.net) (CC BY 3.0); el módulo no los incluye.
+- **Iconos del módulo** (`assets/icons`, 140 iconos de unidades, edificios, amenazas, recursos, estandartes y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Tipografías** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama y [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) de Georg Duffner y Octavio Pardo, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (textos incluidos).
+- **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

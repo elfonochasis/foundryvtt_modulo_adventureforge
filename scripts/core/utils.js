@@ -204,9 +204,16 @@ export function formatDuration(seconds) {
 
 /* ---------------- Interfaz ---------------- */
 
+/** Ruta de un icono del módulo (assets/icons/<carpeta>/<clave>.svg, de game-icons.net, CC BY 3.0). */
+export const afIcon = (folder, key) => `modules/${MODULE_ID}/assets/icons/${folder}/${key}.svg`;
+export const AF_ICON_ROOT = `modules/${MODULE_ID}/assets/icons`;
+
+/** Selector de imagen: si no hay imagen o es un icono del módulo, abre directamente la biblioteca de iconos. */
 export function editImage(current, callback) {
   const FP = foundry.applications.apps.FilePicker.implementation;
-  return new FP({ type: "image", current, callback }).browse();
+  const own = !current || current.startsWith(AF_ICON_ROOT) || current.startsWith("icons/svg/");
+  const fp = new FP({ type: "image", current: own ? (current?.startsWith(AF_ICON_ROOT) ? current : `${AF_ICON_ROOT}/`) : current, callback });
+  return fp.browse(own ? (current?.startsWith(AF_ICON_ROOT) ? current.replace(/[^/]+$/, "") : AF_ICON_ROOT) : undefined);
 }
 
 export async function confirm(title, content) {

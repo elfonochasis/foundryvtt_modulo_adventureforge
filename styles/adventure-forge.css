@@ -1172,3 +1172,95 @@ text.af-city-adj-text { font: 700 10px var(--font-primary, sans-serif); fill: #f
 @container (max-width: 640px) { .af-tut { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .af-tut-nav { max-height: 30vh; border-right: 0; border-bottom: 1px solid var(--af-border); } }
 .af-threat-grow .af-progress { display: block; height: 8px; min-width: 60px; }
 .af-city-sel .af-progress { display: block; height: 6px; }
+
+/* ==========================================================================
+   v2.8 — Identidad visual: tipografías libres (OFL), iconos propios y acabados
+   ========================================================================== */
+@font-face { font-family: "AF Cinzel"; src: url("../assets/fonts/cinzel-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "AF Cinzel"; src: url("../assets/fonts/cinzel-latin-700-normal.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "AF Garamond"; src: url("../assets/fonts/eb-garamond-latin-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "AF Garamond"; src: url("../assets/fonts/eb-garamond-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+
+.adventure-forge {
+  --af-font-display: "AF Cinzel", "Modesto Condensed", var(--font-primary, serif);
+  --af-font-flavor: "AF Garamond", Georgia, serif;
+  --af-gold: #d8a54a;
+  --af-gold-2: #8c5f22;
+  --af-card-bg: linear-gradient(180deg, color-mix(in srgb, var(--color-text-primary, #888) 5%, transparent), color-mix(in srgb, var(--color-text-primary, #888) 2%, transparent));
+  --af-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 8px rgba(0, 0, 0, 0.22);
+  /* Textura de pergamino generada (sin imágenes externas) */
+  --af-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Títulos con carácter */
+.application.adventure-forge .window-header .window-title { font-family: var(--af-font-display); font-weight: 600; letter-spacing: 0.04em; }
+.adventure-forge .af-hub-head h2, .adventure-forge .af-tut-head h2, .adventure-forge .af-bs-banner, .adventure-forge .af-rm-head h3,
+.adventure-forge .af-city-sel > header strong, .adventure-forge .af-realm-card h3, .adventure-forge .af-tut-banner strong {
+  font-family: var(--af-font-display); letter-spacing: 0.03em;
+}
+.adventure-forge .af-hub-head h2 { font-weight: 700; }
+text.af-rm-realmname { font-family: var(--af-font-display) !important; }
+
+/* Texto narrativo */
+.adventure-forge .af-tut-head p, .adventure-forge .af-city-benefit, .adventure-forge .af-rm-notes-view,
+.adventure-forge .af-realm-block > .af-hint, .adventure-forge .af-quest-desc, .adventure-forge .af-flavor {
+  font-family: var(--af-font-flavor); font-style: italic; font-size: 1.05em; line-height: 1.4;
+}
+
+/* Tarjetas con relieve sutil */
+.adventure-forge :is(.af-ov-card, .af-coll-card, .af-army-card, .af-realm-card, .af-city-sel, .af-bs-side, .af-tut-example, .af-tut-tips) {
+  background-image: var(--af-grain), var(--af-card-bg);
+  box-shadow: var(--af-card-shadow);
+}
+.adventure-forge .af-ov-card h3, .adventure-forge .af-rm-side h4 {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--af-gold) 60%, transparent), transparent 80%) 1;
+  padding-bottom: 0.15rem;
+}
+
+/* Botón principal dorado */
+.adventure-forge button.af-primary, .adventure-forge .af-primary:is(button) {
+  background: linear-gradient(180deg, #d99a45, #a8661f);
+  border-color: #6a3f12; color: #fff8ea; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.adventure-forge button.af-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+/* Iconos de la biblioteca propia: marco coherente (especificidad mínima para no pisar otros estilos) */
+:where(.adventure-forge) img:where([src*="/assets/icons/"]) { border: 0; border-radius: 6px; }
+:where(.adventure-forge) img:where([src*="/assets/icons/buildings/"], [src*="/assets/icons/banners/"]) {
+  background: radial-gradient(circle at 35% 30%, #8a6236, #3a2614 85%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.af-rm-army-img[src*="/assets/icons/"], .af-rm-mini[src*="/assets/icons/"] { border-radius: 50%; }
+.af-city-palette img[src*="/assets/icons/buildings/"] { background: color-mix(in srgb, var(--af-cat) 85%, #000) !important; }
+.af-city-sel > header img[src*="/assets/icons/buildings/"] { background: var(--af-cat) !important; }
+
+/* Mapa: tiles de ciudad con el glifo grande y fichas con aro dorado */
+.af-city-img { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.7)); }
+.af-rm-army-ring { stroke: #f4e2b8; }
+.af-rm-army.selected .af-rm-army-ring { stroke: #ffd76a; }
+.af-rm-canvas { background: radial-gradient(ellipse at 50% 40%, #233447 0%, #141d29 70%, #0d131b 100%); }
+.af-rm-canvas::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55); }
+.af-rm-hint { z-index: 1; }
+
+/* Tutoriales y bienvenida con pergamino */
+.af-tut-head { padding: 0.7rem 0.9rem; border-radius: var(--af-radius); background-image: var(--af-grain), linear-gradient(135deg, color-mix(in srgb, var(--af-accent) 18%, transparent), transparent 70%); border: 1px solid color-mix(in srgb, var(--af-accent) 35%, transparent); }
+.af-tut-n { background: radial-gradient(circle at 35% 30%, #e7ad55, #8c5f22); border: 1px solid #5a3a10; font-family: var(--af-font-display); }
+.af-tut-banner { background-image: var(--af-grain), linear-gradient(90deg, color-mix(in srgb, var(--af-accent) 24%, transparent), transparent); }
+
+/* Barras de desplazamiento discretas */
+.adventure-forge ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--af-accent) 45%, transparent); border-radius: 6px; }
+.adventure-forge * { scrollbar-color: color-mix(in srgb, var(--af-accent) 45%, transparent) transparent; }
+/* Minimapa, fecha y turno */
+.af-rm-minimap { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 190px; height: 130px; border-radius: 8px; background: rgba(10, 14, 20, 0.78); border: 1px solid rgba(216, 165, 74, 0.55); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); cursor: crosshair; z-index: 2; }
+.af-rm-minimap.is-empty { display: none; }
+.af-rm-minimap polygon { stroke: rgba(0, 0, 0, 0.55); stroke-width: 4; }
+.af-rm-minimap polygon.af-mm-free { opacity: 0.75; }
+.af-mm-view { fill: rgba(255, 255, 255, 0.08); stroke: #ffd76a; stroke-width: 10; vector-effect: non-scaling-stroke; stroke-width: 1.5; pointer-events: none; }
+.af-rm-date { font-family: var(--af-font-display); font-size: 0.85rem; white-space: nowrap; padding: 0 0.4rem; opacity: 0.9; }
+.af-rm-turn { width: auto !important; flex: 0 0 auto; padding: 0 0.7rem; height: 1.9rem; margin: 0; white-space: nowrap; }
+@container (max-width: 900px) { .af-rm-date { display: none; } .af-rm-minimap { width: 140px; height: 96px; } }
+
+.af-rm-canvas:has(.af-rm-minimap:not(.is-empty)) .af-rm-hint { right: calc(190px + 1.2rem); }
+@container (max-width: 900px) { .af-rm-canvas:has(.af-rm-minimap:not(.is-empty)) .af-rm-hint { right: calc(140px + 1.2rem); } }
+.af-army-card > header input.af-title-input { font-size: 1.05rem; }

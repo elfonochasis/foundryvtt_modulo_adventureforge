@@ -24,6 +24,8 @@
     {{/if}}
     {{/if}}
     <span class="af-rm-spacer"></span>
+    {{#if date}}<span class="af-rm-date" data-tooltip="AF.Realm.CurrentDate"><i class="fa-solid fa-calendar-day"></i> {{date}}</span>{{/if}}
+    {{#if isGM}}<button type="button" class="af-rm-turn af-primary" data-action="nextTurn" data-tooltip="AF.Realm.NextTurnHint"><i class="fa-solid fa-hourglass-end"></i> {{localize "AF.Realm.NextTurn" n=turnDays}}</button>{{/if}}
     {{#unless isCity}}
     <div class="af-rm-toggles">
       <button type="button" class="{{#if show.labels}}active{{/if}}" data-action="toggle" data-key="labels" data-tooltip="AF.Realm.ShowLabels"><i class="fa-solid fa-font"></i></button>
@@ -42,6 +44,7 @@
   <div class="af-rm-body">
     <div class="af-rm-canvas">
       <svg class="af-rm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{localize 'AF.Realm.MapTitle'}}"></svg>
+      {{#unless isCity}}<svg class="af-rm-minimap" xmlns="http://www.w3.org/2000/svg" aria-label="{{localize 'AF.Realm.Minimap'}}"></svg>{{/unless}}
       {{#if isGM}}{{#unless hasTerrains}}
       <div class="af-rm-empty"><p>{{localize "AF.Realm.NoTerrains"}}</p><button type="button" class="af-primary" data-action="addTerrainPack"><i class="fa-solid fa-box-archive"></i> {{localize "AF.Realm.AddTerrainPack"}}</button></div>
       {{/unless}}{{/if}}

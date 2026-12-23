@@ -203,6 +203,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       openQuest: (event, target) => QuestLog.open(target.dataset.questId),
       resAdd: ForgeHub.#resAdd,
       unitRowAdd: ForgeHub.#unitRowAdd,
+      modernizeIcons: async () => { const { modernizeIcons } = await import("../features/io.js"); const n = await modernizeIcons(); ui.notifications.info(t("IO.IconsModernized", { n })); },
       openTutorial: async (event, target) => { const { Tutorials } = await import("./tutorials.js"); Tutorials.open(target.dataset.topic ?? null); },
       loadExample: async (event, target) => { const { loadExample } = await import("../features/examples.js"); await loadExample(target.dataset.example).catch(err => ui.notifications.error(err.message)); },
       unitRowRemove: ForgeHub.#unitRowRemove,

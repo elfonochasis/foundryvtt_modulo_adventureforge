@@ -12,7 +12,7 @@ import { enabled } from "../core/features.js";
 
 export function newRecipe() {
   return {
-    id: randomId(), name: t("Craft.NewName"), img: "icons/svg/sword.svg", description: "",
+    id: randomId(), name: t("Craft.NewName"), img: "modules/adventure-forge/assets/icons/presets/recipe.svg", description: "",
     ingredients: [], tools: "", check: "", dc: 12, hours: 0, consumeOnFail: false,
     result: null, resultQty: 1, hidden: false, known: [],
     resourceCosts: [], resourceGains: []
@@ -69,7 +69,7 @@ export async function clientCraft(recipe, actor) {
 
 export function newActivity() {
   return {
-    id: randomId(), name: t("Downtime.NewName"), img: "icons/svg/sun.svg", description: "", days: 7, check: "", dc: 12,
+    id: randomId(), name: t("Downtime.NewName"), img: "modules/adventure-forge/assets/icons/presets/downtime.svg", description: "", days: 7, check: "", dc: 12,
     successMoney: "", successText: "", failureMoney: "", failureText: "", table: "", enabled: true,
     resourceCosts: [], resourceGains: []
   };

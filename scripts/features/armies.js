@@ -15,14 +15,14 @@ export const UNIT_CATEGORIES = ["infantry", "cavalry", "ranged", "siege", "naval
 
 export function newUnitType() {
   return {
-    id: randomId(), name: t("Army.NewUnit"), img: "icons/svg/sword.svg", category: "infantry",
+    id: randomId(), name: t("Army.NewUnit"), img: "modules/adventure-forge/assets/icons/units/swordsmen.svg", category: "infantry",
     attack: 2, defense: 2, health: 1, speed: 1, cost: [], upkeep: [], bonusVs: "", description: ""
   };
 }
 
 export function newArmy(data = {}) {
   return {
-    id: randomId(), name: t("Army.NewArmy"), realmId: "", img: "icons/svg/combat.svg", commanderId: "", command: 0,
+    id: randomId(), name: t("Army.NewArmy"), realmId: "", img: "modules/adventure-forge/assets/icons/presets/army.svg", commanderId: "", command: 0,
     territoryId: "", units: [], morale: 70, status: "idle", path: [], progress: 0, notes: "", visible: true, ...data
   };
 }
@@ -41,7 +41,7 @@ export const UNIT_PACK = [
   U("catapult", "siege", 6, 1, 3, 0.5, "siege:+50"),
   U("ogre", "monster", 8, 4, 6, 1, "infantry:+25")
 ];
-const UNIT_IMG = { infantry: "icons/svg/sword.svg", ranged: "icons/svg/target.svg", cavalry: "icons/svg/pawprint.svg", siege: "icons/svg/tower.svg", naval: "icons/svg/anchor.svg", monster: "icons/svg/skull.svg" };
+export const LEGACY_UNIT_IMG = { infantry: "icons/svg/sword.svg", ranged: "icons/svg/target.svg", cavalry: "icons/svg/pawprint.svg", siege: "icons/svg/tower.svg", naval: "icons/svg/anchor.svg", monster: "icons/svg/skull.svg" };
 
 export async function addUnitPack() {
   const list = getList("unitTypes");
@@ -50,7 +50,7 @@ export async function addUnitPack() {
   for (const p of UNIT_PACK) {
     const name = t(`Army.Unit.${p.key}`);
     if (names.has(name.toLowerCase())) continue;
-    added.push({ ...newUnitType(), ...p, name, img: UNIT_IMG[p.category] ?? "icons/svg/sword.svg" });
+    added.push({ ...newUnitType(), ...p, name, img: `modules/adventure-forge/assets/icons/units/${p.key}.svg` });
   }
   if (added.length) await saveList("unitTypes", [...list, ...added]);
   return added.length;

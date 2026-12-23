@@ -5,7 +5,7 @@ import { getList, saveList } from "../core/store.js";
 import { createForgeActor, forgeActors, forgeData } from "./forge.js";
 import { getQuests, upsertQuest, newQuest, questPages } from "./quests.js";
 
-export const SCHEMA_VERSION = "2.4.0";
+export const SCHEMA_VERSION = "2.8.0";
 
 /** Ajustes del mundo que forman parte de un perfil de configuración. */
 const PROFILE_KEYS = [
@@ -74,10 +74,10 @@ export async function importData() {
 
 export const PRESETS = {
   shop: {
-    blacksmith: { name: "Shop.Presets.blacksmith", img: "icons/svg/sword.svg", data: { tags: "armas, metal", priceMultiplier: 1, sellRatio: 0.4, haggle: { dc: 14 } } },
-    apothecary: { name: "Shop.Presets.apothecary", img: "icons/svg/heal.svg", data: { tags: "pociones, hierbas", priceMultiplier: 1.1, sellRatio: 0.5 } },
+    blacksmith: { name: "Shop.Presets.blacksmith", img: "modules/adventure-forge/assets/icons/presets/blacksmith.svg", data: { tags: "armas, metal", priceMultiplier: 1, sellRatio: 0.4, haggle: { dc: 14 } } },
+    apothecary: { name: "Shop.Presets.apothecary", img: "modules/adventure-forge/assets/icons/presets/apothecary.svg", data: { tags: "pociones, hierbas", priceMultiplier: 1.1, sellRatio: 0.5 } },
     tavern: {
-      name: "Shop.Presets.tavern", img: "icons/svg/house.svg",
+      name: "Shop.Presets.tavern", img: "modules/adventure-forge/assets/icons/presets/tavern.svg",
       data: {
         tags: "taberna", acceptsSales: false, hours: { enabled: true, open: 10, close: 2 },
         entries: [
@@ -88,9 +88,9 @@ export const PRESETS = {
         ]
       }
     },
-    blackMarket: { name: "Shop.Presets.blackMarket", img: "icons/svg/mystery-man.svg", data: { tags: "contrabando", priceMultiplier: 1.5, sellRatio: 0.6, haggle: { dc: 17, discount: 20, penalty: 25 } } },
+    blackMarket: { name: "Shop.Presets.blackMarket", img: "modules/adventure-forge/assets/icons/presets/blackMarket.svg", data: { tags: "contrabando", priceMultiplier: 1.5, sellRatio: 0.6, haggle: { dc: 17, discount: 20, penalty: 25 } } },
     temple: {
-      name: "Shop.Presets.temple", img: "icons/svg/sun.svg",
+      name: "Shop.Presets.temple", img: "modules/adventure-forge/assets/icons/presets/temple.svg",
       data: {
         tags: "templo", acceptsSales: false,
         entries: [
@@ -102,16 +102,16 @@ export const PRESETS = {
     }
   },
   container: {
-    chest: { name: "Container.Presets.chest", img: "icons/svg/chest.svg", data: {} },
-    lockedChest: { name: "Container.Presets.lockedChest", img: "icons/svg/chest.svg", data: { locked: true, lock: { enabled: true, dc: 15 } } },
+    chest: { name: "Container.Presets.chest", img: "modules/adventure-forge/assets/icons/presets/chest.svg", data: {} },
+    lockedChest: { name: "Container.Presets.lockedChest", img: "modules/adventure-forge/assets/icons/presets/lockedChest.svg", data: { locked: true, lock: { enabled: true, dc: 15 } } },
     trappedChest: {
-      name: "Container.Presets.trappedChest", img: "icons/svg/chest.svg",
+      name: "Container.Presets.trappedChest", img: "modules/adventure-forge/assets/icons/presets/trappedChest.svg",
       data: { locked: true, lock: { enabled: true, dc: 15 }, trap: { enabled: true, name: "Aguja envenenada", damage: "1d6", detectDC: 14, disarmDC: 15, saveDC: 13 } }
     },
-    supplies: { name: "Container.Presets.supplies", img: "icons/svg/barrel.svg", data: { hideUntilOpen: false, allowDeposit: true } },
-    stash: { name: "Container.Presets.stash", img: "icons/svg/item-bag.svg", data: { stash: true, opened: true, hideUntilOpen: false, allowDeposit: true } },
-    hiddenCache: { name: "Container.Presets.hiddenCache", img: "icons/svg/chest.svg", data: { hiddenDC: 15 } },
-    mimic: { name: "Container.Presets.mimic", img: "icons/svg/chest.svg", data: { mimic: { enabled: true } } }
+    supplies: { name: "Container.Presets.supplies", img: "modules/adventure-forge/assets/icons/presets/supplies.svg", data: { hideUntilOpen: false, allowDeposit: true } },
+    stash: { name: "Container.Presets.stash", img: "modules/adventure-forge/assets/icons/presets/stash.svg", data: { stash: true, opened: true, hideUntilOpen: false, allowDeposit: true } },
+    hiddenCache: { name: "Container.Presets.hiddenCache", img: "modules/adventure-forge/assets/icons/presets/hiddenCache.svg", data: { hiddenDC: 15 } },
+    mimic: { name: "Container.Presets.mimic", img: "modules/adventure-forge/assets/icons/presets/mimic.svg", data: { mimic: { enabled: true } } }
   }
 };
 
@@ -141,8 +141,46 @@ export async function migrate() {
     const kind = isForge(a);
     await a.update({ [`flags.${MODULE_ID}.${kind}`]: forgeData(a) });
   }
+  // 2.8: los iconos genéricos de Foundry que el módulo ponía por defecto pasan a la biblioteca propia
+  if (foundry.utils.isNewerVersion("2.8.0", from)) {
+    const n = await modernizeIcons();
+    if (n) ui.notifications.info(t("IO.IconsModernized", { n }));
+  }
   await setSetting("schemaVersion", SCHEMA_VERSION);
   if (work) ui.notifications.info(t("IO.Migrated"));
+}
+
+/**
+ * Sustituye los iconos genéricos que el módulo ponía por defecto (icons/svg/…) por los de assets/icons.
+ * Sólo toca valores que coinciden exactamente con un antiguo valor por defecto.
+ */
+export async function modernizeIcons() {
+  const { LEGACY_UNIT_IMG } = await import("./armies.js");
+  const I = (f, k) => `modules/${MODULE_ID}/assets/icons/${f}/${k}.svg`;
+  const old = x => typeof x === "string" && x.startsWith("icons/svg/");
+  const CAT = { infantry: "swordsmen", ranged: "archers", cavalry: "lightCavalry", siege: "catapult", naval: "warship", monster: "ogre" };
+  const THREAT = { bandits: "hanging-sign", monsters: "terror", rebels: "fire", plague: "biohazard", undead: "skull", invasion: "sword", cult: "eye", custom: "hazard" };
+  const RES = { tankard: "supplies", waterfall: "water", fire: "torches", heal: "morale", coins: "gold", barrel: "timber", mountain: "stone", village: "grain", castle: "influence", terror: "unrest", aura: "mana", eye: "sanity", sun: "inspiration", statue: "renown", "item-bag": "supplies" };
+  const BP = { farm: "farm", farm2: "largeFarm", mill: "mill", market: "market", bigmarket: "bazaar", port: "harbour", mine: "mine", barracks: "barracks", keep: "keep", tower: "watchtower", temple: "temple", library: "library", theater: "theatre", workshop: "workshop" };
+  const base = x => String(x).replace(/^icons\/svg\//, "").replace(/\.svg$/, "");
+  const rules = {
+    unitTypes: u => (Object.values(LEGACY_UNIT_IMG).includes(u.img) ? (u.key ? I("units", u.key) : I("units", CAT[u.category] ?? "swordsmen")) : null),
+    threats: x => (x.img === `icons/svg/${THREAT[x.kind]}.svg` ? I("threats", x.kind) : null),
+    realms: r => (r.img === "icons/svg/castle.svg" ? I("banners", "castle") : null),
+    factions: f => (f.img === "icons/svg/mystery-man.svg" ? I("presets", "faction") : null),
+    achievements: a => (a.img === "icons/svg/upgrade.svg" ? I("presets", "achievement") : null),
+    armies: a => (a.img === "icons/svg/combat.svg" ? I("presets", "army") : null),
+    resourceDefs: d => (old(d.img) && RES[base(d.img)] ? I("resources", RES[base(d.img)]) : null),
+    blueprints: b => (old(b.img) && BP[String(b.id).replace(/^ex-/, "")] ? I("buildings", BP[String(b.id).replace(/^ex-/, "")]) : b.img === "icons/svg/house.svg" ? I("buildings", "house") : null)
+  };
+  let n = 0;
+  for (const [key, fn] of Object.entries(rules)) {
+    const list = getList(key);
+    let changed = false;
+    for (const x of list) { const img = fn(x); if (img) { x.img = img; changed = true; n++; } }
+    if (changed) await saveList(key, list);
+  }
+  return n;
 }
 
 /* ================= Resumen de sesión ================= */

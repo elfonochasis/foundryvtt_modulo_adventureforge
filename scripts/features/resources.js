@@ -22,7 +22,7 @@ const LOG_MAX = 200;
 
 export function newResource() {
   return {
-    id: randomId(), name: t("Resource.NewName"), img: "icons/svg/item-bag.svg", color: "#b5762c",
+    id: randomId(), name: t("Resource.NewName"), img: "modules/adventure-forge/assets/icons/resources/supplies.svg", color: "#b5762c",
     scope: "party", unit: "", initial: 0, min: 0, max: "", decimals: 0,
     visible: true, playerEditable: false, pinned: false,
     regenAmount: "", regenEvery: 0, description: ""
@@ -43,24 +43,24 @@ export function findDef(ref) {
 const P = (key, scope, img, extra = {}) => ({ key, scope, img, ...extra });
 export const RESOURCE_PACKS = {
   survival: [
-    P("supplies", "party", "icons/svg/tankard.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, pinned: true, color: "#8a6a3a" }),
-    P("water", "party", "icons/svg/waterfall.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, color: "#3a7ab5" }),
-    P("torches", "party", "icons/svg/fire.svg", { initial: 10, color: "#d08a2c" }),
-    P("morale", "party", "icons/svg/heal.svg", { initial: 5, min: 0, max: 10, pinned: true, color: "#b23a32" })
+    P("supplies", "party", "modules/adventure-forge/assets/icons/resources/supplies.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, pinned: true, color: "#8a6a3a" }),
+    P("water", "party", "modules/adventure-forge/assets/icons/resources/water.svg", { initial: 20, regenAmount: "-1", regenEvery: 1, color: "#3a7ab5" }),
+    P("torches", "party", "modules/adventure-forge/assets/icons/resources/torches.svg", { initial: 10, color: "#d08a2c" }),
+    P("morale", "party", "modules/adventure-forge/assets/icons/resources/morale.svg", { initial: 5, min: 0, max: 10, pinned: true, color: "#b23a32" })
   ],
   kingdom: [
-    P("gold", "world", "icons/svg/coins.svg", { initial: 100, pinned: true, color: "#d4af37" }),
-    P("wood", "world", "icons/svg/barrel.svg", { initial: 20, color: "#8a5a2c" }),
-    P("stone", "world", "icons/svg/mountain.svg", { initial: 20, color: "#8a8a8a" }),
-    P("food", "world", "icons/svg/village.svg", { initial: 30, regenAmount: "-2", regenEvery: 7, color: "#c8a050" }),
-    P("influence", "faction", "icons/svg/castle.svg", { initial: 0, min: "", color: "#7a4b9a" }),
-    P("unrest", "world", "icons/svg/terror.svg", { initial: 0, min: 0, max: 20, color: "#b23a32" })
+    P("gold", "world", "modules/adventure-forge/assets/icons/resources/gold.svg", { initial: 100, pinned: true, color: "#d4af37" }),
+    P("wood", "world", "modules/adventure-forge/assets/icons/resources/timber.svg", { initial: 20, color: "#8a5a2c" }),
+    P("stone", "world", "modules/adventure-forge/assets/icons/resources/stone.svg", { initial: 20, color: "#8a8a8a" }),
+    P("food", "world", "modules/adventure-forge/assets/icons/resources/grain.svg", { initial: 30, regenAmount: "-2", regenEvery: 7, color: "#c8a050" }),
+    P("influence", "faction", "modules/adventure-forge/assets/icons/resources/influence.svg", { initial: 0, min: "", color: "#7a4b9a" }),
+    P("unrest", "world", "modules/adventure-forge/assets/icons/resources/unrest.svg", { initial: 0, min: 0, max: 20, color: "#b23a32" })
   ],
   heroic: [
-    P("mana", "actor", "icons/svg/aura.svg", { initial: 10, min: 0, max: 10, regenAmount: "10", regenEvery: 1, playerEditable: true, color: "#3a6ad5" }),
-    P("sanity", "actor", "icons/svg/eye.svg", { initial: 10, min: 0, max: 10, playerEditable: true, color: "#6a3a9a" }),
-    P("inspiration", "actor", "icons/svg/sun.svg", { initial: 0, min: 0, max: 3, playerEditable: true, color: "#e0b040" }),
-    P("renown", "actor", "icons/svg/statue.svg", { initial: 0, color: "#b5762c" })
+    P("mana", "actor", "modules/adventure-forge/assets/icons/resources/mana.svg", { initial: 10, min: 0, max: 10, regenAmount: "10", regenEvery: 1, playerEditable: true, color: "#3a6ad5" }),
+    P("sanity", "actor", "modules/adventure-forge/assets/icons/resources/sanity.svg", { initial: 10, min: 0, max: 10, playerEditable: true, color: "#6a3a9a" }),
+    P("inspiration", "actor", "modules/adventure-forge/assets/icons/resources/inspiration.svg", { initial: 0, min: 0, max: 3, playerEditable: true, color: "#e0b040" }),
+    P("renown", "actor", "modules/adventure-forge/assets/icons/resources/renown.svg", { initial: 0, color: "#b5762c" })
   ]
 };
 

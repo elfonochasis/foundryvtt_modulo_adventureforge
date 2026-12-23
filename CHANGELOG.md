@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.8.0
+### Identidad visual
+- **Biblioteca de 140 iconos** con aspecto de ficha de juego (`assets/icons`), hechos a partir de game-icons.net (CC BY 3.0): 20 unidades, 40 edificios, 13 amenazas, 20 recursos, 20 estandartes heráldicos y 27 iconos para misiones, facciones, logros, tiendas, cofres, relojes, mapas y más. El script `tools/build-icons.mjs` los regenera.
+- Son los nuevos **iconos por defecto**: unidades de ejemplo, tipos de amenaza, paquetes de recursos, planos, reinos (cada reino nuevo recibe un estandarte y un color distintos), facciones, logros, recetas, actividades, misiones, tiendas, cofres y tablones, además de todos los ejemplos.
+- El selector de imagen se abre directamente en la biblioteca de iconos. *Panel → Datos → Modernizar iconos* (y la migración automática) cambia los iconos genéricos de versiones anteriores que coinciden con los antiguos valores por defecto.
+- **Tipografías libres** (SIL OFL): Cinzel para títulos de ventana, cabeceras y nombres de reino, y EB Garamond para los textos narrativos.
+- Acabados: tarjetas con textura de pergamino generada y relieve sutil, botones principales dorados, cabeceras con filete dorado, marco coherente para los iconos, viñeteado en el mapa y barras de desplazamiento a juego.
+
+### Mapa del reino
+- **Minimapa** con los colores de cada reino y el recuadro de la vista; se pulsa para centrar.
+- Fecha del mundo en la barra y botón **Turno (+N d)** que avanza el reloj un periodo de los territorios, como en un juego 4X.
+
+### Correcciones
+- Al terminar una mejora que transforma un edificio, el resto de su producción del mismo periodo ya usa el plano nuevo.
+- Un edificio construido sin casilla queda fijado en la primera libre de la ciudad y no cambia de sitio al construir otros.
+- Los nombres largos de ejército ya no se cortan tanto en las tarjetas.
+- El paquete de la release incluye ahora la carpeta `assets`.
+
 ## 2.7.0
 ### Mapa del reino al estilo 4X
 - **Terrenos dibujados:** cada hexágono lleva relieve y decoración vectorial según su estilo (árboles, pinos, palmeras, picos nevados, colinas, dunas, juncos, olas, barcas, casas, torres, volcanes, ruinas…). Hay 14 terrenos de ejemplo (nuevos: cultivos, selva, tundra, volcán, lago y ruinas) y un campo **Dibujo** para elegir el estilo de cada terreno.

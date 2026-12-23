@@ -14,14 +14,14 @@ import { grantGains } from "./resources.js";
 
 /** Tipos de amenaza con sus valores por defecto (todo es editable en cada amenaza). */
 export const THREAT_KINDS = {
-  bandits: { img: "icons/svg/hanging-sign.svg", color: "#b0603a", growth: 15, stability: -2, yieldPct: -10, spread: true, units: [["levy", 60], ["archers", 20]] },
-  monsters: { img: "icons/svg/terror.svg", color: "#7a3a9a", growth: 10, stability: -3, yieldPct: -8, spread: false, units: [["ogre", 8]] },
-  rebels: { img: "icons/svg/fire.svg", color: "#d0402a", growth: 20, stability: -4, yieldPct: -15, spread: true, units: [["levy", 120], ["spearmen", 40]] },
-  plague: { img: "icons/svg/biohazard.svg", color: "#7a9a2a", growth: 25, stability: -3, yieldPct: -20, spread: true, units: [] },
-  undead: { img: "icons/svg/skull.svg", color: "#5a6a7a", growth: 12, stability: -3, yieldPct: -12, spread: true, units: [["levy", 150]] },
-  invasion: { img: "icons/svg/sword.svg", color: "#a02a2a", growth: 18, stability: -5, yieldPct: -20, spread: true, units: [["swordsmen", 120], ["lightCavalry", 60], ["archers", 60]] },
-  cult: { img: "icons/svg/eye.svg", color: "#5a2a6a", growth: 8, stability: -2, yieldPct: -5, spread: true, units: [["levy", 40]] },
-  custom: { img: "icons/svg/hazard.svg", color: "#c08a2a", growth: 10, stability: -2, yieldPct: -10, spread: false, units: [] }
+  bandits: { img: "modules/adventure-forge/assets/icons/threats/bandits.svg", color: "#b0603a", growth: 15, stability: -2, yieldPct: -10, spread: true, units: [["levy", 60], ["archers", 20]] },
+  monsters: { img: "modules/adventure-forge/assets/icons/threats/monsters.svg", color: "#7a3a9a", growth: 10, stability: -3, yieldPct: -8, spread: false, units: [["ogre", 8]] },
+  rebels: { img: "modules/adventure-forge/assets/icons/threats/rebels.svg", color: "#d0402a", growth: 20, stability: -4, yieldPct: -15, spread: true, units: [["levy", 120], ["spearmen", 40]] },
+  plague: { img: "modules/adventure-forge/assets/icons/threats/plague.svg", color: "#7a9a2a", growth: 25, stability: -3, yieldPct: -20, spread: true, units: [] },
+  undead: { img: "modules/adventure-forge/assets/icons/threats/undead.svg", color: "#5a6a7a", growth: 12, stability: -3, yieldPct: -12, spread: true, units: [["levy", 150]] },
+  invasion: { img: "modules/adventure-forge/assets/icons/threats/invasion.svg", color: "#a02a2a", growth: 18, stability: -5, yieldPct: -20, spread: true, units: [["swordsmen", 120], ["lightCavalry", 60], ["archers", 60]] },
+  cult: { img: "modules/adventure-forge/assets/icons/threats/cult.svg", color: "#5a2a6a", growth: 8, stability: -2, yieldPct: -5, spread: true, units: [["levy", 40]] },
+  custom: { img: "modules/adventure-forge/assets/icons/threats/custom.svg", color: "#c08a2a", growth: 10, stability: -2, yieldPct: -10, spread: false, units: [] }
 };
 
 export function newThreat(data = {}) {

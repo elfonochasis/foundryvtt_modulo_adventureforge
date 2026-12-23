@@ -897,7 +897,10 @@
       "Imported": "Datos importados.",
       "Migrated": "Migración completada.",
       "Migrating": "Actualizando datos a la versión {version}…",
-      "Remigrate": "Repetir migración"
+      "Remigrate": "Repetir migración",
+      "Modernize": "Modernizar iconos",
+      "ModernizeHint": "Cambia los iconos genéricos que el módulo ponía por defecto (unidades, amenazas, recursos, edificios, reinos…) por la biblioteca de iconos propia",
+      "IconsModernized": "{n} iconos actualizados a la biblioteca de Adventure Forge."
     },
     "Recap": {
       "Create": "Crear resumen",
@@ -1769,7 +1772,11 @@
       "ShowInfluence": "Mostrar influencia",
       "ShowThreats": "Mostrar amenazas",
       "Treasury": "Tesoro",
-      "World": "Mundo"
+      "World": "Mundo",
+      "CurrentDate": "Fecha del mundo",
+      "NextTurn": "Turno (+{n} d)",
+      "NextTurnHint": "Avanza el reloj del mundo un periodo de los territorios: producción, obras, marchas, mantenimiento, amenazas e influencia",
+      "Minimap": "Minimapa"
     },
     "Army": {
       "Army": "Ejército",

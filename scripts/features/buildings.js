@@ -16,11 +16,11 @@ import { advanceClock } from "./clocks.js";
 import { getMarket, saveMarket } from "./economy-sim.js";
 import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
 import { territoryStats } from "./realms.js";
-import { cityGrid, cellAvailable, adjacencyBonus, requirementsFor, BUILDING_CATEGORIES } from "./cities.js";
+import { cityGrid, cellAvailable, adjacencyBonus, requirementsFor } from "./cities.js";
 
 export function newBlueprint() {
   return {
-    id: randomId(), name: t("Building.NewBlueprint"), img: "icons/svg/house.svg", description: "",
+    id: randomId(), name: t("Building.NewBlueprint"), img: "modules/adventure-forge/assets/icons/buildings/house.svg", description: "",
     cost: 100, resources: [], days: 30, upkeep: 0, income: 0,
     produceItem: null, produceQty: "1", reputationFaction: "", reputationAmount: 0,
     clockId: "", clockAmount: 1, marketCategory: "", marketSupply: 0,
@@ -97,6 +97,8 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
     const req = requirementsFor(bp, ter);
     if (!req.ok && !(user.isGM && free)) throw new Error(req.fails.join(" · "));
     if (cell) { const av = cellAvailable(ter, cell); if (!av.ok) throw new Error(av.reason); }
+    // Sin casilla: la primera libre más céntrica, para que el edificio no cambie de sitio después
+    else cell = cityGrid(ter).cells.filter(c => !c.type && !c.locked && !c.holdingId).sort((a, b) => a.d - b.d)[0]?.key ?? "";
   }
   if (!user.isGM && !bp.playerBuildable) throw new Error(t("Errors.GMOnly"));
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
@@ -238,7 +240,7 @@ export async function buildingsTick(days) {
       const lvl = L(h);
       const prodMult = lvl * (1 + adj / 100);
       // Mantenimiento
-      const upkeep = (Number(bp.upkeep) || 0) * lvl;
+      const upkeep = (Number(curBp.upkeep) || 0) * lvl;
       if (upkeep) {
         const owner = game.actors.get(h.ownerId);
         if (owner && A.getFunds(owner) + 0.001 >= upkeep) await A.adjustFunds(owner, -upkeep);
@@ -261,14 +263,14 @@ export async function buildingsTick(days) {
         await payCosts(curBp.resourceUpkeep, upCtx, lvl, t("Building.UpkeepOf", { name: h.name }));
       }
       // Ingresos
-      const income = (Number(bp.income) || 0) * lvl;
+      const income = (Number(curBp.income) || 0) * lvl;
       if (income && (await payTo(h, income))) lines.push(t("Building.Income", { name: escapeHTML(h.name), amount: A.formatMoney(income) }));
       // Producción
-      if (bp.produceItem?.data) {
-        const qty = Math.max(0, Math.floor(await quickRoll(bp.produceQty || "1"))) * lvl;
+      if (curBp.produceItem?.data) {
+        const qty = Math.max(0, Math.floor(await quickRoll(curBp.produceQty || "1"))) * lvl;
         if (qty) {
-          const where = await deliverTo(h, bp.produceItem.data, qty);
-          if (where) lines.push(t("Building.Produced", { name: escapeHTML(h.name), qty, item: escapeHTML(bp.produceItem.name), where: escapeHTML(where) }));
+          const where = await deliverTo(h, curBp.produceItem.data, qty);
+          if (where) lines.push(t("Building.Produced", { name: escapeHTML(h.name), qty, item: escapeHTML(curBp.produceItem.name), where: escapeHTML(where) }));
         }
       }
       // Producción de recursos (se reparte al dueño; sin dueño, los recursos de personaje van a todo el grupo)
@@ -278,12 +280,12 @@ export async function buildingsTick(days) {
         lines.push(...got.map(g => `${escapeHTML(h.name)}: ${g}`));
       }
       // Reputación, relojes y mercado
-      if (bp.reputationFaction && Number(bp.reputationAmount) && enabled("factions")) {
+      if (curBp.reputationFaction && Number(curBp.reputationAmount) && enabled("factions")) {
         const owner = game.actors.get(h.ownerId);
-        for (const a of owner ? [owner] : partyActors()) await changeRep(bp.reputationFaction, a.id, Number(bp.reputationAmount) * lvl);
+        for (const a of owner ? [owner] : partyActors()) await changeRep(curBp.reputationFaction, a.id, Number(curBp.reputationAmount) * lvl);
       }
-      if (bp.clockId && enabled("clocks")) clockSteps.push([bp.clockId, (Number(bp.clockAmount) || 1) * lvl]);
-      if (bp.marketCategory && h.regionId && Number(bp.marketSupply)) marketSteps.push([h.regionId, bp.marketCategory, Number(bp.marketSupply) * lvl]);
+      if (curBp.clockId && enabled("clocks")) clockSteps.push([curBp.clockId, (Number(curBp.clockAmount) || 1) * lvl]);
+      if (curBp.marketCategory && h.regionId && Number(curBp.marketSupply)) marketSteps.push([h.regionId, curBp.marketCategory, Number(curBp.marketSupply) * lvl]);
     }
   }
   await saveList("holdings", list);

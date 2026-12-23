@@ -62,17 +62,17 @@ export async function exampleRealms() {
   if (!enabled("realms")) throw new Error(t("Example.FeatureOff", { feature: t("Features.realms.Name") }));
   // Recursos del reino (tesoro de facción)
   const R = enabled("resources") ? await upsertByName("resourceDefs", [
-    { ...newResource(), ...EX, name: L("Oro", "Gold"), scope: "faction", initial: 600, img: "icons/svg/coins.svg", color: "#d4af37", pinned: true },
-    { ...newResource(), ...EX, name: L("Grano", "Grain"), scope: "faction", initial: 200, img: "icons/svg/village.svg", color: "#9bc45a" },
-    { ...newResource(), ...EX, name: L("Madera", "Timber"), scope: "faction", initial: 120, img: "icons/svg/barrel.svg", color: "#8a5a2c" },
-    { ...newResource(), ...EX, name: L("Piedra", "Stone"), scope: "faction", initial: 80, img: "icons/svg/mountain.svg", color: "#8a8a8a" }
+    { ...newResource(), ...EX, name: L("Oro", "Gold"), scope: "faction", initial: 600, img: "modules/adventure-forge/assets/icons/resources/gold.svg", color: "#d4af37", pinned: true },
+    { ...newResource(), ...EX, name: L("Grano", "Grain"), scope: "faction", initial: 200, img: "modules/adventure-forge/assets/icons/resources/grain.svg", color: "#9bc45a" },
+    { ...newResource(), ...EX, name: L("Madera", "Timber"), scope: "faction", initial: 120, img: "modules/adventure-forge/assets/icons/resources/timber.svg", color: "#8a5a2c" },
+    { ...newResource(), ...EX, name: L("Piedra", "Stone"), scope: "faction", initial: 80, img: "modules/adventure-forge/assets/icons/resources/stone.svg", color: "#8a8a8a" }
   ]) : [];
   const [gold, grain, wood, stone] = R;
   const E = (res, amount) => res ? [{ resourceId: res.id, amount, factionId: "" }] : [];
   // Facciones
   const factions = await upsertByName("factions", [
-    { ...newFaction(), ...EX, name: L("Corona de Valdor", "Crown of Valdor"), img: "icons/svg/castle.svg" },
-    { ...newFaction(), ...EX, name: L("Casa Hierro", "House Iron"), img: "icons/svg/tower.svg" }
+    { ...newFaction(), ...EX, name: L("Corona de Valdor", "Crown of Valdor"), img: "modules/adventure-forge/assets/icons/banners/lion.svg" },
+    { ...newFaction(), ...EX, name: L("Casa Hierro", "House Iron"), img: "modules/adventure-forge/assets/icons/banners/wolf.svg" }
   ]);
   // Terrenos con producción
   await addTerrainPack();
@@ -100,20 +100,20 @@ export async function exampleRealms() {
   const BP = (id, o) => ({ ...newBlueprint(), ...EX, id: `ex-${id}`, cost: 0, days: 7, maxLevel: 2, ...o });
   const coast = tOf("coast"), hills = tOf("hills"), mountains = tOf("mountains"), city = tOf("city");
   const bps = [
-    BP("farm", { name: L("Granja", "Farm"), img: "icons/svg/village.svg", category: "food", resourceCosts: [...E(gold, 20), ...E(wood, 10)], resourceProduce: E(grain, 4), adjacency: "food:+10, water:+15", upgradeTo: "ex-farm2", partyBenefit: L("Comida y alojamiento gratis en las granjas de la zona.", "Free food and lodging at local farms.") }),
-    BP("farm2", { name: L("Granja grande", "Large farm"), img: "icons/svg/village.svg", category: "food", days: 14, resourceCosts: [...E(gold, 45), ...E(wood, 20)], resourceProduce: E(grain, 9), effGrowth: 0.5, adjacency: "food:+10, water:+15" }),
-    BP("mill", { name: L("Molino", "Mill"), img: "icons/svg/windmill.svg", category: "food", requires: "ex-farm", resourceCosts: [...E(gold, 25), ...E(stone, 10)], resourceProduce: [...E(grain, 3), ...E(gold, 2)], adjacency: "food:+20, water:+10" }),
-    BP("market", { name: L("Mercado", "Market"), img: "icons/svg/coins.svg", category: "economy", resourceCosts: E(gold, 40), resourceProduce: E(gold, 8), effStability: 1, adjacency: "economy:+10, road:+5, plaza:+15", upgradeTo: "ex-bigmarket", partyBenefit: L("10 % de descuento en las tiendas de la ciudad.", "10% discount in the city's shops.") }),
-    BP("bigmarket", { name: L("Gran mercado", "Grand bazaar"), img: "icons/svg/coins.svg", category: "economy", days: 21, minDevelopment: 3, resourceCosts: [...E(gold, 90), ...E(stone, 30)], resourceProduce: E(gold, 18), effInfluence: 5, adjacency: "economy:+10, plaza:+15" }),
-    BP("port", { name: L("Puerto", "Harbour"), img: "icons/svg/anchor.svg", category: "economy", terrainIds: [coast?.id, city?.id].filter(Boolean), resourceCosts: [...E(gold, 50), ...E(wood, 30)], resourceProduce: E(gold, 10), adjacency: "water:+25, economy:+5", partyBenefit: L("Pasajes en barco a mitad de precio.", "Half-price ship passage.") }),
-    BP("mine", { name: L("Mina", "Mine"), img: "icons/svg/mountain.svg", category: "economy", terrainIds: [hills?.id, mountains?.id].filter(Boolean), resourceCosts: [...E(gold, 30), ...E(wood, 15)], resourceProduce: [...E(stone, 5), ...E(gold, 3)] }),
-    BP("barracks", { name: L("Cuartel", "Barracks"), img: "icons/svg/sword.svg", category: "military", resourceCosts: [...E(gold, 50), ...E(wood, 20)], effDefense: 5, unlockUnits: [U("knights")?.id, U("crossbowmen")?.id].filter(Boolean), upgradeTo: "ex-keep", partyBenefit: L("Entrenamiento: los personajes pueden contratar escoltas.", "Training: characters can hire escorts.") }),
-    BP("keep", { name: L("Fortaleza", "Keep"), img: "icons/svg/castle.svg", category: "defense", days: 28, requires: "ex-barracks", resourceCosts: [...E(gold, 120), ...E(stone, 60)], effDefense: 15, effStability: 2, effInfluence: 4 }),
-    BP("tower", { name: L("Torre de vigía", "Watchtower"), img: "icons/svg/tower.svg", category: "defense", resourceCosts: [...E(gold, 15), ...E(stone, 10)], effDefense: 8, effInfluence: 3 }),
-    BP("temple", { name: L("Templo", "Temple"), img: "icons/svg/angel.svg", category: "religion", resourceCosts: [...E(gold, 60), ...E(stone, 25)], resourceUpkeep: E(gold, 2), effStability: 3, effInfluence: 6, adjacency: "plaza:+10", partyBenefit: L("Curación y bendiciones a mitad de precio.", "Healing and blessings at half price.") }),
-    BP("library", { name: L("Biblioteca", "Library"), img: "icons/svg/book.svg", category: "science", resourceCosts: [...E(gold, 55), ...E(wood, 20)], effInfluence: 4, effGrowth: 0.3, adjacency: "religion:+10, science:+10", partyBenefit: L("Ventaja en tiradas de Historia y Arcanos sobre la región.", "Advantage on History and Arcana checks about the region.") }),
-    BP("theater", { name: L("Teatro", "Theatre"), img: "icons/svg/sun.svg", category: "culture", resourceCosts: [...E(gold, 70), ...E(wood, 25)], effStability: 2, effInfluence: 8, adjacency: "culture:+10, plaza:+10" }),
-    BP("workshop", { name: L("Taller de canteros", "Masons' workshop"), img: "icons/svg/anvil.svg", category: "infrastructure", resourceCosts: [...E(gold, 35), ...E(stone, 20)], effSlots: 1, resourceProduce: E(stone, 2), partyBenefit: L("Reparación gratuita de armaduras y escudos.", "Free armour and shield repairs.") })
+    BP("farm", { name: L("Granja", "Farm"), img: "modules/adventure-forge/assets/icons/buildings/farm.svg", category: "food", resourceCosts: [...E(gold, 20), ...E(wood, 10)], resourceProduce: E(grain, 4), adjacency: "food:+10, water:+15", upgradeTo: "ex-farm2", partyBenefit: L("Comida y alojamiento gratis en las granjas de la zona.", "Free food and lodging at local farms.") }),
+    BP("farm2", { name: L("Granja grande", "Large farm"), img: "modules/adventure-forge/assets/icons/buildings/largeFarm.svg", category: "food", days: 14, resourceCosts: [...E(gold, 45), ...E(wood, 20)], resourceProduce: E(grain, 9), effGrowth: 0.5, adjacency: "food:+10, water:+15" }),
+    BP("mill", { name: L("Molino", "Mill"), img: "modules/adventure-forge/assets/icons/buildings/mill.svg", category: "food", requires: "ex-farm", resourceCosts: [...E(gold, 25), ...E(stone, 10)], resourceProduce: [...E(grain, 3), ...E(gold, 2)], adjacency: "food:+20, water:+10" }),
+    BP("market", { name: L("Mercado", "Market"), img: "modules/adventure-forge/assets/icons/buildings/market.svg", category: "economy", resourceCosts: E(gold, 40), resourceProduce: E(gold, 8), effStability: 1, adjacency: "economy:+10, road:+5, plaza:+15", upgradeTo: "ex-bigmarket", partyBenefit: L("10 % de descuento en las tiendas de la ciudad.", "10% discount in the city's shops.") }),
+    BP("bigmarket", { name: L("Gran mercado", "Grand bazaar"), img: "modules/adventure-forge/assets/icons/buildings/bazaar.svg", category: "economy", days: 21, minDevelopment: 3, resourceCosts: [...E(gold, 90), ...E(stone, 30)], resourceProduce: E(gold, 18), effInfluence: 5, adjacency: "economy:+10, plaza:+15" }),
+    BP("port", { name: L("Puerto", "Harbour"), img: "modules/adventure-forge/assets/icons/buildings/harbour.svg", category: "economy", terrainIds: [coast?.id, city?.id].filter(Boolean), resourceCosts: [...E(gold, 50), ...E(wood, 30)], resourceProduce: E(gold, 10), adjacency: "water:+25, economy:+5", partyBenefit: L("Pasajes en barco a mitad de precio.", "Half-price ship passage.") }),
+    BP("mine", { name: L("Mina", "Mine"), img: "modules/adventure-forge/assets/icons/buildings/mine.svg", category: "economy", terrainIds: [hills?.id, mountains?.id].filter(Boolean), resourceCosts: [...E(gold, 30), ...E(wood, 15)], resourceProduce: [...E(stone, 5), ...E(gold, 3)] }),
+    BP("barracks", { name: L("Cuartel", "Barracks"), img: "modules/adventure-forge/assets/icons/buildings/barracks.svg", category: "military", resourceCosts: [...E(gold, 50), ...E(wood, 20)], effDefense: 5, unlockUnits: [U("knights")?.id, U("crossbowmen")?.id].filter(Boolean), upgradeTo: "ex-keep", partyBenefit: L("Entrenamiento: los personajes pueden contratar escoltas.", "Training: characters can hire escorts.") }),
+    BP("keep", { name: L("Fortaleza", "Keep"), img: "modules/adventure-forge/assets/icons/buildings/keep.svg", category: "defense", days: 28, requires: "ex-barracks", resourceCosts: [...E(gold, 120), ...E(stone, 60)], effDefense: 15, effStability: 2, effInfluence: 4 }),
+    BP("tower", { name: L("Torre de vigía", "Watchtower"), img: "modules/adventure-forge/assets/icons/buildings/watchtower.svg", category: "defense", resourceCosts: [...E(gold, 15), ...E(stone, 10)], effDefense: 8, effInfluence: 3 }),
+    BP("temple", { name: L("Templo", "Temple"), img: "modules/adventure-forge/assets/icons/buildings/temple.svg", category: "religion", resourceCosts: [...E(gold, 60), ...E(stone, 25)], resourceUpkeep: E(gold, 2), effStability: 3, effInfluence: 6, adjacency: "plaza:+10", partyBenefit: L("Curación y bendiciones a mitad de precio.", "Healing and blessings at half price.") }),
+    BP("library", { name: L("Biblioteca", "Library"), img: "modules/adventure-forge/assets/icons/buildings/library.svg", category: "science", resourceCosts: [...E(gold, 55), ...E(wood, 20)], effInfluence: 4, effGrowth: 0.3, adjacency: "religion:+10, science:+10", partyBenefit: L("Ventaja en tiradas de Historia y Arcanos sobre la región.", "Advantage on History and Arcana checks about the region.") }),
+    BP("theater", { name: L("Teatro", "Theatre"), img: "modules/adventure-forge/assets/icons/buildings/theatre.svg", category: "culture", resourceCosts: [...E(gold, 70), ...E(wood, 25)], effStability: 2, effInfluence: 8, adjacency: "culture:+10, plaza:+10" }),
+    BP("workshop", { name: L("Taller de canteros", "Masons' workshop"), img: "modules/adventure-forge/assets/icons/buildings/workshop.svg", category: "infrastructure", resourceCosts: [...E(gold, 35), ...E(stone, 20)], effSlots: 1, resourceProduce: E(stone, 2), partyBenefit: L("Reparación gratuita de armaduras y escudos.", "Free armour and shield repairs.") })
   ];
   const blueprints = getList("blueprints");
   for (const b of bps) { const i = blueprints.findIndex(x => x.id === b.id); if (i >= 0) blueprints[i] = b; else blueprints.push(b); }
@@ -121,8 +121,8 @@ export async function exampleRealms() {
   // Reinos
   const [crown, iron] = factions;
   const realms = getList("realms").filter(r => !["ex-valdor", "ex-iron"].includes(r.id));
-  const valdor = { ...newRealm(), ...EX, id: "ex-valdor", name: L("Reino de Valdor", "Kingdom of Valdor"), color: "#3a7bd5", factionId: crown.id, img: "icons/svg/castle.svg", description: L("Reino de llanuras y puertos, rico en grano.", "A realm of plains and harbours, rich in grain.") };
-  const ironR = { ...newRealm(), ...EX, id: "ex-iron", name: L("Marca de Hierro", "Iron March"), color: "#c0392b", factionId: iron.id, img: "icons/svg/tower.svg", description: L("Señorío minero y belicoso del este.", "A warlike mining lordship in the east.") };
+  const valdor = { ...newRealm(), ...EX, id: "ex-valdor", name: L("Reino de Valdor", "Kingdom of Valdor"), color: "#3a7bd5", factionId: crown.id, img: "modules/adventure-forge/assets/icons/banners/lion.svg", description: L("Reino de llanuras y puertos, rico en grano.", "A realm of plains and harbours, rich in grain.") };
+  const ironR = { ...newRealm(), ...EX, id: "ex-iron", name: L("Marca de Hierro", "Iron March"), color: "#c0392b", factionId: iron.id, img: "modules/adventure-forge/assets/icons/banners/wolf.svg", description: L("Señorío minero y belicoso del este.", "A warlike mining lordship in the east.") };
   // Territorios (sustituye los del ejemplo anterior)
   const old = new Set(getList("territories").filter(x => x.example).map(x => x.id));
   let ters = getList("territories").filter(x => !old.has(x.id));
@@ -182,10 +182,10 @@ export async function exampleRealms() {
   const units = (...rows) => rows.map(([k, n]) => U(k) ? { id: randomId(), unitTypeId: U(k).id, count: n } : null).filter(Boolean);
   const armies = getList("armies").filter(a => !a.example);
   armies.push(
-    newArmy({ ...EX, name: L("Hueste de Valdor", "Host of Valdor"), realmId: valdor.id, territoryId: cap1.id, morale: 78, command: 10, img: "icons/svg/combat.svg", units: units(["spearmen", 300], ["archers", 150], ["knights", 40]) }),
-    newArmy({ ...EX, name: L("Exploradores del Norte", "Northern Scouts"), realmId: valdor.id, territoryId: at(4, 3).id, morale: 82, img: "icons/svg/pawprint.svg", units: units(["lightCavalry", 80]) }),
-    newArmy({ ...EX, name: L("Legión de Hierro", "Iron Legion"), realmId: ironR.id, territoryId: at(6, 2).id, morale: 70, command: 5, img: "icons/svg/sword.svg", units: units(["swordsmen", 250], ["crossbowmen", 150], ["lightCavalry", 100]) }),
-    newArmy({ ...EX, name: L("Guardia de Hierroforja", "Ironforge Guard"), realmId: ironR.id, territoryId: cap2.id, morale: 60, img: "icons/svg/tower.svg", units: units(["levy", 300], ["catapult", 4]) })
+    newArmy({ ...EX, name: L("Hueste de Valdor", "Host of Valdor"), realmId: valdor.id, territoryId: cap1.id, morale: 78, command: 10, img: "modules/adventure-forge/assets/icons/units/knights.svg", units: units(["spearmen", 300], ["archers", 150], ["knights", 40]) }),
+    newArmy({ ...EX, name: L("Exploradores del Norte", "Northern Scouts"), realmId: valdor.id, territoryId: at(4, 3).id, morale: 82, img: "modules/adventure-forge/assets/icons/units/lightCavalry.svg", units: units(["lightCavalry", 80]) }),
+    newArmy({ ...EX, name: L("Legión de Hierro", "Iron Legion"), realmId: ironR.id, territoryId: at(6, 2).id, morale: 70, command: 5, img: "modules/adventure-forge/assets/icons/units/swordsmen.svg", units: units(["swordsmen", 250], ["crossbowmen", 150], ["lightCavalry", 100]) }),
+    newArmy({ ...EX, name: L("Guardia de Hierroforja", "Ironforge Guard"), realmId: ironR.id, territoryId: cap2.id, morale: 60, img: "modules/adventure-forge/assets/icons/units/heavyInfantry.svg", units: units(["levy", 300], ["catapult", 4]) })
   );
   await saveList("armies", armies);
   // Amenazas
@@ -215,9 +215,9 @@ export async function exampleClocks() {
 export async function exampleNetwork() {
   const net = { ...newNetwork("political"), ...EX, name: L("La corte de Valdor", "The court of Valdor"), visible: true };
   const N = (name, x, y, group, img = "icons/svg/mystery-man.svg") => newNode({ name, x, y, group, img });
-  const nodes = [N(L("Reina Elara", "Queen Elara"), 0, 0, L("Corona", "Crown"), "icons/svg/statue.svg"), N(L("Barón Kord", "Baron Kord"), -220, 140, L("Nobleza", "Nobility")),
-    N(L("Suma sacerdotisa Ilse", "High Priestess Ilse"), 220, 140, L("Templo", "Temple"), "icons/svg/angel.svg"), N(L("Maese Orrin", "Master Orrin"), 0, 260, L("Gremios", "Guilds"), "icons/svg/coins.svg"),
-    N(L("Ser Aldric", "Ser Aldric"), -120, -160, L("Corona", "Crown"), "icons/svg/shield.svg")];
+  const nodes = [N(L("Reina Elara", "Queen Elara"), 0, 0, L("Corona", "Crown"), "modules/adventure-forge/assets/icons/banners/crown.svg"), N(L("Barón Kord", "Baron Kord"), -220, 140, L("Nobleza", "Nobility")),
+    N(L("Suma sacerdotisa Ilse", "High Priestess Ilse"), 220, 140, L("Templo", "Temple"), "modules/adventure-forge/assets/icons/presets/temple.svg"), N(L("Maese Orrin", "Master Orrin"), 0, 260, L("Gremios", "Guilds"), "modules/adventure-forge/assets/icons/presets/bank.svg"),
+    N(L("Ser Aldric", "Ser Aldric"), -120, -160, L("Corona", "Crown"), "modules/adventure-forge/assets/icons/banners/shield.svg")];
   const E = (a, b, type, label = "") => ({ id: randomId(), from: nodes[a].id, to: nodes[b].id, type, label, strength: 2, hidden: false });
   net.nodes = nodes;
   net.edges = [E(1, 0, "vassal"), E(4, 0, "vassal", L("Campeón", "Champion")), E(2, 0, "ally"), E(1, 2, "rival", L("Tierras del templo", "Temple lands")), E(3, 1, "patron", L("Préstamos", "Loans"))];
@@ -244,9 +244,9 @@ export async function exampleMarket() {
 
 export async function exampleSocial() {
   const facs = await upsertByName("factions", [
-    { ...newFaction(), ...EX, name: L("Gremio de mercaderes", "Merchants' guild"), img: "icons/svg/coins.svg", description: L("Controla el comercio del puerto.", "Controls harbour trade.") },
-    { ...newFaction(), ...EX, name: L("Templo del Alba", "Temple of Dawn"), img: "icons/svg/sun.svg", description: L("Sanadores y cronistas.", "Healers and chroniclers.") },
-    { ...newFaction(), ...EX, name: L("Los Encapuchados", "The Hooded"), img: "icons/svg/hood.svg", hidden: true, description: L("Ladrones con códigos de honor.", "Thieves with codes of honour.") }
+    { ...newFaction(), ...EX, name: L("Gremio de mercaderes", "Merchants' guild"), img: "modules/adventure-forge/assets/icons/presets/bank.svg", description: L("Controla el comercio del puerto.", "Controls harbour trade.") },
+    { ...newFaction(), ...EX, name: L("Templo del Alba", "Temple of Dawn"), img: "modules/adventure-forge/assets/icons/presets/temple.svg", description: L("Sanadores y cronistas.", "Healers and chroniclers.") },
+    { ...newFaction(), ...EX, name: L("Los Encapuchados", "The Hooded"), img: "modules/adventure-forge/assets/icons/presets/blackMarket.svg", hidden: true, description: L("Ladrones con códigos de honor.", "Thieves with codes of honour.") }
   ]);
   const R = (text, truth, price = 0) => ({ ...newRumor(), ...EX, text, truth, price });
   await saveList("rumors", [...getList("rumors"),

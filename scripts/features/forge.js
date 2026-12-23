@@ -140,7 +140,7 @@ export function resolveActorType() {
   return types[0] ?? "base";
 }
 
-const DEFAULT_IMG = { shop: "icons/svg/item-bag.svg", container: "icons/svg/chest.svg", board: "icons/svg/book.svg" };
+const DEFAULT_IMG = { shop: "modules/adventure-forge/assets/icons/presets/tavern.svg", container: "modules/adventure-forge/assets/icons/presets/chest.svg", board: "modules/adventure-forge/assets/icons/presets/board.svg" };
 
 export async function createForgeActor(kind, { name, img, data = {}, ownership } = {}) {
   const folder = await getFolder();
