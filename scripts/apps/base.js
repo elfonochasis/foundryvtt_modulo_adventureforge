@@ -28,6 +28,13 @@ export const AFMixin = Base => class extends Base {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // Los desplegables <details data-remember="clave"> conservan su estado entre renders
+    this._openDetails ??= new Map();
+    for (const d of this.element.querySelectorAll("details[data-remember]")) {
+      const k = d.dataset.remember;
+      if (this._openDetails.has(k)) d.open = this._openDetails.get(k);
+      d.addEventListener("toggle", () => this._openDetails.set(k, d.open));
+    }
     for (const el of this.element.querySelectorAll("a[data-action], [data-action]:not(button):not(input):not(select)")) {
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
       if (!el.hasAttribute("role")) el.setAttribute("role", "button");

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.5.0
+### Interfaz
+- **Tiendas:**
+  - En ventanas anchas el carrito pasa a una columna lateral y se ven muchos más artículos.
+  - El stock se muestra como una píldora con icono, y las columnas de stock y precio están alineadas.
+  - En listas estrechas los botones de cada fila quedan solo con icono.
+- **Vista del GM:** las etiquetas de columna (precio, existencias, rareza, encargo) aparecen solo en la primera fila, y ya no se muestra la barra de comprador vacía.
+- **Rareza:** paleta más sobria y legible en tema claro y oscuro.
+- **Contenedores:** botones de acción a lo ancho y aviso de «cerrado» más compacto.
+- **Diario:** fecha en una sola línea; las pestañas pasan a solo icono únicamente en ventanas estrechas.
+- **Panel del GM:**
+  - Menú lateral más compacto.
+  - Los relojes muestran un resumen (facción, ritmo, enlaces) y guardan sus ajustes en un desplegable «Configurar».
+  - Las barras de progreso de las obras vuelven a verse.
+  - Las barras de recursos usan el color de cada recurso.
+- **Buscador rápido:** resalta la parte que coincide con lo escrito.
+- **Gestor de calendarios:** etiquetas de formato en fichas y columna «Días» con su nombre.
+- **Red de personajes:** los lazos se leen mejor en el panel lateral.
+- **Barra flotante:** siempre en una sola línea y con lunas más visibles.
+- **General:** los desplegables recuerdan si estaban abiertos entre refrescos, y las casillas dentro de filas de formulario ya no se apilan sobre su texto.
+
+### Documentación
+- README reescrito con inicio rápido, 10 guías paso a paso, funcionalidades en detalle, referencia, preguntas frecuentes y 18 capturas.
+- Capturas en la ficha del paquete de Foundry (`media` en `module.json`).
+
 ## 2.4.0
 ### Correcciones
 - **Comercio entre jugadores**:

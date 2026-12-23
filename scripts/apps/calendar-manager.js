@@ -55,7 +55,7 @@ export class CalendarManager extends AFMixin(HandlebarsApplicationMixin(Applicat
       calendars: list.map(c => ({ id: c.id, name: c.name, active: c.id === active, selected: c.id === this._id, invalid: !valid(c) })),
       usingCore: !active, syncCore: !!setting("calendarSyncCore"),
       presets: Object.keys(CALENDAR_PRESETS).map(id => ({ id, label: t(`Calendar.Preset.${id}`) })),
-      cal, tokens: TOKENS.join(" ")
+      cal, tokens: TOKENS
     };
     if (!cal) return ctx;
     const monthOptions = sel => cal.months.map((m, i) => ({ value: i, label: m.name || `#${i + 1}`, selected: i === Number(sel) }));

@@ -119,6 +119,7 @@
   {{else}}
   {{#if d.description}}{{#unless isGM}}<div class="af-description">{{{descriptionHTML}}}</div>{{/unless}}{{/if}}
 
+  {{#unless isGM}}
   <div class="af-buyer-bar">
     <label><i class="fa-solid fa-user"></i>
       <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
@@ -127,6 +128,7 @@
     {{#if canHaggle}}<button type="button" data-action="haggle"><i class="fa-solid fa-comments-dollar"></i> {{localize "AF.Shop.HaggleBtn"}}</button>{{/if}}
     {{#if refused}}<span class="af-badge bad"><i class="fa-solid fa-ban"></i> {{localize "AF.Errors.Refused"}}</span>{{/if}}
   </div>
+  {{/unless}}
 
   <div class="af-filter-bar">
     <input type="search" data-search value="{{search}}" placeholder="{{localize 'AF.Common.Search'}}" aria-label="{{localize 'AF.Common.Search'}}">
@@ -148,6 +150,7 @@
   </div>
   {{/if}}
 
+  <div class="af-shop-body">
   <div class="af-scroll">
     <ol class="af-entries">
       {{#each entries}}
@@ -159,10 +162,10 @@
           <small>{{typeLabel}}{{#if rarityLabel}} · {{rarityLabel}}{{/if}}{{#if orderDays}} · <i class="fa-solid fa-truck"></i> {{localize "AF.Shop.OrderDays" n=orderDays}}{{/if}}</small>
         </div>
         {{#if ../isGM}}
-          <label class="af-mini">{{localize "AF.Common.Price"}} <input type="number" step="0.01" min="0" value="{{price}}" data-entry-field="price" data-dtype="Number"></label>
-          <label class="af-mini">{{localize "AF.Common.Stock"}} <input type="number" step="1" min="-1" value="{{qty}}" data-entry-field="qty" data-dtype="Number" data-tooltip="AF.Shop.InfiniteHint"></label>
-          <label class="af-mini">{{localize "AF.Rarity.Label"}} <select data-entry-field="rarity">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          <label class="af-mini" data-tooltip="AF.Shop.OrderHint">{{localize "AF.Shop.Order"}} <input type="number" min="0" value="{{orderDays}}" data-entry-field="orderDays" data-dtype="Number"></label>
+          <label class="af-mini"><span class="af-mini-label">{{localize "AF.Common.Price"}}</span> <input type="number" step="0.01" min="0" value="{{price}}" data-entry-field="price" data-dtype="Number"></label>
+          <label class="af-mini"><span class="af-mini-label">{{localize "AF.Common.Stock"}}</span> <input type="number" step="1" min="-1" value="{{qty}}" data-entry-field="qty" data-dtype="Number" data-tooltip="AF.Shop.InfiniteHint"></label>
+          <label class="af-mini"><span class="af-mini-label">{{localize "AF.Rarity.Label"}}</span> <select data-entry-field="rarity">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="af-mini" data-tooltip="AF.Shop.OrderHint"><span class="af-mini-label">{{localize "AF.Shop.Order"}}</span> <input type="number" min="0" value="{{orderDays}}" data-entry-field="orderDays" data-dtype="Number"></label>
           <div class="af-entry-actions">
             <a data-action="moveEntry" data-dir="up" data-tooltip="AF.Common.Up"><i class="fa-solid fa-arrow-up"></i></a>
             <a data-action="moveEntry" data-dir="down" data-tooltip="AF.Common.Down"><i class="fa-solid fa-arrow-down"></i></a>
@@ -171,12 +174,12 @@
           </div>
           {{#if isService}}<input class="af-service-desc" type="text" value="{{description}}" data-entry-field="description" placeholder="{{localize 'AF.Common.Description'}}">{{/if}}
         {{else}}
-          <span class="af-stock" data-tooltip="AF.Common.Stock">{{stock}}</span>
+          <span class="af-stock" data-tooltip="AF.Common.Stock"><i class="fa-solid fa-cubes-stacked"></i> {{stock}}</span>
           <span class="af-price">{{finalPrice}}</span>
           {{#unless soldOut}}
           <input class="af-qty" type="number" min="1" max="{{maxQty}}" value="1" aria-label="{{localize 'AF.Common.Quantity'}}">
           <button type="button" data-action="addToCart" data-tooltip="AF.Shop.AddToCart"><i class="fa-solid fa-cart-plus"></i>{{#if inCart}} {{inCart}}{{/if}}</button>
-          <button type="button" class="af-primary" data-action="buyNow"><i class="fa-solid fa-bolt"></i> {{localize "AF.Shop.Buy"}}</button>
+          <button type="button" class="af-primary" data-action="buyNow" data-tooltip="AF.Shop.Buy"><i class="fa-solid fa-bolt"></i> <span class="af-btn-label">{{localize "AF.Shop.Buy"}}</span></button>
           {{else}}<span class="af-soldout">{{localize "AF.Shop.SoldOut"}}</span>{{/unless}}
         {{/if}}
       </li>
@@ -218,6 +221,7 @@
     </footer>
   </aside>
   {{/unless}}
+  </div>
   {{/if}}
 
   <footer class="af-footer">

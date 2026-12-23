@@ -52,12 +52,12 @@
       <label data-tooltip="AF.Calendar.LeapHint">{{localize "AF.Calendar.LeapInterval"}} <input type="number" min="0" value="{{cal.leap.interval}}" data-path="leap.interval" data-type="number"></label>
       <label>{{localize "AF.Calendar.LeapStart"}} <input type="number" value="{{cal.leap.start}}" data-path="leap.start" data-type="number"></label>
       <label class="af-wide" data-tooltip="AF.Calendar.FormatHint">{{localize "AF.Calendar.Format"}} <input type="text" value="{{cal.format}}" data-path="format"></label>
-      <p class="af-hint af-wide"><code>{{tokens}}</code></p>
+      <p class="af-hint af-wide af-tokens">{{#each tokens}}<code>{{this}}</code>{{/each}}</p>
     </fieldset>
 
     <h3><i class="fa-solid fa-calendar-week"></i> {{localize "AF.Calendar.Months"}} <button type="button" class="af-inline" data-action="rowAdd" data-kind="months"><i class="fa-solid fa-plus"></i></button></h3>
     <table class="af-calm-table">
-      <thead><tr><th></th><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Calendar.Abbr"}}</th><th>{{localize "AF.Time.Days"}}</th><th data-tooltip="AF.Calendar.LeapDaysHint">{{localize "AF.Calendar.LeapDays"}}</th><th data-tooltip="AF.Calendar.IntercalaryHint">{{localize "AF.Calendar.Intercalary"}}</th><th></th></tr></thead>
+      <thead><tr><th></th><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Calendar.Abbr"}}</th><th>{{localize "AF.Calendar.DaysCol"}}</th><th data-tooltip="AF.Calendar.LeapDaysHint">{{localize "AF.Calendar.LeapDays"}}</th><th data-tooltip="AF.Calendar.IntercalaryHint">{{localize "AF.Calendar.Intercalary"}}</th><th></th></tr></thead>
       <tbody>
         {{#each months}}
         <tr>

@@ -1,31 +1,361 @@
-# Adventure Forge · Forja de Aventuras — v2.4
+# Adventure Forge · Forja de Aventuras
 
-Módulo para **Foundry VTT v13 y v14**, agnóstico al sistema y modular. Incluye misiones, tiendas, contenedores, botín, tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Trae adaptadores para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**, y funciona con cualquier otro sistema mediante el adaptador genérico.
+**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, redes de personajes y mucho más.
 
-## Instalación
+Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
-1. Descomprime `adventure-forge.zip` en `Data/modules/` (debe quedar `Data/modules/adventure-forge/module.json`).
-2. Activa el módulo. Si vienes de la 1.x, la migración se hace sola al entrar como GM: las misiones pasan a páginas de diario y las tiendas y cofres reciben los campos nuevos.
-3. Abre **Configurar ajustes → Adventure Forge → Configurar** y elige qué partes quieres usar.
+![Panel del GM: pestaña Inicio](docs/screenshots/panel-inicio.webp)
 
-## Cómo se abre
-
-| Dónde | Qué |
-|---|---|
-| Controles de token (izquierda) | 📖 Diario · 🔨 Panel (GM) · 🔎 Buscador rápido · 📅 Calendario · 🔍 Buscar ocultos · 🤝 Comerciar |
-| Directorio de diarios | Botones *Diario de aventuras* y *Forja de Aventuras* |
-| Atajos | `Mayús+K` buscador rápido · `Mayús+J` diario · `Mayús+H` panel (GM) · `Mayús+C` calendario · `Mayús+B` buscar |
-| Chat | `/af` buscador · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
-| HUD del token (GM) | Abrir/cerrar, cerrar con llave, llenar con botín, repartir, convertir en botín |
-| Menú contextual de actores | Convertir en tienda, contenedor o tablón; duplicar; volver a la hoja del sistema |
+**Manifest para instalar:**
+```
+https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json
+```
 
 ---
 
-## 1. Modular y personalizable
+## Índice
+
+1. [Instalación](#instalación)
+2. [Inicio rápido en 5 minutos](#inicio-rápido-en-5-minutos)
+3. [Dónde está cada cosa](#dónde-está-cada-cosa)
+4. [Guías paso a paso](#guías-paso-a-paso)
+5. [Funcionalidades en detalle](#funcionalidades-en-detalle)
+6. [Personalización y sistemas](#personalización-y-sistemas)
+7. [Referencia: atajos, chat, API y hooks](#referencia-atajos-chat-api-y-hooks)
+8. [Preguntas frecuentes y problemas](#preguntas-frecuentes-y-problemas)
+9. [Notas, soporte y créditos](#notas-soporte-y-créditos)
+
+---
+
+## Instalación
+
+**Desde Foundry (recomendado).** En **Configuración → Módulos complementarios → Instalar módulo**, pega la URL del manifest de arriba y pulsa *Instalar*. Foundry avisará de cada versión nueva.
+
+**A mano.** Descarga `module.zip` de la [última release](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest) y descomprímelo en `Data/modules/adventure-forge/` (debe quedar `Data/modules/adventure-forge/module.json`).
+
+Después:
+1. Activa **Adventure Forge** en *Gestionar módulos* de tu mundo.
+2. Entra como GM. Si vienes de una versión 1.x, los datos se migran solos.
+3. Abre **Configurar ajustes → Adventure Forge → Configurar** y desactiva lo que no vayas a usar. Cuanto menos actives, más limpia queda la interfaz.
+
+> **Requisito:** hace falta un **GM conectado** para que los jugadores compren, abran cofres o comercien. El GM valida y ejecuta cada acción.
+
+---
+
+## Inicio rápido en 5 minutos
+
+1. **Abre el panel del GM** con `Mayús+H` o el botón 🔨 de los controles de token. La pestaña **Inicio** resume lo urgente de la partida.
+2. **Crea una tienda:** *Tiendas → Desde plantilla → Herrería*. Se abre su ficha con artículos de ejemplo.
+3. **Ponla en la escena:** botón <kbd>📍</kbd> *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
+4. **Crea una misión:** *Misiones → Nueva misión*. Escribe título, objetivos y recompensas y guarda. Los jugadores la ven en su diario (`Mayús+J`).
+5. **Busca cualquier cosa** con `Mayús+K`: misiones, tiendas, recursos o acciones como *Resolver días*.
+
+A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con calma.
+
+---
+
+## Dónde está cada cosa
+
+| Dónde | Qué encontrarás |
+|---|---|
+| **Controles de token** (barra izquierda) | 📖 Diario · 🔨 Panel del GM · 🔎 Buscador rápido · 📅 Calendario · 🔍 Buscar objetos ocultos · 🤝 Comerciar |
+| **Directorio de diarios** | Botones *Diario de aventuras* y *Forja de Aventuras* |
+| **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+B` buscar (se cambian en *Configurar controles*) |
+| **Chat** | `/af` · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
+| **HUD del token** (GM) | Abrir/cerrar, cerrar con llave, llenar con botín, repartir, convertir en botín |
+| **Menú contextual de actores** | Convertir en tienda, contenedor o tablón; duplicar; volver a la hoja del sistema |
+| **Ficha de actor** | Botón *Redes* para ver sus árboles y redes de influencia |
+| **Barra flotante** (arriba) | Fecha, hora, estación, lunas y recursos fijados; el GM avanza el tiempo desde ahí |
+
+El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, fabricación, actividades, banco) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
+
+![Buscador rápido](docs/screenshots/buscador-rapido.webp)
+
+---
+
+## Guías paso a paso
+
+### 1. Montar una tienda y ponerla en la escena
+
+![Tienda vista por un jugador, con carrito y trueque](docs/screenshots/tienda-jugador.webp)
+
+1. **Crea la tienda.** En *Panel → Tiendas* pulsa **Nueva** o elige una plantilla (herrería, botica, taberna con servicios, mercado negro, templo) y pulsa **Desde plantilla**.
+2. **Llena el inventario.** Arrastra objetos a la ficha desde el directorio, desde compendios o desde una **carpeta** o **tabla** entera.
+3. **Ajusta cada artículo** en la pestaña *Inventario*: precio, existencias (`-1` = infinitas), rareza y días de **encargo** si no está en stock. Con las casillas puedes cambiar precios en lote (por ejemplo, −10 %), ocultar o borrar.
+4. **Configura la tienda** en la pestaña *Ajustes*:
+   - **General:** tendero, multiplicador de precios, a qué porcentaje compra a los jugadores, fondos de la tienda y moneda. La moneda puede ser el dinero del sistema o un [recurso personalizado](#6-definir-recursos-y-usarlos), como «Puntos de gremio».
+   - **Horario:** abre y cierra según la hora del mundo.
+   - **Regateo:** prueba, dificultad, descuento si se supera y recargo si se falla.
+   - **Facción:** descuentos o recargos según la reputación del comprador.
+   - **Reabastecimiento:** cada N días desde una tabla.
+5. **Comprueba cómo la ve un jugador** con el botón 🕵 *Ver como jugador*.
+6. **Colócala en la escena** con 📍 *Colocar token en la escena*, o enséñasela a todos con 👁 *Mostrar a los jugadores*.
+
+**Lo que hace el jugador:**
+- **Comprar:** elige su personaje, añade artículos al carrito y pulsa **Pagar**.
+- **Trueque:** arrastra objetos suyos a la zona de trueque para descontarlos del total.
+- **Vender:** suelta un objeto de su inventario sobre la ficha.
+- **Regatear:** prueba una vez para conseguir descuento.
+
+Si no le llega el dinero, el carrito lo avisa antes de pagar.
+
+![Tienda vista por el GM: inventario editable](docs/screenshots/tienda-gm.webp)
+
+### 2. Preparar un cofre con cerradura y trampa
+
+![Cofre cerrado con trampa y botín abierto](docs/screenshots/contenedores.webp)
+
+1. *Panel → Contenedores → Desde plantilla → Cofre con trampa* (o **Nueva** para empezar de cero).
+2. Arrastra el botín a la ficha y añade monedas en *Ajustes → Monedas*.
+3. En *Ajustes → Cerradura*:
+   - Marca **Tiene cerradura** y **Cerrado**.
+   - Elige la **prueba** y la dificultad, cuántos éxitos hacen falta y, si quieres, una **llave** o herramienta obligatoria.
+4. En *Ajustes → Trampa*:
+   - Ponle nombre, daño y descripción.
+   - Configura la prueba para **detectarla**, la de **desactivarla** y la **salvación**. Todas usan las tiradas nativas del sistema.
+5. **Opcional:**
+   - **Mímico:** arrastra una criatura para que salte al abrirlo.
+   - **Escondido:** el token aparece cuando alguien supera *Buscar* cerca (`Mayús+B`).
+   - **Capacidad:** límite por número de objetos o por peso.
+6. Colócalo en la escena con 📍.
+
+**Lo que hace el jugador:** primero *Buscar trampas*, luego *Desactivar trampa*, después *Abrir cerradura* y por último **Abrir**. Dentro, coge objetos uno a uno o **Cogerlo todo**. Al terminar, el GM puede **repartir el botín** de forma equitativa, al azar o por necesidad/codicia.
+
+> **Cadáveres saqueables:** al acabar un combate, el módulo puede crear un contenedor con el inventario y el dinero de cada enemigo derrotado. Se activa en los ajustes del módulo.
+
+### 3. Crear una misión con objetivos, plazo y recompensas
+
+![Diario de misiones del jugador](docs/screenshots/diario-misiones.webp)
+
+1. *Panel → Misiones → Nueva misión*. El GM también puede crearlas con el **+** del diario.
+2. **General:**
+   - Título, estado (*oculta*, *disponible*, *en curso*…), categoría, nivel y ubicación.
+   - Arrastra quién la encarga (un actor) y un diario relacionado.
+3. **Objetivos:** añade los que quieras.
+   - **Contador:** útil para cosas como «recuperar 5 escamas».
+   - **Ocultos:** no los ven los jugadores hasta que los reveles.
+   - **Disparadores:** avanzan solos al conseguir un objeto, derrotar a un enemigo o entrar en una región.
+4. **Recompensas:**
+   - Arrastra objetos (puedes marcar que el jugador elija **uno**).
+   - Pon dinero, XP, reputación con facciones y [recursos](#6-definir-recursos-y-usarlos).
+5. **Ramas y cadena:**
+   - **Plazo** en días de juego; si vence, la misión falla sola.
+   - **Requisitos:** la misión aparece al completar otras.
+   - **Desenlaces:** cada uno con sus propias recompensas.
+6. **Guardar y cerrar.**
+
+Al completarla, usa **Repartir recompensas** en el diario y elige quién recibe qué.
+
+**Más opciones:**
+- **Asignar** la misión a personajes concretos, para que solo la vean sus jugadores.
+- **Rastreador:** el botón ⌖ la muestra en un panel flotante.
+- **Tablón de anuncios:** los jugadores aceptan misiones colgadas en un tablón de la escena.
+
+![Editor de misiones: recompensas](docs/screenshots/editor-mision.webp)
+
+### 4. Crear el calendario de tu mundo
+
+![Vista mensual del calendario](docs/screenshots/calendario.webp)
+
+1. *Panel → Calendario → Gestionar calendarios*.
+2. Elige una plantilla (gregoriano, fantasía, lunar) y pulsa **Crear**. Si tu sistema ya trae calendario (dnd5e, pf2e…), puedes pulsar **Desde Foundry** para copiarlo y editarlo.
+3. Edita:
+   - **General:** año inicial, era, primer día de la semana, horas por día, años bisiestos y **formato de fecha**. Se ve una vista previa en vivo.
+   - **Meses:** días de cada uno, días en año bisiesto y si son **intercalares** (festivales fuera de la semana).
+   - **Días de la semana:** nombres y cuáles son de descanso.
+   - **Estaciones** y **lunas:** ciclo, desfase y color.
+4. Pulsa **Activar**.
+5. **Fija la fecha actual** al final del editor.
+
+En la **vista mensual** (`Mayús+C`):
+- **GM:** pulsa un día para ver sus eventos, **Añadir evento** (anual o de un año concreto, visible u oculto) o **Ir a esta fecha**.
+- **Automático:** los plazos de misiones y el fin de las obras aparecen solos.
+
+> ¿Quieres que Foundry y tu sistema usen también este calendario? Activa **«Usar el calendario propio en Foundry»** en los ajustes del módulo y recarga.
+
+![Gestor de calendarios](docs/screenshots/gestor-calendarios.webp)
+
+![Barra flotante con fecha, lunas y recursos fijados](docs/screenshots/barra-flotante.webp)
+
+### 5. Simular el mundo entre sesiones
+
+El mundo puede avanzar solo mientras los personajes viajan o descansan:
+
+1. **Relojes de facción** (*Panel → Relojes*):
+   - Crea un reloj, elige segmentos y facción.
+   - En **Configurar**, indica cada cuántos días avanza y si lo hace con una cantidad fija o con una tirada.
+   - Con **Enlaces**, un reloj empuja, frena o reinicia a otros.
+   - En **Al completarse**, puede anunciarlo en el chat, cambiar una misión, dar reputación o lanzar una macro.
+2. **Mercados** (*Panel → Mercados*):
+   - Crea categorías de mercancía (por tipo de objeto o por palabras del nombre) y regiones con su oferta y demanda.
+   - Asigna cada tienda a una región.
+   - Añade **rutas comerciales** con su riesgo de pérdida.
+3. **Construcción** (*Panel → Construcción*): define planos y levanta edificios (más abajo).
+4. Cuando pase el tiempo, pulsa **Resolver días** y elige cuántos. También pasa solo si avanzas el reloj del mundo.
+
+Al terminar, el GM recibe en el chat un resumen «**Mientras tanto…**» con todo lo que ha cambiado: relojes, precios, rutas, producción, mantenimiento y recursos.
+
+![Relojes de facción](docs/screenshots/panel-relojes.webp)
+
+![Simulación de mercados](docs/screenshots/panel-mercados.webp)
+
+### 6. Definir recursos y usarlos
+
+![Recursos del grupo, por personaje y por facción](docs/screenshots/panel-recursos.webp)
+
+1. *Panel → Recursos*. Para empezar rápido, elige un **paquete** (*Supervivencia*, *Reino y dominios* o *Heroico*) y pulsa **Añadir paquete**.
+2. O define los tuyos en *Definir recursos → Añadir*:
+   - **Ámbito:** de cada personaje, del grupo, de cada facción o del mundo.
+   - **Límites:** valor inicial, mínimo y máximo (sin mínimo se permiten deudas), unidad y decimales.
+   - **Cambio automático:** por ejemplo `-1` cada día para el consumo de suministros, o `10` cada día para recuperar maná.
+   - **Visibilidad:** si lo ven los jugadores, si pueden ajustar el suyo y si aparece **en la barra** flotante.
+3. **Úsalos:**
+   - **Recetas** (*Panel → Fabricación*): *Consume recursos* y *Produce recursos*.
+   - **Actividades** (*Panel → Actividades*): coste y ganancias si salen bien.
+   - **Planos** de construcción: coste, mantenimiento y producción.
+   - **Recompensas** de misión.
+   - **Moneda** de una tienda.
+4. **Ajusta valores** con − / + (con Mayús, de 10 en 10), escribiéndolos, o desde el chat: `/af recurso Suministros -3 grupo`. Cualquier cambio se puede **deshacer** desde el historial.
+
+Los jugadores ven sus recursos en la pestaña **Recursos** del diario.
+
+![Receta que consume y produce recursos](docs/screenshots/recetas.webp)
+
+![Recursos en el diario del jugador](docs/screenshots/diario-recursos.webp)
+
+### 7. Levantar edificios y dominios
+
+![Construcción de edificios](docs/screenshots/panel-construccion.webp)
+
+1. **Define un plano** en *Panel → Construcción → Planos → Añadir*:
+   - **Coste:** dinero, objetos y recursos.
+   - **Obras:** días que tarda y nivel máximo.
+   - **Por periodo:** mantenimiento e ingresos, producción de objetos y recursos, reputación, avance de un reloj y oferta en su región.
+   - Marca *Los jugadores pueden construirlo* si quieres que lo hagan desde su diario.
+2. En **Nueva obra** elige el plano, quién paga, el propietario, la región y el almacén, y pulsa **Construir**.
+3. Las obras avanzan con el tiempo. Cuando terminan, el edificio produce y paga mantenimiento cada periodo. Si no puede pagar, queda **inactivo** hasta que lo reactives.
+4. Usa ↑ para **mejorar** de nivel (el coste y los beneficios escalan), ⏭ para terminar una obra al instante y ⏻ para activar o desactivar.
+
+### 8. Árboles genealógicos y redes de influencia
+
+![Red de influencia política](docs/screenshots/red-influencia.webp)
+
+1. *Panel → Redes → Nuevo árbol genealógico* o *Nueva red de influencia*.
+2. **Arrastra actores** al lienzo. Su nombre e imagen se actualizan solos. También puedes añadir personas que no tengan actor.
+3. Pulsa **Conectar**, haz clic en una persona y luego en otra, y elige el tipo de lazo: progenitor, cónyuge, hermanos, aliados, rivales, vasallaje, mecenazgo, pertenencia o personalizado. Cada lazo tiene fuerza y etiqueta.
+4. Ordénalo con un clic como **árbol genealógico** o **por fuerzas**.
+5. En las redes políticas, el botón 👑 muestra la **influencia** calculada de cada persona.
+6. Oculta personas o lazos que los jugadores no deban ver.
+
+Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que aparece.
+
+### 9. Comerciar entre jugadores
+
+1. Un jugador pulsa 🤝 **Comerciar** y elige con quién.
+2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
+3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
+
+### 10. Guardar, migrar y resumir sesiones
+
+- *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
+- **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
+- **Empezar sesión** marca el inicio y **Crear resumen** genera un diario con todo lo que pasó desde entonces.
+
+---
+
+## Funcionalidades en detalle
+
+### Misiones
+- Cada misión es una **página de diario** (subtipo `adventure-forge.quest`). Así tiene permisos propios y se puede guardar en compendios.
+- **Estados:** oculta, disponible, en curso, completada y fallida. También tiene categoría, nivel, ubicación, quién la encarga y diario vinculado.
+- **Textos:** descripción y notas del GM con editor enriquecido.
+- **Objetivos:**
+  - Con contador y ocultables.
+  - **Disparadores automáticos:** conseguir un objeto, derrotar a un enemigo o entrar en una región. También se avanzan a mano o por API.
+- **Cadenas** de requisitos, **desenlaces** con recompensas propias y **plazos** en días de juego.
+- **Recompensas:** objetos (todos o uno a elegir), dinero, XP, reputación y recursos.
+- **Asignación** a personajes y **marcadores** «!» y «?» sobre quien la encarga.
+- **Rastreador** flotante, **tablón de anuncios** y avisos con sonido.
+
+### Tiendas y economía
+- **Venta:** carrito, **trueque**, **servicios** (posada, curación…) y **encargos** que llegan tras N días.
+- **Precio final:** base × tienda × regateo × reputación con la facción × eventos de economía × región del mercado × hook.
+- **Funcionamiento:** horario según la hora del mundo, reabastecimiento automático, fondos limitados y moneda propia en un recurso.
+- **Gestión:**
+  - Historial con **deshacer** y edición en lote.
+  - Reordenar arrastrando y vista de jugador.
+  - Rareza con colores y descripción al pasar el ratón.
+  - Rumores a la venta.
+- **Eventos de economía:** subidas o bajadas temporales por etiqueta, como un festival o un asedio.
+- **Diseño adaptable:** en ventanas anchas el carrito se coloca al lado; en estrechas, los botones de cada fila quedan solo con icono.
+
+### Contenedores y botín
+- **Seguridad:** varias cerraduras, llave o herramienta obligatoria, trampas con salvación nativa y **mímicos**.
+- **Capacidad** por número de objetos o por peso.
+- **Contenedores ocultos** que aparecen al buscar.
+- **Cadáveres saqueables** al terminar el combate.
+- **Alijo del grupo** y **reparto** equitativo por valor, al azar o por necesidad/codicia.
+- **Comportamientos de región:** *Trampa*, *Abrir tienda/contenedor* y *Objetivo de misión*.
+
+### Tablas
+- Constructor visual con arrastrar y soltar e importación con filtros por tipo, nombre o precio.
+- **Pesos** por precio o por rareza.
+- **Resultados avanzados:** cantidades (`1d4`), dinero (`2d6*10`) y condiciones (`@level >= 5`).
+- **Simulador** de 1000 tiradas y **presupuesto de botín**, que sigue tirando hasta alcanzar un valor, con sugerencia según el nivel del grupo.
+
+### Mundo vivo
+- **Mercados:**
+  - **Inflación** con historial.
+  - **Regiones** con oferta y demanda por categoría. El multiplicador es `(demanda/oferta)^elasticidad`, con mínimo y máximo.
+  - **Rutas comerciales** con riesgo de pérdida; en modo *Auto*, la mercancía va de donde es barata a donde es cara.
+  - Recuperación diaria hacia el equilibrio, volatilidad y gráficas de tendencia.
+  - Vista pública opcional en el diario.
+- **Relojes:**
+  - Avance manual, periódico o con tirada (con umbral).
+  - Enlaces en cadena y efectos al completarse; pueden repetirse.
+  - Los jugadores ven los relojes marcados como visibles.
+- **Construcción:**
+  - Planos con costes en dinero, objetos y recursos.
+  - Obras con duración, mejoras por niveles y mantenimiento que desactiva el edificio si no se paga.
+  - Producción, ingresos, reputación, relojes y oferta de mercado por periodo.
+- **Redes:** árboles genealógicos y redes políticas vinculadas a actores, con cálculo de influencia, ordenación automática y elementos ocultables.
+
+### Calendarios
+- Meses, días bisiestos, **meses intercalares**, semana con días de descanso, estaciones, lunas con fases, era y formato de fecha.
+- **Gestor:** plantillas, copia del calendario de Foundry o del sistema, y exportar e importar en JSON.
+- **Vista mensual** con eventos, plazos de misiones y fin de obras. El GM puede ir a una fecha con un clic.
+- **Integración:** el calendario activo marca la duración del día en todo el módulo y puede sustituir al del núcleo de Foundry.
+
+### Recursos
+- **Ámbitos:** por personaje, grupo, facción o mundo, con límites, decimales y visibilidad.
+- **Uso:** cambio automático periódico; costes y ganancias en recetas, actividades, edificios, recompensas y tiendas.
+- **Cobro atómico:** si falta algo, no se cobra nada.
+- **Herramientas:** historial con deshacer, avisos al agotarse o llenarse, paquetes predefinidos y recursos fijados en la barra flotante.
+
+### Más funciones
+- **Banco:** depósitos, retiradas, préstamos e intereses cada N días.
+- **Fabricación:** recetas con ingredientes, herramientas, prueba, tiempo y recetas conocidas por personaje.
+- **Actividades entre aventuras:** con prueba, dinero, tabla y recursos.
+- **Rumores:** veraces, a medias o falsos; se venden, se averiguan o son públicos.
+- **Viajes:** días según el ritmo y el terreno, raciones, encuentros y avance del reloj.
+- **Facciones, relaciones con PNJ y logros**, con avisos y sonido.
+- **Resumen de sesión** y registro de actividad con la fecha de juego.
+- **Buscador rápido** sin distinguir tildes, con coincidencias resaltadas y manejo por teclado.
+- **Interfaz:**
+  - Ventanas que se adaptan a su tamaño, tema claro y oscuro, y navegación por teclado.
+  - Desplegables que recuerdan si estaban abiertos.
+  - Refresco agrupado que no te quita el foco mientras escribes.
+
+![Tema claro de Foundry](docs/screenshots/tema-claro.webp)
+
+---
+
+## Personalización y sistemas
 
 ### Funciones activables
-Cada parte se puede activar o desactivar desde **Configurar** (hace falta recargar). Lo desactivado no carga botones, pestañas ni hooks:
-misiones · rastreador · marcadores · tablones · tiendas · economía · contenedores · botín · regiones · tablas · facciones · relaciones · monederos · banco · comercio · fabricación · rumores · viajes · entre aventuras · logros · HUD de token.
+En **Configurar** puedes activar o desactivar cada parte. Hace falta recargar. Lo desactivado no carga ni botones, ni pestañas, ni hooks:
+
+misiones · rastreador · marcadores · tablones · tiendas · economía · contenedores · botín · regiones · tablas · facciones · relaciones · monederos · banco · comercio · fabricación · rumores · viajes · entre aventuras · logros · HUD de token · mercados · relojes · redes · construcción · calendario · recursos.
 
 ### Adaptadores de sistema
 El adaptador decide cómo se leen el dinero, los precios, las cantidades, los PG, la XP y las tiradas. Se elige solo según el sistema, o a mano en *Ajustes → Adaptador de sistema*.
@@ -34,25 +364,23 @@ El adaptador decide cómo se leen el dinero, los precios, las cantidades, los PG
 |---|---|---|---|
 | **dnd5e** | `system.currency.{pp,gp,ep,sp,cp}`, con cambio | `system.price` + denominación | `rollSkill`, `rollAbilityCheck`, `rollSavingThrow`, `rollToolCheck` con `target` |
 | **pf2e** | Monedas como objetos (`inventory.addCoins/removeCoins`) | `system.price.value` / `per` | `Statistic#roll({ dc })` y grados de éxito |
-| **La Marca del Este** | `system.money` en cobre según la variante (`spendCopper`) | `system.cost` (oro) | `CONFIG.MARCA.engine.rollAbility/rollSave/rollSkill`, resultado en `flags["marca-del-este"].outcome` |
-| **Vieja Escuela** | `system.dinero.valor`; en ambientaciones de «nivel adquisitivo» usa el monedero del módulo | `system.precio` (texto: «10 mo», «1.000 Ryō») | `tirarPrueba` del motor con la CD del módulo |
+| **La Marca del Este** | `system.money` en cobre según la variante (`spendCopper`) | `system.cost` (oro) | `CONFIG.MARCA.engine.rollAbility/rollSave/rollSkill` |
+| **Vieja Escuela** | `system.dinero.valor`; en ambientaciones de «nivel adquisitivo» usa el monedero del módulo | `system.precio` («10 mo», «1.000 Ryō») | `tirarPrueba` del motor con la CD del módulo |
 | **Hitos** | `system.dinero` | `system.precioNum` o el texto de `system.price` | `game.hitos.Dice.rollCheck/rollStat` con `difficulty` |
 | **Genérico** | Rutas configurables (`etiqueta:valor:ruta`) | Ruta configurable o detección automática | Fórmulas `1d20 + @…` |
 
-**Formato de las pruebas.** En cada tienda, cofre, receta o rumor eliges la prueba en un desplegable:
-- **Por defecto:** la de *Configurar → Pruebas por defecto* o, si no hay, la del adaptador.
+**Pruebas.** En cada tienda, cofre, receta o rumor eliges la prueba en un desplegable:
+- **Por defecto:** la de *Configurar → Pruebas por defecto* o la del adaptador.
 - **Éxito automático** o, en cerraduras y salvaciones, **Ninguna**.
 - **Tirada nativa**, por ejemplo:
-  - `sys:skill:per` y `sys:tool:thief` (dnd5e)
-  - `sys:skill:thievery` y `sys:perception:perception` (pf2e)
-  - `sys:ability:des` y `sys:save:aliento` (Marca)
-  - `sys:attr:car` y `sys:skill:alerta` (Vieja Escuela)
-  - `sys:skill:interaccion` y `sys:stat:aguante` (Hitos)
+  - `sys:skill:per` (dnd5e)
+  - `sys:skill:thievery` (pf2e)
+  - `sys:ability:des` (Marca)
+  - `sys:attr:car` (Vieja Escuela)
+  - `sys:skill:interaccion` (Hitos)
 - **Fórmula libre**, como `1d20 + @abilities.dex.mod`.
 
-En la Marca del Este las tiradas son bajo característica o salvaciones con su propio objetivo, así que el sistema decide la dificultad. La interfaz lo avisa.
-
-Por defecto, cada adaptador usa estas pruebas:
+Pruebas por defecto de cada adaptador:
 
 | | Regatear | Cerradura | Detectar | Salvación |
 |---|---|---|---|---|
@@ -83,8 +411,50 @@ Hooks.on("adventure-forge.registerAdapters", ({ register, GenericAdapter }) => {
 });
 ```
 
+### Temas, plantillas y campos propios
+- **Tema visual** (cada usuario elige el suyo): automático, pergamino, ciencia ficción, minimalista u oscuro. Todo usa variables CSS (`--af-accent`, `--af-soft`…).
+- **Sustituir plantillas:** en *Ajustes → Sustituir plantillas*, un JSON como `{"shop-sheet": "worlds/mi-mundo/tienda.hbs"}`.
+- **Campos propios** (*Panel → Campos propios*): texto, número, casilla o lista, para misiones, tiendas o contenedores. Se puede elegir si los ven los jugadores.
+
+---
+
+## Referencia: atajos, chat, API y hooks
+
+### Comandos de chat
+| Comando | Qué hace |
+|---|---|
+| `/af` | Abre el buscador rápido |
+| `/af fecha` | Anuncia la fecha y la hora de juego |
+| `/af recurso <nombre> <+n\|-n\|=n> [grupo\|mundo\|personaje\|facción]` | Ajusta un recurso. Ejemplos: `/af recurso Madera +5`, `/af recurso Maná =10 Elara` |
+| `/af ayuda` | Lista de comandos |
+
+### API
+Disponible en `game.modules.get("adventure-forge").api`:
+```js
+const af = game.modules.get("adventure-forge").api;
+af.openHub(); af.openQuestLog(); af.quickFind();
+const tienda = await af.createFromPreset("shop", "blacksmith");
+await af.placeToken(tienda);
+await af.generateLoot({ tableUuid: "RollTable.xxxx", budget: 300, destination: "new" });
+const q = await af.quests.create({ title: "Ratas en la bodega", status: "available" });
+await af.quests.checkTriggers("custom", "hablar con el alcalde");
+await af.awardAchievement(achievementId, actor.id);
+af.adapter().getFunds(actor);
+await af.simulation.resolve(30);              // simula 30 días entre sesiones
+af.simulation.prompt();                        // diálogo «Resolver días»
+await af.clocks.advance(clockId, 2);
+af.networks.openFor(actor);
+await af.buildings.build({ blueprintId, payerUuid: actor.uuid, ownerId: actor.id });
+af.resources.add("Madera", "party", 10);      // también: un actor, "world" o { faction: id }
+af.resources.get("Maná", actor);
+af.calendar.open();                           // vista mensual
+af.calendar.format();                         // «Vientodía, 14 de Siembra de 1023 d.F.»
+af.calendar.now();                            // { year, month, day, weekday, hour, minute… }
+const s = af.calendar.toSeconds({ year: 1492, month: 5, day: 1 });
+```
+
 ### Hooks públicos
-Los hooks `pre…` se pueden cancelar devolviendo `false` y su `ctx` se puede modificar.
+Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede modificar.
 
 | Hook | Contexto |
 |---|---|
@@ -98,10 +468,12 @@ Los hooks `pre…` se pueden cancelar devolviendo `false` y su `ctx` se puede mo
 | `adventure-forge.questStatusChanged` | `{ quest, from, to }` |
 | `adventure-forge.questCompleted` · `objectiveCompleted` | `{ quest, objective? }` |
 | `adventure-forge.preCraft` / `craft` | `{ recipe, actor, success }` |
+| `adventure-forge.preResources` / `resources` | `{ changes, reason }` |
+| `adventure-forge.resourcesChanged` · `calendarChanged` | — |
 | `adventure-forge.downtime` · `travel` · `tradeCompleted` · `lootGenerated` · `rumorRevealed` · `achievementAwarded` | — |
 | `adventure-forge.ready` | la API |
 
-Ejemplo de descuento para los enanos en una herrería:
+Ejemplo: descuento para los enanos en una herrería.
 ```js
 Hooks.on("adventure-forge.calculatePrice", ctx => {
   if (!ctx.selling && ctx.shopData.tags.includes("metal") && ctx.actor?.system?.details?.race === "Enano")
@@ -109,194 +481,52 @@ Hooks.on("adventure-forge.calculatePrice", ctx => {
 });
 ```
 
-### Temas, plantillas y campos propios
-- **Tema visual** (por usuario): automático, pergamino, ciencia ficción, minimalista u oscuro. Todo usa variables CSS (`--af-accent`, `--af-soft`…).
-- **Sustituir plantillas**: en *Ajustes → Sustituir plantillas* pon un JSON como `{"shop-sheet": "worlds/mi-mundo/tienda.hbs"}`.
-- **Campos propios** (*Panel → Campos propios*): texto, número, casilla o lista, para misiones, tiendas o contenedores. Puedes marcar si los ven los jugadores.
+---
 
-### Importar, exportar y plantillas
-- *Panel → Datos*: exportar **todo** (misiones, actores de la Forja, colecciones y ajustes) o sólo el **perfil** de ajustes; importar; repetir la migración.
-- *Panel → Tiendas/Contenedores → Desde plantilla*:
-  - Tiendas: herrería, botica, taberna (con servicios), mercado negro y templo.
-  - Contenedores: cofre, cofre cerrado, cofre con trampa, suministros, alijo del grupo, escondite oculto y mímico.
+## Preguntas frecuentes y problemas
+
+**Los jugadores no pueden comprar ni abrir cofres.**
+Tiene que haber un GM conectado: las acciones de los jugadores las ejecuta el GM. Comprueba también que el jugador tiene un personaje propio seleccionado en la barra de la ficha.
+
+**No veo una pestaña o un botón.**
+Puede que esa función esté desactivada en *Configurar*. Tras activarla, recarga el mundo.
+
+**Las tiradas no usan el diálogo de mi sistema.**
+Revisa *Ajustes → Adaptador de sistema*. Si tu sistema no tiene adaptador propio, el genérico usa fórmulas; puedes elegir otra prueba en cada tienda o cofre, o [escribir un adaptador](#escribir-un-adaptador-propio).
+
+**El calendario de Foundry no cambia aunque he activado el mío.**
+Activa *«Usar el calendario propio en Foundry»* y recarga. Sin ese ajuste, el calendario solo se usa dentro del módulo.
+
+**¿Cómo paso todo a otro mundo?**
+*Panel → Datos → Exportar todo* en el mundo de origen e *Importar* en el de destino.
+
+**He cambiado algo por error.**
+Las compras y ventas se deshacen desde el *Historial* de la tienda, y los cambios de recursos desde *Últimos cambios* en *Panel → Recursos*.
 
 ---
 
-## 2. Funciones de juego
+## Notas, soporte y créditos
 
-### Misiones
-- Cada misión es una **página de diario** (subtipo `adventure-forge.quest`). Eso da **permisos por misión** y permite exportarlas a compendios.
-- Estados, categoría, nivel, ubicación, quién la encarga y diario vinculado. Descripción y notas del GM con editor enriquecido.
-- **Objetivos con contador** (3/10). **Disparadores automáticos** que los avanzan:
-  - conseguir un objeto (por nombre);
-  - derrotar a un enemigo (combatiente marcado como derrotado);
-  - entrar en una región (comportamiento de región);
-  - manual o por API.
-- **Cadenas**: la misión pasa de oculta a disponible cuando se completan sus requisitos.
-- **Ramas**: varios desenlaces, cada uno con sus recompensas y misiones que desbloquea. Al completar la misión, el GM elige uno.
-- **Plazos** en días de juego. La misión falla sola al vencer.
-- **Recompensas**: objetos (todos o **uno a elegir**), dinero, XP y **reputación** con facciones.
-- **Asignación** a personajes concretos: sólo sus jugadores la ven.
-- **Marcadores** «!» y «?» sobre quien la encarga. **Rastreador** flotante con contadores y plazos. Avisos con sonido.
-- **Tablón de anuncios** en la escena, donde los jugadores aceptan misiones.
+### Notas y límites
+- **Tiradas:** se hacen en el cliente del jugador, para usar los diálogos nativos de cada sistema, y el GM confía en el resultado.
+- **Actores de la Forja:** por defecto usan un tipo del sistema (`loot`, `npc`, `pnj`…), con permiso Limitado para los jugadores. El modo «subtipo propio» es experimental.
+- **Privacidad:** Foundry envía todos los datos del mundo a todos los clientes. Las notas del GM y las misiones asignadas a otros no se muestran en la interfaz, pero no son secretas para quien inspeccione la consola.
+- **Pruebas:** cada versión pasa pruebas automáticas (carga del módulo, plantillas, traducciones, cálculos de calendario, recursos, economía y comercio), pero conviene probar el módulo en un mundo de pruebas antes de usarlo en partida.
 
-### Tiendas y economía
-- Carrito, **trueque** (pagas con objetos tuyos), **servicios** (posada, curación…) y **encargos** que se entregan tras N días de juego.
-- Precio final = precio base × multiplicador de la tienda × regateo × **reputación con la facción** × **eventos de economía** × hook. Los enemigos hostiles pueden quedar sin servicio.
-- **Horario** según la hora del mundo y **reabastecimiento automático** cada N días desde una tabla.
-- **Historial con deshacer**, **edición en lote** (% de precio, ocultar, borrar), reordenar arrastrando, **vista de jugador** para el GM, rareza con colores y descripción al pasar el ratón.
-- Rumores a la venta en el mostrador.
-
-### Contenedores y botín
-- Varias cerraduras, llave o herramienta obligatoria, trampas con salvación del propio sistema, **mímicos** y capacidad por número de objetos o peso.
-- **Ocultos**: el token se coloca oculto y aparece cuando alguien supera *Buscar* cerca.
-- **Cadáveres saqueables** al terminar el combate (preguntar o automático): se crea un contenedor con el inventario saqueable y el dinero del enemigo.
-- **Alijo del grupo** y **reparto**: equitativo por valor, al azar o **necesidad/codicia** con tarjetas de chat.
-- **Comportamientos de región**: *Trampa*, *Abrir tienda/contenedor* y *Objetivo de misión*.
-
-### Tablas
-- Constructor visual con arrastrar y soltar, importación con filtros (tipo, nombre, precio) y pesos por precio o por **rareza**.
-- Cantidad por resultado (`1d4`), resultados de dinero (`2d6*10`) y **condiciones** (`@level >= 5`).
-- **Simulador** de 1000 tiradas y **presupuesto de botín** (sigue tirando hasta alcanzar un valor, con sugerencia según el nivel del grupo).
-
-### Mundo vivo (v2.1)
-Cuatro gestores agnósticos de sistema que avanzan solos con el reloj del mundo o con **Panel → Resolver días** entre sesiones. Al terminar, el GM recibe un susurro «Mientras tanto…» con todo lo que ha cambiado.
-
-- **Simulación económica** (*Panel → Mercados*)
-  - **Inflación**: tasa por periodo que sube un índice de precios global, con historial.
-  - **Regiones** con **oferta y demanda** por categoría de mercancía (por tipo de objeto o palabras del nombre). El multiplicador es `(demanda/oferta)^elasticidad`, con mínimo y máximo.
-  - Las tiendas se asignan a una región (selector en la tienda o por etiquetas). **Comprar baja la oferta y vender la sube**.
-  - **Rutas comerciales** entre regiones cada N días, con volumen y **riesgo de pérdida**. En modo *Auto* la mercancía fluye de la región barata a la cara.
-  - Recuperación diaria hacia el equilibrio y volatilidad aleatoria. Gráficas de tendencia, y vista pública opcional en el diario de los jugadores.
-- **Relojes de facción** (*Panel → Relojes*)
-  - Relojes por segmentos vinculados a facciones. Se avanzan con un clic o solos cada N días, con cantidad fija o tirada (con umbral opcional).
-  - **Enlaces**: al avanzar o completarse, un reloj avanza, retrocede o reinicia otros relojes (en cadena).
-  - **Al completarse**: mensaje en el chat, cambio de estado de una misión, reputación con una facción o ejecutar una macro. Pueden repetirse.
-- **Árboles genealógicos y redes de influencia** (*Panel → Redes* o botón **Redes** en la ficha del actor)
-  - Editor visual: arrastra actores al lienzo, mueve personas, zoom con la rueda y doble clic para abrir la ficha.
-  - Lazos tipados: progenitor, cónyuge, hermanos, aliados, rivales, vasallaje, mecenazgo, pertenencia y personalizados, con fuerza y etiqueta.
-  - **Vinculados a actores**: nombre e imagen se actualizan solos. Ordenación automática como árbol genealógico o por fuerzas. Cálculo de **influencia** en redes políticas. Personas y lazos ocultables a los jugadores.
-- **Construcción y dominios** (*Panel → Construcción*)
-  - **Planos** con coste en dinero, recursos (objetos que se consumen del inventario), días de obra y nivel máximo.
-  - Por periodo: **mantenimiento** (si no se paga queda inactivo), **ingresos**, **producción** de objetos en un almacén, **reputación**, avance de un **reloj** y **oferta** en el mercado de su región.
-  - **Mejoras** por niveles (coste y beneficios escalan). Los jugadores pueden construir los planos marcados como disponibles desde su diario.
-
-### Calendarios personalizados (v2.2)
-*Panel → Calendario*, botón **Calendario** en los controles de escena, o pulsando la fecha del indicador flotante.
-
-- **Gestor de calendarios**: crea uno en blanco, desde una plantilla (gregoriano, fantasía con festival intercalar y dos lunas, lunar de 13 meses) o **copiando el calendario actual de Foundry o del sistema** (dnd5e, pf2e…). Se exportan e importan en JSON.
-- **Todo configurable**:
-  - Meses con días propios y días en años bisiestos.
-  - **Meses intercalares**, cuyos días quedan fuera de la semana.
-  - Semana con días de descanso.
-  - Regla de bisiestos, año inicial y era.
-  - Horas por día, minutos por hora y segundos por minuto.
-  - Estaciones por rango de meses y **lunas** con ciclo (admite decimales) y desfase.
-  - Formato de fecha con etiquetas como `{W}`, `{D}`, `{M}`, `{Y}`, `{E}` o `{S}`.
-- **Vista mensual** para todos:
-  - Navegación por meses y años, con el día de hoy marcado.
-  - Fases lunares en los cambios de cuarto.
-  - **Eventos** únicos o anuales, visibles u ocultos para los jugadores.
-  - Plazos de misiones y fin de obras que se añaden solos.
-  - El GM puede **ir a una fecha** con un clic o fijar la fecha exacta.
-- **Indicador flotante** con fecha, hora, estación y lunas. Se puede arrastrar, y el GM tiene botones +1 h y +1 día. Cada usuario puede ocultarlo en los ajustes.
-- **Integración**:
-  - El calendario activo define la duración del día y de la hora para todo el módulo: simulación, bancos, encargos, plazos y horarios de tiendas.
-  - Da formato a las fechas del registro de actividad, del diario y del resumen «Mientras tanto».
-  - Con el ajuste **«Usar el calendario propio en Foundry»**, sustituye al calendario del núcleo (`CONFIG.time.worldCalendarConfig`) para que Foundry y los sistemas lo usen también.
-
-### Recursos personalizados (v2.3)
-*Panel → Recursos* para definirlos y ajustarlos; los jugadores los ven en la pestaña **Recursos** de su diario.
-
-- **Ámbitos**: cada recurso puede ser **de cada personaje** (se guarda en el actor), **del grupo**, **de cada facción** o **del mundo**.
-- **Configuración**:
-  - Unidad, color, valor inicial, mínimo y máximo. Si no pones mínimo, se permiten deudas.
-  - Decimales y visibilidad para los jugadores.
-  - Opción de que los jugadores ajusten los suyos, útil para maná, cordura o inspiración.
-- **Generación automática**: una fórmula cada N días (`2`, `1d4`, `-1` para consumo) que se aplica a todos sus dueños al pasar el tiempo o con *Resolver días*.
-- **Dónde se usan**:
-  - **Recetas**: consumen y/o producen recursos (por ejemplo, convertir madera en suministros).
-  - **Actividades entre aventuras**: tienen un coste y dan recursos si salen bien.
-  - **Construcción**: coste en recursos que escala con el nivel, mantenimiento en recursos por periodo (si no se paga, el edificio queda inactivo) y producción de recursos por periodo (admite tiradas).
-  - **Recompensas de misión**: los recursos de personaje se dan a cada receptor; los del grupo, el mundo o una facción, una sola vez.
-- **Quién paga**: los recursos de personaje los paga quien actúa (o el propietario del edificio); los del grupo, el mundo o la facción salen de esa reserva. El cobro es atómico: si falta algo, no se cobra nada.
-- **Historial** de cambios con su motivo y avisos al agotarse o llenarse.
-
-### Comodidades (v2.4)
-- **Buscador rápido** (`Mayús+K`, `/af` o botón en los controles): misiones, tiendas, contenedores, facciones, relojes, redes, edificios, recursos, recetas y acciones frecuentes en una sola caja, sin distinguir tildes y manejable con el teclado.
-- **Panel del GM**:
-  - Nueva pestaña **Inicio**: fecha, misiones con plazo más cercano, relojes a punto de completarse, obras, encargos y recursos bajo mínimos.
-  - Menú agrupado (Escenario, Historia, Economía, Sistema) y **plegable** a solo iconos, con navegación por flechas.
-  - Recuerda la última pestaña de cada usuario.
-  - **Duplicar** cualquier elemento de las colecciones.
-- **Recursos**:
-  - **Paquetes predefinidos**: supervivencia, reino y heroico.
-  - **Deshacer** desde el historial.
-  - **Fijar** recursos en la barra flotante junto a la fecha. La barra también aparece sin calendario.
-- **Tiendas que cobran en un recurso** (puntos de gremio, suministros, favores…) con tasa de conversión. El carrito avisa si no te llega antes de pagar.
-- **Comandos de chat** `/af` para anunciar la fecha o ajustar recursos escribiendo.
-- **Refresco más suave**: varias actualizaciones seguidas producen un único re-render, y si estás escribiendo en un campo la ventana espera a que termines.
-
-### Extras
-- **Banco**: depósitos, retiradas, préstamos e intereses cada N días de juego.
-- **Comercio entre jugadores**: ventana compartida, ambos confirman y el GM ejecuta el intercambio.
-- **Fabricación**: recetas con ingredientes, herramientas, tirada, horas y recetas conocidas por personaje.
-- **Rumores**: veraces, a medias o falsos; se venden, se averiguan o son públicos.
-- **Viajes**: días según ritmo y terreno, raciones consumidas, encuentros por terreno y avance del reloj.
-- **Entre aventuras**: actividades con tirada, dinero ganado o perdido y tabla opcional.
-- **Relaciones con PNJ**, **facciones** y **logros** con aviso y sonido.
-- **Resumen de sesión**: registro de actividad y creación de un diario con todo lo que pasó desde *Empezar sesión*.
-
----
-
-## API (`game.modules.get("adventure-forge").api`)
-```js
-const af = game.modules.get("adventure-forge").api;
-af.openHub(); af.openQuestLog();
-const tienda = await af.createFromPreset("shop", "blacksmith");
-await af.placeToken(tienda);
-await af.generateLoot({ tableUuid: "RollTable.xxxx", budget: 300, destination: "new" });
-const q = await af.quests.create({ title: "Ratas en la bodega", status: "available" });
-await af.quests.checkTriggers("custom", "hablar con el alcalde");
-await af.awardAchievement(achievementId, actor.id);
-af.adapter().getFunds(actor);
-await af.simulation.resolve(30);              // simula 30 días entre sesiones
-await af.clocks.advance(clockId, 2);
-af.networks.openFor(actor);
-await af.buildings.build({ blueprintId, payerUuid: actor.uuid, ownerId: actor.id });
-af.resources.add("Madera", "party", 10);      // también: un actor, "world" o { faction: id }
-af.resources.get("Maná", actor);
-af.calendar.open();                           // vista mensual
-af.calendar.format();                         // «Miércoles, 9 de diciembre de 2026»
-af.calendar.now();                            // { year, month, day, weekday, hour, minute… }
-const s = af.calendar.toSeconds({ year: 1492, month: 5, day: 1 });
-```
-
-## Notas y límites
-- **Hace falta un GM conectado**: las acciones de los jugadores (comprar, abrir, coger…) las valida y ejecuta el GM. Las **tiradas** se hacen en el cliente del jugador para usar los diálogos nativos de cada sistema, y el GM confía en el resultado.
-- **Actores de la Forja**: por defecto usan un tipo del sistema (`loot`, `npc`, `pnj`…), con permiso Limitado para los jugadores. El modo **«subtipo propio»** es experimental: algunos sistemas no admiten actores de tipos ajenos.
-- **Privacidad**: Foundry envía todos los datos del mundo a todos los clientes. Las notas del GM y las misiones asignadas a otros no se muestran en la interfaz, pero no son secretas para alguien que inspeccione la consola.
-- **Pruebas**: el código se ha comprobado (sintaxis, carga de módulos, plantillas, traducciones y cálculos de moneda de los cinco adaptadores), pero **no dentro de Foundry**. Conviene probarlo en un mundo de pruebas antes de usarlo en partida.
-
-## Instalación desde Foundry
-
-En **Configuración → Módulos complementarios → Instalar módulo**, pega esta URL de manifest:
-
-```
-https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json
-```
-
-## Soporte y otros sistemas
-
-¿Has encontrado un problema o tienes una sugerencia? Dentro de Foundry, en **Configurar ajustes → Adventure Forge · Forja de Aventuras → Soporte y otros sistemas** o con los botones de la sección **Soporte y comunidad** de la pestaña de ajustes, puedes:
-
+### Soporte y otros sistemas
+Desde Foundry, en **Configurar ajustes → Adventure Forge → Soporte y otros sistemas**, puedes:
 - **Abrir una incidencia** en [GitHub](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues) con las versiones ya rellenadas.
 - **Escribir un correo** a [elfonochasis@gmail.com](mailto:elfonochasis@gmail.com) si no tienes cuenta de GitHub.
 - **Descubrir el resto de sistemas y módulos** del autor en el [recopilatorio](https://github.com/elfonochasis/recopilatorio_foundryvtt).
 
-## Publicación
+Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
-Cada commit en `main` publica una release nueva con la acción `.github/workflows/release.yml`:
-- La versión sale de `module.json`. Si ya existe una release con ese número, se sube el último (2.0.0 → 2.0.1 → 2.0.2…). Para un salto mayor, cambia `version` en `module.json`.
-- La release incluye `module.json` (con la versión y el enlace de descarga correctos) y `module.zip`.
-- Añade `[skip release]` al mensaje del commit para no publicar.
+### Publicación
+Cada commit en `main` publica una release con la acción `.github/workflows/release.yml`:
+- **Versión:** sale de `module.json`. Si ya existe una release con ese número, se sube el último dígito.
+- **Contenido:** la release incluye `module.json` y `module.zip`.
+- **Sin publicar:** añade `[skip release]` al mensaje del commit.
+
+### Créditos
+- **Capturas:** generadas con las plantillas y estilos reales del módulo. Los iconos de objetos y personajes que aparecen en ellas son de [game-icons.net](https://game-icons.net) (CC BY 3.0); el módulo no los incluye.
+- **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

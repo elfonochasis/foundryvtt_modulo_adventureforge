@@ -2,7 +2,7 @@
   "id": "adventure-forge",
   "title": "Adventure Forge · Forja de Aventuras",
   "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores y logros. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "authors": [
     {
       "name": "Adventure Forge"
@@ -54,5 +54,39 @@
   "download": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.zip",
   "bugs": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/issues",
   "readme": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/blob/main/README.md",
-  "changelog": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases"
+  "changelog": "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases",
+  "media": [
+    {
+      "type": "cover",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/panel-inicio.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/tienda-jugador.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/diario-misiones.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/contenedores.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/calendario.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/panel-recursos.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/red-influencia.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/panel-relojes.webp"
+    }
+  ]
 }

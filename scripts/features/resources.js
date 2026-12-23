@@ -375,7 +375,7 @@ function cell(def, owner, { editable = false } = {}) {
   const v = getValue(def, owner);
   const max = num(def.max);
   return {
-    defId: def.id, owner, value: v, text: formatValue(def, v), editable,
+    defId: def.id, owner, value: v, text: formatValue(def, v), editable, color: def.color,
     pct: max ? Math.max(0, Math.min(100, Math.round(100 * v / max))) : null,
     step: 10 ** -(Math.max(0, Number(def.decimals) || 0))
   };

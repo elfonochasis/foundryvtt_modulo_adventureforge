@@ -1245,7 +1245,9 @@
         "advance": "avanza",
         "reduce": "retrocede",
         "reset": "reinicia"
-      }
+      },
+      "Configure": "Configurar",
+      "EveryN": "cada {n} días"
     },
     "Network": {
       "AddNode": "Añadir persona",
@@ -1467,7 +1469,8 @@
         "BackHour": "Retroceder una hora",
         "Drag": "Arrastrar"
       },
-      "Create": "Crear"
+      "Create": "Crear",
+      "DaysCol": "Días"
     },
     "Resource": {
       "Title": "Recurso",

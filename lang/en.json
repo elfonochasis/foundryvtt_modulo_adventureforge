@@ -1245,7 +1245,9 @@
         "advance": "advances",
         "reduce": "falls back",
         "reset": "resets"
-      }
+      },
+      "Configure": "Configure",
+      "EveryN": "every {n} days"
     },
     "Network": {
       "AddNode": "Add person",
@@ -1467,7 +1469,8 @@
         "BackHour": "Go back one hour",
         "Drag": "Drag"
       },
-      "Create": "Create"
+      "Create": "Create",
+      "DaysCol": "Days"
     },
     "Resource": {
       "Title": "Resource",

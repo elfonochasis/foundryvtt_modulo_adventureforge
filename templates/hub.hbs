@@ -194,7 +194,7 @@
         <label>{{localize "AF.Market.Rate"}} % <input type="number" step="0.1" value="{{market.inflation.rate}}" data-mkt="root" data-field="inflation.rate"></label>
         <label>{{localize "AF.Market.Period"}} <input type="number" min="1" value="{{market.inflation.periodDays}}" data-mkt="root" data-field="inflation.periodDays"></label>
         <label>{{localize "AF.Market.Index"}} <input type="number" step="0.01" min="0.01" value="{{market.inflation.index}}" data-mkt="root" data-field="inflation.index"></label>
-        <div class="af-full af-row">{{{market.inflationSpark}}} <span>{{market.inflationPct}}%</span></div>
+        <div class="af-full af-row">{{{market.inflationSpark}}} <span class="af-infl">{{#if (gt market.inflationPct 0)}}+{{/if}}{{market.inflationPct}} %</span></div>
       </fieldset>
       <fieldset class="af-settings-grid">
         <legend><i class="fa-solid fa-sliders"></i> {{localize "AF.Market.Model"}}</legend>
@@ -291,6 +291,14 @@
             <label class="af-check"><input type="checkbox" data-clock-field="visible" {{checked visible}}> {{localize "AF.Clock.Visible"}}</label>
             <a data-action="clockRemove" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
           </div>
+          <p class="af-clock-meta">
+            {{#if factionName}}<span><i class="fa-solid fa-flag"></i> {{factionName}}</span>{{/if}}
+            {{#if everyDays}}<span><i class="fa-solid fa-rotate"></i> {{localize "AF.Clock.EveryN" n=everyDays}}{{#if (eq mode "roll")}} · {{formula}}{{/if}}</span>{{/if}}
+            {{#if linksView.length}}<span><i class="fa-solid fa-link"></i> {{linksView.length}}</span>{{/if}}
+            {{#if description}}<span class="af-clock-desc">{{description}}</span>{{/if}}
+          </p>
+          <details class="af-clock-config" data-remember="clock-{{id}}-cfg">
+          <summary><i class="fa-solid fa-sliders"></i> {{localize "AF.Clock.Configure"}}</summary>
           <div class="af-coll-fields">
             <label>{{localize "AF.Clock.Faction"}} <select data-clock-field="factionId"><option value="">—</option>{{#each factions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <label>{{localize "AF.Clock.Segments"}} <input type="number" min="1" max="24" value="{{segments}}" data-clock-field="segments"></label>
@@ -304,7 +312,8 @@
             {{/if}}
             <label class="af-wide">{{localize "AF.Common.Description"}} <input type="text" value="{{description}}" data-clock-field="description"></label>
           </div>
-          <details>
+          </details>
+          <details data-remember="clock-{{id}}-done">
             <summary><i class="fa-solid fa-flag-checkered"></i> {{localize "AF.Clock.OnComplete"}}</summary>
             <div class="af-coll-fields">
               <label class="af-check"><input type="checkbox" data-clock-field="onComplete.chat" {{checked onComplete.chat}}> {{localize "AF.Clock.Announce"}}</label>
@@ -316,7 +325,7 @@
               <label class="af-wide">{{localize "AF.Clock.Macro"}} <input type="text" value="{{onComplete.macroUuid}}" data-clock-field="onComplete.macroUuid" placeholder="Macro.xxxx"></label>
             </div>
           </details>
-          <details {{#if linksView.length}}open{{/if}}>
+          <details data-remember="clock-{{id}}-links">
             <summary><i class="fa-solid fa-link"></i> {{localize "AF.Clock.Links"}} ({{linksView.length}})</summary>
             {{#each linksView}}
             <div class="af-row af-clock-link" data-link-id="{{id}}">

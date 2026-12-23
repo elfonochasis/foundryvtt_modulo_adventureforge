@@ -22,6 +22,15 @@ function score(text, q) {
   return i === q.length ? 20 - s.length / 100 : 0;
 }
 
+/** Resalta en negrita la parte del texto que coincide con la búsqueda (sin tildes ni mayúsculas). */
+function highlight(text, q) {
+  const raw = String(text ?? "");
+  if (!q) return escapeHTML(raw);
+  const i = norm(raw).indexOf(q);
+  if (i < 0) return escapeHTML(raw);
+  return `${escapeHTML(raw.slice(0, i))}<b>${escapeHTML(raw.slice(i, i + q.length))}</b>${escapeHTML(raw.slice(i + q.length))}`;
+}
+
 const api = () => game.modules.get(MODULE_ID).api;
 
 async function openHubTab(tab) {
@@ -113,7 +122,7 @@ export class QuickFind extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
       .sort((a, b) => b.score - a.score || (a.kind === "command" ? -1 : 0))
       .slice(0, MAX);
     this._sel = Math.min(this._sel, Math.max(0, this.#items.length - 1));
-    return this.#items.map((x, i) => ({ i, icon: x.icon, label: escapeHTML(x.label), sub: escapeHTML(x.sub), selected: i === this._sel }));
+    return this.#items.map((x, i) => ({ i, icon: x.icon, label: highlight(x.label, q), sub: escapeHTML(x.sub), selected: i === this._sel }));
   }
 
   async _prepareContext() {

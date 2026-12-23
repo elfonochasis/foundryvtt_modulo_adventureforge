@@ -132,15 +132,15 @@
           <img src="{{img}}" alt="" data-action="viewEntry">
           <div class="af-entry-name"><a data-action="viewEntry">{{name}}</a><small>{{typeLabel}}{{#if rarityLabel}} · {{rarityLabel}}{{/if}}</small></div>
           {{#if ../isGM}}
-            <label class="af-mini">{{localize "AF.Common.Quantity"}} <input type="number" min="1" value="{{qty}}" data-entry-field="qty" data-dtype="Number"></label>
+            <label class="af-mini"><span class="af-mini-label">{{localize "AF.Common.Quantity"}}</span> <input type="number" min="1" value="{{qty}}" data-entry-field="qty" data-dtype="Number"></label>
             <div class="af-entry-actions">
               <a data-action="moveEntry" data-dir="up" data-tooltip="AF.Common.Up"><i class="fa-solid fa-arrow-up"></i></a>
               <a data-action="moveEntry" data-dir="down" data-tooltip="AF.Common.Down"><i class="fa-solid fa-arrow-down"></i></a>
               <a data-action="removeEntry" data-tooltip="AF.Common.Remove"><i class="fa-solid fa-trash"></i></a>
             </div>
           {{else}}
-            <span class="af-stock">×{{qty}}</span>
-            {{#if ../canTake}}<button type="button" data-action="take"><i class="fa-solid fa-hand"></i> {{localize "AF.Container.Take"}}</button>{{/if}}
+            <span class="af-stock"><i class="fa-solid fa-cubes-stacked"></i> {{qty}}</span>
+            {{#if ../canTake}}<button type="button" data-action="take" data-tooltip="AF.Container.Take"><i class="fa-solid fa-hand"></i> <span class="af-btn-label">{{localize "AF.Container.Take"}}</span></button>{{/if}}
           {{/if}}
         </li>
         {{else}}
