@@ -1,5 +1,5 @@
 <div class="af-collection" data-coll-key="{{key}}">
-  <div class="af-hub-actions"><button type="button" class="af-primary" data-action="collAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</button></div>
+  {{#if items.length}}<div class="af-coll-toolbar"><button type="button" data-action="collAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</button></div>{{/if}}
   {{#each items}}
   <div class="af-coll-card" data-coll-id="{{id}}" data-search-row>
     <header>
@@ -70,5 +70,5 @@
     </div>
     {{/if}}
   </div>
-  {{else}}<p class="af-empty">{{localize "AF.Common.Empty"}}</p>{{/each}}
+  {{else}}<div class="af-coll-empty"><p>{{localize "AF.Common.EmptyColl"}}</p><button type="button" class="af-primary" data-action="collAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Common.Add"}}</button></div>{{/each}}
 </div>

@@ -10,7 +10,7 @@ import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
 import {
   getTerritories, getRealms, getTraits, newTerritory, territoryView, realmsView, hexToPixel, pixelToHex, hexCorners, hexKey,
-  HEX_DIRS, territoryIndex, terrainOf, patternOf, influenceMap, territoryStats, findPath
+  HEX_DIRS, territoryIndex, terrainOf, patternOf, influenceMap, territoryStats, findPath, parseMods
 } from "../features/realms.js";
 import { armiesView, orderMarch, haltArmy, contested, newArmy, reachable, getArmies, armySpeed } from "../features/armies.js";
 import { threatsView, spawnThreat, THREAT_KINDS } from "../features/threats.js";
@@ -29,6 +29,16 @@ const MAP_MODES = { select: "fa-arrow-pointer", paint: "fa-paintbrush", realm: "
 const CITY_MODES = { select: "fa-arrow-pointer", cell: "fa-road" };
 const REACH_DAYS = 7;
 const n0 = v => Number(v) || 0;
+
+/** «culture:+10, plaza:+10» → «Cultura +10 %, Plaza +10 %» (categorías y casillas traducidas; nombres de plano tal cual). */
+function adjacencyLabel(text) {
+  const mods = parseMods(text);
+  return Object.entries(mods).map(([k, v]) => {
+    const key = BUILDING_CATEGORIES[k] ? `City.Cat.${k}` : CELL_TYPES[k] ? `City.Cell.${k}` : null;
+    const name = key ? t(key) : k.charAt(0).toUpperCase() + k.slice(1);
+    return `${name} ${v > 0 ? "+" : ""}${v} %`;
+  }).join(", ");
+}
 
 export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
   static refreshOn = ["territories", "realms", "armies", "terrains", "territoryTraits", "holdings", "unitTypes", "blueprints", "threats", "resources", "collections"];
@@ -234,7 +244,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       return {
         id: bp.id, name: bp.name, img: bp.img, cat: cat(bp.category), costText: costText(bp), days: costFor(bp, 1).days,
         ok: req.ok, fails: req.fails.join(" · "), afford: afford(bp), effectsText: effectsFromBp(bp, 1),
-        produceText: enabled("resources") ? describeEntries(bp.resourceProduce) : "", partyBenefit: bp.partyBenefit, adjacency: bp.adjacency,
+        produceText: enabled("resources") ? describeEntries(bp.resourceProduce) : "", partyBenefit: bp.partyBenefit, adjacency: adjacencyLabel(bp.adjacency),
         upgradeName: blueprints.find(b => b.id === bp.upgradeTo)?.name ?? ""
       };
     }).sort((a, b) => a.cat.key.localeCompare(b.cat.key) || a.name.localeCompare(b.name));

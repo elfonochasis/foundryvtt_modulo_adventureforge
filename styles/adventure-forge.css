@@ -22,7 +22,7 @@
 .adventure-forge button.active { box-shadow: inset 0 0 0 2px var(--af-accent); }
 .adventure-forge a[data-action], .adventure-forge [data-action] { cursor: pointer; }
 .adventure-forge .af-hint { opacity: 0.75; font-size: 0.85rem; }
-.adventure-forge .af-empty { opacity: 0.65; font-style: italic; text-align: center; padding: 1rem; list-style: none; }
+.adventure-forge .af-empty { opacity: 0.65; text-align: center; padding: 1rem; list-style: none; }
 .adventure-forge .af-row { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; }
 .adventure-forge .af-row > label { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; }
 .adventure-forge .af-between { justify-content: space-between; }
@@ -412,7 +412,7 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
 .af-achievement-card.earned { opacity: 1; filter: none; border-color: #d4a72c; }
 .af-rumor-list { list-style: none; padding: 0.75rem; margin: 0; }
 .af-rumor-list li { display: flex; gap: 0.6rem; padding: 0.5rem; border-bottom: 1px solid var(--af-border); }
-.af-rumor-list p { margin: 0; font-style: italic; }
+.af-rumor-list p { margin: 0; }
 .af-bank { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .af-bank-balance { font-size: 1.15rem; }
 .af-counter { font-size: 0.8rem; padding: 0 0.4rem; border-radius: 999px; background: var(--af-soft); margin-left: 0.3rem; }
@@ -620,7 +620,7 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
 .adventure-forge .af-calm-new button { width: 100%; }
 .adventure-forge .af-calm-editor { flex: 1; min-width: 0; overflow-y: auto; padding: 0.5rem 0.75rem; }
 .adventure-forge .af-calm-top { align-items: center; }
-.adventure-forge .af-calm-preview { margin: 0.3rem 0 0.5rem; font-style: italic; }
+.adventure-forge .af-calm-preview { margin: 0.3rem 0 0.5rem; opacity: 0.85; }
 .adventure-forge .af-calm-preview.af-bad { color: var(--af-bad); }
 .adventure-forge .af-calm-table { width: 100%; border-collapse: collapse; margin: 0 0 0.5rem; font-size: 0.85rem; background: none; border: none; }
 .adventure-forge .af-calm-table th { text-align: left; font-weight: 600; opacity: 0.75; background: none; padding: 2px 4px; }
@@ -808,7 +808,7 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
 .adventure-forge .af-infl { font-weight: 600; color: var(--af-accent); }
 .adventure-forge .af-clock-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; font-size: 0.82rem; opacity: 0.85; }
 .adventure-forge .af-clock-meta i { opacity: 0.7; margin-right: 0.15rem; }
-.adventure-forge .af-clock-meta .af-clock-desc { flex-basis: 100%; font-style: italic; opacity: 0.85; }
+.adventure-forge .af-clock-meta .af-clock-desc { flex-basis: 100%; opacity: 0.8; }
 .adventure-forge details > summary { cursor: pointer; padding: 0.2rem 0; user-select: none; }
 .adventure-forge details > summary:hover { color: var(--af-accent); }
 
@@ -906,7 +906,7 @@ text.af-rm-army-size { font: 700 8px var(--font-primary, sans-serif); fill: #fff
 .af-rm-form output { min-width: 2ch; font-weight: 600; }
 p.af-rm-label { margin: 0.3rem 0 0.15rem; font-size: 0.78rem; opacity: 0.8; }
 .af-rm-notes { display: flex; flex-direction: column; font-size: 0.78rem; margin-top: 0.3rem; }
-.af-rm-notes-view { white-space: pre-wrap; font-style: italic; margin: 0; }
+.af-rm-notes-view { white-space: pre-wrap; margin: 0; opacity: 0.9; }
 .af-rm-list, .af-rm-units, .af-rm-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .af-rm-list li, .af-rm-units li, .af-rm-legend li { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.35rem; border-radius: 4px; background: var(--af-softer); }
 .af-rm-list li[data-action]:hover { background: var(--af-soft); cursor: pointer; }
@@ -1230,3 +1230,40 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 .adventure-forge .af-buy-now { border-color: color-mix(in srgb, var(--af-accent) 55%, var(--af-border)); color: inherit; }
 .adventure-forge .af-buy-now i { color: var(--af-accent); }
 .adventure-forge .af-buy-now:hover:not(:disabled) { background: color-mix(in srgb, var(--af-accent) 15%, transparent); }
+
+/* Cápsulas sólo para estados (abierto, cerrado, en curso, vence…); los metadatos van como texto con icono */
+.adventure-forge .af-badge:not(.ok):not(.bad):not([class*="af-status"]):not([style]) { border-color: transparent; background: none; padding: 0 0.15rem; opacity: 0.85; }
+.adventure-forge .af-badges { column-gap: 0.8rem; }
+.adventure-forge .af-giver { border: 0; background: none; padding: 0; border-radius: 0; }
+.adventure-forge .af-rewards li { border: 0; background: none; padding: 0.1rem 0; border-radius: 0; margin-right: 0.8rem; }
+.adventure-forge .af-stock { border: 0; background: none; padding: 0; }
+.adventure-forge .af-realm-treasury li { border: 0; padding: 0; }
+.adventure-forge .af-realm-treasury { column-gap: 0.8rem; }
+.adventure-forge .af-today { margin: 0.2rem 0; color: var(--af-ok); font-weight: 600; }
+/* Pestaña de fecha del diario: cede espacio y se recorta con puntos suspensivos */
+.af-log > .af-tabs { flex-wrap: nowrap; }
+.af-log > .af-tabs .af-tabs-right { flex: 0 1 auto; min-width: 2.25rem; overflow: hidden; white-space: nowrap; }
+.af-log > .af-tabs .af-tabs-right ~ .af-tabs-right { margin-left: 0; flex-shrink: 0; }
+.af-log > .af-tabs .af-tabs-right span { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Con poco ancho, la fecha y el comercio quedan solo como icono (el aviso muestra el texto) */
+@container (max-width: 60rem) { .af-log > .af-tabs .af-tabs-right span { display: none; } }
+.af-log > .af-tabs > a:not(.af-tabs-right) { flex: none; }
+
+/* Colecciones: añadir es secundario cuando ya hay elementos; el estado vacío invita a crear */
+.adventure-forge .af-coll-toolbar { display: flex; justify-content: flex-end; margin: 0 0 0.4rem; }
+.adventure-forge .af-coll-toolbar button { width: auto; flex: none; }
+.adventure-forge .af-coll-empty { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.2rem 1rem; border: 1px dashed var(--af-border); border-radius: 6px; }
+.adventure-forge .af-coll-empty p { margin: 0; opacity: 0.75; }
+.adventure-forge .af-coll-empty button { width: auto; flex: none; }
+/* Precios en el color del texto: el acento queda para acciones y selección */
+.adventure-forge .af-price, .adventure-forge .af-cart li .af-price { color: inherit; font-weight: 600; }
+.adventure-forge .af-entry.sold-out .af-price { color: inherit; }
+.adventure-forge .af-funds { color: inherit; font-weight: 600; }
+.adventure-forge .af-resrow { display: grid; grid-template-columns: minmax(8rem, 12rem) 6rem minmax(8rem, 14rem) minmax(4.5rem, auto) 1.75rem; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; }
+.adventure-forge .af-resrow small { opacity: 0.7; }
+.adventure-forge .af-resrow a { justify-self: center; }
+/* Selectores de rareza y similares: sin recortar el texto */
+.adventure-forge select[data-entry-field="rarity"] { min-width: 8.5rem; }
+.af-log { container-type: inline-size; }
+.adventure-forge .af-ter-table .af-num-col { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0.8rem; }
+.af-battle-sim .af-title-input { font-size: 1.25rem; text-overflow: ellipsis; }

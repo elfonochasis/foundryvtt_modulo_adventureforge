@@ -60,7 +60,7 @@
       </div>
       <p class="af-rm-sub"><i class="fa-solid {{city.terrainIcon}}"></i> {{city.terrainName}}{{#if city.realmName}} · <span style="color: {{city.realmColor}}">■</span> {{city.realmName}}{{/if}}</p>
       <div class="af-rm-stats af-rm-stats-4">
-        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{city.population}}</span>
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{numberFormat city.population}}</span>
         <span data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{city.stability}}</span>
         <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{city.defense}}%</span>
         <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{city.slotsUsed}}/{{city.slotsTotal}}</span>
@@ -140,7 +140,7 @@
       <p class="af-rm-sub"><i class="fa-solid {{ter.terrainIcon}}"></i> {{ter.terrainName}}{{#if ter.realmName}} · <span style="color: {{ter.realmColor}}">■</span> {{ter.realmName}}{{/if}}{{#if ter.capital}} · <i class="fa-solid fa-star af-gold"></i> {{localize "AF.Realm.Capital"}}{{/if}}</p>
 
       <div class="af-rm-stats af-rm-stats-4">
-        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{ter.population}}</span>
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{numberFormat ter.population}}</span>
         <span class="{{ter.stabilityClass}}" data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{ter.stability}}</span>
         <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{ter.defense}}%</span>
         <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{ter.slotsUsed}}/{{ter.slotsTotal}}</span>
@@ -258,7 +258,7 @@
       </div>
       <div class="af-rm-stats af-rm-stats-4">
         <span data-tooltip="AF.Realm.Territories"><i class="fa-solid fa-map-location-dot"></i> {{realmPanel.territories}}</span>
-        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{realmPanel.population}}</span>
+        <span data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{numberFormat realmPanel.population}}</span>
         <span data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{realmPanel.stability}}</span>
         <span data-tooltip="AF.Realm.Slots"><i class="fa-solid fa-house-chimney"></i> {{realmPanel.slotsUsed}}/{{realmPanel.slotsTotal}}</span>
         <span data-tooltip="AF.Realm.Influence"><i class="fa-solid fa-bullseye"></i> {{realmPanel.influence}}</span>

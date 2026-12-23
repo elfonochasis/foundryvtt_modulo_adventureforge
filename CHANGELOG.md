@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.9.1
+### Revisión de diseño (segunda pasada)
+Se aplican los mismos criterios al resto de ventanas: diario, editor de misiones, tiendas, panel, recursos, mercados, ejércitos, reinos, calendario, simulador y ciudad.
+
+- **Cápsulas sólo para estados:** en el diario, las tiendas y los ejércitos, los metadatos (categoría, nivel, lugar, horario, recompensas, tropas) pasan a texto con icono; las cápsulas quedan para estados como *Abierta*, *En curso* o un plazo que vence.
+- **Precios y monedero en el color del texto:** el acento queda para acciones y selección.
+- **Colecciones:** cuando están vacías muestran una invitación con el botón para crear el primer elemento; cuando ya tienen elementos, *Añadir* es un botón secundario. *Resolver días* en Mercados deja de ser botón principal.
+- **Textos más cortos:** se recortan las explicaciones de Recursos, Reinos, Ejércitos, Calendarios, Redes y Mercados. Se eliminan los plurales con «(s)» y el resumen de misiones del panel se lee como frase («4 en curso, 3 disponibles»).
+- **Sin cursivas decorativas** en descripciones de relojes, rumores, notas y estados vacíos.
+- **Corrección:** el campo de dinero de las recompensas mostraba «Dinero ()» cuando el sistema no define moneda; lo mismo en banco, viajes y comercio.
+- **Diario:** la fecha y el comercio quedan como iconos (con aviso) cuando la ventana es estrecha, en vez de desbordar la barra de pestañas.
+- **Ciudad:** la adyacencia de los planos se muestra traducida («Cultura +10 %, Plaza +10 %») en lugar de la fórmula interna.
+- **Reinos:** cifras de población con separador de miles, columnas numéricas alineadas a la derecha y cabeceras de icono con aviso.
+- **Editor de misiones:** las recompensas de recursos se alinean en columnas.
+- Selector de rareza sin recortar en la tienda del GM y nombre de bando más compacto en el simulador.
+
 ## 2.9.0
 ### Revisión de diseño
 Revisión completa con los criterios de las skills de diseño *impeccable*, *taste-skill*, *make-interfaces-feel-better* y *ponytail*: el módulo es una herramienta dentro de Foundry y ahora se comporta como tal. Las reglas quedan en `DESIGN.md`.

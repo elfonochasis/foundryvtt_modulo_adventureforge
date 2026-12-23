@@ -237,7 +237,8 @@
       "Close": "Cerrar",
       "Create": "Crear",
       "Notes": "Notas",
-      "Yes": "Sí"
+      "Yes": "Sí",
+      "EmptyColl": "Aún no hay ninguno. Añade el primero para empezar."
     },
     "Rarity": {
       "Label": "Rareza",
@@ -327,7 +328,7 @@
       "CurrencyHint": "La tienda puede cobrar y pagar en un recurso personalizado (puntos de gremio, suministros, favores…)",
       "CurrencyRate": "Conversión",
       "CurrencyRateHint": "Unidades del recurso por cada unidad de dinero del precio original",
-      "OrderUndeliverable": "{n} encargo(s) no se han podido entregar porque el personaje ya no existe; siguen pendientes."
+      "OrderUndeliverable": "Encargos sin entregar porque el personaje ya no existe: {n}. Siguen pendientes."
     },
     "Container": {
       "NewName": "Cofre",
@@ -483,13 +484,13 @@
     },
     "Notify": {
       "Achievement": "Logro: {name} ({actor})",
-      "CorpsesDone": "{n} enemigo(s) convertido(s) en botín.",
-      "ItemsAdded": "{n} objeto(s) añadido(s).",
+      "CorpsesDone": "Enemigos convertidos en botín: {n}.",
+      "ItemsAdded": "Objetos añadidos: {n}.",
       "LootDone": "Botín enviado a {target}.",
       "NoLoot": "La tabla no ha generado objetos.",
       "Objective": "Objetivo cumplido: {text}",
       "OrderReady": "Tu encargo está listo: {item}",
-      "Ordered": "{n} artículo(s) encargado(s).",
+      "Ordered": "Artículos encargados: {n}.",
       "QuestStatus": "Misión «{title}»: {status}",
       "Saved": "Guardado.",
       "Shown": "{name} se ha mostrado a los jugadores."
@@ -1209,7 +1210,7 @@
       "Elasticity": "Elasticidad",
       "ElasticityHint": "Cuánto reaccionan los precios a la diferencia entre oferta y demanda (0 = nada)",
       "Every": "Cada (días)",
-      "Hint": "Cada región tiene oferta y demanda por categoría (100 = equilibrio). Las tiendas de una región aplican su multiplicador; las compras bajan la oferta y las ventas la suben.",
+      "Hint": "Oferta y demanda por región y categoría (100 = equilibrio). Las compras bajan la oferta; las ventas la suben.",
       "Impact": "Impacto de las ventas",
       "ImpactHint": "Puntos de oferta que cambia cada unidad comprada o vendida",
       "Index": "Índice de precios",
@@ -1292,7 +1293,7 @@
       "Fit": "Ajustar a la vista",
       "Group": "Grupo / casa",
       "Hint": "Arrastra actores aquí. Mueve a las personas arrastrándolas, la rueda hace zoom, doble clic abre la ficha.",
-      "HubHint": "Árboles genealógicos y redes de influencia. Las personas pueden vincularse a actores: el nombre y la imagen se actualizan solos y la ficha del actor muestra un botón «Redes».",
+      "HubHint": "Vincula a cada persona con un actor para que su nombre e imagen se actualicen solos.",
       "Influence": "Influencia",
       "Label": "Etiqueta",
       "Labels": "Mostrar etiquetas",
@@ -1419,7 +1420,7 @@
       "Invalid": "El calendario necesita al menos un mes con días.",
       "NoneYet": "Crea un calendario desde una plantilla, desde Foundry o importándolo.",
       "NoneActive": "No hay ningún calendario disponible.",
-      "HubHint": "Define calendarios propios para tu mundo. El activo da formato a las fechas de todo el módulo, marca la duración de los días en la simulación y se puede sincronizar con el calendario de Foundry.",
+      "HubHint": "El calendario activo da formato a todas las fechas del módulo y puede sincronizarse con el de Foundry.",
       "SyncOn": "Sincronizado con el calendario de Foundry.",
       "SyncOff": "Para que Foundry y los sistemas usen este calendario, activa «Usar el calendario propio en Foundry» en los ajustes del módulo.",
       "General": "General",
@@ -1534,7 +1535,7 @@
       "Visible": "Visible para los jugadores",
       "PlayerEditable": "Los jugadores pueden ajustarlo",
       "PlayerEditableHint": "Sólo en sus propios personajes (útil para maná, cordura, inspiración…)",
-      "HubHint": "Los recursos pueden ser de cada personaje, del grupo, de cada facción o del mundo. Se usan como coste o resultado en recetas, actividades, construcción, mantenimiento y producción de edificios, y como recompensa de misiones. Pulsa − / + (con Mayús, ×10) o escribe el valor.",
+      "HubHint": "Valores por personaje, grupo, facción o mundo. Pulsa − / + (Mayús: de 10 en 10) o escribe el valor.",
       "Shared": "Grupo y mundo",
       "PerCharacter": "Por personaje",
       "PerFaction": "Por facción",
@@ -1588,13 +1589,14 @@
       "Hint": "Lo urgente de la partida de un vistazo. Pulsa una misión para abrirla o la flecha de cada tarjeta para ir a su pestaña.",
       "Calm": "Todo tranquilo: no hay nada urgente.",
       "Works": "Obras en curso",
-      "Inactive": "{n} edificio(s) inactivo(s) por falta de mantenimiento",
+      "Inactive": "Edificios inactivos por falta de mantenimiento: {n}",
       "Orders": "Encargos pendientes",
       "LowResources": "Recursos bajo mínimos",
       "Battles": "Batallas pendientes",
       "Marching": "Ejércitos en marcha",
       "Unrest": "Territorios inestables",
-      "Threats": "Amenazas peligrosas"
+      "Threats": "Amenazas peligrosas",
+      "QuestCounts": "{active} en curso, {available} disponibles"
     },
     "QuickFind": {
       "Title": "Buscador rápido",
@@ -1729,7 +1731,7 @@
       "NoTerrains": "Primero necesitas terrenos para pintar el mapa.",
       "NoRealms": "Todavía no hay reinos.",
       "EmptyHint": "Elige «Pintar terreno» y arrastra sobre las casillas para dibujar tu mapa.",
-      "HubHint": "Cada territorio es una casilla del mapa hexagonal. Cada {days} días producen recursos para su reino (escalados por la estabilidad), cambian su estabilidad y su población. El tesoro de un reino son los recursos de su facción.",
+      "HubHint": "Cada {days} días los territorios producen para su reino según su estabilidad, y cambian su estabilidad y su población. El tesoro de un reino son los recursos de su facción.",
       "NoFactionHint": "Vincula una facción al reino para tener tesoro.",
       "TraitsHint": "Rasgos que modifican defensa, huecos, estabilidad, crecimiento, producción y combate (fértil, minas de plata, frontera…).",
       "TerrainsHint": "Los mismos terrenos que usan los viajes, con color, coste de marcha, defensa, huecos, producción y modificadores de combate.",
@@ -1845,7 +1847,7 @@
       "Conquered": "{place} cambia de manos.",
       "Delete": "Borrar ejército",
       "ConfirmDelete": "¿Borrar el ejército «{name}»?",
-      "HubHint": "Los ejércitos pertenecen a un reino, que paga su reclutamiento y su mantenimiento con su tesoro. Marchan por el mapa según el terreno; si coinciden con un enemigo, aparece una batalla pendiente.",
+      "HubHint": "El reino paga el reclutamiento y el mantenimiento con su tesoro. Si un ejército coincide con un enemigo, queda una batalla pendiente.",
       "Intercepted": "{army} se detiene en {place}: hay enemigos.",
       "NeedsBuilding": "Para reclutar {unit} el ejército debe estar en un territorio con: {building}."
     },

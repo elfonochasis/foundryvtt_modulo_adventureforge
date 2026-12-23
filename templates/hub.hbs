@@ -128,8 +128,8 @@
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.travel"}}</h2></div>
       <fieldset class="af-settings-grid" data-travel-form>
         <legend><i class="fa-solid fa-route"></i> {{localize "AF.Travel.Plan"}}</legend>
-        <label>{{localize "AF.Travel.Distance"}} ({{unit}}) <input type="number" name="distance" min="0" value="60"></label>
-        <label>{{localize "AF.Travel.PerDay"}} ({{unit}}) <input type="number" name="perDay" min="1" value="30"></label>
+        <label>{{localize "AF.Travel.Distance"}}{{#if unit}} ({{unit}}){{/if}} <input type="number" name="distance" min="0" value="60"></label>
+        <label>{{localize "AF.Travel.PerDay"}}{{#if unit}} ({{unit}}){{/if}} <input type="number" name="perDay" min="1" value="30"></label>
         <label>{{localize "AF.Travel.PaceLabel"}} <select name="pace">{{#each paces}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label>{{localize "AF.Travel.Terrain"}} <select name="terrain"><option value="">—</option>{{#each terrains}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
         <label>{{localize "AF.Travel.Ration"}} <input type="text" name="ration" placeholder="{{localize 'AF.Travel.RationHint'}}"></label>
@@ -157,7 +157,7 @@
       <fieldset class="af-settings-grid" data-loan-form>
         <legend><i class="fa-solid fa-file-contract"></i> {{localize "AF.Bank.GrantLoan"}}</legend>
         <label>{{localize "AF.Common.Character"}} <select name="actor">{{#each party}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
-        <label>{{localize "AF.Bank.Amount"}} ({{currency}}) <input type="number" name="amount" min="0" value="100"></label>
+        <label>{{localize "AF.Bank.Amount"}}{{#if currency}} ({{currency}}){{/if}} <input type="number" name="amount" min="0" value="100"></label>
         <label>{{localize "AF.Bank.Rate"}} % <input type="number" name="rate" step="0.5" value="5"></label>
         <label>{{localize "AF.Bank.Days"}} <input type="number" name="days" min="0" value="30"></label>
         <button type="button" class="af-primary" data-action="grantLoan"><i class="fa-solid fa-handshake"></i> {{localize "AF.Bank.Grant"}}</button>
@@ -187,7 +187,7 @@
 
     {{#if (eq tab "market")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.market"}}</h2>
-        <div class="af-hub-actions"><button type="button" class="af-primary" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+        <div class="af-hub-actions"><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
       <p class="af-hint">{{localize "AF.Market.Hint"}}</p>
       <fieldset class="af-settings-grid">
         <legend><i class="fa-solid fa-arrow-trend-up"></i> {{localize "AF.Market.Inflation"}}</legend>
@@ -422,7 +422,7 @@
         {{#if overview.quests}}
         <section class="af-ov-card">
           <h3><i class="fa-solid fa-scroll"></i> {{localize "AF.Hub.Tab.quests"}} <a class="af-ov-more" data-action="goTab" data-tab="quests"><i class="fa-solid fa-arrow-right"></i></a></h3>
-          <p class="af-ov-stats"><strong>{{overview.quests.active}}</strong> {{localize "AF.Quest.Status.active"}} · <strong>{{overview.quests.available}}</strong> {{localize "AF.Quest.Status.available"}}</p>
+          <p class="af-ov-stats">{{localize "AF.Overview.QuestCounts" active=overview.quests.active available=overview.quests.available}}</p>
           {{#if overview.quests.soon.length}}
           <ul class="af-ov-list">{{#each overview.quests.soon}}<li class="{{#if late}}af-bad{{/if}}{{#if urgent}} af-urgent{{/if}}" data-action="openQuest" data-quest-id="{{id}}"><i class="fa-solid fa-hourglass-end"></i> <span class="af-grow">{{title}}</span> <small>{{text}}</small></li>{{/each}}</ul>
           {{/if}}
@@ -541,7 +541,7 @@
         {{#each realmsList}}
         <section class="af-ov-card af-realm-card" style="--af-realm: {{color}}">
           <h3><img src="{{img}}" alt=""> {{name}}</h3>
-          <p class="af-ov-stats"><i class="fa-solid fa-map-location-dot"></i> {{territories}} · <i class="fa-solid fa-people-group"></i> {{population}} · <i class="fa-solid fa-scale-balanced"></i> {{stability}}</p>
+          <p class="af-ov-stats"><i class="fa-solid fa-map-location-dot"></i> {{territories}} · <i class="fa-solid fa-people-group"></i> {{numberFormat population}} · <i class="fa-solid fa-scale-balanced"></i> {{stability}}</p>
           <p class="af-hint">{{#if rulerName}}<i class="fa-solid fa-crown"></i> {{rulerName}} {{/if}}{{#if capitalName}}· <i class="fa-solid fa-star"></i> {{capitalName}} {{/if}}{{#if factionName}}· <i class="fa-solid fa-flag"></i> {{factionName}}{{/if}}</p>
           {{#if treasury.length}}<ul class="af-realm-treasury">{{#each treasury}}<li style="--af-res: {{color}}"><img src="{{img}}" alt=""> {{name}} <strong>{{text}}</strong></li>{{/each}}</ul>
           {{else}}{{#unless factionName}}<p class="af-hint"><i class="fa-solid fa-circle-info"></i> {{localize "AF.Realm.NoFactionHint"}}</p>{{/unless}}{{/if}}
@@ -553,12 +553,12 @@
       <details data-remember="hub-territories" open>
         <summary><h3><i class="fa-solid fa-map-location-dot"></i> {{localize "AF.Realm.Territories"}} <small>({{territoryRows.length}})</small></h3></summary>
         <table class="af-res-table af-ter-table">
-          <thead><tr><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Realm.Realm"}}</th><th>{{localize "AF.Realm.Terrain"}}</th><th><i class="fa-solid fa-people-group"></i></th><th><i class="fa-solid fa-scale-balanced"></i></th><th><i class="fa-solid fa-shield-halved"></i></th><th><i class="fa-solid fa-house-chimney"></i></th><th></th></tr></thead>
+          <thead><tr><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Realm.Realm"}}</th><th>{{localize "AF.Realm.Terrain"}}</th><th class="af-num-col" data-tooltip="AF.Realm.Population" aria-label="{{localize 'AF.Realm.Population'}}"><i class="fa-solid fa-people-group"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Stability" aria-label="{{localize 'AF.Realm.Stability'}}"><i class="fa-solid fa-scale-balanced"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Defense" aria-label="{{localize 'AF.Realm.Defense'}}"><i class="fa-solid fa-shield-halved"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Slots" aria-label="{{localize 'AF.Realm.Slots'}}"><i class="fa-solid fa-house-chimney"></i></th><th></th></tr></thead>
           <tbody>{{#each territoryRows}}<tr data-search-row>
             <td><strong>{{name}}</strong>{{#each traits}} <i class="fa-solid {{icon}}" style="color: {{color}}" data-tooltip="{{name}}"></i>{{/each}}</td>
             <td>{{#if realmName}}<span style="color: {{realmColor}}">■</span> {{realmName}}{{else}}—{{/if}}</td>
             <td><span style="color: {{terrainColor}}">■</span> {{terrainName}}</td>
-            <td>{{population}}</td><td class="{{#if (lt stability 25)}}af-bad{{/if}}">{{stability}}</td><td>+{{defense}}%</td><td>{{slotsUsed}}/{{slotsTotal}}</td>
+            <td class="af-num-col">{{numberFormat population}}</td><td class="af-num-col {{#if (lt stability 25)}}af-bad{{/if}}">{{stability}}</td><td class="af-num-col">+{{defense}} %</td><td class="af-num-col">{{slotsUsed}}/{{slotsTotal}}</td>
             <td><a data-action="openRealmMap" data-ter-id="{{id}}" data-tooltip="AF.Realm.ShowOnMap"><i class="fa-solid fa-map-pin"></i></a></td>
           </tr>{{/each}}</tbody>
         </table>

@@ -6,7 +6,7 @@
         {{#each me.items}}<li data-uuid="{{uuid}}"><img src="{{img}}" alt=""> {{name}} <input type="number" min="1" max="{{max}}" value="{{qty}}" data-trade-qty="{{uuid}}" aria-label="{{localize 'AF.Common.Quantity'}}"> <a data-action="removeItem"><i class="fa-solid fa-xmark"></i></a></li>
         {{else}}<li class="af-hint">{{localize "AF.Trade.DropHint"}}</li>{{/each}}
       </ul>
-      <label>{{localize "AF.Trade.Money"}} ({{currency}}) <input type="number" min="0" step="0.01" value="{{me.money}}" data-trade-money></label>
+      <label>{{localize "AF.Trade.Money"}}{{#if currency}} ({{currency}}){{/if}} <input type="number" min="0" step="0.01" value="{{me.money}}" data-trade-money></label>
     </div>
     <div class="af-trade-arrows"><i class="fa-solid fa-right-left fa-2x"></i></div>
     <div class="af-trade-side theirs {{#if them.ready}}ready{{/if}}">

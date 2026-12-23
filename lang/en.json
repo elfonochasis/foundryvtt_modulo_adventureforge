@@ -237,7 +237,8 @@
       "Close": "Close",
       "Create": "Create",
       "Notes": "Notes",
-      "Yes": "Yes"
+      "Yes": "Yes",
+      "EmptyColl": "None yet. Add the first one to get started."
     },
     "Rarity": {
       "Label": "Rarity",
@@ -327,7 +328,7 @@
       "CurrencyHint": "The shop can charge and pay in a custom resource (guild points, supplies, favours…)",
       "CurrencyRate": "Conversion",
       "CurrencyRateHint": "Resource units per unit of money in the original price",
-      "OrderUndeliverable": "{n} order(s) couldn't be delivered because the character no longer exists; they remain pending."
+      "OrderUndeliverable": "Orders not delivered because the character no longer exists: {n}. They remain pending."
     },
     "Container": {
       "NewName": "Chest",
@@ -484,12 +485,12 @@
     "Notify": {
       "Achievement": "Achievement: {name} ({actor})",
       "CorpsesDone": "{n} enemy(ies) turned into loot.",
-      "ItemsAdded": "{n} item(s) added.",
+      "ItemsAdded": "Items added: {n}.",
       "LootDone": "Loot sent to {target}.",
       "NoLoot": "The table generated no items.",
       "Objective": "Objective complete: {text}",
       "OrderReady": "Your order is ready: {item}",
-      "Ordered": "{n} item(s) ordered.",
+      "Ordered": "Items ordered: {n}.",
       "QuestStatus": "Quest \"{title}\": {status}",
       "Saved": "Saved.",
       "Shown": "{name} has been shown to the players."
@@ -1209,7 +1210,7 @@
       "Elasticity": "Elasticity",
       "ElasticityHint": "How strongly prices react to the gap between supply and demand (0 = not at all)",
       "Every": "Every (days)",
-      "Hint": "Each region has supply and demand per category (100 = balance). Shops in a region apply its multiplier; purchases lower supply and sales raise it.",
+      "Hint": "Supply and demand per region and category (100 = balance). Purchases lower supply; sales raise it.",
       "Impact": "Trade impact",
       "ImpactHint": "Supply points changed by each unit bought or sold",
       "Index": "Price index",
@@ -1292,7 +1293,7 @@
       "Fit": "Fit to view",
       "Group": "Group / house",
       "Hint": "Drag actors here. Drag people to move them, the wheel zooms, double-click opens the sheet.",
-      "HubHint": "Family trees and influence networks. People can be linked to actors: name and image update automatically and the actor sheet shows a Networks button.",
+      "HubHint": "Link each person to an actor so their name and image stay up to date.",
       "Influence": "Influence",
       "Label": "Label",
       "Labels": "Show labels",
@@ -1415,7 +1416,7 @@
       "Invalid": "The calendar needs at least one month with days.",
       "NoneYet": "Create a calendar from a template, from Foundry, or by importing one.",
       "NoneActive": "No calendar available.",
-      "HubHint": "Define your own calendars for your world. The active one formats dates across the module, sets the day length for the simulation and can be synced with Foundry's calendar.",
+      "HubHint": "The active calendar formats every date in the module and can sync with Foundry's.",
       "SyncOn": "Synced with Foundry's calendar.",
       "SyncOff": "To make Foundry and systems use this calendar, enable \"Use the custom calendar in Foundry\" in the module settings.",
       "General": "General",
@@ -1534,7 +1535,7 @@
       "Visible": "Visible to players",
       "PlayerEditable": "Players can adjust it",
       "PlayerEditableHint": "Only on their own characters (handy for mana, sanity, inspiration…)",
-      "HubHint": "Resources can belong to each character, the party, each faction or the world. They work as costs or results in recipes, activities, construction, building upkeep and production, and as quest rewards. Click − / + (Shift: ×10) or type the value.",
+      "HubHint": "Values per character, party, faction or world. Press − / + (Shift: by 10) or type the value.",
       "Shared": "Party and world",
       "PerCharacter": "Per character",
       "PerFaction": "Per faction",
@@ -1588,13 +1589,14 @@
       "Hint": "What's urgent in your game at a glance. Click a quest to open it or a card's arrow to go to its tab.",
       "Calm": "All quiet: nothing urgent.",
       "Works": "Construction in progress",
-      "Inactive": "{n} building(s) inactive for lack of upkeep",
+      "Inactive": "Buildings inactive for lack of upkeep: {n}",
       "Orders": "Pending orders",
       "LowResources": "Low resources",
       "Battles": "Pending battles",
       "Marching": "Armies on the march",
       "Unrest": "Unstable territories",
-      "Threats": "Dangerous threats"
+      "Threats": "Dangerous threats",
+      "QuestCounts": "{active} active, {available} available"
     },
     "QuickFind": {
       "Title": "Quick find",
@@ -1729,7 +1731,7 @@
       "NoTerrains": "You need terrains first to paint the map.",
       "NoRealms": "No realms yet.",
       "EmptyHint": "Choose \"Paint terrain\" and drag over the cells to draw your map.",
-      "HubHint": "Each territory is a cell on the hex map. Every {days} days they produce resources for their realm (scaled by stability) and change stability and population. A realm's treasury is its faction's resources.",
+      "HubHint": "Every {days} days territories produce for their realm according to stability, and their stability and population change. A realm's treasury is its faction's resources.",
       "NoFactionHint": "Link a faction to the realm to give it a treasury.",
       "TraitsHint": "Traits that modify defense, slots, stability, growth, production and combat (fertile, silver mines, frontier…).",
       "TerrainsHint": "The same terrains used by travel, with color, move cost, defense, slots, production and battle modifiers.",
@@ -1845,7 +1847,7 @@
       "Conquered": "{place} changes hands.",
       "Delete": "Delete army",
       "ConfirmDelete": "Delete the army \"{name}\"?",
-      "HubHint": "Armies belong to a realm, which pays recruitment and upkeep from its treasury. They march across the map according to terrain; when they meet an enemy, a battle becomes pending.",
+      "HubHint": "The realm pays recruitment and upkeep from its treasury. When an army meets an enemy, a battle becomes pending.",
       "Intercepted": "{army} stops at {place}: enemies ahead.",
       "NeedsBuilding": "To recruit {unit} the army must be in a territory with: {building}."
     },

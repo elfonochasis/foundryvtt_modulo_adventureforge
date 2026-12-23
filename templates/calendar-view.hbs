@@ -41,7 +41,7 @@
     <aside class="af-cal-side">
       {{#if detail}}
         <h3>{{detail.date}}</h3>
-        {{#if detail.isToday}}<span class="af-badge ok"><i class="fa-solid fa-sun"></i> {{localize "AF.Calendar.Today"}}</span>{{/if}}
+        {{#if detail.isToday}}<p class="af-today"><i class="fa-solid fa-sun"></i> {{localize "AF.Calendar.Today"}}</p>{{/if}}
         {{#if detail.relative}}<small>{{detail.relative}}</small>{{/if}}
         {{#if detail.moons.length}}
         <ul class="af-cal-moonlist">{{#each detail.moons}}<li>{{{svg}}} <span>{{name}}: {{phase}}</span></li>{{/each}}</ul>
