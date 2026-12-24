@@ -2,7 +2,7 @@
 
 Adventure Forge toma **ideas de mecánica** de manuales de distintos sistemas y las reescribe para que funcionen con cualquiera. No se copia ningún texto ni ninguna tabla: los nombres, listas, números y descripciones del módulo son propios. Todo lo que sale de aquí se puede configurar y apagar desde **Configurar ajustes → Funciones y características**.
 
-Estas tablas recogen las revisiones de las versiones 2.14, 2.15 y 2.16. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
+Estas tablas recogen las revisiones de las versiones 2.14, 2.15, 2.16 y 2.17. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
 
 | Documento (tema) | Idea de mecánica | Dónde está en el módulo | Interruptor |
 |---|---|---|---|
@@ -46,6 +46,18 @@ Las peticiones de la versión 2.15 que no salen de un documento (familia, semill
 | Equipo con durabilidad (desgaste) | Cada reparación deja el objeto un poco peor | Desgaste al reparar | `durability.repairWear` |
 | Juegos de estrategia por turnos y de gestión de imperios | Informe de fin de turno con avisos agrupados; consejeros que señalan lo urgente; botón de siguiente turno | *Informe del turno* y *Consejeros* | Ajuste «Abrir el informe del turno» |
 
+## Versión 2.17
+
+| Fuente | Qué se ha tomado | Dónde está en el módulo | Interruptor |
+|---|---|---|---|
+| Anexos del Mapamundi de La Marca del Este (tablas de movimiento) | Velocidad por terreno de cada montura y vehículo; probabilidad de perder la dirección por terreno; desvío por dirección | Transporte del grupo y *Perderse en el viaje* | `realms.transports`, `realms.getLost` |
+| Anexos del Mapamundi (movimiento marítimo) | Velocidad a vela y a remo de cada tipo de barco | Barcos nuevos (balsa, drakkar, galeras…) | Función *Barcos* |
+| Anexos del Mapamundi (escala de hexágonos, calendario, leyenda) | Hexágono de un día y su distancia; doce meses de 30 días; tipos de terreno y de lugar | Ajustes de escala, plantilla de calendario, terrenos y asentamientos nuevos | — |
+| Plano de hexágonos del mapamundi de La Marca del Este | Geografía, reinos y lugares | Mapa del mundo «La Marca del Este» | Función *Reinos* |
+| Mapa de la Costa de la Espada (Reinos Olvidados) | Geografía, reinos y lugares | Mapa del mundo «Costa de la Espada» (contenido de fans no oficial) | Función *Reinos* |
+
+Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es el color dominante de cada casilla y las fronteras se reparten desde cada capital. Son recreaciones aproximadas que no reproducen la ilustración original. Los nombres de lugares se han leído del mapa. Las tablas de la Marca se han revisado como imagen; los valores del módulo son propios aunque siguen sus proporciones.
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -60,4 +72,5 @@ Las peticiones de la versión 2.15 que no salen de un documento (familia, semill
 - **Recolectar y despiezar → alquimia:** hierbas y componentes traen esencias; la biblioteca y los objetos del sistema, por nombre.
 - **Reinos → fincas:** la estabilidad y las amenazas del territorio cambian la cosecha; la influencia calma territorios, acelera obras y mejora la reputación.
 - **Simulación → informe y consejeros:** cada turno queda resumido por categorías y los consejeros enlazan con la pestaña donde se resuelve.
+- **Mapa del mundo → todo lo demás:** al cargarlo, cada reino tiene facción (tesoro), capital (edificios y ciudad), terreno (producción, viaje, combate) y lugares con característica de asentamiento; los transportes y el riesgo de perderse dependen del terreno de cada casilla.
 - **Semilla → mundo:** mapa, reinos, amenazas, lugares, rumores, facciones y tiendas salen del mismo código.

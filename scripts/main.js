@@ -292,6 +292,16 @@ Hooks.once("init", () => {
       items: async system => (await import("./features/library.js")).libraryItems(system)
     },
     turnReport: { open: async () => (await import("./apps/turn-report.js")).TurnReport.open() },
+    worldMaps: {
+      list: async () => (await import("./features/worldmaps.js")).worldMapList(),
+      load: async (id, opts) => (await import("./features/worldmaps.js")).loadWorldMap(id, opts),
+      remove: async () => (await import("./features/worldmaps.js")).removeWorldMap()
+    },
+    packs: {
+      blueprints: async () => (await import("./features/buildings.js")).addBlueprintPack(),
+      settlements: async () => (await import("./features/realms.js")).addSettlementTraits()
+    },
+    transports: async () => (await import("./features/exploration.js")).transportOptions(),
     advisors: async () => (await import("./features/advisors.js")).advisorNotes(),
     families: {
       generate: async (actor, opts) => (await import("./features/families.js")).generateFamily(actor, opts),

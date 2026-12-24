@@ -105,6 +105,9 @@ export function registerSettings() {
   const exploreChanged = () => { refreshApps("territories"); refreshApps("exploration"); };
   reg("fogOfWar", { type: Boolean, default: false, onChange: exploreChanged });
   reg("partyHexesPerDay", { type: Number, default: 2 });
+  reg("hexKm", { type: Number, default: 0 });
+  reg("worldMapId", { ...hidden, type: String, default: "" });
+  reg("worldMapLabels", { ...hidden, type: Array, default: [], onChange: () => refreshApps("territories") });
   reg("encounterChance", { type: Number, default: 25 });
   reg("travelAdvancesTime", { type: Boolean, default: true });
   reg("travelFoodResource", { ...hidden, type: String, default: "" });

@@ -377,7 +377,29 @@
         "apothecary": "Apothecary",
         "tavern": "Tavern (services)",
         "blackMarket": "Black market",
-        "temple": "Temple (services)"
+        "temple": "Temple (services)",
+        "generalStore": "General store",
+        "armorer": "Armourer",
+        "bowyer": "Bowyer",
+        "jeweler": "Jeweller",
+        "magicShop": "Magic shop",
+        "stable": "Stables",
+        "shipwright": "Shipwright",
+        "tailor": "Tailor",
+        "scribe": "Scribe",
+        "herbalist": "Herbalist",
+        "mapmaker": "Mapmaker",
+        "moneychanger": "Moneychanger",
+        "butcher": "Butcher",
+        "baker": "Baker",
+        "leatherworker": "Leatherworker",
+        "carpenter": "Carpenter",
+        "alchemist": "Alchemist",
+        "fletcher": "Fletcher",
+        "bookshop": "Bookshop",
+        "caravan": "Merchant caravan",
+        "fence": "Fence",
+        "inn": "Inn (services)"
       },
       "Currency": "Currency",
       "CurrencyMoney": "System money",
@@ -1462,6 +1484,10 @@
       "turnReportAuto": {
         "Name": "Open the turn report",
         "Hint": "When resolving days, opens the report of what happened (GM only)."
+      },
+      "hexKm": {
+        "Name": "Kilometres per hex",
+        "Hint": "Distance each cell of the realm map represents (0 = not shown). World maps set it when loaded."
       }
     },
     "Sim": {
@@ -1693,7 +1719,10 @@
       "StaffNeed": "Staff per level",
       "StaffNeedHint": "Workers needed per level. 0 = none needed.",
       "Wage": "Wage",
-      "WageHint": "Money per worker and period; added to upkeep."
+      "WageHint": "Money per worker and period; added to upkeep.",
+      "PackAdded": "Added {n} building blueprints.",
+      "AddPack": "Preset blueprints",
+      "PackHint": "Adds over 60 blueprints (farms, mines, harbours, temples, walls, academies…) without duplicating yours."
     },
     "Calendar": {
       "Title": "Calendar",
@@ -1789,7 +1818,8 @@
         "blank": "Blank",
         "gregorian": "Gregorian",
         "fantasy": "Fantasy (12 months + festival)",
-        "lunar": "Lunar (13 months of 28 days)"
+        "lunar": "Lunar (13 months of 28 days)",
+        "marca": "La Marca del Este (12 months of 30 days)"
       },
       "Phase": {
         "0": "New moon",
@@ -1877,7 +1907,11 @@
           "sanity": "Sanity",
           "inspiration": "Inspiration",
           "renown": "Renown"
-        }
+        },
+        "trade": "Trade",
+        "luxury": "Luxury",
+        "strategic": "Strategic",
+        "culture": "Culture and faith"
       },
       "PackAdded": "Added {n} resources.",
       "PackNothing": "You already had every resource in that pack.",
@@ -2057,7 +2091,17 @@
         "tundra": "Tundra",
         "volcano": "Volcano",
         "lake": "Lake",
-        "ruins": "Ruins"
+        "ruins": "Ruins",
+        "sea": "Sea",
+        "reef": "Reef",
+        "beach": "Beach",
+        "glacier": "Glacier",
+        "steppe": "Steppe",
+        "taiga": "Taiga",
+        "savanna": "Savanna",
+        "oasis": "Oasis",
+        "plateau": "Plateau",
+        "badlands": "Badlands"
       },
       "AddTerrainPack": "Example terrains",
       "TerrainPackHint": "Adds plains, forest, hills, mountains, swamp, desert, coast and city with their values (no duplicates)",
@@ -2870,7 +2914,19 @@
       "ShowParty": "Party",
       "ShowFog": "Fog (GM view)",
       "Scene": "Scene: {what}",
-      "ClimateWear": "Damp rusts and rots part of the gear."
+      "ClimateWear": "Damp rusts and rots part of the gear.",
+      "Transport": "Transport",
+      "Lost": "You stray to the {dir} and lose {days} days.",
+      "Dir": {
+        "n": "north",
+        "ne": "north-east",
+        "e": "east",
+        "se": "south-east",
+        "s": "south",
+        "sw": "south-west",
+        "w": "west",
+        "nw": "north-west"
+      }
     },
     "Kingdom": {
       "Unrest": "Unrest",
@@ -3607,7 +3663,9 @@
         "exploreClockHint": "Ten-minute turns, timers and encounter checks.",
         "travelScenesHint": "Non-combat road, city or terrain scenes.",
         "influence": "Local influence",
-        "influenceHint": "Points per territory to ask for favours."
+        "influenceHint": "Points per territory to ask for favours.",
+        "getLost": "Getting lost while travelling",
+        "transports": "Transport (mounts and carts)"
       },
       "calendar": {
         "festivals": "Festivals",
@@ -4610,6 +4668,19 @@
       "Mail": "Unread letters in the GM mailbox: {n}.",
       "Family": "{name} needs news or help.",
       "Market": "Active market events: {n}."
+    },
+    "WorldMap": {
+      "Title": "World maps",
+      "Hint": "Load a whole world with terrain, realms, capitals and places. It replaces the previous world map and the example territories; your territories are kept.",
+      "Confirm": "Load the map “{name}”? The previous world map and the example territories (with their buildings, armies and threats) are replaced. Your other territories are kept.",
+      "Loading": "Loading the world map…",
+      "Loaded": "Map “{name}” loaded: {territories} cells, {realms} realms and {places} places.",
+      "Loaded2": "loaded",
+      "Remove": "Remove the world map",
+      "RemoveConfirm": "The world map's cells and realms are removed, along with anything on them.",
+      "Removed": "World map removed ({n} cells).",
+      "Unknown": "That map doesn't exist.",
+      "TableHint": "The table only shows named places; there are {n} more cells on the map."
     }
   }
 }

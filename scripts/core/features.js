@@ -58,7 +58,7 @@ export const FEATURE_OPTIONS = {
   durability: ["renameItems", "climateWear", "repairWear"],
   armies: ["stratagems", "battleEvents", "veterancy", "heroes", "injuries"],
   sieges: ["starvation", "subterfuge", "undermining"],
-  realms: ["court", "unrest", "edicts", "realmEvents", "catastrophes", "vassals", "exploreClock", "travelScenes", "influence"],
+  realms: ["court", "unrest", "edicts", "realmEvents", "catastrophes", "vassals", "exploreClock", "travelScenes", "influence", "getLost", "transports"],
   calendar: ["festivals"],
   buildings: ["staff", "rooms", "estates", "mines", "landPrice"],
   companions: ["sacrifice", "trainCost"],

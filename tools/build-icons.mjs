@@ -47,7 +47,14 @@ const CATALOG = {
   units: { style: "badge", color: STEEL, items: {
     levy: "pitchfork", spearmen: "pikeman", swordsmen: "swordman", archers: "bowman", crossbowmen: "crossbow", lightCavalry: "cavalry", knights: "mounted-knight",
     catapult: "catapult", ogre: "ogre", mage: "wizard-face", dragon: "dragon-head", warship: "galleon", elephant: "elephant", griffin: "griffin-symbol",
-    skeletons: "skeleton", scouts: "hood", berserkers: "barbarian", heavyInfantry: "visored-helm", ram: "spiked-wall", axemen: "battle-axe"
+    skeletons: "skeleton", scouts: "hood", berserkers: "barbarian", heavyInfantry: "visored-helm", ram: "spiked-wall", axemen: "battle-axe",
+    militia: "spear-hook", pikemen: "spears", halberdiers: "halberd", marines: "pirate-hat", templars: "templar-shield", guards: "guards", mercenaries: "hooded-assassin",
+    samurai: "samurai-helmet", ninjas: "ninja-head", pirates: "pirate-captain", dwarfWarriors: "dwarf-helmet", elfWardens: "elf-helmet", orcWarband: "orc-head",
+    goblinHorde: "goblin-head", longbowmen: "high-shot", slingers: "sling", javelineers: "thrown-spear", battleMages: "wizard-staff", clerics: "prayer",
+    heavyCavalry: "black-knight-helm", horseArchers: "cloaked-figure-on-horseback", camelRiders: "camel-head", wolfRiders: "wolf-head", chariots: "chariot",
+    pegasusKnights: "pegasus", ballista: "ballista", trebuchet: "trebuchet", siegeTower: "siege-tower", sappers: "mining", longships: "drakkar", galleys: "drakkar-dragon",
+    warDogs: "sitting-dog", trolls: "troll", giants: "giant", minotaurs: "minotaur", centaurs: "centaur", harpies: "harpy", wyverns: "wyvern", golems: "rock-golem",
+    treants: "tree-face", zombies: "shambling-zombie", ghosts: "ghost", werewolves: "werewolf", hydra: "hydra"
   } },
   buildings: { style: "glyph", items: {
     farm: "barn", largeFarm: "farmer", mill: "windmill", market: "shop", bazaar: "coins-pile", harbour: "anchor", mine: "mining", barracks: "barracks-tent",
@@ -55,7 +62,12 @@ const CATALOG = {
     granary: "granary", lighthouse: "lighthouse", hospital: "hospital", graveyard: "graveyard", fountain: "fountain", obelisk: "obelisk", walls: "stone-wall",
     palisade: "palisade", bank: "bank", guild: "scroll-unfurled", sawmill: "circular-saw", quarry: "stone-pile", portal: "magic-portal", academy: "open-book",
     stable: "horse-head", house: "house", hut: "hut", shrine: "greek-temple", pavilion: "medieval-pavilion", ruins: "castle-ruins", gate: "drawbridge",
-    tower: "stone-tower", alchemist: "cauldron", camp: "campfire"
+    tower: "stone-tower", alchemist: "cauldron", camp: "campfire",
+    pasture: "sheep", orchard: "fruit-tree", vineyard: "grapes", apiary: "honeycomb", fishery: "fishing-boat", watermill: "water-mill", lumberCamp: "axe-in-log",
+    goldMine: "gold-mine", saltworks: "salt-shaker", smelter: "furnace", blacksmith: "anvil-impact", tannery: "leather-armor", weaver: "spinning-wheel",
+    jeweler: "gem-pendant", brewery: "beer-stein", tradingPost: "two-coins", caravanserai: "desert-camp", shipyard: "ship-wheel", bridge: "stone-bridge",
+    aqueduct: "arch-bridge", bathhouse: "bathtub", arena: "sword-clash", monastery: "prayer", mageTower: "wizard-staff", observatory: "telescope",
+    embassy: "conversation", courthouse: "scales", prison: "imprisoned", fortress: "locked-fortress", archeryRange: "archery-target"
   } },
   threats: { style: "badge", items: {
     bandits: ["hood", "#7a3d1e"], monsters: ["troll", "#5a2a6a"], rebels: ["revolt", "#8a2a1a"], plague: ["plague-doctor-profile", "#4a5a1a"],
@@ -66,12 +78,18 @@ const CATALOG = {
     gold: ["coins", "#b8862a"], grain: ["wheat", "#7a9a2a"], timber: ["wood-pile", "#6a4526"], stone: ["stone-block", "#66666c"], influence: ["crown", "#6a3d8a"],
     unrest: ["angry-eyes", "#9a2a2a"], supplies: ["knapsack", "#7a5a32"], water: ["water-drop", "#2a5f9e"], torches: ["torch", "#b8662a"], morale: ["heart-plus", "#a2324a"],
     mana: ["crystal-ball", "#2f4ab5"], sanity: ["brain", "#5a2f8a"], inspiration: ["sun", "#c0902a"], renown: ["laurel-crown", "#a0662a"], iron: ["metal-bar", "#4a5868"],
-    gems: ["gems", "#1a8a8a"], goldBars: ["gold-bar", "#b8862a"], food: ["bread", "#a8783a"], meat: ["meat", "#8a3a2a"], ore: ["ore", "#5a4a3a"]
+    gems: ["gems", "#1a8a8a"], goldBars: ["gold-bar", "#b8862a"], food: ["bread", "#a8783a"], meat: ["meat", "#8a3a2a"], ore: ["ore", "#5a4a3a"],
+    salt: ["salt-shaker", "#6a6a72"], spices: ["hot-spices", "#9a3a1e"], wine: ["wine-bottle", "#6a1a32"], cloth: ["rolled-cloth", "#4a3a7a"], wool: ["wool", "#8a7a5a"],
+    horses: ["horse-head", "#6a4526"], furs: ["fur-shirt", "#5a3a22"], fish: ["fish-cooked", "#2a5f8e"], honey: ["honey-jar", "#a8781a"], silk: ["sewing-string", "#8a2a5a"],
+    ivory: ["ivory-tusks", "#8a7a5a"], pearls: ["pearl-necklace", "#4a6a7a"], incense: ["incense", "#5a3a6a"], dyes: ["paint-bucket", "#2a3a8a"], coal: ["coal-wagon", "#2a2a2e"],
+    mithril: ["gem-chain", "#4a6a9a"], arrows: ["arrow-cluster", "#6a4a2a"], weapons: ["crossed-swords", "#4a4a5a"], tools: ["toolbox", "#6a4a2a"], recruits: ["guards", "#3e5068"],
+    faith: ["prayer", "#a0801a"], knowledge: ["book-cover", "#2a4a8a"], prestige: ["laurel-crown", "#8a5a1a"], arcana: ["magic-swirl", "#4a2a7a"], medicine: ["health-potion", "#2a7a4a"]
   } },
   banners: { style: "glyph", items: {
     castle: "castle", tower: "stone-tower", lion: "lion", eagle: "eagle-emblem", wolf: "wolf-head", stag: "deer", raven: "raven", dragon: "dragon-head",
     griffin: "griffin-symbol", unicorn: "unicorn", bear: "bear-head", boar: "boar", rose: "rose", fleur: "fleur-de-lys", sun: "heraldic-sun", moon: "moon",
-    oak: "oak", swords: "crossed-swords", crown: "crown", shield: "checked-shield"
+    oak: "oak", swords: "crossed-swords", crown: "crown", shield: "checked-shield",
+    skull: "death-skull", anvil: "anvil", star: "flat-star", medusa: "medusa-head", phoenix: "egyptian-bird", horse: "horse-head"
   } },
   presets: { style: "badge", items: {
     quest: ["scroll-unfurled", PARCH], faction: ["flag-objective", "#3a4a7a"], achievement: ["trophy-cup", "#a07a1a"], rumor: ["quill-ink", "#4a3a5a"],
@@ -82,7 +100,12 @@ const CATALOG = {
     battle: ["sword-clash", CRIMSON], army: ["flag-objective", STEEL], realm: ["throne-king", "#6a3d8a"], recipe: ["cauldron", "#3a5a3a"],
     downtime: ["campfire", "#8a4a1a"], bank: ["two-coins", "#8a6a1a"], board: ["hanging-sign", "#6a4a2a"], network: ["eagle-emblem", "#3a4a5a"],
     npc: ["cowled", "#4a4a6a"], settlement: ["village", "#6a5a3a"], site: ["crypt-entrance", "#4a3a3a"], encounter: ["duel", CRIMSON],
-    inn: ["tavern-sign", "#8a5a2a"], event: ["burning-meteor", "#8a4a1a"], party: ["walking-scout", "#2a5a4a"]
+    inn: ["tavern-sign", "#8a5a2a"], event: ["burning-meteor", "#8a4a1a"], party: ["walking-scout", "#2a5a4a"],
+    generalStore: ["shop", "#6a5a2a"], armorer: ["breastplate", STEEL], bowyer: ["bow-arrow", "#5a4a2a"], jeweler: ["gem-pendant", "#2a5a7a"], magicShop: ["magic-swirl", "#3a2a7a"],
+    stable: ["horse-head", "#6a4a2a"], shipwright: ["ship-wheel", "#2a4a6a"], tailor: ["sewing-needle", "#6a3a5a"], scribe: ["scroll-quill", "#4a3a5a"], herbalist: ["herbs-bundle", "#3a5a2a"],
+    mapmaker: ["treasure-map", "#7a6a3a"], moneychanger: ["two-coins", "#8a6a1a"], butcher: ["meat-cleaver", "#7a2a2a"], baker: ["bread", "#8a5a2a"], leatherworker: ["leather-armor", "#6a4a2a"],
+    carpenter: ["hand-saw", "#7a5a2a"], alchemist: ["bubbling-flask", "#2a6a4a"], fletcher: ["arrow-cluster", "#5a4a2a"], bookshop: ["book-pile", "#4a3a2a"], caravan: ["camel", "#8a6a3a"],
+    fence: ["hooded-assassin", "#2a2a32"]
   } },
   pois: { style: "badge", items: {
     ruin: ["castle-ruins", "#6a6052"], cave: ["cave-entrance", "#4a4038"], tower: ["stone-tower", "#5a5a68"], shrine: ["greek-temple", "#7a6a3a"],

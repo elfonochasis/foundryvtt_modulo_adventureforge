@@ -232,6 +232,22 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       unitRowAdd: ForgeHub.#unitRowAdd,
       modernizeIcons: async () => { const { modernizeIcons } = await import("../features/io.js"); const n = await modernizeIcons(); ui.notifications.info(t("IO.IconsModernized", { n })); },
       openTutorial: async (event, target) => { const { Tutorials } = await import("./tutorials.js"); Tutorials.open(target.dataset.topic ?? null); },
+      loadWorldMap: async (event, target) => {
+        const { loadWorldMap, worldMapList } = await import("../features/worldmaps.js");
+        const m = worldMapList().find(x => x.id === target.dataset.map);
+        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: m?.label ?? "" }, content: `<p>${t("WorldMap.Confirm", { name: m?.label ?? "" })}</p>` });
+        if (!ok) return;
+        ui.notifications.info(t("WorldMap.Loading"));
+        try { const r = await loadWorldMap(target.dataset.map); ui.notifications.info(t("WorldMap.Loaded", r)); if (r.credit) ChatMessage.create({ content: `<p><strong>${r.name}</strong></p><p>${r.credit}</p>`, whisper: [game.user.id] }); }
+        catch (err) { ui.notifications.error(err.message); }
+      },
+      removeWorldMap: async () => {
+        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("WorldMap.Remove") }, content: `<p>${t("WorldMap.RemoveConfirm")}</p>` });
+        if (!ok) return;
+        const { removeWorldMap } = await import("../features/worldmaps.js");
+        const n = await removeWorldMap(); ui.notifications.info(t("WorldMap.Removed", { n }));
+      },
+      blueprintPack: async () => { const { addBlueprintPack } = await import("../features/buildings.js"); const n = await addBlueprintPack(); ui.notifications.info(n ? t("Building.PackAdded", { n }) : t("Resource.PackNothing")); },
       loadExample: async (event, target) => { const { loadExample } = await import("../features/examples.js"); await loadExample(target.dataset.example).catch(err => ui.notifications.error(err.message)); },
       unitRowRemove: ForgeHub.#unitRowRemove,
       collDuplicate: ForgeHub.#collDuplicate,
@@ -574,7 +590,15 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           ...r,
           treasury: r.factionId ? resDefs.map(d => ({ name: d.name, img: d.img, color: d.color, text: resFormat(d, resValue(d, `faction:${r.factionId}`)) })) : []
         }));
-        ctx.territoryRows = getTerritories().map(ter => territoryView(ter)).sort((a, b) => (a.realmName || "~").localeCompare(b.realmName || "~") || a.name.localeCompare(b.name));
+        // Con un mapa del mundo grande, la tabla muestra sólo los lugares con nombre
+        const allTers = getTerritories();
+        const shown = allTers.length > 200 ? allTers.filter(x => !x.hideLabel) : allTers;
+        ctx.territoryHiddenCount = allTers.length - shown.length;
+        const { worldMapList } = await import("../features/worldmaps.js");
+        const loadedMap = setting("worldMapId");
+        ctx.worldMaps = worldMapList().map(m => ({ ...m, loaded: m.id === loadedMap }));
+        ctx.worldMapLoaded = !!loadedMap;
+        ctx.territoryRows = shown.map(ter => territoryView(ter)).sort((a, b) => (a.realmName || "~").localeCompare(b.realmName || "~") || a.name.localeCompare(b.name));
         ctx.collRealms = this.#collectionContext("realms");
         ctx.collTraits = this.#collectionContext("territoryTraits");
         ctx.collTerrains = this.#collectionContext("terrains");
@@ -709,6 +733,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
     this.element.querySelector("[data-weather]")?.addEventListener("change", ev => setWeather(ev.currentTarget.value));
+    this.element.querySelector("[data-party-transport]")?.addEventListener("change", ev => saveParty({ transport: ev.currentTarget.value }));
     for (const el of this.element.querySelectorAll("[data-af-setting]")) el.addEventListener("change", ev => { const i = ev.currentTarget; game.settings.set(MODULE_ID, i.dataset.afSetting, i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value).then(() => this.render()); });
     const el = this.element;
     bindCheckPickers(el);

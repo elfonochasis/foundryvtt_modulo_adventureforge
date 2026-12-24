@@ -7,6 +7,7 @@
  *  - Cargos de viaje: guía, vigía, forrajeador, cazador y explorador. Cada cargo ocupado mejora una tirada.
  *  - Clima por estación: cambia una vez al día y multiplica el ritmo de marcha.
  */
+import { TRANSPORTS, TRANSPORT_GROUPS, TERRAIN_GROUP, L as LANG } from "../data/catalog.js";
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { opt } from "../core/features.js";
@@ -138,11 +139,26 @@ export function travelSpeedFactor(ter) {
 let _perks = null, _ship = null;
 export function setTravelProviders({ perks, ship } = {}) { if (perks) _perks = perks; if (ship) _ship = ship; }
 
-function hexDaysBase(ter, { weather = currentWeather(), pace = "normal" } = {}) {
-  const perDay = Math.max(0.25, n0(setting("partyHexesPerDay")) || 2);
+function hexDaysBase(ter, { weather = currentWeather(), pace = "normal", transport = getParty().transport } = {}) {
+  const perDay = Math.max(0.05, n0(setting("partyHexesPerDay")) || 2);
   const cost = n0(terrainOf(ter).moveCost) || 1;
-  return cost / perDay / (WEATHER[weather]?.speed ?? 1) / (PACES[pace] ?? 1);
+  return cost / perDay / (WEATHER[weather]?.speed ?? 1) / (PACES[pace] ?? 1) / transportFactor(ter, transport);
 }
+
+/* ---------------- Transportes ---------------- */
+
+/** Rapidez de un transporte en un terreno respecto a ir a pie (1 = igual). */
+export function transportFactor(ter, key) {
+  if (!key || key === "foot" || !opt("realms.transports")) return 1;
+  const tr = TRANSPORTS.find(x => x[0] === key);
+  if (!tr) return 1;
+  const group = TERRAIN_GROUP[patternOf(terrainOf(ter ?? {}))] ?? "plains";
+  const i = TRANSPORT_GROUPS.indexOf(group);
+  const foot = TRANSPORTS[0][2][i] || 1;
+  return Math.max(0.1, (tr[2][i] || foot) / foot);
+}
+export const transportOptions = (current = getParty().transport ?? "foot") =>
+  TRANSPORTS.map(([key, names, , icon]) => ({ key, value: key, icon, label: LANG(game.i18n?.lang, names), selected: key === current, active: key === current }));
 
 /** Vista previa de un viaje: ruta y días por tramo. */
 export function planTrip(toId) {
@@ -189,6 +205,18 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     // Un cambio de clima por día completo
     while (dayClock >= 1) { dayClock -= 1; weather = rollWeather(season, rng); }
     const entry = { id: ter.id, name: ter.name, days: Math.round(days * 10) / 10, weather, events: [] };
+    // Perderse (opción «realms.getLost»): según el terreno y el clima; el guía reduce el riesgo a la mitad
+    if (opt("realms.getLost")) {
+      const { lostChanceOf } = await import("./realms.js");
+      const fogMod = weather === "fog" || weather === "blizzard" ? 1.5 : weather === "storm" ? 1.25 : 1;
+      const chance = lostChanceOf(terrainOf(ter)) * fogMod * (has("guide") ? 0.5 : 1);
+      if (rng() * 100 < chance) {
+        const lost = Math.max(0.25, days * 0.5);
+        totalDays += lost; dayClock += lost; entry.days = Math.round((days + lost) * 10) / 10;
+        const dir = t(`Explore.Dir.${["n", "ne", "e", "se", "s", "sw", "w", "nw"][Math.floor(rng() * 8)]}`);
+        entry.events.push({ icon: "fa-compass", text: t("Explore.Lost", { dir, days: Math.round(lost * 10) / 10 }) });
+      }
+    }
     const wasNew = exploreState(ter) < 2;
     revealIn(list, ter.id, { radius: has("scout") ? 2 : 1 });
     if (wasNew) entry.events.push({ icon: "fa-map", text: t("Explore.Explored") });
@@ -309,6 +337,7 @@ export function explorationView() {
       return { key: k, icon: r.icon, img: `modules/adventure-forge/assets/icons/${r.img}.svg`, label: t(`Explore.Role.${k}`), hint: t(`Explore.RoleHint.${k}`), actorId: a?.id ?? "", actorName: a?.name ?? "", actorImg: a?.img ?? "" };
     }),
     paces: Object.keys(PACES).map(k => ({ key: k, label: t(`Explore.Pace.${k}`), active: k === p.pace })),
+    transports: opt("realms.transports") ? transportOptions(p.transport ?? "foot") : [],
     weathers: Object.keys(WEATHER).map(k => ({ key: k, label: t(`Weather.${k}`), active: k === w })),
     fog: fogOn()
   };

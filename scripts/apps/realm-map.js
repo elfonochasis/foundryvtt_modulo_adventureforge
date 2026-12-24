@@ -358,6 +358,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-city-size]")) el.addEventListener("change", () => this.#resizeCity());
     for (const el of this.element.querySelectorAll("[data-court-role]")) el.addEventListener("change", ev => setCourtRole(this._realmId, ev.currentTarget.dataset.courtRole, ev.currentTarget.value));
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
+    this.element.querySelector("[data-party-transport]")?.addEventListener("change", ev => saveParty({ transport: ev.currentTarget.value }));
     this.element.querySelector("[data-unrest]")?.addEventListener("change", ev => setUnrest(this._realmId, ev.currentTarget.value));
     this.element.querySelector("[data-liege]")?.addEventListener("change", ev => setLiege(this._realmId, ev.currentTarget.value).catch(e => ui.notifications.warn(e.message)));
     this.element.querySelector("[data-tribute]")?.addEventListener("change", ev => { const r = getRealms().find(x => x.id === this._realmId); setLiege(this._realmId, r?.liegeId ?? "", ev.currentTarget.value); });
@@ -486,11 +487,25 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const n = holdings.filter(h => h.territoryId === ter.id).length;
         for (let i = 0; i < Math.min(n, 5); i++) this.#el("rect", { x: p.x - (Math.min(n, 5) * 7 - 2) / 2 + i * 7, y: p.y + SIZE * 0.55, width: 5, height: 5, class: "af-rm-bld" }, top);
       }
-      if (this._show.labels) {
+      if (this._show.labels && !ter.hideLabel) {
         // Los nombres largos se estrechan para no salirse del hexágono
         const txt = this.#el("text", { x: p.x, y: p.y + SIZE * 0.42, class: "af-rm-label" }, top);
         txt.textContent = ter.name;
         if (ter.name.length > 13) { txt.setAttribute("textLength", SIZE * 1.55); txt.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+      }
+    }
+
+    // Nombres de regiones y mares del mapa del mundo cargado (texto grande y tenue, como en un mapa de papel)
+    if (this._show.labels && this._scale === "world") {
+      const labels = game.settings.get("adventure-forge", "worldMapLabels") ?? [];
+      if (labels.length) {
+        const gL = this.#el("g", { class: "af-rm-regions" }, root);
+        for (const lb of labels) {
+          const p = hexToPixel(lb.q, lb.r, SIZE);
+          const tx = this.#el("text", { x: p.x, y: p.y, class: lb.water ? "af-rm-region af-rm-sea" : "af-rm-region" }, gL);
+          tx.textContent = lb.name;
+        }
+        gTop.before(gL);
       }
     }
 

@@ -1305,6 +1305,45 @@
       ]
     },
     {
+      "id": "worldmaps",
+      "group": "domains",
+      "icon": "fa-earth-europe",
+      "feature": "realms",
+      "title": "Mapas del mundo, viajes y catálogo",
+      "intro": "Un mundo completo en un clic, y todo lo necesario para recorrerlo y gobernarlo.",
+      "steps": [
+        {
+          "title": "Cargar un mundo",
+          "text": "En *Panel → Reinos → Mapas del mundo* elige **La Marca del Este** o la **Costa de la Espada**. Se crean el terreno, los reinos con su capital y facción, y los lugares con nombre.",
+          "action": {
+            "open": "hub:realms"
+          }
+        },
+        {
+          "title": "Recorrerlo",
+          "text": "Abre el mapa: los nombres grandes son regiones y mares; acerca la vista para ver ciudades y fortalezas. Cada casilla equivale a la distancia que indica el ajuste *Kilómetros por hexágono*.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Viajar",
+          "text": "En *Exploración* elige el **transporte** (a pie, caballo, camello, carro…): cada uno va más o menos rápido según el terreno. Con *Perderse en el viaje* activo, el bosque, el pantano o el desierto pueden desviaros.",
+          "action": {
+            "open": "hub:exploration"
+          }
+        },
+        {
+          "title": "Ampliar el catálogo",
+          "text": "Añade los planos predefinidos en *Construcción*, más de 60 unidades en *Ejércitos*, paquetes de recursos de comercio, lujo o estrategia, y tiendas nuevas desde *Tiendas → Desde plantilla*."
+        }
+      ],
+      "tips": [
+        "Cargar un mapa sustituye el anterior y los ejemplos; tus territorios se quedan.",
+        "El mar junto a la costa son casillas para navegar."
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

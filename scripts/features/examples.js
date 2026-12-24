@@ -77,7 +77,7 @@ export async function exampleRealms() {
   // Terrenos con producción
   await addTerrainPack();
   const terrains = getList("terrains");
-  const tOf = key => terrains.find(x => x.pattern === key) ?? byName(terrains, t(`Realm.TerrainName.${key}`));
+  const tOf = key => terrains.find(x => x.terrainKey === key) ?? terrains.find(x => x.pattern === key && !x.terrainKey) ?? byName(terrains, t(`Realm.TerrainName.${key}`));
   const yields = { plains: [...E(grain, 6)], farmland: [...E(grain, 10)], forest: [...E(wood, 6)], jungle: [...E(wood, 4)], hills: [...E(stone, 4), ...E(gold, 2)],
     mountains: [...E(stone, 6)], coast: [...E(gold, 4), ...E(grain, 3)], city: [...E(gold, 15)], ruins: [...E(gold, 3)] };
   for (const [k, y] of Object.entries(yields)) { const tr = tOf(k); if (tr && !(tr.yields ?? []).length) tr.yields = y; }

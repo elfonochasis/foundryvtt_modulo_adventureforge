@@ -1305,6 +1305,45 @@
       ]
     },
     {
+      "id": "worldmaps",
+      "group": "domains",
+      "icon": "fa-earth-europe",
+      "feature": "realms",
+      "title": "World maps, travel and catalogue",
+      "intro": "A whole world in one click, and everything you need to travel and rule it.",
+      "steps": [
+        {
+          "title": "Load a world",
+          "text": "In *Hub → Realms → World maps* pick **La Marca del Este** or the **Sword Coast**. Terrain, realms with their capital and faction, and named places are created.",
+          "action": {
+            "open": "hub:realms"
+          }
+        },
+        {
+          "title": "Explore it",
+          "text": "Open the map: the large names are regions and seas; zoom in to see cities and fortresses. Each cell covers the distance in the *Kilometres per hex* setting.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Travel",
+          "text": "In *Exploration* pick the **transport** (on foot, horse, camel, cart…): each is faster or slower depending on terrain. With *Getting lost while travelling* on, forest, swamp or desert may lead you astray.",
+          "action": {
+            "open": "hub:exploration"
+          }
+        },
+        {
+          "title": "Grow the catalogue",
+          "text": "Add preset blueprints in *Construction*, over 60 units in *Armies*, trade, luxury or strategic resource packs, and new shops from *Shops → From template*."
+        }
+      ],
+      "tips": [
+        "Loading a map replaces the previous one and the examples; your territories stay.",
+        "The sea along the coast is made of cells you can sail."
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

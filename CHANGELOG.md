@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.17.0
+### Mapas del mundo, viajes con transporte y catálogo muy ampliado
+
+**Mapas del mundo** (*Panel → Reinos*)
+- **La Marca del Este** (≈1.600 casillas, 17 reinos) y **Costa de la Espada** (≈1.300 casillas, 15 reinos), con terreno, mar costero, lagos, reinos con estandarte, capital y facción, lugares con nombre y etiquetas de regiones y mares. La escala del viaje se ajusta sola.
+- Generados con `tools/build-maps.py`, que lee la imagen de un mapa en una rejilla hexagonal. Las imágenes no se incluyen.
+- Cargar un mapa sustituye el anterior y los ejemplos, y conserva tus territorios. Con mapas grandes, la tabla de territorios muestra sólo los lugares con nombre.
+
+**Viajes** (ideas de las tablas de movimiento de La Marca del Este)
+- Transporte del grupo con velocidad por terreno: a pie, monturas, camello, elefante, carros, diligencia, trineo y palanquín.
+- Perderse según el terreno y el clima, con desvío y medio día perdido; el guía lo reduce.
+- Barcos de remo y vela de la Marca (balsa, drakkar, galeras…) y más (coca, carraca, dromón, junco): 24 en total.
+- Calendario de La Marca del Este.
+- Ajuste *Kilómetros por hexágono*.
+
+**Catálogo**
+- 62 unidades, 67 planos de edificio, 24 terrenos, 41 recursos en 7 paquetes, 27 plantillas de tienda, 14 tipos de asentamiento y 40 rumores nuevos.
+- 126 iconos nuevos de game-icons.net (CC BY 3.0).
+
+Dos características nuevas apagables: *Perderse en el viaje* y *Transportes*. Un tutorial nuevo y API (`worldMaps`, `packs`, `transports`).
+
 ## 2.16.1
 ### Correcciones tras probar en un Foundry 14 real con La Marca del Este
 

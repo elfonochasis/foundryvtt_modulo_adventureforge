@@ -2,6 +2,7 @@
  * Ejércitos: tipos de unidad («unitTypes») y ejércitos («armies») con mando, moral, ubicación en el mapa del reino,
  * marcha por territorios, reclutamiento con coste y mantenimiento por periodo pagados con recursos del reino.
  */
+import { UNITS as EXTRA_UNITS, L } from "../data/catalog.js";
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
@@ -41,7 +42,9 @@ export const UNIT_PACK = [
   U("lightCavalry", "cavalry", 3, 2, 2, 1.5, "ranged:+50"),
   U("knights", "cavalry", 5, 4, 2, 1.25, "infantry:+30"),
   U("catapult", "siege", 6, 1, 3, 0.5, "siege:+50"),
-  U("ogre", "monster", 8, 4, 6, 1, "infantry:+25")
+  U("ogre", "monster", 8, 4, 6, 1, "infantry:+25"),
+  // v2.17: catálogo ampliado (nombres propios en el dato)
+  ...EXTRA_UNITS.map(([key, category, attack, defense, health, speed, bonusVs, names, icon]) => ({ key, category, attack, defense, health, speed, bonusVs, names, icon }))
 ];
 export const LEGACY_UNIT_IMG = { infantry: "icons/svg/sword.svg", ranged: "icons/svg/target.svg", cavalry: "icons/svg/pawprint.svg", siege: "icons/svg/tower.svg", naval: "icons/svg/anchor.svg", monster: "icons/svg/skull.svg" };
 
@@ -50,9 +53,11 @@ export async function addUnitPack() {
   const names = new Set(list.map(x => x.name.toLowerCase()));
   const added = [];
   for (const p of UNIT_PACK) {
-    const name = t(`Army.Unit.${p.key}`);
+    const name = p.names ? L(game.i18n?.lang, p.names) : t(`Army.Unit.${p.key}`);
     if (names.has(name.toLowerCase())) continue;
-    added.push({ ...newUnitType(), ...p, name, img: `modules/adventure-forge/assets/icons/units/${p.key}.svg` });
+    const { names: _n, icon, ...rest } = p;
+    added.push({ ...newUnitType(), ...rest, name, img: `modules/adventure-forge/assets/icons/units/${icon ?? p.key}.svg` });
+    names.add(name.toLowerCase());
   }
   if (added.length) await saveList("unitTypes", [...list, ...added]);
   return added.length;

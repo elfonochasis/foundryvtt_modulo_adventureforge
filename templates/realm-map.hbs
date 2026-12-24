@@ -243,6 +243,7 @@
       {{#if isGM}}
       <p class="af-rm-label">{{localize "AF.Explore.PaceLabel"}}</p>
       <div class="af-seg af-seg-wide" role="radiogroup" aria-label="{{localize 'AF.Explore.PaceLabel'}}">{{#each party.paces}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="partyPace" data-pace="{{key}}">{{label}}</button>{{/each}}</div>
+      {{#if party.transports.length}}<label class="af-rm-transport">{{localize "AF.Explore.Transport"}} <select data-party-transport>{{#each party.transports}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
       {{/if}}
       <h4><i class="fa-solid fa-users"></i> {{localize "AF.Explore.Roles"}}</h4>
       <ul class="af-roles af-roles-compact">

@@ -27,7 +27,7 @@ export function libraryPreview() {
   const items = libraryItems();
   return {
     system: librarySystem(), systemTitle: game.system.title ?? game.system.id,
-    counts: { items: items.length, shops: SHOPS.length, containers: CONTAINERS.length, quests: QUESTS.length, tables: TABLES.length, macros: MACROS.length, crafts: 9, realms: 3, war: 1, calendar: 1 }
+    counts: { items: items.length, shops: SHOPS.length, containers: CONTAINERS.length, quests: QUESTS.length, tables: TABLES.length, macros: MACROS.length, crafts: 9, realms: 5, war: 1, calendar: 1 }
   };
 }
 
@@ -109,7 +109,8 @@ export async function importLibrary(parts = LIBRARY_PARTS, { compendium = false 
     async () => (await import("./professions.js")).addHerbsPack(), async () => (await import("./harvest.js")).addHarvestPack(), async () => (await import("./projects.js")).addMaterialsPack(),
     async () => (await import("./upgrades.js")).addUpgradesPack(), async () => (await import("./essences.js")).addEssenceSourcesPack(), async () => (await import("./buildings.js")).addRoomsPack()
   ]);
-  if (want.has("realms")) await run("realms", [async () => (await import("./realms.js")).addTerrainPack(), async () => { const r = await import("./resources.js"); for (const id of Object.keys(r.RESOURCE_PACKS ?? {}).slice(0, 2)) await r.addResourcePack(id); }, async () => (await import("./festivals.js")).addFestivalsPack()]);
+  if (want.has("realms")) await run("realms", [async () => (await import("./realms.js")).addTerrainPack(), async () => { const r = await import("./resources.js"); for (const id of ["survival", "kingdom", "trade", "strategic"]) await r.addResourcePack(id); }, async () => (await import("./festivals.js")).addFestivalsPack(),
+    async () => (await import("./realms.js")).addSettlementTraits(), async () => (await import("./buildings.js")).addBlueprintPack()]);
   if (want.has("war")) await run("war", [async () => (await import("./armies.js")).addUnitPack()]);
   if (want.has("calendar")) await run("calendar", [async () => {
     const { presetCalendar, getCalendars, saveCalendars } = await import("./calendar.js");

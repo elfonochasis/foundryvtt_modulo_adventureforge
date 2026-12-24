@@ -89,6 +89,16 @@ export const CALENDAR_PRESETS = {
   }
 };
 
+// v2.17: calendario de La Marca del Este (doce meses de 30 días, semanas de siete)
+const MARCA_MONTHS = ["Sibitum", "Elunum", "Magratum", "Sunumum", "Tirum", "Elulum", "Kinunum", "Tamhrum", "Nabrum", "Mamitum", "Kissum", "Eburum"];
+CALENDAR_PRESETS.marca = n => newCalendar({
+  name: t("Calendar.Preset.marca"), yearZero: 1, firstWeekday: 0,
+  months: MARCA_MONTHS.map(name => newMonth({ name, abbr: abbr(name), days: 30 })),
+  weekdays: n.fweek.map((name, i) => newWeekday({ name, abbr: abbr(name), rest: i === 6 })),
+  seasons: seasons4(n, [[12, 2], [3, 5], [6, 8], [9, 11]]),
+  moons: [newMoon({ name: n.moon, cycle: 30, offset: 0 })]
+});
+
 export function presetCalendar(id) {
   const n = NAMES[game.i18n?.lang] ?? NAMES.en;
   return CALENDAR_PRESETS[id]?.(n) ?? newCalendar();

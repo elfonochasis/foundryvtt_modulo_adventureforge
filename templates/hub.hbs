@@ -130,6 +130,7 @@
       <div class="af-explore-party">
         <label>{{localize "AF.Explore.Location"}} <select data-party-at>{{#each explore.territories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Explore.PaceLabel'}}">{{#each explore.paces}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="partyPace" data-pace="{{key}}">{{label}}</button>{{/each}}</div>
+        {{#if explore.transports.length}}<label>{{localize "AF.Explore.Transport"}} <select data-party-transport>{{#each explore.transports}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
       </div>
       <ul class="af-roles">
         {{#each explore.roles}}
@@ -601,7 +602,7 @@
 
     {{#if (eq tab "buildings")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.buildings"}}</h2>
-        <div class="af-hub-actions"><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
+        <div class="af-hub-actions"><button type="button" data-action="blueprintPack" data-tooltip="AF.Building.PackHint"><i class="fa-solid fa-box-archive"></i> {{localize "AF.Building.AddPack"}}</button><button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button></div></div>
       <fieldset class="af-settings-grid" data-build-form>
         <legend><i class="fa-solid fa-trowel-bricks"></i> {{localize "AF.Building.Build"}}</legend>
         <label class="af-wide">{{localize "AF.Building.Blueprint"}} <select name="blueprint">{{#each blueprintOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
@@ -795,6 +796,14 @@
           <button type="button" class="af-primary" data-action="openRealmMap"><i class="fa-solid fa-map"></i> {{localize "AF.Realm.OpenMap"}}</button>
         </div></div>
       <p class="af-hint">{{localize "AF.Realm.HubHint" days=realmPeriod}}</p>
+      <section class="af-worldmaps">
+        <h3 class="af-section-title"><i class="fa-solid fa-earth-europe"></i> {{localize "AF.WorldMap.Title"}}</h3>
+        <p class="af-hint">{{localize "AF.WorldMap.Hint"}}</p>
+        <div class="af-row af-wrap">
+          {{#each worldMaps}}<button type="button" data-action="loadWorldMap" data-map="{{id}}" class="{{#if loaded}}active{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if loaded}} <span class="af-badge">{{localize "AF.WorldMap.Loaded2"}}</span>{{/if}}</button>{{/each}}
+          {{#if worldMapLoaded}}<button type="button" data-action="removeWorldMap"><i class="fa-solid fa-trash"></i> {{localize "AF.WorldMap.Remove"}}</button>{{/if}}
+        </div>
+      </section>
       {{#if realmsList.length}}
       <div class="af-ov-grid">
         {{#each realmsList}}
@@ -811,6 +820,7 @@
       {{#if territoryRows.length}}
       <details data-remember="hub-territories" open>
         <summary><h3><i class="fa-solid fa-map-location-dot"></i> {{localize "AF.Realm.Territories"}} <small>({{territoryRows.length}})</small></h3></summary>
+        {{#if territoryHiddenCount}}<p class="af-hint">{{localize "AF.WorldMap.TableHint" n=territoryHiddenCount}}</p>{{/if}}
         <table class="af-res-table af-ter-table">
           <thead><tr><th>{{localize "AF.Common.Name"}}</th><th>{{localize "AF.Realm.Realm"}}</th><th>{{localize "AF.Realm.Terrain"}}</th><th class="af-num-col" data-tooltip="AF.Realm.Population" aria-label="{{localize 'AF.Realm.Population'}}"><i class="fa-solid fa-people-group"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Stability" aria-label="{{localize 'AF.Realm.Stability'}}"><i class="fa-solid fa-scale-balanced"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Defense" aria-label="{{localize 'AF.Realm.Defense'}}"><i class="fa-solid fa-shield-halved"></i></th><th class="af-num-col" data-tooltip="AF.Realm.Slots" aria-label="{{localize 'AF.Realm.Slots'}}"><i class="fa-solid fa-house-chimney"></i></th><th></th></tr></thead>
           <tbody>{{#each territoryRows}}<tr data-search-row>

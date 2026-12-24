@@ -1,3 +1,4 @@
+import { SHIPS as EXTRA_SHIPS } from "./catalog.js";
 /**
  * Paquetes por defecto de oficios, recolección, despiece, materiales, calidades y gremios.
  * Todo es contenido propio y genérico: valores pensados para cualquier sistema
@@ -329,7 +330,9 @@ const SHIPS = [
   ["frigate", ["Fragata", "Frigate"], 20000, 1.8, 225, 100, 300, 15, 4],
   ["galleon", ["Galeón", "Galleon"], 45000, 1.2, 400, 500, 900, 25, 8]
 ];
-export const SHIP_TYPES = Object.fromEntries(SHIPS.map(([key, name, cost, speed, crew, cargo, hp, threshold, upgrades]) => [key, { name, cost, speed, crew, cargo, hp, threshold, upgrades }]));
+// v2.17: barcos de remo y vela con su velocidad en hexágonos de un día (vela / remo)
+SHIPS.push(...EXTRA_SHIPS);
+export const SHIP_TYPES = Object.fromEntries(SHIPS.map(([key, name, cost, speed, crew, cargo, hp, threshold, upgrades, sail = 0, oars = 0]) => [key, { name, cost, speed, crew, cargo, hp, threshold, upgrades, sail, oars }]));
 export const shipName = (key, lang) => L(lang, SHIP_TYPES[key]?.name ?? ["Barco", "Ship"]);
 /** Mejoras de barco: [clave, puntos, coste, efecto] */
 export const SHIP_UPGRADES = {

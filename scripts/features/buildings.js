@@ -17,6 +17,7 @@ import { advanceClock } from "./clocks.js";
 import { getMarket, saveMarket } from "./economy-sim.js";
 import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
 import { territoryStats } from "./realms.js";
+import { BUILDINGS, L as LANG } from "../data/catalog.js";
 import { cityGrid, cellAvailable, adjacencyBonus, requirementsFor } from "./cities.js";
 
 export function newBlueprint() {
@@ -40,6 +41,28 @@ export function newBlueprint() {
 const L = h => Math.max(1, Number(h.level) || 1);
 
 /** Personal: sin el necesario, el edificio produce en proporción; cada trabajador cobra su sueldo. */
+/** Planos predefinidos (v2.17): añade o actualiza los que falten, sin tocar los tuyos. Devuelve cuántos añadió. */
+export async function addBlueprintPack() {
+  const lang = game.i18n?.lang;
+  const list = getList("blueprints");
+  const terrains = getList("terrains");
+  const tid = key => (terrains.find(x => x.terrainKey === key) ?? terrains.find(x => x.pattern === key && !x.terrainKey))?.id;
+  let added = 0;
+  for (const [key, names, icon, category, cost, days, income, upkeep, eff, adjacency, terr, benefit] of BUILDINGS) {
+    const id = `pk-${key}`;
+    if (list.some(b => b.id === id)) continue;
+    const name = LANG(lang, names);
+    if (list.some(b => b.name.toLowerCase() === name.toLowerCase())) continue;
+    list.push({
+      ...newBlueprint(), id, name, img: `modules/adventure-forge/assets/icons/buildings/${icon}.svg`, category, cost, days, income, upkeep, ...eff, adjacency,
+      terrainIds: String(terr || "").split(",").map(k => tid(k.trim())).filter(Boolean), partyBenefit: benefit ? LANG(lang, benefit) : "", maxLevel: 3, pack: true
+    });
+    added++;
+  }
+  if (added) await saveList("blueprints", list);
+  return added;
+}
+
 export function staffFactor(h, bp) {
   if (!opt("buildings.staff")) return { need: 0, have: 0, factor: 1, wages: 0 };
   const rooms = opt("buildings.rooms") ? getList("rooms") : [];

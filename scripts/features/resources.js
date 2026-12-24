@@ -8,6 +8,7 @@
  * Se usan como coste o resultado en recetas, construcción, mantenimiento, producción,
  * recompensas de misiones y actividades, y pueden regenerarse o consumirse solos con el tiempo.
  */
+import { RESOURCE_PACKS as EXTRA_RESOURCE_PACKS, L } from "../data/catalog.js";
 import { MODULE_ID, t, randomId, escapeHTML, partyActors, refreshApps } from "../core/utils.js";
 import { getList, saveList, getObject, saveObject } from "../core/store.js";
 import { registerHandler, call } from "../core/socket.js";
@@ -56,6 +57,9 @@ export const RESOURCE_PACKS = {
     P("influence", "faction", "modules/adventure-forge/assets/icons/resources/influence.svg", { initial: 0, min: "", color: "#7a4b9a" }),
     P("unrest", "world", "modules/adventure-forge/assets/icons/resources/unrest.svg", { initial: 0, min: 0, max: 20, color: "#b23a32" })
   ],
+  // v2.17: comercio, lujo, estratégicos y cultura
+  ...Object.fromEntries(Object.entries(EXTRA_RESOURCE_PACKS).map(([id, rows]) => [id, rows.map(([key, scope, icon, names, extra]) =>
+    P(key, scope, `modules/adventure-forge/assets/icons/resources/${icon}.svg`, { names, ...extra }))])),
   heroic: [
     P("mana", "actor", "modules/adventure-forge/assets/icons/resources/mana.svg", { initial: 10, min: 0, max: 10, regenAmount: "10", regenEvery: 1, playerEditable: true, color: "#3a6ad5" }),
     P("sanity", "actor", "modules/adventure-forge/assets/icons/resources/sanity.svg", { initial: 10, min: 0, max: 10, playerEditable: true, color: "#6a3a9a" }),
@@ -72,9 +76,9 @@ export async function addResourcePack(packId) {
   const names = new Set(defs.map(d => d.name.toLowerCase()));
   const added = [];
   for (const p of pack) {
-    const name = t(`Resource.Pack.Item.${p.key}`);
+    const name = p.names ? L(game.i18n?.lang, p.names) : t(`Resource.Pack.Item.${p.key}`);
     if (names.has(name.toLowerCase())) continue;
-    const { key, ...rest } = p;
+    const { key, names: _n, ...rest } = p;
     added.push({ ...newResource(), ...rest, name });
   }
   if (added.length) await saveList("resourceDefs", [...defs, ...added]);

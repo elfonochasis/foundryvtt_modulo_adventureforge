@@ -377,7 +377,29 @@
         "apothecary": "Botica",
         "tavern": "Taberna (servicios)",
         "blackMarket": "Mercado negro",
-        "temple": "Templo (servicios)"
+        "temple": "Templo (servicios)",
+        "generalStore": "Tienda general",
+        "armorer": "Armero",
+        "bowyer": "Arquero (taller de arcos)",
+        "jeweler": "Joyería",
+        "magicShop": "Tienda de magia",
+        "stable": "Establos",
+        "shipwright": "Carpintero de ribera",
+        "tailor": "Sastrería",
+        "scribe": "Escribano",
+        "herbalist": "Herbolario",
+        "mapmaker": "Cartógrafo",
+        "moneychanger": "Cambista",
+        "butcher": "Carnicería",
+        "baker": "Panadería",
+        "leatherworker": "Talabartería",
+        "carpenter": "Carpintería",
+        "alchemist": "Alquimista",
+        "fletcher": "Flechero",
+        "bookshop": "Librería",
+        "caravan": "Caravana de mercaderes",
+        "fence": "Perista",
+        "inn": "Posada (servicios)"
       },
       "Currency": "Moneda",
       "CurrencyMoney": "Dinero del sistema",
@@ -1462,6 +1484,10 @@
       "turnReportAuto": {
         "Name": "Abrir el informe del turno",
         "Hint": "Al resolver días, abre el informe con lo ocurrido (solo GM)."
+      },
+      "hexKm": {
+        "Name": "Kilómetros por hexágono",
+        "Hint": "Distancia que representa cada casilla del mapa del reino (0 = sin indicar). Los mapas del mundo la ajustan al cargarlos."
       }
     },
     "Sim": {
@@ -1693,7 +1719,10 @@
       "StaffNeed": "Personal por nivel",
       "StaffNeedHint": "Trabajadores necesarios por cada nivel. 0 = no necesita.",
       "Wage": "Sueldo",
-      "WageHint": "Dinero por trabajador y periodo; se suma al mantenimiento."
+      "WageHint": "Dinero por trabajador y periodo; se suma al mantenimiento.",
+      "PackAdded": "Añadidos {n} planos de edificio.",
+      "AddPack": "Planos predefinidos",
+      "PackHint": "Añade más de 60 planos (granjas, minas, puertos, templos, murallas, academias…) sin duplicar los tuyos."
     },
     "Calendar": {
       "Title": "Calendario",
@@ -1789,7 +1818,8 @@
         "blank": "En blanco",
         "gregorian": "Gregoriano",
         "fantasy": "Fantasía (12 meses + festival)",
-        "lunar": "Lunar (13 meses de 28 días)"
+        "lunar": "Lunar (13 meses de 28 días)",
+        "marca": "La Marca del Este (12 meses de 30 días)"
       },
       "Phase": {
         "0": "Luna nueva",
@@ -1877,7 +1907,11 @@
           "sanity": "Cordura",
           "inspiration": "Inspiración",
           "renown": "Renombre"
-        }
+        },
+        "trade": "Comercio",
+        "luxury": "Lujo",
+        "strategic": "Estratégicos",
+        "culture": "Cultura y fe"
       },
       "PackAdded": "Añadidos {n} recursos.",
       "PackNothing": "Ya tenías todos los recursos de ese paquete.",
@@ -2057,7 +2091,17 @@
         "tundra": "Tundra",
         "volcano": "Volcán",
         "lake": "Lago",
-        "ruins": "Ruinas"
+        "ruins": "Ruinas",
+        "sea": "Mar",
+        "reef": "Arrecife",
+        "beach": "Playa",
+        "glacier": "Glaciar",
+        "steppe": "Estepa",
+        "taiga": "Taiga",
+        "savanna": "Sabana",
+        "oasis": "Oasis",
+        "plateau": "Meseta",
+        "badlands": "Tierras baldías"
       },
       "AddTerrainPack": "Terrenos de ejemplo",
       "TerrainPackHint": "Añade llanura, bosque, colinas, montaña, pantano, desierto, costa y ciudad con sus valores (no duplica)",
@@ -2870,7 +2914,19 @@
       "ShowParty": "Grupo",
       "ShowFog": "Niebla (vista del GM)",
       "Scene": "Escena: {what}",
-      "ClimateWear": "La humedad oxida y pudre parte del equipo."
+      "ClimateWear": "La humedad oxida y pudre parte del equipo.",
+      "Transport": "Transporte",
+      "Lost": "Os desviáis hacia el {dir} y perdéis {days} días.",
+      "Dir": {
+        "n": "norte",
+        "ne": "noreste",
+        "e": "este",
+        "se": "sureste",
+        "s": "sur",
+        "sw": "suroeste",
+        "w": "oeste",
+        "nw": "noroeste"
+      }
     },
     "Kingdom": {
       "Unrest": "Malestar",
@@ -3607,7 +3663,9 @@
         "exploreClockHint": "Tramos de diez minutos, temporizadores y comprobaciones de encuentro.",
         "travelScenesHint": "Escenas sin combate de camino, de ciudad o del terreno.",
         "influence": "Influencia local",
-        "influenceHint": "Puntos por territorio para pedir favores."
+        "influenceHint": "Puntos por territorio para pedir favores.",
+        "getLost": "Perderse en el viaje",
+        "transports": "Transportes (monturas y carros)"
       },
       "calendar": {
         "festivals": "Fiestas",
@@ -4610,6 +4668,19 @@
       "Mail": "Cartas sin leer en el buzón del GM: {n}.",
       "Family": "{name} necesita noticias o ayuda.",
       "Market": "Sucesos de mercado activos: {n}."
+    },
+    "WorldMap": {
+      "Title": "Mapas del mundo",
+      "Hint": "Carga un mundo completo con terreno, reinos, capitales y lugares. Sustituye el mapa del mundo anterior y los territorios de ejemplo; tus territorios se conservan.",
+      "Confirm": "¿Cargar el mapa «{name}»? Se sustituyen el mapa del mundo anterior y los territorios de ejemplo (con sus edificios, ejércitos y amenazas). Tus otros territorios se conservan.",
+      "Loading": "Cargando el mapa del mundo…",
+      "Loaded": "Mapa «{name}» cargado: {territories} casillas, {realms} reinos y {places} lugares.",
+      "Loaded2": "cargado",
+      "Remove": "Quitar el mapa del mundo",
+      "RemoveConfirm": "Se quitan las casillas y los reinos del mapa del mundo, y lo que hubiera en ellas.",
+      "Removed": "Mapa del mundo quitado ({n} casillas).",
+      "Unknown": "Ese mapa no existe.",
+      "TableHint": "La tabla muestra sólo los lugares con nombre; hay {n} casillas más en el mapa."
     }
   }
 }

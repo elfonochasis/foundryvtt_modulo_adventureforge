@@ -661,13 +661,44 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - Diario, Taller, Correo, Taberna, Semillas y compartir, Informe del turno, editor de misiones, fichas de tienda y cofre usan un **menú vertical a la izquierda** como el panel. En ventanas estrechas se queda en iconos.
 - El menú del panel conserva su posición y deja visible la opción activa al cambiar de pestaña.
 
-### 44. Comerciar entre jugadores
+### 44. Mapas del mundo: La Marca del Este y la Costa de la Espada
+
+![La Marca del Este](docs/screenshots/mapa-marca.webp)
+
+- En *Panel → Reinos → Mapas del mundo* se carga un mundo completo con un clic: terreno casilla a casilla, mar costero para navegar, lagos, reinos con su color, estandarte, capital y facción, y los lugares con nombre (capitales, ciudades, puertos, fortalezas, templos, ruinas…). Los nombres grandes del mapa son las regiones y los mares.
+- **La Marca del Este:** unas 1.600 casillas y 17 reinos (la Marca del Este, la Marca del Oeste, Esmeril, los Reinos Enanos, Ungoloz, Visirtán, Neferu, Salmanasar, Kang, Losang, Endo, las Tierras Nómadas, Scandia, Dormunder, Boreal, Barambali y Vankor). Cada casilla son unos 180 km.
+- **Costa de la Espada (Reinos Olvidados):** unas 1.300 casillas y 15 reinos, de Luskan y las Marcas Argénteas a Amn, Cormyr, Sembia y los Valles. Cada casilla son unos 80 km. Es contenido de fans no oficial, permitido por la Política de Contenido de Fans; no está aprobado ni respaldado por Wizards of the Coast.
+- Cargar un mapa sustituye el mapa del mundo anterior y los territorios de ejemplo (con sus edificios, ejércitos y amenazas); tus territorios se conservan. Ajusta la escala: *Kilómetros por hexágono* y *Hexágonos por día*.
+- Los mapas son una recreación aproximada: el terreno se ha leído de la imagen original casilla a casilla y las fronteras de los reinos se reparten desde cada capital. Se pueden retocar con las brochas del mapa.
+
+![Costa de la Espada](docs/screenshots/mapa-costa-espada.webp)
+
+### 45. Viajes: transportes, perderse y escala
+
+![Transporte del grupo](docs/screenshots/transportes.webp)
+
+- **Transporte del grupo** (*Exploración*): a pie, elfo a pie, burro, mula, caballo de monta, de guerra o de tiro, camello, elefante, carro, carreta, diligencia, trineo de perros o palanquín. Cada uno va más o menos rápido según el terreno (un caballo triplica la marcha en la llanura; un camello brilla en el desierto y sufre en el pantano).
+- **Perderse:** cada terreno tiene su probabilidad (llanura 15 %, bosque 30 %, desierto, pantano y selva 50 %…); la niebla y la ventisca la aumentan y el guía la reduce a la mitad. Perderse cuesta medio día y el diario dice hacia dónde os desviasteis.
+- **Barcos de la Marca:** balsa, canoa, bote, velero pequeño, mercante y grande, drakkar, galeras, carraca, dromón y junco, con su velocidad a vela y a remo.
+- **Calendario de La Marca del Este:** doce meses de 30 días (Sibitum a Eburum) entre las plantillas de calendario.
+
+### 46. Catálogo ampliado
+
+- **Unidades:** más de 60 tipos, de la milicia a los dragones: piqueros, alabarderos, templarios, samuráis, piratas, arqueros de arco largo, magos de batalla, caballería pesada, carros, jinetes de grifo, balistas, trebuchets, torres de asedio, drakkars, galeras, elefantes, trols, gigantes, gólems, espectros o hidras. *Ejércitos → Añadir unidades*.
+- **Edificios:** más de 60 planos con coste, obra, ingresos, mantenimiento, efectos, adyacencias, terreno y ventaja para el grupo (granjas, viñedos, pesquerías, aserraderos, minas de oro, salinas, mercados, caravasares, astilleros, acueductos, termas, arenas, monasterios, academias, torres de hechicería, ciudadelas…). *Construcción → Planos predefinidos*.
+- **Terrenos:** 24, con mar, arrecife, playa, glaciar, estepa, taiga, sabana, oasis, meseta y tierras baldías.
+- **Recursos:** paquetes nuevos de comercio, lujo, estratégicos y cultura (sal, especias, vino, seda, marfil, hierro, mithril, flechas, reclutas, fe, saber, prestigio…).
+- **Tiendas:** 27 plantillas (tienda general, armero, joyería, magia, establos, carpintero de ribera, escribano, herbolario, cartógrafo, cambista, caravana, perista, posada…), con servicios de ejemplo.
+- **Asentamientos:** capital, ciudad, villa, aldea, puerto, fortaleza, templo, monasterio, ruinas, minas, torre, oasis… como características de territorio con su defensa, huecos y estabilidad.
+- **Rumores:** cuarenta más en el generador.
+
+### 47. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 45. Guardar, migrar y resumir sesiones
+### 48. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -1078,7 +1109,8 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 
 ### Créditos
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
-- **Iconos del módulo** (`assets/icons`, 273 iconos; compendios en `packs`, generados con `tools/build-packs.mjs` de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Iconos del módulo** (`assets/icons`, 399 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Compendios** (`packs`): generados con `tools/build-packs.mjs`. **Mapas del mundo** (`scripts/data/maps`): generados con `tools/build-maps.py` a partir de las imágenes de los mapas, que no se incluyen. La Costa de la Espada es contenido de fans no oficial permitido por la Política de Contenido de Fans de Wizards of the Coast; La Marca del Este es de sus autores.
 - **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

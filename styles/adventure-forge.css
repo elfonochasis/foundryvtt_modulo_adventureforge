@@ -871,6 +871,10 @@ button.af-inline { margin-left: auto; font-size: 0.8rem; padding: 0 0.5rem; heig
 .af-rm-realmfill { pointer-events: none; opacity: 0.38; mix-blend-mode: multiply; }
 .af-rm-border { fill: none; stroke-width: 4; stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.8)); }
 text.af-rm-label { font: 600 10px var(--font-primary, Signika, sans-serif); fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 2.6px; text-anchor: middle; pointer-events: none; }
+text.af-rm-region { font: 700 40px var(--font-primary, Signika, sans-serif); font-variant: small-caps; letter-spacing: 0.08em; fill: rgba(255, 246, 220, 0.82); paint-order: stroke; stroke: rgba(20, 14, 8, 0.75); stroke-width: 4px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+text.af-rm-region.af-rm-sea { font-style: italic; font-weight: 600; fill: rgba(190, 222, 245, 0.85); stroke: rgba(8, 24, 44, 0.7); }
+.af-worldmaps { margin-bottom: 0.9rem; }
+.af-rm-transport { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; margin-top: 0.4rem; }
 .af-rm-unrest { fill: none; stroke: #ff5a3c; stroke-width: 2; stroke-dasharray: 3 3; pointer-events: none; animation: af-rm-pulse 1.6s ease-in-out infinite; }
 @keyframes af-rm-pulse { 50% { opacity: 0.35; } }
 .af-rm-capital { fill: #ffd76a; stroke: #4a3200; stroke-width: 1; pointer-events: none; }

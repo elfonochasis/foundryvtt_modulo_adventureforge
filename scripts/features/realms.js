@@ -15,6 +15,7 @@ import { logActivity, callPost } from "../core/events.js";
 import { periods } from "./sim-utils.js";
 import { grantGains, describeEntries } from "./resources.js";
 import { courtMods, tributeShare } from "./kingdom.js";
+import { TERRAINS as EXTRA_TERRAINS, TERRAIN_LOST, SETTLEMENTS, L } from "../data/catalog.js";
 
 /* ---------------- Modelos ---------------- */
 
@@ -63,11 +64,38 @@ export const TERRAIN_PACK = [
   TP("coast", "#6aa0c8", "fa-anchor", { speed: 1, moveCost: 1, defense: 5, slots: 2, battleMods: "naval:+30" }),
   TP("lake", "#3d78b5", "fa-water", { speed: 0.3, moveCost: 6, defense: 0, slots: 0, battleMods: "naval:+50, cavalry:-60" }),
   TP("city", "#c8a080", "fa-city", { speed: 1, moveCost: 1, defense: 30, slots: 5, battleMods: "cavalry:-20, siege:+20" }),
-  TP("ruins", "#9a8f7e", "fa-landmark", { speed: 0.75, moveCost: 1.5, defense: 15, slots: 1, battleMods: "ranged:+10" })
-];
+  TP("ruins", "#9a8f7e", "fa-landmark", { speed: 0.75, moveCost: 1.5, defense: 15, slots: 1, battleMods: "ranged:+10" }),
+  // v2.17: mar, arrecife, playa, glaciar, estepa, taiga, sabana, oasis, meseta y tierras baldías
+  ...EXTRA_TERRAINS.map(([key, color, pattern, speed, moveCost, defense, slots, battleMods, lost, flee]) =>
+    ({ key, color, icon: { sea: "fa-water", reef: "fa-fish", beach: "fa-umbrella-beach", glacier: "fa-icicles", steppe: "fa-wind", taiga: "fa-tree", savanna: "fa-sun-plant-wilt", oasis: "fa-droplet", plateau: "fa-mountain-sun", badlands: "fa-mound" }[key], pattern, speed, moveCost, defense, slots, battleMods, lost, flee }))
+].map(p => ({ lost: TERRAIN_LOST[p.key]?.[0] ?? 0, flee: TERRAIN_LOST[p.key]?.[1] ?? 0, ...p }));
+
+/** Probabilidad de perderse (%) en un terreno: la suya o la típica de su estilo de dibujo. */
+export function lostChanceOf(terrain) {
+  if (terrain?.lost !== undefined && terrain?.lost !== "") return Number(terrain.lost) || 0;
+  return TERRAIN_LOST[patternOf(terrain)]?.[0] ?? 15;
+}
+
+/** Características de asentamiento (capital, ciudad, villa, puerto, fortaleza…): añade las que falten. Devuelve el mapa clave → id. */
+export async function addSettlementTraits() {
+  const lang = game.i18n?.lang;
+  const list = getList("territoryTraits");
+  const out = {};
+  let changed = false;
+  for (const [key, names, icon, color, defense, slots, stability, growth] of SETTLEMENTS) {
+    const name = L(lang, names);
+    let tr = list.find(x => x.settlement === key) ?? list.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!tr) { tr = { ...newTrait(), name, icon, color, defense, slots, stability, growth, settlement: key }; list.push(tr); changed = true; }
+    out[key] = tr.id;
+  }
+  if (changed) await saveList("territoryTraits", list);
+  return out;
+}
 
 /** Estilos de dibujo de terreno disponibles (decoración del hexágono en el mapa). */
 export const TERRAIN_PATTERNS = ["plains", "farmland", "forest", "jungle", "hills", "mountains", "tundra", "swamp", "desert", "volcano", "coast", "lake", "city", "ruins", "none"];
+/** Claves de todos los terrenos predefinidos (para reconocer un terreno por su clave). */
+export const TERRAIN_KEYS = () => TERRAIN_PACK.map(p => p.key);
 
 /** Adivina el estilo de un terreno sin «pattern» (terrenos creados antes de la v2.7) por su icono o nombre. */
 export function patternOf(terrain) {
@@ -89,7 +117,7 @@ export async function addTerrainPack() {
     const name = t(`Realm.TerrainName.${p.key}`);
     if (names.has(name.toLowerCase())) continue;
     const { key, ...rest } = p;
-    added.push({ id: randomId(), name, chance: 15, table: "", ...terrainDefaults(), ...rest });
+    added.push({ id: randomId(), name, chance: 15, table: "", ...terrainDefaults(), ...rest, terrainKey: key });
   }
   if (added.length) await saveList("terrains", [...list, ...added]);
   return added.length;

@@ -1,4 +1,5 @@
 /* Importar/exportar, plantillas predefinidas, migraciones y resumen de sesión */
+import { SHOPS as EXTRA_SHOPS, L as LANG } from "../data/catalog.js";
 import { MODULE_ID, t, setting, setSetting, saveJSON, pickFile, isForge, confirm, deepClone } from "../core/utils.js";
 import { activitySince, recapHTML } from "../core/events.js";
 import { getList, saveList } from "../core/store.js";
@@ -115,10 +116,21 @@ export const PRESETS = {
   }
 };
 
+// v2.17: más tiendas (nombres de servicio en los dos idiomas; se eligen al crear)
+for (const [key, icon, tags, priceMultiplier, sellRatio, services] of EXTRA_SHOPS) {
+  if (PRESETS.shop[key]) continue;
+  PRESETS.shop[key] = {
+    name: `Shop.Presets.${key}`, img: `modules/adventure-forge/assets/icons/presets/${icon}.svg`,
+    data: { tags, priceMultiplier, sellRatio, ...(services.length ? { entries: services.map(([names, price], i) => ({ id: `svc${key}${i}`, kind: "service", name: names, price, qty: -1, description: "" })) } : {}) }
+  };
+}
+
 export async function createFromPreset(kind, presetId) {
   const p = PRESETS[kind]?.[presetId];
   if (!p) return null;
-  return createForgeActor(kind, { name: game.i18n.localize(`AF.${p.name}`), img: p.img, data: deepClone(p.data) });
+  const data = deepClone(p.data);
+  for (const e of data.entries ?? []) if (Array.isArray(e.name)) e.name = LANG(game.i18n?.lang, e.name);
+  return createForgeActor(kind, { name: game.i18n.localize(`AF.${p.name}`), img: p.img, data });
 }
 
 /* ================= Migraciones ================= */
