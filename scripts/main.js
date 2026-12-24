@@ -56,7 +56,7 @@ import { onCalculatePrice, onTrade, getMarket, economyTick } from "./features/ec
 import { advanceClock, setClock, clocksTick } from "./features/clocks.js";
 import { getNetworks, layoutFamily, layoutForce, influence } from "./features/networks.js";
 import { buildingsTick, clientBuild } from "./features/buildings.js";
-import { runSimulation, resolveBetweenSessions } from "./features/time.js";
+import { runSimulation, resolveBetweenSessions, promptResolve } from "./features/time.js";
 import { registrarSoporte } from "./soporte.js";
 
 registrarSoporte({ id: "adventure-forge", tipo: "module", titulo: "Adventure Forge", repo: "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge" });
@@ -282,6 +282,13 @@ Hooks.once("init", () => {
       set: async key => game.settings.set(MODULE_ID, "workplace", key)
     },
     depletion: async terId => (await import("./features/professions.js")).depletionView(terId),
+    library: {
+      open: async () => (await import("./apps/library.js")).LibraryWindow.open(),
+      import: async (parts, opts) => (await import("./features/library.js")).importLibrary(parts, opts),
+      items: async system => (await import("./features/library.js")).libraryItems(system)
+    },
+    turnReport: { open: async () => (await import("./apps/turn-report.js")).TurnReport.open() },
+    advisors: async () => (await import("./features/advisors.js")).advisorNotes(),
     families: {
       generate: async (actor, opts) => (await import("./features/families.js")).generateFamily(actor, opts),
       of: async actorId => (await import("./features/families.js")).familyView(actorId),
@@ -480,6 +487,7 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
+  if (game.user.isGM) add("afTurn", "AF.Turn.Title", "fa-solid fa-flag-checkered", true, async () => (await import("./apps/turn-report.js")).TurnReport.open());
   if (game.settings.get(MODULE_ID, "playerHubButton") !== false) add("afPlayerHub", "AF.PlayerHub.Title", "fa-solid fa-compass", true, async () => (await import("./apps/player-hub.js")).PlayerHub.open());
   if (enabled("mail") || enabled("families")) add("afMail", "AF.Mail.Title", "fa-solid fa-envelope", true, async () => (await import("./apps/mailbox.js")).Mailbox.open());
   if (enabled("tavern")) add("afTavern", "AF.Tavern.Title", "fa-solid fa-beer-mug-empty", true, async () => (await import("./apps/tavern.js")).Tavern.open());

@@ -17,7 +17,7 @@ export class ShareWindow extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     position: { width: 820, height: 680 },
     window: { title: "AF.Share.Title", icon: "fa-solid fa-share-nodes", resizable: true },
     actions: {
-      tab: function (event, target) { this._tab = target.dataset.tab; this.render(); },
+      afTab: function (event, target) { this._tab = target.dataset.tab; this.render(); },
       seedPreview: ShareWindow.#preview,
       seedRandom: function () { this._seedCode = encodeSeed({ ...SEED_DEFAULTS, ...(this._seedOpts ?? {}), seed: randomSeed() }); this._seedOpts = null; this.#doPreview(); },
       seedCopy: async function () { const code = this._seedCode || currentSeed(); if (!code) return; try { await navigator.clipboard.writeText(code); ui.notifications.info(t("Seed.Copied")); } catch { ui.notifications.info(code); } },

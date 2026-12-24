@@ -68,7 +68,7 @@ function index() {
 
   // Misiones
   if (enabled("quests")) {
-    for (const q of api().quests.visible()) push("quest", "fa-scroll", q.title, () => api().openQuestLog(q.id), t(`Quest.Status.${q.status}`));
+    for (const q of api()?.quests?.visible?.() ?? []) push("quest", "fa-scroll", q.title, () => api().openQuestLog(q.id), t(`Quest.Status.${q.status}`));
   }
   // Tiendas, contenedores, tablones
   if (isGM) {

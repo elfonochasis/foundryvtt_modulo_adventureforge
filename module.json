@@ -2,7 +2,7 @@
   "id": "adventure-forge",
   "title": "Adventure Forge · Forja de Aventuras",
   "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores, logros, calendarios, recursos, construcción, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, ejércitos, simulador de batallas, tutoriales con ejemplos y una biblioteca de 140 iconos propios. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos, exploración con niebla de guerra y viajes, corte y sucesos de reino, generadores aleatorios y asistentes paso a paso.",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "authors": [
     {
       "name": "Adventure Forge"
@@ -179,6 +179,368 @@
     {
       "type": "screenshot",
       "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/world-seed.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/workshop-alchemy.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/turn-report.webp"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/library.webp"
+    }
+  ],
+  "packs": [
+    {
+      "name": "items-dnd5e-es",
+      "label": "Objetos · D&D 5e (ES)",
+      "path": "packs/items-dnd5e-es",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-dnd5e-es",
+      "label": "Tiendas y cofres · D&D 5e (ES)",
+      "path": "packs/shops-dnd5e-es",
+      "type": "Actor",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-pf2e-es",
+      "label": "Objetos · Pathfinder 2e (ES)",
+      "path": "packs/items-pf2e-es",
+      "type": "Item",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-pf2e-es",
+      "label": "Tiendas y cofres · Pathfinder 2e (ES)",
+      "path": "packs/shops-pf2e-es",
+      "type": "Actor",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-marca-del-este-es",
+      "label": "Objetos · La Marca del Este (ES)",
+      "path": "packs/items-marca-del-este-es",
+      "type": "Item",
+      "system": "marca-del-este",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-marca-del-este-es",
+      "label": "Tiendas y cofres · La Marca del Este (ES)",
+      "path": "packs/shops-marca-del-este-es",
+      "type": "Actor",
+      "system": "marca-del-este",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-vieja-escuela-es",
+      "label": "Objetos · Vieja Escuela (ES)",
+      "path": "packs/items-vieja-escuela-es",
+      "type": "Item",
+      "system": "vieja-escuela",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-vieja-escuela-es",
+      "label": "Tiendas y cofres · Vieja Escuela (ES)",
+      "path": "packs/shops-vieja-escuela-es",
+      "type": "Actor",
+      "system": "vieja-escuela",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-hitos-es",
+      "label": "Objetos · Hitos (ES)",
+      "path": "packs/items-hitos-es",
+      "type": "Item",
+      "system": "hitos",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-hitos-es",
+      "label": "Tiendas y cofres · Hitos (ES)",
+      "path": "packs/shops-hitos-es",
+      "type": "Actor",
+      "system": "hitos",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "guide-es",
+      "label": "Guía y misiones (ES)",
+      "path": "packs/guide-es",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "tables-es",
+      "label": "Tablas (ES)",
+      "path": "packs/tables-es",
+      "type": "RollTable",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "macros-es",
+      "label": "Macros (ES)",
+      "path": "packs/macros-es",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-dnd5e-en",
+      "label": "Items · D&D 5e (EN)",
+      "path": "packs/items-dnd5e-en",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-dnd5e-en",
+      "label": "Shops and chests · D&D 5e (EN)",
+      "path": "packs/shops-dnd5e-en",
+      "type": "Actor",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-pf2e-en",
+      "label": "Items · Pathfinder 2e (EN)",
+      "path": "packs/items-pf2e-en",
+      "type": "Item",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-pf2e-en",
+      "label": "Shops and chests · Pathfinder 2e (EN)",
+      "path": "packs/shops-pf2e-en",
+      "type": "Actor",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-marca-del-este-en",
+      "label": "Items · La Marca del Este (EN)",
+      "path": "packs/items-marca-del-este-en",
+      "type": "Item",
+      "system": "marca-del-este",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-marca-del-este-en",
+      "label": "Shops and chests · La Marca del Este (EN)",
+      "path": "packs/shops-marca-del-este-en",
+      "type": "Actor",
+      "system": "marca-del-este",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-vieja-escuela-en",
+      "label": "Items · Vieja Escuela (EN)",
+      "path": "packs/items-vieja-escuela-en",
+      "type": "Item",
+      "system": "vieja-escuela",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-vieja-escuela-en",
+      "label": "Shops and chests · Vieja Escuela (EN)",
+      "path": "packs/shops-vieja-escuela-en",
+      "type": "Actor",
+      "system": "vieja-escuela",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items-hitos-en",
+      "label": "Items · Hitos (EN)",
+      "path": "packs/items-hitos-en",
+      "type": "Item",
+      "system": "hitos",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "shops-hitos-en",
+      "label": "Shops and chests · Hitos (EN)",
+      "path": "packs/shops-hitos-en",
+      "type": "Actor",
+      "system": "hitos",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "guide-en",
+      "label": "Guide and quests (EN)",
+      "path": "packs/guide-en",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "tables-en",
+      "label": "Tables (EN)",
+      "path": "packs/tables-en",
+      "type": "RollTable",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "macros-en",
+      "label": "Macros (EN)",
+      "path": "packs/macros-en",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Forja de Aventuras (ES)",
+      "sorting": "a",
+      "color": "#3b2a1a",
+      "packs": [
+        "items-dnd5e-es",
+        "shops-dnd5e-es",
+        "items-pf2e-es",
+        "shops-pf2e-es",
+        "items-marca-del-este-es",
+        "shops-marca-del-este-es",
+        "items-vieja-escuela-es",
+        "shops-vieja-escuela-es",
+        "items-hitos-es",
+        "shops-hitos-es",
+        "guide-es",
+        "tables-es",
+        "macros-es"
+      ]
+    },
+    {
+      "name": "Adventure Forge (EN)",
+      "sorting": "a",
+      "color": "#3b2a1a",
+      "packs": [
+        "items-dnd5e-en",
+        "shops-dnd5e-en",
+        "items-pf2e-en",
+        "shops-pf2e-en",
+        "items-marca-del-este-en",
+        "shops-marca-del-este-en",
+        "items-vieja-escuela-en",
+        "shops-vieja-escuela-en",
+        "items-hitos-en",
+        "shops-hitos-en",
+        "guide-en",
+        "tables-en",
+        "macros-en"
+      ]
     }
   ]
 }

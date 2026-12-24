@@ -31,12 +31,25 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     position: { width: 860, height: 720 },
     window: { title: "AF.Workshop.Title", icon: "fa-solid fa-hammer", resizable: true },
     actions: {
-      tab: Workshop.#tab, gather: Workshop.#gather, start: Workshop.#start, projectWork: Workshop.#work, projectScrap: Workshop.#scrap,
+      afTab: Workshop.#tab, gather: Workshop.#gather, start: Workshop.#start, projectWork: Workshop.#work, projectScrap: Workshop.#scrap,
       pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage,
       companion: Workshop.#companion, train: Workshop.#train, upgrade: Workshop.#upgrade,
       healInjury: async function (event, target) { await healInjury(this.actor, target.dataset.injury); this.render(); },
       curse: Workshop.#curse,
       eat: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { await eatMeal(this.actor, it); this.render(); } },
+      mixAdd: function (event, target) { const id = target.closest("[data-item]").dataset.item; this._mix ??= []; if (this._mix.length < 6) this._mix.push(id); this.render(); },
+      mixRemove: function (event, target) { this._mix.splice(Number(target.dataset.index), 1); this.render(); },
+      mixClear: function () { this._mix = []; this.render(); },
+      mixKind: function (event, target) { this._mixKind = target.dataset.kind; this.render(); },
+      mixBrew: async function () {
+        const actor = this.actor; if (!actor || !this._mix?.length) return;
+        const { clientMix } = await import("../features/essences.js");
+        const items = this._mix.map(id => actor.items.get(id)).filter(Boolean);
+        // Un mismo objeto puede ir varias veces si tiene cantidad suficiente; aquí se usa una unidad por hueco
+        const res = await clientMix(actor, items, { kind: this._mixKind ?? "potion", name: this.element.querySelector("[name=mixName]")?.value ?? "" });
+        if (res) { this._mix = []; ui.notifications.info(res.ok ? t("Essence.MadeShort", { item: res.name }) : t("Essence.FailedShort")); }
+        this.render();
+      },
       preserve: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { try { const { clientPreserve } = await import("../features/timeflow.js"); await clientPreserve(it); } catch (err) { ui.notifications.warn(err.message); } this.render(); } },
       learn: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { try { await clientLearnSchematic(this.actor, it); } catch (err) { ui.notifications.warn(err.message); } this.render(); } }
     }
@@ -71,6 +84,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       { id: "professions", icon: "fa-screwdriver-wrench", on: enabled("professions") },
       { id: "projects", icon: "fa-toolbox", on: enabled("crafting") },
       { id: "harvest", icon: "fa-drumstick-bite", on: enabled("harvest") },
+      { id: "alchemy", icon: "fa-flask-vial", on: opt("crafting.essences") },
       { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") || enabled("upgrades") || enabled("curses") || opt("armies.injuries") },
       { id: "companions", icon: "fa-paw", on: enabled("companions") }
     ].filter(x => x.on).map(x => ({ ...x, label: t(`Workshop.Tab.${x.id}`), active: x.id === this._tab }));
@@ -115,6 +129,18 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         });
       }
       ctx.projects = getProjects().filter(p => p.status === "active").map(projectView);
+    }
+    if (this._tab === "alchemy") {
+      const { essencesOf, planMixture, ESSENCE_ICONS, MAX_INGREDIENTS } = await import("../features/essences.js");
+      const icon = e => ({ key: e, icon: ESSENCE_ICONS[e], label: t(`Essence.Name.${e}`) });
+      this._mix = (this._mix ?? []).filter(id => actor.items.get(id));
+      const kind = this._mixKind ?? "potion";
+      ctx.ingredients = actor.items.map(i => ({ i, e: essencesOf(i) })).filter(x => x.e.length).map(({ i, e }) => ({ id: i.id, name: i.name, img: i.img, qty: adapter().getQuantity?.(i) ?? 1, essences: e.map(icon), used: this._mix.filter(x => x === i.id).length }))
+        .map(x => ({ ...x, canAdd: this._mix.length < MAX_INGREDIENTS && x.used < x.qty }));
+      const bench = this._mix.map(id => actor.items.get(id)).filter(Boolean);
+      const plan = planMixture(bench.map(i => ({ name: i.name, essences: essencesOf(i) })), { kind });
+      ctx.mix = { kind, potion: kind === "potion", bomb: kind === "bomb", slots: Array.from({ length: MAX_INGREDIENTS }, (_, n) => bench[n] ? { index: n, name: bench[n].name, img: bench[n].img, essences: essencesOf(bench[n]).map(icon) } : { index: n, empty: true }),
+        effects: plan.effects, dc: plan.dc, value: plan.value ? adapter().formatMoney(plan.value) : "", hours: plan.hours, valid: plan.valid, leftover: plan.leftover ? icon(plan.leftover) : null, wasted: plan.wasted, has: bench.length > 0 };
     }
     if (this._tab === "harvest") {
       const tokens = (canvas?.tokens?.placeables ?? []).filter(tk => tk.actor && adapter().isDefeated(tk.actor, tk.combatant));
@@ -170,7 +196,11 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (item.parent?.id !== actor.id) return ui.notifications.warn(t("Errors.DropOwnItem"));
     const F = k => item.getFlag?.(MODULE_ID, k);
     try {
-      if (event.target.closest?.("[data-ws-drop=salvage]")) {
+      if (event.target.closest?.("[data-ws-drop=bench]")) {
+        const { essencesOf } = await import("../features/essences.js");
+        if (!essencesOf(item).length) return ui.notifications.warn(t("Essence.NoEssence"));
+        this._mix ??= []; if (this._mix.length < 6) this._mix.push(item.id);
+      } else if (event.target.closest?.("[data-ws-drop=salvage]")) {
         if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` })) await clientSalvage(item, actor);
       } else if (F("schematic") && opt("crafting.schematics")) await clientLearnSchematic(actor, item);
       else if (F("meal") && opt("professions.meals")) await eatMeal(actor, item);

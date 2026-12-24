@@ -27,6 +27,7 @@ export const ATTITUDES = [-2, -1, 0, 1, 2];
 let yearDaysProvider = () => 365;
 /** El calendario registra cuántos días tiene el año actual (evita dependencias circulares). */
 export function setYearProvider(fn) { yearDaysProvider = fn; }
+export const yearDays = () => Math.max(1, n0(yearDaysProvider()) || 365);
 const YEAR = () => Math.max(1, n0(yearDaysProvider()) || 365) * secondsPerDay();
 
 export const ageOf = m => (m?.born === undefined || m?.born === null || m.born === "") ? null : Math.max(0, Math.floor((worldTime() - n0(m.born)) / YEAR()));

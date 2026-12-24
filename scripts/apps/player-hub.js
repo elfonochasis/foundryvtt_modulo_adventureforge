@@ -47,6 +47,15 @@ export class PlayerHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     actions: {
       open: async function (event, target) { await openPanel(target.dataset.panel, { actor: this.actor, data: { shopId: target.dataset.shop } }); },
       phase: async function (event, target) { await setPhase(target.dataset.phase); this.render(); },
+      influence: async function (event, target) {
+        const { clientInfluence } = await import("../features/estates.js");
+        const terId = target.closest("[data-territory]").dataset.territory;
+        const op = target.dataset.op;
+        const el = this.element;
+        const res = await clientInfluence(this.actor, terId, op, { days: Number(el.querySelector("[name=infDays]")?.value) || 1, points: Number(el.querySelector("[name=infPoints]")?.value) || 1, favor: target.dataset.favor });
+        if (res?.detail && op === "favor") ui.notifications.info(String(res.detail).slice(0, 120));
+        this.render();
+      },
       toggleRule: async function (event, target) { await setRule(currentPhase(), target.dataset.panel, !panelAllowed(target.dataset.panel, { user: { isGM: false } })); this.render(); }
     }
   };
@@ -96,6 +105,10 @@ export class PlayerHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     const shops = enabled("shops") ? (canvas?.scene?.tokens?.contents ?? []).map(tk => tk.actor).filter(a => a?.getFlag?.(MODULE_ID, "kind") === "shop" && (isGM || a.testUserPermission(game.user, "LIMITED"))) : [];
     ctx.shops = [...new Map(shops.map(s => [s.id, { id: s.id, name: s.name, img: s.img }])).values()].slice(0, 8);
     ctx.tiles = panelsFor(phase).filter(p => p.key !== "shops" && (p.key !== "ships" || isGM)).map(p => ({ ...p, info: info[p.key] ?? "", badge: p.key === "mail" ? ctx.unread : p.key === "family" ? ctx.familyAlerts : 0 }));
+    if (opt("realms.influence")) {
+      const terId = (game.settings.get(MODULE_ID, "party") ?? {}).territoryId;
+      if (terId) { const { influenceView } = await import("../features/estates.js"); ctx.influence = influenceView(actor.id, terId); }
+    }
     ctx.shopsAllowed = panelAllowed("shops");
     ctx.shopsOn = enabled("shops");
     return ctx;

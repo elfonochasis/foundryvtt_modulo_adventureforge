@@ -90,7 +90,12 @@ export async function repairItem(item, { payer = null } = {}) {
     if (funds < cost) throw new Error(t("Errors.NotEnoughFunds"));
     await adapter().adjustFunds(payer, -cost);
   }
-  await item.setFlag(MODULE_ID, "durability", { ...(item.getFlag(MODULE_ID, "durability") ?? {}), value: maxDurability(item), step: 0 });
+  // Desgaste por reparación (opción): cada arreglo puede dejar el objeto un poco peor para siempre
+  const prev = item.getFlag(MODULE_ID, "durability") ?? {};
+  let max = maxDurability(item);
+  let repairs = n0(prev.repairs) + 1;
+  if (opt("durability.repairWear") && max > 1 && Math.random() * 100 < (n0(setting("repairWearChance")) || 0)) max -= 1;
+  await item.setFlag(MODULE_ID, "durability", { ...prev, ...(max < maxDurability(item) ? { max } : {}), value: max, step: 0, repairs });
   await renameForStep(item, 0);
   return cost;
 }

@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail", "essenceSources"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -158,6 +158,17 @@ export function registerSettings() {
   reg("worldSeed", { ...hidden, type: Object, default: {} });
   reg("phase", { ...hidden, type: String, default: "free", onChange: () => { refreshApps("phase"); refreshApps("playerHub"); } });
   reg("phaseRules", { ...hidden, type: Object, default: {}, onChange: () => { refreshApps("phase"); refreshApps("playerHub"); } });
+  // Alquimia, señoríos e influencia (v2.16)
+  reg("influence", { ...hidden, type: Object, default: {}, onChange: () => refreshApps("playerHub") });
+  reg("estateTax", { type: Number, default: 20 });
+  reg("estateYieldMult", { type: Number, default: 1 });
+  reg("mineYieldMult", { type: Number, default: 1 });
+  reg("landPriceMult", { type: Number, default: 1 });
+  reg("influenceDayCost", { type: Number, default: 10 });
+  reg("influenceBuyCost", { type: Number, default: 50 });
+  reg("repairWearChance", { type: Number, default: 25 });
+  reg("turnReports", { ...hidden, type: Array, default: [], onChange: () => refreshApps("simulation") });
+  reg("turnReportAuto", { type: Boolean, default: true });
   reg("playerHubButton", { scope: "client", type: Boolean, default: true, requiresReload: true });
   reg("activeShip", { ...hidden, type: String, default: "", onChange: () => { refreshApps("ships"); refreshApps("exploration"); } });
   reg("meanwhileSummary", { type: Boolean, default: true });

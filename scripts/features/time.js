@@ -19,6 +19,7 @@ import { shipsTick } from "./ships.js";
 import { familiesTick } from "./families.js";
 import { mailTick } from "./mail.js";
 import { spoilageTick, rumorsTick } from "./timeflow.js";
+import { estatesTick } from "./estates.js";
 import { armiesTick } from "./armies.js";
 import { threatsTick } from "./threats.js";
 import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
@@ -73,23 +74,38 @@ export async function processTime() {
 }
 
 /** Ejecuta N días de simulación (economía, relojes y edificios) sin mover el reloj del mundo. */
+/** Categorías del informe de turno, con su icono. */
+export const REPORT_CATS = {
+  economy: "fa-scale-balanced", buildings: "fa-city", clocks: "fa-hourglass-half", resources: "fa-cubes", armies: "fa-shield-halved",
+  threats: "fa-skull", realms: "fa-chess-rook", kingdom: "fa-crown", guilds: "fa-people-group", sieges: "fa-tower-observation",
+  festivals: "fa-masks-theater", injuries: "fa-user-injured", ships: "fa-sailboat", families: "fa-people-roof", rumors: "fa-comments", estates: "fa-wheat-awn"
+};
+
+/**
+ * Simulación de N días. Devuelve las líneas (como siempre) y guarda un informe por categorías, al estilo
+ * de los avisos de fin de turno de los juegos de estrategia, que se puede revisar en «Informe del turno».
+ */
 export async function runSimulation(days) {
+  const steps = [
+    ["economy", economyTick], ["buildings", buildingsTick], ["clocks", clocksTick], ["resources", resourcesTick], ["armies", armiesTick],
+    ["threats", threatsTick], ["realms", realmsTick], ["kingdom", kingdomTick], ["guilds", guildsTick], ["sieges", siegesTick],
+    ["festivals", festivalsTick], ["injuries", injuriesTick], ["ships", shipsTick], ["families", familiesTick], ["rumors", rumorsTick], ["estates", estatesTick]
+  ];
   const lines = [];
-  lines.push(...(await economyTick(days)));
-  lines.push(...(await buildingsTick(days)));
-  lines.push(...(await clocksTick(days)));
-  lines.push(...(await resourcesTick(days)));
-  lines.push(...(await armiesTick(days)));
-  lines.push(...(await threatsTick(days)));
-  lines.push(...(await realmsTick(days)));
-  lines.push(...(await kingdomTick(days)));
-  lines.push(...(await guildsTick(days)));
-  lines.push(...(await siegesTick(days)));
-  lines.push(...(await festivalsTick(days)));
-  lines.push(...(await injuriesTick(days)));
-  lines.push(...(await shipsTick(days)));
-  lines.push(...(await familiesTick(days)));
-  lines.push(...(await rumorsTick(days)));
+  const sections = [];
+  for (const [cat, fn] of steps) {
+    let out = [];
+    try { out = (await fn(days)) ?? []; } catch (err) { console.error(`Adventure Forge | ${cat}`, err); }
+    if (out.length) { lines.push(...out); sections.push({ cat, icon: REPORT_CATS[cat], lines: out }); }
+  }
+  if (game.user?.isGM) {
+    try {
+      const prev = setting("turnReports") ?? [];
+      const report = { id: foundry.utils.randomID(), days, at: worldTime(), date: formatGameDate(), sections };
+      await game.settings.set("adventure-forge", "turnReports", [report, ...prev].slice(0, 12));
+      if (setting("turnReportAuto") && sections.length) (await import("../apps/turn-report.js")).TurnReport.open();
+    } catch (err) { console.warn("Adventure Forge | informe", err); }
+  }
   refreshApps("simulation");
   return lines;
 }

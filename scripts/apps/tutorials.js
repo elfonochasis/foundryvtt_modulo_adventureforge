@@ -149,6 +149,8 @@ export async function runTutorialAction(a) {
     case "playerHub": return (await import("./player-hub.js")).PlayerHub.open();
     case "mail": return (await import("./mailbox.js")).Mailbox.open();
     case "share": return (await import("./share.js")).ShareWindow.open();
+    case "turn": return (await import("./turn-report.js")).TurnReport.open();
+    case "library": return (await import("./library.js")).LibraryWindow.open();
     case "config": { const { ForgeConfig } = await import("./config.js"); return new ForgeConfig().render({ force: true }); }
   }
 }

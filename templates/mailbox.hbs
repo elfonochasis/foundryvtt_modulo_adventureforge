@@ -5,10 +5,12 @@
       {{#if isGM}}<option value="gm" {{#if gmBox}}selected{{/if}}>{{localize "AF.Mail.GMBox"}}</option>{{/if}}
       {{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
     </select>
-    <nav class="af-ws-tabs" role="tablist">
-      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if badge}} <span class="af-count">{{badge}}</span>{{/if}}</button>{{/each}}
-    </nav>
   </header>
+  <div class="af-side-layout">
+  <nav class="af-side-nav" role="tablist">
+      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if badge}} <span class="af-count">{{badge}}</span>{{/if}}</button>{{/each}}
+  </nav>
+  <div class="af-side-main">
 
   {{#if (or (eq tab "inbox") (eq tab "sent") (eq tab "transit"))}}
   <div class="af-mb-split">
@@ -23,7 +25,7 @@
       </li>
       {{else}}
       <li class="af-coll-empty"><p>{{#if (eq tab "inbox")}}{{localize "AF.Mail.EmptyInbox"}}{{else if (eq tab "sent")}}{{localize "AF.Mail.EmptySent"}}{{else}}{{localize "AF.Mail.EmptyTransit"}}{{/if}}</p>
-        {{#unless (eq tab "transit")}}<button type="button" class="af-primary" data-action="tab" data-tab="compose"><i class="fa-solid fa-pen-nib"></i> {{localize "AF.Mail.Write"}}</button>{{/unless}}</li>
+        {{#unless (eq tab "transit")}}<button type="button" class="af-primary" data-action="afTab" data-tab="compose"><i class="fa-solid fa-pen-nib"></i> {{localize "AF.Mail.Write"}}</button>{{/unless}}</li>
       {{/each}}
     </ul>
     <article class="af-mb-read">
@@ -115,4 +117,5 @@
     {{#if isGM}}<p class="af-hint">{{localize "AF.Family.DropHint"}}</p>{{/if}}
   </section>
   {{/if}}
+  </div></div>
 </div>

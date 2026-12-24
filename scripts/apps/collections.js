@@ -25,6 +25,8 @@ import { newMaterial, MATERIAL_CATEGORIES } from "../features/projects.js";
 import { newUpgrade } from "../features/upgrades.js";
 import { UPGRADE_CATEGORIES, MATERIAL_TAGS } from "../data/crafts.js";
 import { newRoom } from "../features/buildings.js";
+import { newEssenceSource, ESSENCES } from "../features/essences.js";
+const essenceOptions = () => Object.fromEntries(ESSENCES.map(k => [k, t(`Essence.Name.${k}`)]));
 
 const tagOptions = () => ({ "": "—", ...Object.fromEntries(MATERIAL_TAGS.map(k => [k, t(`Tag.${k}`)])) });
 const PERKS = ["", "workshop:smithing", "workshop:alchemy", "workshop:cooking", "workshop:leatherworking", "workshop:carpentry", "workshop:jewelcrafting", "workshop:tailoring", "venue:fine", "travel:speed", "library", "healing", "training", "storage", "market", "docks", "chapel"];
@@ -249,6 +251,10 @@ export const COLLECTIONS = {
       { name: "staff", type: "number", label: "Building.StaffNeed", hint: "Building.StaffNeedHint" },
       { name: "wage", type: "number", step: "0.1", label: "Building.Wage", hint: "Building.WageHint" },
       { name: "roomPoints", type: "number", label: "Room.PointsField", hint: "Room.PointsHint" },
+      { name: "plotAcres", type: "number", label: "Estate.PlotAcres", hint: "Estate.PlotAcresHint" },
+      { name: "district", type: "select", label: "Estate.District", options: () => ({ "": "—", ...Object.fromEntries(["slum", "labour", "middle", "merchant", "noble"].map(k => [k, t(`Estate.DistrictName.${k}`)])) }) },
+      { name: "estateAcres", type: "number", label: "Estate.Acres", hint: "Estate.AcresHint" },
+      { name: "estateCrop", type: "select", label: "Estate.Crop", options: () => Object.fromEntries(["grain", "legume", "root", "vine", "orchard", "pasture"].map(k => [k, t(`Estate.CropName.${k}`)])) },
       { name: "partyBenefit", type: "textarea", label: "City.PartyBenefit", hint: "City.PartyBenefitHint", wide: true, feature: "realms" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
@@ -312,6 +318,7 @@ export const COLLECTIONS = {
       { name: "rareChance", type: "number", label: "Gather.RareChance" },
       { name: "item", type: "item", label: "Gather.Item", hint: "Gather.ItemHint" },
       { name: "tag", type: "select", label: "Tag.Label", hint: "Tag.Hint", options: tagOptions },
+      { name: "essences", type: "multi", label: "Essence.Label", hint: "Essence.NodeHint", options: essenceOptions },
       { name: "terrains", type: "multi", label: "City.Terrains", hint: "Gather.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
       { name: "resourceGains", type: "rescosts", label: "Craft.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
       { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" }
@@ -382,6 +389,17 @@ export const COLLECTIONS = {
       { name: "staff", type: "number", label: "Building.StaffNeed" },
       { name: "perk", type: "select", label: "Room.PerkLabel", hint: "Room.PerkHint", options: () => Object.fromEntries(PERKS.map(k => [k, k ? t(`Room.Perk.${k.split(":")[0]}`, { what: k.split(":")[1] ? t(`Room.Prof.${k.split(":")[1]}`) : "" }) : "—"])) },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  essenceSources: {
+    feature: "crafting",
+    icon: "fa-flask-vial",
+    create: newEssenceSource,
+    title: e => `${e.match || "—"} · ${(e.essences ?? []).map(k => t(`Essence.Name.${k}`)).join(" + ")}`,
+    fields: [
+      { name: "match", type: "text", label: "Essence.Match", hint: "Essence.MatchHint" },
+      { name: "essences", type: "multi", label: "Essence.Label", options: essenceOptions },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
     ]
   },
   economyEvents: {

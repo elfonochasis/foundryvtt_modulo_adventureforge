@@ -33,6 +33,20 @@
     {{/each}}
   </div>
 
+  {{#if influence}}
+  <section class="af-ph-influence" data-territory="{{influence.territoryId}}">
+    <h3 class="af-section-title"><i class="fa-solid fa-handshake-angle"></i> {{localize "AF.Influence.Title" place=influence.place}}</h3>
+    <div class="af-row"><span class="af-bar af-grow"><span style="width: {{influence.pct}}%"></span></span><strong class="af-num">{{influence.points}} / {{influence.cap}}</strong></div>
+    <div class="af-row af-ph-inf-actions">
+      <label data-tooltip="{{localize 'AF.Influence.GarnerHint' cost=influence.dayCost}}">{{localize "AF.Influence.Days"}} <input type="number" name="infDays" min="1" max="30" value="5" class="af-num"></label>
+      <button type="button" data-action="influence" data-op="garner"><i class="fa-solid fa-people-group"></i> {{localize "AF.Influence.Garner"}}</button>
+      <label data-tooltip="{{localize 'AF.Influence.BuyHint' cost=influence.buyCost}}">{{localize "AF.Influence.Points"}} <input type="number" name="infPoints" min="1" value="1" class="af-num"></label>
+      <button type="button" data-action="influence" data-op="buy"><i class="fa-solid fa-coins"></i> {{localize "AF.Influence.Buy"}}</button>
+    </div>
+    <ul class="af-ph-favors">{{#each influence.favors}}<li><button type="button" data-action="influence" data-op="favor" data-favor="{{key}}" {{#unless can}}disabled{{/unless}} data-tooltip="{{hint}}">{{label}} <span class="af-count">{{cost}}</span></button></li>{{/each}}</ul>
+  </section>
+  {{/if}}
+
   {{#if shopsOn}}
   <h3 class="af-section-title"><i class="fa-solid fa-store"></i> {{localize "AF.PlayerHub.ShopsHere"}}{{#unless shopsAllowed}} <span class="af-badge">{{localize "AF.Phase.Closed"}}</span>{{/unless}}</h3>
   <ul class="af-ph-shops">

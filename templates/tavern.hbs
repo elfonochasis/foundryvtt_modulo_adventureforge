@@ -5,9 +5,11 @@
     {{#if actor.funds}}<span class="af-tv-funds"><i class="fa-solid fa-coins"></i> {{actor.funds}}</span>{{/if}}
   </header>
   {{#if none}}<div class="af-coll-empty"><p>{{localize "AF.Tavern.None"}}</p></div>{{else}}
-  <nav class="af-tv-games" role="tablist">
+  <div class="af-side-layout">
+  <nav class="af-side-nav" role="tablist">
     {{#each games}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="game" data-game="{{key}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
   </nav>
+  <div class="af-side-main">
   {{#if actor}}
   <section class="af-tv-table">
     <p class="af-hint">{{hint}}</p>
@@ -46,5 +48,6 @@
     {{#if last}}<p class="af-tv-last {{#if (gt last.delta 0)}}win{{/if}}{{#if (lt last.delta 0)}}loss{{/if}}">{{last.text}}</p>{{/if}}
   </section>
   {{else}}<div class="af-coll-empty"><p>{{localize "AF.Workshop.NoActor"}}</p></div>{{/if}}
+  </div></div>
   {{/if}}
 </div>

@@ -3,6 +3,7 @@
  * Planos (coste, recursos, días de obra, mantenimiento y beneficios) y edificios construidos
  * que producen cada periodo: ingresos, objetos, reputación, avance de relojes y oferta en el mercado.
  */
+const n0 = v => Number(v) || 0;
 import { t, randomId, escapeHTML, setting, partyActors } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { registerHandler, call } from "../core/socket.js";
@@ -118,6 +119,12 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   const payer = payerUuid ? await getOwnedActor(payerUuid, user) : null;
   if (!user.isGM && !payer) throw new Error(t("Errors.NoActor"));
   const cost = costFor(bp, 1);
+  // Precio del terreno (opción): acres del plano × precio por terreno o barrio
+  if (n0(bp.plotAcres) > 0 && ter) {
+    const { landPrice } = await import("./estates.js");
+    const plot = await landPrice(ter.id, { acres: bp.plotAcres, district: bp.district || "" });
+    cost.money = Math.round((cost.money + plot) * 100) / 100; cost.land = plot;
+  }
   const ctx = { blueprint: bp, payer, user, cost };
   if (!callPre("build", ctx)) throw new Error(t("Errors.Cancelled"));
   if (!(user.isGM && free)) {
@@ -125,6 +132,7 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
     else await pay(payer, cost, bp.name);
   }
   const holding = {
+    ...(opt("buildings.estates") && n0(bp.estateAcres) > 0 ? { estate: (await import("./estates.js")).newEstate({ acres: n0(bp.estateAcres), crop: bp.estateCrop || "grain" }) } : {}),
     id: randomId(), blueprintId, name: name || bp.name, ownerId: ownerId ?? payer?.id ?? "",
     regionId: regionId ?? "", stockpile: stockpile ?? "", status: cost.days > 0 ? "building" : "active",
     remaining: cost.days, level: 1, upgrading: false, acc: 0, notes: "", territoryId: territoryId ?? "", cell: cell ?? ""
@@ -193,6 +201,9 @@ async function deliverTo(h, itemData, qty) {
   if (owner) { await giveItem(owner, itemData, qty); return owner.name; }
   return null;
 }
+
+export const payHolding = (h, amount) => payTo(h, amount);
+export const deliverHolding = (h, data, qty) => deliverTo(h, data, qty);
 
 async function payTo(h, amount) {
   if (h.stockpile) {
@@ -333,6 +344,23 @@ export async function buildingsTick(days) {
   return lines;
 }
 
+/* ---------------- Fincas y minas (vista) ---------------- */
+
+let estatesMod = null;
+import("./estates.js").then(m => { estatesMod = m; }).catch(() => {});
+function estateInfo(h) {
+  if (!estatesMod) return null;
+  const A = adapter();
+  const y = estatesMod.estateYield(h, { random: () => 0.5 });
+  return { acres: h.estate.acres, crop: t(`Estate.CropName.${h.estate.crop}`), est: A.formatMoney(y.net), last: h.estate.lastYield ? A.formatMoney(h.estate.lastYield) : "" };
+}
+function mineInfo(h) {
+  if (!estatesMod) return null;
+  const A = adapter();
+  const o = estatesMod.mineOutput(h, Number(setting("buildingPeriodDays")) || 7);
+  return { material: t(`Estate.Material.${h.mine.material}`), deposit: t(`Estate.Deposit.${h.mine.deposit}`), per: A.formatMoney(o.value), units: o.units, yearsLeft: o.yearsLeft, exhausted: o.exhausted, items: h.mine.output === "items" };
+}
+
 /* ---------------- Estancias ---------------- */
 
 export function roomPerkLabel(perk) {
@@ -350,6 +378,7 @@ export function roomsView(h, bp) {
   const A = adapter();
   const defs = getList("rooms");
   const cap = roomCapacity(h, bp), used = roomsUsed(h);
+  if (!cap && !(h.rooms ?? []).length) return null;
   return {
     cap, used, free: Math.max(0, cap - used),
     list: (h.rooms ?? []).map(r => { const d = defs.find(x => x.id === r.roomId) ?? {}; return { id: r.id, name: d.name ?? "?", img: d.img, building: r.status === "building", remaining: r.remaining, perk: d.perk ? roomPerkLabel(d.perk) : "", description: d.description ?? "" }; }),
@@ -418,6 +447,9 @@ export function holdingsView({ actorIds = null } = {}) {
         produceText: enabled("resources") ? describeEntries(bp.resourceProduce, L(h)) : "",
         resUpkeepText: enabled("resources") ? describeEntries(bp.resourceUpkeep, L(h)) : "",
         rooms: opt("buildings.rooms") ? roomsView(h, bp) : null,
+        estateOn: opt("buildings.estates"), minesOn: opt("buildings.mines"),
+        estateInfo: opt("buildings.estates") && h.estate ? estateInfo(h) : null,
+        mineInfo: opt("buildings.mines") && h.mine ? mineInfo(h) : null,
         staff: (() => { const sf = staffFactor(h, bp); return sf.need ? { ...sf, short: sf.have < sf.need, tip: t("Building.StaffTip", { pct: Math.round(sf.factor * 100), wages: A.formatMoney(sf.wages) }) } : null; })()
       };
     });

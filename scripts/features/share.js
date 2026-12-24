@@ -28,7 +28,7 @@ export const CATEGORIES = ["settings", "world", "economy", "actors", "crafts", "
 const SKIP = new Set(["simState", "activity", "tutorialsSeen", "calendarWidgetPos", "hubCompact", "weather", "exploreClock", "gatherLoad", "migrationVersion", "schemaVersion"]);
 
 function moduleSettings() {
-  return [...game.settings.settings.values()].filter(s => s.namespace === MODULE_ID && s.scope === "world" && !SKIP.has(s.key));
+  return [...(game.settings.settings?.values?.() ?? [])].filter(s => s.namespace === MODULE_ID && s.scope === "world" && !SKIP.has(s.key));
 }
 
 function categoryOf(key, s) {

@@ -1,0 +1,23 @@
+<div class="af-lib">
+  <header class="af-lib-head">
+    <i class="fa-solid fa-book-atlas" aria-hidden="true"></i>
+    <div>
+      <h2>{{localize "AF.Library.Title"}}</h2>
+      <p class="af-hint">{{#if generic}}{{localize "AF.Library.Generic" system=systemTitle}}{{else}}{{localize "AF.Library.ForSystem" system=systemTitle}}{{/if}}</p>
+    </div>
+  </header>
+  <p>{{localize "AF.Library.Hint"}}</p>
+  <div class="af-row af-row-end"><a data-action="all" data-on="1">{{localize "AF.Library.All"}}</a> · <a data-action="all" data-on="0">{{localize "AF.Library.None"}}</a></div>
+  <ul class="af-share-cats">
+    {{#each parts}}<li><label class="af-check"><input type="checkbox" name="part.{{key}}" checked> <i class="fa-solid {{icon}}"></i> <strong>{{label}}</strong> <span class="af-count">{{count}}</span></label><small>{{hint}}</small></li>{{/each}}
+  </ul>
+  <label class="af-check"><input type="checkbox" name="compendium"> {{localize "AF.Library.AlsoCompendium"}}</label>
+  <div class="af-row af-row-end"><button type="button" class="af-primary" data-action="import" {{#unless isGM}}disabled{{/unless}}><i class="fa-solid fa-file-import"></i> {{localize "AF.Library.Import"}}</button></div>
+  {{#if last}}<p class="af-lib-done"><i class="fa-solid fa-circle-check"></i> {{#each last}}{{label}}: {{n}}{{#unless @last}} · {{/unless}}{{/each}}</p>{{/if}}
+  <h3 class="af-section-title"><i class="fa-solid fa-book"></i> {{localize "AF.Library.Packs"}}</h3>
+  <p class="af-hint">{{localize "AF.Library.PacksHint"}}</p>
+  <ul class="af-lib-packs">
+    {{#each packs}}<li><button type="button" data-action="openPack" data-pack="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}</button></li>
+    {{else}}<li class="af-hint">{{localize "AF.Library.NoPacks"}}</li>{{/each}}
+  </ul>
+</div>

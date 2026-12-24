@@ -1,5 +1,6 @@
 <section class="af-log">
-  <nav class="af-tabs">
+  <div class="af-side-layout">
+  <nav class="af-side-nav" aria-label="{{localize 'AF.Quest.LogTitle'}}">
     {{#each tabs}}
     <a class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
     {{/each}}
@@ -9,6 +10,7 @@
     <a class="af-tabs-right" data-action="playerHub" data-tooltip="AF.PlayerHub.Title"><i class="fa-solid fa-compass"></i> <span>{{localize "AF.PlayerHub.Short"}}</span></a>
     {{#if canTrade}}<a class="af-tabs-right" data-action="trade" data-tooltip="AF.Trade.Title"><i class="fa-solid fa-handshake"></i> <span>{{localize "AF.Trade.Title"}}</span></a>{{/if}}
   </nav>
+  <div class="af-side-main">
 
   {{#if (eq tab "quests")}}
   <div class="af-log-body">
@@ -359,4 +361,5 @@
     {{/if}}
   </div>
   {{/if}}
+  </div></div>
 </section>

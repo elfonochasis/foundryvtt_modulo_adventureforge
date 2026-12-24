@@ -55,7 +55,8 @@ Después:
 3. **Ponla en la escena:** botón *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
 4. **Crea una misión:** *Misiones → Nueva misión*. Escribe título, objetivos y recompensas y guarda. Los jugadores la ven en su diario (`Mayús+J`).
 5. **Busca cualquier cosa** con `Mayús+K`: misiones, tiendas, recursos o acciones como *Resolver días*.
-6. **Aprende probando:** abre los **Tutoriales** (botón de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
+6. **Importa la biblioteca:** *Panel → Inicio → Biblioteca de la Forja* crea objetos con los datos de tu sistema, tiendas, cofres, misiones, tablas, macros y los paquetes de oficios, terrenos y unidades. El módulo también trae **compendios** listos (objetos y tiendas para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos; guía, misiones, tablas y macros para cualquier sistema).
+7. **Aprende probando:** abre los **Tutoriales** (botón de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
 
 A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con calma.
 
@@ -621,13 +622,52 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - **Panel del GM:** soltar un objeto en el fondo de *Recetas*, *Oficios* o *Materiales* crea una receta, una fuente o un material con él; en los campos de objeto e ingredientes, lo enlaza.
 - Todo usa los objetos del sistema del mundo: precios, cantidades y tipos los lee el adaptador.
 
-### 39. Comerciar entre jugadores
+### 39. Alquimia por esencias
+
+![Alquimia en el Taller](docs/screenshots/workshop-alchemy.webp)
+
+- Cada ingrediente lleva una o dos **esencias**: agua, aire, fuego, tierra, vida y sombra. Las hierbas, los materiales de la biblioteca y los componentes de despiece (según el tipo de criatura) ya las traen; cualquier objeto del sistema las tiene si su nombre aparece en *Materiales → Esencias por nombre* (hay un paquete de ingredientes clásicos).
+- En *Taller → Alquimia* arrastra hasta seis ingredientes al banco. Las esencias se emparejan en orden y cada pareja da un efecto (curación, niebla, ácido, piel de piedra, destello…); repetir la pareja duplica su fuerza. Elige **poción** o **bomba**.
+- La dificultad sube con los ingredientes (6 + 2 por cada uno), el valor también, y tarda unas horas. Si falla, se pierden los ingredientes. El resultado es un objeto de tu sistema.
+
+### 40. Fincas, minas, precio del terreno e influencia
+
+![Fincas y minas](docs/screenshots/estates-mines.webp)
+
+- **Fincas:** un edificio puede tener acres de cultivo (cereal, legumbres, tubérculos, viñedo, frutales o pastos) y ganado. Cada año de juego da su cosecha, que sube con la estabilidad del territorio y baja con las amenazas; se descuenta el impuesto.
+- **Minas:** *Prospectar* busca una veta (más fácil en montañas y colinas). La veta tiene material, tamaño y años de vida; produce cada periodo en dinero o en material para el almacén y, agotada, da una décima parte.
+- **Precio del terreno:** los planos pueden pedir acres de terreno; al construir se pagan según el terreno o el barrio.
+- **Influencia local:** en *Mi aventura*, cada personaje gana influencia en el territorio del grupo (con días y dinero o comprándola, hasta un tope según el desarrollo) y la gasta en favores: un rumor, acelerar una obra, calmar al pueblo o una audiencia con la facción del reino.
+
+![Influencia local](docs/screenshots/influence.webp)
+
+### 41. Informe del turno y consejeros
+
+![Informe del turno](docs/screenshots/turn-report.webp)
+
+- Al resolver días, el **informe del turno** agrupa lo ocurrido por categorías (economía, edificios, reinos, ejércitos, familias, fincas…) y guarda los últimos turnos. Los botones **Siguiente día** y **Siguiente semana** resuelven otro turno.
+- Los **consejeros** avisan de lo que pide atención, por prioridad: territorios a punto de rebelarse, amenazas fuertes, ejércitos desmoralizados, plazos que vencen, edificios parados, minas agotadas, tripulaciones descontentas, cartas sin leer o parientes en apuros. También aparecen en *Panel → Inicio*.
+
+### 42. Biblioteca y compendios
+
+![Biblioteca de la Forja](docs/screenshots/library.webp)
+
+- **Biblioteca de la Forja** (*Panel → Inicio* o *Datos*): importa objetos con los datos de tu sistema (armas, armaduras, consumibles, equipo, materiales con categoría y esencias, tesoros), cuatro tiendas con existencias, tres cofres, tres misiones, tablas aleatorias, macros y los paquetes de cada función. Puede copiar los objetos a un compendio del mundo.
+- **Compendios del módulo:** objetos y tiendas para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos (cada uno solo se ve en su sistema), y para cualquier sistema una guía con un capítulo por tutorial, misiones de ejemplo, tablas y macros. Todo en español y en inglés.
+- En otros sistemas, la biblioteca usa un perfil genérico con las rutas de datos de la configuración.
+
+### 43. Ventanas con menú lateral
+
+- Diario, Taller, Correo, Taberna, Semillas y compartir, Informe del turno, editor de misiones, fichas de tienda y cofre usan un **menú vertical a la izquierda** como el panel. En ventanas estrechas se queda en iconos.
+- El menú del panel conserva su posición y deja visible la opción activa al cambiar de pestaña.
+
+### 44. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 40. Guardar, migrar y resumir sesiones
+### 45. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -1038,7 +1078,7 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 
 ### Créditos
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
-- **Iconos del módulo** (`assets/icons`, 273 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Iconos del módulo** (`assets/icons`, 273 iconos; compendios en `packs`, generados con `tools/build-packs.mjs` de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

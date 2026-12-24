@@ -24,12 +24,14 @@
     {{/if}}
   </header>
 
+  <div class="af-side-layout">
   {{#if isGM}}
-  <nav class="af-tabs">
-    <a class="{{#if (eq gmTab 'inventory')}}active{{/if}}" data-action="gmTab" data-tab="inventory"><i class="fa-solid fa-box-open"></i> {{localize "AF.Container.Contents"}}</a>
-    <a class="{{#if (eq gmTab 'settings')}}active{{/if}}" data-action="gmTab" data-tab="settings"><i class="fa-solid fa-gear"></i> {{localize "AF.Container.Settings"}}</a>
+  <nav class="af-side-nav af-side-compact">
+    <a class="{{#if (eq gmTab 'inventory')}}active{{/if}}" data-action="gmTab" data-tab="inventory" data-tooltip="AF.Container.Contents"><i class="fa-solid fa-box-open"></i> {{localize "AF.Container.Contents"}}</a>
+    <a class="{{#if (eq gmTab 'settings')}}active{{/if}}" data-action="gmTab" data-tab="settings" data-tooltip="AF.Container.Settings"><i class="fa-solid fa-gear"></i> {{localize "AF.Container.Settings"}}</a>
   </nav>
   {{/if}}
+  <div class="af-side-main">
 
   {{#if (and isGM (eq gmTab "settings"))}}
   <div class="af-scroll af-pad">
@@ -153,6 +155,7 @@
   </div>
   {{/if}}
 
+  </div></div>
   <footer class="af-footer">
     {{#if isGM}}<span class="af-hint"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Container.DropHintGM"}}</span>
     {{else if d.allowDeposit}}{{#if d.opened}}<span class="af-hint"><i class="fa-solid fa-arrow-down"></i> {{localize "AF.Container.DropHintPlayer"}}</span>{{/if}}{{/if}}

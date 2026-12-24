@@ -1,6 +1,6 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId, promptForm
 } from "../core/utils.js";
 import { enabled, opt } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
@@ -155,7 +155,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships"];
+  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -246,6 +246,34 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       loadMaterialsPack: async () => { const n = await addMaterialsPack(); ui.notifications.info(t("Material.PackLoaded", { n })); },
       loadUpgradesPack: async () => { const n = await addUpgradesPack(); ui.notifications.info(t("Upgrade.PackLoaded", { n })); },
       loadAlchemyPack: async () => { const n = await addAlchemyPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
+      loadEssencePack: async () => { const { addEssenceSourcesPack } = await import("../features/essences.js"); const n = await addEssenceSourcesPack(); ui.notifications.info(t("Essence.PackLoaded", { n })); },
+      estateEdit: async (event, target) => {
+        const id = target.closest("[data-holding-id]").dataset.holdingId;
+        const h = getList("holdings").find(x => x.id === id); if (!h) return;
+        const { newEstate, CROPS, LIVESTOCK } = await import("../features/estates.js");
+        const e = h.estate ?? newEstate();
+        const crops = Object.keys(CROPS).map(k => `<option value="${k}" ${k === e.crop ? "selected" : ""}>${t(`Estate.CropName.${k}`)}</option>`).join("");
+        const herd = Object.keys(LIVESTOCK).map(k => `<div class="form-group"><label>${t(`Estate.Animal.${k}`)}</label><input type="number" min="0" name="lv.${k}" value="${Number(e.livestock?.[k]) || 0}"></div>`).join("");
+        const res = await promptForm(t("Estate.Edit"), `<div class="form-group"><label>${t("Estate.Acres")}</label><input type="number" min="0" name="acres" value="${e.acres}"></div><div class="form-group"><label>${t("Estate.Crop")}</label><select name="crop">${crops}</select></div>${herd}<div class="form-group"><label class="af-check"><input type="checkbox" name="remove"> ${t("Estate.Remove")}</label></div>`);
+        if (!res) return;
+        await patchList("holdings", id, x => {
+          if (res.remove) { delete x.estate; return; }
+          x.estate = { ...e, acres: Number(res.acres) || 0, crop: res.crop, livestock: Object.fromEntries(Object.keys(LIVESTOCK).map(k => [k, Number(res[`lv.${k}`] ?? res.lv?.[k]) || 0])) };
+        });
+      },
+      prospect: async (event, target) => {
+        const id = target.closest("[data-holding-id]").dataset.holdingId;
+        const h = getList("holdings").find(x => x.id === id); if (!h) return;
+        if (!h.territoryId) return ui.notifications.warn(t("Estate.NeedTerritory"));
+        const { prospect } = await import("../features/estates.js");
+        const vein = await prospect(h.territoryId);
+        if (!vein) return ui.notifications.info(t("Estate.NoVein"));
+        await patchList("holdings", id, x => { x.mine = vein; });
+        ui.notifications.info(t("Estate.VeinFound", { material: t(`Estate.Material.${vein.material}`), deposit: t(`Estate.Deposit.${vein.deposit}`) }));
+      },
+      mineOutput: async (event, target) => patchList("holdings", target.closest("[data-holding-id]").dataset.holdingId, x => { if (x.mine) x.mine.output = x.mine.output === "items" ? "coin" : "items"; }),
+      openLibrary: async () => (await import("./library.js")).LibraryWindow.open(),
+      openTurn: async () => (await import("./turn-report.js")).TurnReport.open(),
       openShare: async (event, target) => { const { ShareWindow } = await import("./share.js"); ShareWindow.open(target.dataset.tab); },
       loadHerbsPack: async () => { const { addHerbsPack } = await import("../features/professions.js"); const n = await addHerbsPack(); ui.notifications.info(t("Herbs.Loaded", { n })); },
       loadSmithCookPack: async () => { const n = await addSmithingCookingPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
@@ -328,7 +356,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     }
   };
 
-  static PARTS = { main: { template: tpl("hub"), scrollable: [".af-hub-content"] } };
+  static PARTS = { main: { template: tpl("hub"), scrollable: [".af-hub-content", ".af-tabs-vertical"] } };
 
   _tab = game.user?.getFlag?.("adventure-forge", "hubTab") ?? "overview";
   _search = "";
@@ -468,7 +496,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         });
         break;
       }
-      case "materials": ctx.collection = this.#collectionContext("materials"); break;
+      case "materials": ctx.collection = this.#collectionContext("materials"); if (opt("crafting.essences")) ctx.collEssences = this.#collectionContext("essenceSources"); break;
       case "upgrades": ctx.collection = this.#collectionContext("upgrades"); break;
       case "ships": {
         ctx.ships = shipsView().map(s => ({ ...s, ownerOptions: [{ value: "", label: t("Building.Party") }, ...game.actors.filter(a => a.hasPlayerOwner).map(a => ({ value: a.id, label: a.name, selected: a.id === s.ownerId }))],
@@ -538,6 +566,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       }
       case "overview":
         ctx.overview = overviewContext();
+        try { const { advisorNotes } = await import("../features/advisors.js"); ctx.advisors = await advisorNotes(); } catch { ctx.advisors = []; }
         break;
       case "realms": {
         const resDefs = enabled("resources") ? getDefs().filter(d => d.scope === "faction") : [];
@@ -655,6 +684,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // El menú lateral conserva su posición y deja visible la opción activa; el contenido empieza arriba al cambiar de pestaña
+    if (this._resetContent) { const c = this.element.querySelector(".af-hub-content"); if (c) c.scrollTop = 0; this._resetContent = false; }
+    this.element.querySelector(".af-tabs-vertical a.active")?.scrollIntoView?.({ block: "nearest" });
     for (const el of this.element.querySelectorAll("[data-prof-xp]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const a = game.actors.get(i.dataset.actor); if (a) setProfXP(a, i.dataset.profXp, Number(i.value)).then(() => this.render()); });
     for (const el of this.element.querySelectorAll("[data-guild-field]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const id = i.closest("[data-guild]").dataset.guild; const list = getGuilds(); const g = list.find(x => x.id === id); if (!g) return; g[i.dataset.guildField] = i.type === "number" ? Number(i.value) || 0 : i.value; saveList("guilds", list); });
     for (const el of this.element.querySelectorAll("[data-ship-field]")) el.addEventListener("change", async ev => {
@@ -946,6 +978,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   /* ---------------- Acciones ---------------- */
 
   static #tab(event, target) {
+    if (this._tab !== target.dataset.tab) this._resetContent = true;
     this._tab = target.dataset.tab;
     this._search = "";
     game.user.setFlag("adventure-forge", "hubTab", this._tab).catch(() => {});

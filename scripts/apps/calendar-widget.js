@@ -61,7 +61,7 @@ async function onClick(ev) {
     await game.time.advance(Number(step.dataset.step) * unit);
     return;
   }
-  if (ev.target.closest("[data-open]")) game.modules.get(MODULE_ID).api.calendar.open();
+  if (ev.target.closest("[data-open]")) (await import("./calendar-view.js")).CalendarView.open();
 }
 
 function onDrag(ev) {

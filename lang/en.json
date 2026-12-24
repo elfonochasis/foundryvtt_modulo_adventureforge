@@ -763,7 +763,8 @@
         "region": "Enter region",
         "talk": "Talk (manual)",
         "custom": "Custom (API)"
-      }
+      },
+      "LogTitle": "Journal"
     },
     "Faction": {
       "Empty": "No factions.",
@@ -1429,6 +1430,38 @@
       "playerHubButton": {
         "Name": "“My adventure” button",
         "Hint": "Show the button in scene controls."
+      },
+      "estateTax": {
+        "Name": "Estate tax (%)",
+        "Hint": "Taken from the yearly harvest."
+      },
+      "estateYieldMult": {
+        "Name": "Harvest multiplier",
+        "Hint": "1 = normal."
+      },
+      "mineYieldMult": {
+        "Name": "Mine multiplier",
+        "Hint": "1 = normal."
+      },
+      "landPriceMult": {
+        "Name": "Land price multiplier",
+        "Hint": "1 = normal."
+      },
+      "influenceDayCost": {
+        "Name": "Daily cost of winning people over",
+        "Hint": "In system currency."
+      },
+      "influenceBuyCost": {
+        "Name": "Cost to buy an influence point",
+        "Hint": "In system currency."
+      },
+      "repairWearChance": {
+        "Name": "Repair wear chance (%)",
+        "Hint": "Per repair."
+      },
+      "turnReportAuto": {
+        "Name": "Open the turn report",
+        "Hint": "When resolving days, opens the report of what happened (GM only)."
       }
     },
     "Sim": {
@@ -3142,7 +3175,8 @@
         "projects": "Projects",
         "harvest": "Harvesting",
         "equipment": "Gear",
-        "companions": "Companions"
+        "companions": "Companions",
+        "alchemy": "Alchemy"
       },
       "Character": "Character",
       "NoActor": "You have no character.",
@@ -3521,13 +3555,17 @@
         "schematics": "Schematics",
         "schematicsHint": "Some recipes can only be made after reading their schematic.",
         "workplace": "Workplace",
-        "workplaceHint": "Outdoors, camp or a master's workshop change the DC."
+        "workplaceHint": "Outdoors, camp or a master's workshop change the DC.",
+        "essences": "Essence alchemy",
+        "essencesHint": "Mix ingredients with essences into potions and bombs."
       },
       "durability": {
         "renameItems": "State in the name",
         "renameItemsHint": "Adds \"[damaged]\" and similar to the item name.",
         "climateWear": "Climate wear",
-        "climateWearHint": "Travelling through jungle, swamp or coast can wear gear down."
+        "climateWearHint": "Travelling through jungle, swamp or coast can wear gear down.",
+        "repairWear": "Repair wear",
+        "repairWearHint": "Each repair may lower the item's maximum durability."
       },
       "armies": {
         "stratagems": "Stratagems",
@@ -3565,7 +3603,9 @@
         "catastrophesHint": "Rare disasters that can bring threats.",
         "vassalsHint": "A kingdom can be another's vassal and pay tribute; its title depends on its territories.",
         "exploreClockHint": "Ten-minute turns, timers and encounter checks.",
-        "travelScenesHint": "Non-combat road, city or terrain scenes."
+        "travelScenesHint": "Non-combat road, city or terrain scenes.",
+        "influence": "Local influence",
+        "influenceHint": "Points per territory to ask for favours."
       },
       "calendar": {
         "festivals": "Festivals",
@@ -3575,7 +3615,13 @@
         "staff": "Staff",
         "staffHint": "Buildings need paid workers to produce at full capacity.",
         "rooms": "Rooms",
-        "roomsHint": "Expansions inside buildings with income and perks."
+        "roomsHint": "Expansions inside buildings with income and perks.",
+        "estates": "Estates",
+        "estatesHint": "Land and livestock with a yearly harvest.",
+        "mines": "Mines",
+        "minesHint": "Prospect veins with material, size and lifetime.",
+        "landPrice": "Land price",
+        "landPriceHint": "Building pays for the plot by terrain or district."
       },
       "companions": {
         "sacrifice": "Take the blow",
@@ -4251,6 +4297,317 @@
     "Herbs": {
       "LoadPack": "Load medicinal herbs",
       "Loaded": "Gathering nodes: {n}."
+    },
+    "Essence": {
+      "Name": {
+        "water": "water",
+        "air": "air",
+        "fire": "fire",
+        "earth": "earth",
+        "life": "life",
+        "shadow": "shadow"
+      },
+      "Effect": {
+        "water_water": {
+          "Name": "Healing",
+          "Text": "Heals {dice} hit points."
+        },
+        "air_water": {
+          "Name": "Fog",
+          "Text": "Thick fog blocks sight nearby for a few turns."
+        },
+        "fire_water": {
+          "Name": "Steam",
+          "Text": "Scalding steam: {dice} fire damage to those nearby."
+        },
+        "earth_water": {
+          "Name": "Mud",
+          "Text": "The ground turns slippery; those on it may fall."
+        },
+        "life_water": {
+          "Name": "Purify",
+          "Text": "Removes a poison or a mild illness."
+        },
+        "shadow_water": {
+          "Name": "Acid",
+          "Text": "Splashes acid: {dice} damage."
+        },
+        "air_air": {
+          "Name": "Breath",
+          "Text": "Lets you breathe without air for a minute."
+        },
+        "air_fire": {
+          "Name": "Spark",
+          "Text": "An electric jolt of {dice}; more if the target wears metal."
+        },
+        "air_earth": {
+          "Name": "Shrapnel",
+          "Text": "Shards dealing {dice} to everyone nearby."
+        },
+        "air_life": {
+          "Name": "Feather",
+          "Text": "Slow fall and longer jumps for a minute."
+        },
+        "air_shadow": {
+          "Name": "Thunderclap",
+          "Text": "A {dice} thunder blast that deafens."
+        },
+        "fire_fire": {
+          "Name": "Blaze",
+          "Text": "Fire for {dice}; double against things that burn easily."
+        },
+        "earth_fire": {
+          "Name": "Pitch",
+          "Text": "A sticky mass: fire, cold or lightning damage repeats each turn."
+        },
+        "fire_life": {
+          "Name": "Flash",
+          "Text": "A bright burst that briefly blinds those looking."
+        },
+        "fire_shadow": {
+          "Name": "Toxic smoke",
+          "Text": "{dice} poison and those who breathe it are poisoned for a while."
+        },
+        "earth_earth": {
+          "Name": "Stoneskin",
+          "Text": "Resistance to physical damage for a minute."
+        },
+        "earth_life": {
+          "Name": "Vigour",
+          "Text": "Resistance to one elemental damage type for a minute."
+        },
+        "earth_shadow": {
+          "Name": "Blow",
+          "Text": "A force wave of {dice}."
+        },
+        "life_life": {
+          "Name": "Blessing",
+          "Text": "Add {dice} to one roll within the next hour."
+        },
+        "life_shadow": {
+          "Name": "Frost",
+          "Text": "Icy shards dealing {dice} cold damage."
+        },
+        "shadow_shadow": {
+          "Name": "Wither",
+          "Text": "Dark energy dealing {dice} necrotic damage."
+        }
+      },
+      "Label": "Essences",
+      "NodeHint": "Essences of what is gathered here, for alchemy.",
+      "Match": "Name contains",
+      "MatchHint": "Any system item whose name contains this text gets these essences.",
+      "Sources": "Essences by name",
+      "SourcesHint": "This lets system items you already have work in alchemy (newt eye, sulphur, honey…).",
+      "LoadPack": "Load classic ingredients",
+      "PackLoaded": "Ingredients with essence: {n}.",
+      "PotionName": "Potion of {effect}",
+      "BombName": "Bomb of {effect}",
+      "BombNote": "Thrown; your system handles the save.",
+      "Invalid": "This mixture gives no effect of the chosen kind.",
+      "Failed": "{actor} ruins the mixture and loses the ingredients.",
+      "Made": "{actor} brews {item}.",
+      "MadeShort": "Done: {item}.",
+      "FailedShort": "The mixture was ruined.",
+      "Flavor": "Alchemy",
+      "Hint": "Essences pair up in the order you add ingredients; each pair gives an effect and repeating a pair makes it stronger. Drag ingredients to the bench or press +.",
+      "Kind": "Mixture kind",
+      "Potion": "Potion",
+      "Bomb": "Bomb",
+      "Empty": "Empty slot",
+      "Wasted": "not for this kind",
+      "NeedPair": "You need at least two essences.",
+      "Leftover": "One {essence} essence is left over.",
+      "Hours": "{n} h",
+      "NamePlaceholder": "Name (optional)",
+      "Clear": "Clear",
+      "Brew": "Brew",
+      "Ingredients": "Ingredients with essence",
+      "Add": "Add to bench",
+      "NoIngredients": "You carry nothing with essence. Gather herbs, harvest creatures or load the classic ingredients.",
+      "NoEssence": "This item has no essence."
+    },
+    "Estate": {
+      "Harvest": "{name}: this year's harvest {net} (tax {tax}; yield {pct}%).",
+      "MineOutput": "{name}: the mine yields {units} × {material} ({value}).",
+      "MineExhausted": "{name}: the mine is nearly spent; it yields {units} × {material} ({value}).",
+      "Material": {
+        "stone": "Stone",
+        "clay": "Clay",
+        "iron": "Iron ore",
+        "copper": "Copper ore",
+        "lead": "Lead ore",
+        "silver": "Silver ore",
+        "gold": "Gold ore",
+        "gems": "Rough gems",
+        "mithril": "Mithral ore"
+      },
+      "Deposit": {
+        "minor": "tiny vein",
+        "poor": "poor vein",
+        "standard": "standard vein",
+        "rich": "rich vein",
+        "bountiful": "bountiful vein"
+      },
+      "CropName": {
+        "grain": "grain",
+        "legume": "legumes",
+        "root": "root crops",
+        "vine": "vineyard",
+        "orchard": "orchard",
+        "pasture": "pasture"
+      },
+      "Animal": {
+        "cow": "Cows",
+        "sheep": "Sheep",
+        "goat": "Goats",
+        "pig": "Pigs",
+        "hen": "Hens",
+        "horse": "Horses"
+      },
+      "DistrictName": {
+        "slum": "Slum",
+        "labour": "Labour district",
+        "middle": "Middle district",
+        "merchant": "Merchant district",
+        "noble": "Noble district"
+      },
+      "PlotAcres": "Plot (acres)",
+      "PlotAcresHint": "Paid when building, by terrain or district, if land price is on.",
+      "District": "District",
+      "Acres": "Farmland (acres)",
+      "AcresHint": "If above 0, the building starts with an estate.",
+      "Crop": "Crop",
+      "EstHint": "Estimate for a normal year, after tax.",
+      "Chip": "{acres} acres of {crop} · ~{est}/year",
+      "MineHint": "{years} years of life left.",
+      "MineChip": "{material} · {deposit} · {per}/period",
+      "OutputToggle": "Take money or receive the material",
+      "Edit": "Estate: land and livestock",
+      "Remove": "Remove the estate",
+      "Prospect": "Prospect for a vein",
+      "NeedTerritory": "The building must be in a territory.",
+      "NoVein": "No workable vein here.",
+      "VeinFound": "Vein found! {material}, {deposit}."
+    },
+    "Influence": {
+      "Title": "Influence in {place}",
+      "Days": "Days",
+      "Points": "Points",
+      "Garner": "Win people over",
+      "Buy": "Buy",
+      "GarnerHint": "One point per day, costs {cost} a day.",
+      "BuyHint": "{cost} per point; quick, but resented.",
+      "NotEnough": "You don't have enough influence here.",
+      "NoRumor": "No rumour left to find out.",
+      "NoWork": "No works in progress here.",
+      "NoRealm": "This territory has no realm with a faction.",
+      "Garnered": "{actor} wins over the people of {place} for {n} days (influence {total}).",
+      "Bought": "{actor} buys favours in {place} ({n}; influence {total}).",
+      "Favor": "{actor} asks a favour in {place}: {favor}. {detail}",
+      "FavorName": {
+        "rumor": "A rumour",
+        "shortcut": "Speed up works",
+        "calm": "Calm the people",
+        "audience": "An audience"
+      },
+      "FavorHint": {
+        "rumor": "You learn a local rumour.",
+        "shortcut": "A building here advances five days.",
+        "calm": "The territory's stability rises.",
+        "audience": "Improves your reputation with the realm's faction."
+      }
+    },
+    "Library": {
+      "Title": "Forge library",
+      "Folder": "Forge · Library",
+      "PackLabel": "Forge · Library",
+      "Generic": "Your system ({system}) has no profile of its own: items use the generic profile and the data paths from the configuration.",
+      "ForSystem": "Content adapted to {system}.",
+      "Hint": "Import sample content for every feature. You can import more than once; data packs aren't duplicated.",
+      "All": "All",
+      "None": "None",
+      "AlsoCompendium": "Also copy the items to a world compendium",
+      "Import": "Import",
+      "Done": "Library imported.",
+      "CompendiumMade": "Compendium",
+      "Packs": "Module compendiums",
+      "PacksHint": "The module ships items and shops for D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela and Hitos (shown only in their system), plus a guide, quests, tables and macros for any system.",
+      "NoPacks": "No Forge compendiums for this system.",
+      "Part": {
+        "items": "Items",
+        "shops": "Shops",
+        "containers": "Chests",
+        "quests": "Quests",
+        "tables": "Random tables",
+        "macros": "Macros",
+        "crafts": "Professions and crafting",
+        "realms": "Terrains, resources and festivals",
+        "war": "Military units",
+        "calendar": "Calendar"
+      },
+      "PartHint": {
+        "items": "Weapons, armour, consumables, gear, materials and treasure with your system's data.",
+        "shops": "Smithy, general store, alchemist and jeweller with stock.",
+        "containers": "Chests and caches with loot.",
+        "quests": "Three quests with objectives that advance on their own.",
+        "tables": "Loot, road events, tavern mood and weather.",
+        "macros": "Shortcuts to open windows and pass time.",
+        "crafts": "Professions, nodes, alchemy, smithing, cooking, herbs, harvesting, materials, upgrades, essences and rooms.",
+        "realms": "Map terrains, custom resources and festivals.",
+        "war": "Unit types for armies.",
+        "calendar": "A sample Gregorian calendar."
+      }
+    },
+    "Turn": {
+      "Title": "Turn report",
+      "History": "Previous turns",
+      "HistoryItem": "{date} · {days} d",
+      "NoHistory": "No reports yet.",
+      "MoveClock": "Move the world clock",
+      "MoveClockHint": "If ticked, the clock advances along with everything that depends on it (mail, perishables, deadlines).",
+      "NextDay": "Next day",
+      "NextWeek": "Next week",
+      "Report": "Report: {date} ({days} days)",
+      "Empty": "Nothing worth reporting. Press “Next day” to resolve a turn.",
+      "Cat": {
+        "economy": "Economy",
+        "buildings": "Buildings",
+        "clocks": "Clocks",
+        "resources": "Resources",
+        "armies": "Armies",
+        "threats": "Threats",
+        "realms": "Realms",
+        "kingdom": "Court",
+        "guilds": "Guilds",
+        "sieges": "Sieges",
+        "festivals": "Festivals",
+        "injuries": "Injuries",
+        "ships": "Ships",
+        "families": "Families",
+        "rumors": "Rumours",
+        "estates": "Estates and mines"
+      }
+    },
+    "Advisor": {
+      "Title": "Advisors",
+      "AllGood": "All is well. Nothing needs your attention.",
+      "Go": "Go",
+      "Level": {
+        "alert": "Alert",
+        "warn": "Warning",
+        "info": "Info"
+      },
+      "Unrest": "{name} is on the brink of revolt (stability {n}).",
+      "Threat": "{name} threatens {place}.",
+      "Morale": "{name}'s morale is rock bottom ({n}).",
+      "Deadline": "“{name}” is due in {n} days.",
+      "Idle": "{name} is idle.",
+      "MineSpent": "The mine at {name} is spent.",
+      "Crew": "{name}'s crew is unhappy.",
+      "Mail": "Unread letters in the GM mailbox: {n}.",
+      "Family": "{name} needs news or help.",
+      "Market": "Active market events: {n}."
     }
   }
 }

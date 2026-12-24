@@ -199,6 +199,12 @@
         <div class="af-hub-actions"><button type="button" data-action="loadMaterialsPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Material.LoadPack"}}</button></div></div>
       <p class="af-hint">{{localize "AF.Hub.Hint.materials"}}</p>
       {{> af-collection collection}}
+      {{#if collEssences}}
+      <div class="af-hub-head"><h3><i class="fa-solid fa-flask-vial"></i> {{localize "AF.Essence.Sources"}}</h3>
+        <div class="af-hub-actions"><button type="button" data-action="loadEssencePack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Essence.LoadPack"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Essence.SourcesHint"}}</p>
+      {{> af-collection collEssences}}
+      {{/if}}
     {{/if}}
 
     {{#if (eq tab "projects")}}
@@ -616,6 +622,12 @@
             <input type="text" value="{{name}}" data-holding-field="name" aria-label="{{localize 'AF.Common.Name'}}">
             <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if territoryName}} · <i class="fa-solid fa-location-dot"></i> {{territoryName}}{{/if}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
             {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
+            {{#if (or estateOn minesOn)}}<div class="af-estate-row">
+              {{#if estateInfo}}<span class="af-room-chip" data-tooltip="{{localize 'AF.Estate.EstHint'}}"><i class="fa-solid fa-wheat-awn"></i> {{localize "AF.Estate.Chip" acres=estateInfo.acres crop=estateInfo.crop est=estateInfo.est}}</span>{{/if}}
+              {{#if estateOn}}<button type="button" data-action="estateEdit" data-tooltip="AF.Estate.Edit"><i class="fa-solid fa-wheat-awn"></i></button>{{/if}}
+              {{#if mineInfo}}<span class="af-room-chip {{#if mineInfo.exhausted}}building{{/if}}" data-tooltip="{{localize 'AF.Estate.MineHint' years=mineInfo.yearsLeft}}"><i class="fa-solid fa-gem"></i> {{localize "AF.Estate.MineChip" material=mineInfo.material deposit=mineInfo.deposit per=mineInfo.per}}</span><button type="button" data-action="mineOutput" data-tooltip="AF.Estate.OutputToggle"><i class="fa-solid {{#if mineInfo.items}}fa-cubes{{else}}fa-coins{{/if}}"></i></button>
+              {{else if minesOn}}<button type="button" data-action="prospect" data-tooltip="AF.Estate.Prospect"><i class="fa-solid fa-person-digging"></i></button>{{/if}}
+            </div>{{/if}}
             {{#if rooms}}<div class="af-rooms">
               <span class="af-rooms-cap" data-tooltip="AF.Room.CapHint">{{localize "AF.Room.Points" used=rooms.used cap=rooms.cap}}</span>
               {{#each rooms.list}}<span class="af-room-chip {{#if building}}building{{/if}}" data-room-entry="{{id}}" data-tooltip="{{#if perk}}{{perk}}{{else}}{{description}}{{/if}}"><img src="{{img}}" alt="">{{name}}{{#if building}} <small>{{remaining}} d</small>{{/if}}<a data-action="roomRemove" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a></span>{{/each}}
@@ -648,9 +660,15 @@
       <div class="af-hub-head"><h2><i class="fa-solid fa-sun"></i> {{overview.date}}</h2>
         <div class="af-hub-actions">
           <button type="button" data-action="openTutorial"><i class="fa-solid fa-graduation-cap"></i> {{localize "AF.Tutorial.Title"}}</button>
+          <button type="button" data-action="openLibrary"><i class="fa-solid fa-book-atlas"></i> {{localize "AF.Library.Title"}}</button>
+          <button type="button" data-action="openTurn"><i class="fa-solid fa-flag-checkered"></i> {{localize "AF.Turn.Title"}}</button>
           <button type="button" data-action="resolveTime"><i class="fa-solid fa-forward"></i> {{localize "AF.Sim.Resolve"}}</button>
         </div></div>
       <p class="af-hint">{{localize "AF.Overview.Hint"}}</p>
+      {{#if advisors.length}}<section class="af-advisors">
+        <h3 class="af-section-title"><i class="fa-solid fa-user-tie"></i> {{localize "AF.Advisor.Title"}}</h3>
+        <ul>{{#each advisors}}<li class="af-adv-{{level}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span class="af-grow">{{text}}</span>{{#if tab}}<a data-action="afTab" data-tab="{{tab}}" data-tooltip="AF.Advisor.Go"><i class="fa-solid fa-arrow-right"></i></a>{{/if}}</li>{{/each}}</ul>
+      </section>{{/if}}
       {{#if overview.firstRun}}<div class="af-tut-banner"><i class="fa-solid fa-graduation-cap"></i><div class="af-grow"><strong>{{localize "AF.Tutorial.WelcomeTitle"}}</strong><p>{{localize "AF.Tutorial.WelcomeText"}}</p></div><button type="button" class="af-primary" data-action="openTutorial" data-topic="start">{{localize "AF.Tutorial.Start"}}</button></div>{{/if}}
       {{#if overview.empty}}<div class="af-empty-state"><i class="fa-solid fa-mug-hot fa-3x"></i><p>{{localize "AF.Overview.Calm"}}</p></div>{{/if}}
       <div class="af-ov-grid">
@@ -908,6 +926,7 @@
       <fieldset class="af-data-grid">
         <legend><i class="fa-solid fa-share-nodes"></i> {{localize "AF.Share.Title"}}</legend>
         <p class="af-hint af-wide">{{localize "AF.Share.HubHint"}}</p>
+        <button type="button" data-action="openLibrary"><i class="fa-solid fa-book-atlas"></i> {{localize "AF.Library.Title"}}</button>
         <button type="button" class="af-primary" data-action="openShare" data-tab="seed"><i class="fa-solid fa-seedling"></i> {{localize "AF.Share.Tab.seed"}}</button>
         <button type="button" data-action="openShare" data-tab="export"><i class="fa-solid fa-file-export"></i> {{localize "AF.Share.Tab.export"}}</button>
         <button type="button" data-action="openShare" data-tab="import"><i class="fa-solid fa-file-import"></i> {{localize "AF.Share.Tab.import"}}</button>

@@ -22,7 +22,7 @@ export class Mailbox extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) 
     position: { width: 900, height: 660 },
     window: { title: "AF.Mail.Title", icon: "fa-solid fa-envelope", resizable: true },
     actions: {
-      tab: function (event, target) { this._tab = target.dataset.tab; this._open = null; this.render(); },
+      afTab: function (event, target) { this._tab = target.dataset.tab; this._open = null; this.render(); },
       openMail: async function (event, target) { this._open = target.closest("[data-mail]").dataset.mail; const m = getList("mail").find(x => x.id === this._open); if (m?.status === "delivered" && !m.read) await clientReadMail(this._open); this.render(); },
       claim: async function () { if (this._open) { await clientClaimMail(this._open); this.render(); } },
       archive: async function () { if (this._open) { await clientDeleteMail(this._open); this._open = null; this.render(); } },

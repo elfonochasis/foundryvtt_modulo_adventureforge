@@ -161,6 +161,37 @@
       ]
     },
     {
+      "id": "turn",
+      "group": "basics",
+      "icon": "fa-flag-checkered",
+      "title": "Turn report and library",
+      "intro": "What happened, what needs attention and ready-made content to import.",
+      "steps": [
+        {
+          "title": "Resolve a turn",
+          "text": "Open the **Turn report** and press *Next day* or *Next week*. What happened is grouped by category.",
+          "action": {
+            "open": "turn"
+          }
+        },
+        {
+          "title": "Advisors",
+          "text": "They flag restless territories, demoralised armies, deadlines, idle buildings, letters and family. The arrow goes to the tab that handles it."
+        },
+        {
+          "title": "Library",
+          "text": "Import items for your system, shops, chests, quests, tables, macros and data packs.",
+          "action": {
+            "open": "library"
+          }
+        }
+      ],
+      "tips": [
+        "The module's compendiums are in the compendium tab, in the Forge folder.",
+        "The report can be turned off in the settings."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",
@@ -1238,6 +1269,42 @@
       ]
     },
     {
+      "id": "estates",
+      "group": "domains",
+      "icon": "fa-wheat-awn",
+      "feature": "buildings",
+      "title": "Estates, mines and influence",
+      "intro": "Land that yields harvests, veins that run out and favours to be won.",
+      "steps": [
+        {
+          "title": "An estate",
+          "text": "In *Hub → Construction*, a building's {fa-wheat-awn} button gives it acres, crop and livestock. Each game year collects the harvest.",
+          "action": {
+            "open": "hub:buildings"
+          }
+        },
+        {
+          "title": "A mine",
+          "text": "The {fa-person-digging} button prospects the territory. If there's a vein, it produces every period until spent."
+        },
+        {
+          "title": "Land price",
+          "text": "On the blueprint, *Plot (acres)* and *District* make building pay for the land."
+        },
+        {
+          "title": "Influence",
+          "text": "In *My adventure*, win influence in the party's territory and spend it on favours.",
+          "action": {
+            "open": "playerHub"
+          }
+        }
+      ],
+      "tips": [
+        "Stability and threats change the harvest.",
+        "Tax and multipliers are in the settings."
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",
@@ -1448,6 +1515,42 @@
       "tips": [
         "Gathering a lot in one territory raises the DC for a few days (overharvesting).",
         "Special materials with terrains show up as rare finds when gathering there."
+      ]
+    },
+    {
+      "id": "alchemy",
+      "group": "crafts",
+      "icon": "fa-flask-vial",
+      "feature": "crafting",
+      "title": "Essence alchemy",
+      "intro": "Mix ingredients with essences into potions and bombs.",
+      "steps": [
+        {
+          "title": "Get ingredients",
+          "text": "Gather herbs, harvest creatures or import the library. Your system's items count if their name appears in *Materials → Essences by name*.",
+          "action": {
+            "open": "hub:materials"
+          }
+        },
+        {
+          "title": "Fill the bench",
+          "text": "In *Workshop → Alchemy* drag ingredients to the bench or press +. Essences pair up in order.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Read the mixture",
+          "text": "Each pair gives an effect; repeating it doubles it. Pick potion or bomb: effects of the other kind are lost."
+        },
+        {
+          "title": "Brew",
+          "text": "Press **Brew**: the crafting check is rolled. On a failure, the ingredients are lost."
+        }
+      ],
+      "tips": [
+        "Six ingredients at most.",
+        "Turn it off under Crafting → Essence alchemy."
       ]
     },
     {

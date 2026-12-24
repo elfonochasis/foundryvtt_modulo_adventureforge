@@ -2,10 +2,12 @@
   <header class="af-ws-head">
     {{#if actor}}<img src="{{actor.img}}" alt="">{{/if}}
     <select data-ws-actor aria-label="{{localize 'AF.Workshop.Character'}}">{{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
-    <nav class="af-ws-tabs" role="tablist">
-      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
-    </nav>
   </header>
+  <div class="af-side-layout">
+  <nav class="af-side-nav" role="tablist">
+      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+  </nav>
+  <div class="af-side-main">
 
   {{#unless actor}}<div class="af-coll-empty"><p>{{localize "AF.Workshop.NoActor"}}</p></div>{{/unless}}
 
@@ -77,6 +79,36 @@
         <button type="button" data-action="start" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-play"></i> {{localize "AF.Project.StartShort"}}</button>
       </li>
       {{else}}<li class="af-hint">{{localize "AF.Project.NoRecipes"}}</li>{{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "alchemy")}}
+  <section class="af-ws-section af-alchemy">
+    <p class="af-hint">{{localize "AF.Essence.Hint"}}</p>
+    <div class="af-mix-kind" role="group" aria-label="{{localize 'AF.Essence.Kind'}}">
+      <button type="button" class="{{#if mix.potion}}active{{/if}}" aria-pressed="{{#if mix.potion}}true{{else}}false{{/if}}" data-action="mixKind" data-kind="potion"><i class="fa-solid fa-flask"></i> {{localize "AF.Essence.Potion"}}</button>
+      <button type="button" class="{{#if mix.bomb}}active{{/if}}" aria-pressed="{{#if mix.bomb}}true{{else}}false{{/if}}" data-action="mixKind" data-kind="bomb"><i class="fa-solid fa-bomb"></i> {{localize "AF.Essence.Bomb"}}</button>
+    </div>
+    <ol class="af-mix-bench" data-ws-drop="bench">
+      {{#each mix.slots}}<li class="{{#if empty}}empty{{/if}}">{{#if empty}}<span>{{localize "AF.Essence.Empty"}}</span>{{else}}<img src="{{img}}" alt=""><span class="af-grow">{{name}}</span><span class="af-ess">{{#each essences}}<i class="fa-solid {{icon}} af-ess-{{key}}" data-tooltip="{{label}}" aria-label="{{label}}"></i>{{/each}}</span><a data-action="mixRemove" data-index="{{index}}" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</li>{{/each}}
+    </ol>
+    {{#if mix.has}}
+    <div class="af-mix-result">
+      <ul class="af-mix-effects">{{#each mix.effects}}<li class="{{#unless fits}}wasted{{/unless}}"><strong>{{name}}{{#if (gt potency 1)}} ×{{potency}}{{/if}}</strong> {{text}}{{#unless fits}} <small>({{localize "AF.Essence.Wasted"}})</small>{{/unless}}</li>{{else}}<li class="af-hint">{{localize "AF.Essence.NeedPair"}}</li>{{/each}}</ul>
+      {{#if mix.leftover}}<p class="af-hint"><i class="fa-solid {{mix.leftover.icon}}"></i> {{localize "AF.Essence.Leftover" essence=mix.leftover.label}}</p>{{/if}}
+      <p class="af-mix-stats"><span>{{localize "AF.Common.DC"}} {{mix.dc}}</span><span><i class="fa-solid fa-coins"></i> {{mix.value}}</span><span><i class="fa-solid fa-clock"></i> {{localize "AF.Essence.Hours" n=mix.hours}}</span></p>
+      <div class="af-row af-row-end">
+        <input type="text" name="mixName" placeholder="{{localize 'AF.Essence.NamePlaceholder'}}" aria-label="{{localize 'AF.Common.Name'}}">
+        <button type="button" data-action="mixClear"><i class="fa-solid fa-rotate-left"></i> {{localize "AF.Essence.Clear"}}</button>
+        <button type="button" class="af-primary" data-action="mixBrew" {{#unless mix.valid}}disabled{{/unless}}><i class="fa-solid fa-flask-vial"></i> {{localize "AF.Essence.Brew"}}</button>
+      </div>
+    </div>
+    {{/if}}
+    <h3 class="af-section-title"><i class="fa-solid fa-leaf"></i> {{localize "AF.Essence.Ingredients"}}</h3>
+    <ul class="af-nodes">
+      {{#each ingredients}}<li data-item="{{id}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong> <small>× {{qty}}</small></div><span class="af-ess">{{#each essences}}<i class="fa-solid {{icon}} af-ess-{{key}}" data-tooltip="{{label}}" aria-label="{{label}}"></i>{{/each}}</span><button type="button" data-action="mixAdd" {{#unless canAdd}}disabled{{/unless}} aria-label="{{localize 'AF.Essence.Add'}}"><i class="fa-solid fa-plus"></i></button></li>
+      {{else}}<li class="af-hint">{{localize "AF.Essence.NoIngredients"}}</li>{{/each}}
     </ul>
   </section>
   {{/if}}
@@ -186,4 +218,5 @@
   </section>
   {{/if}}
   {{/if}}
+  </div></div>
 </div>

@@ -161,6 +161,37 @@
       ]
     },
     {
+      "id": "turn",
+      "group": "basics",
+      "icon": "fa-flag-checkered",
+      "title": "Informe del turno y biblioteca",
+      "intro": "Lo que ha pasado, lo que pide atención y contenido listo para importar.",
+      "steps": [
+        {
+          "title": "Resolver un turno",
+          "text": "Abre el **Informe del turno** y pulsa *Siguiente día* o *Siguiente semana*. Lo ocurrido queda agrupado por categorías.",
+          "action": {
+            "open": "turn"
+          }
+        },
+        {
+          "title": "Consejeros",
+          "text": "Avisan de territorios inquietos, ejércitos sin moral, plazos, obras paradas, cartas y familia. La flecha lleva a la pestaña que lo resuelve."
+        },
+        {
+          "title": "Biblioteca",
+          "text": "Importa objetos de tu sistema, tiendas, cofres, misiones, tablas, macros y paquetes de datos.",
+          "action": {
+            "open": "library"
+          }
+        }
+      ],
+      "tips": [
+        "Los compendios del módulo están en la pestaña de compendios, en la carpeta de la Forja.",
+        "El informe se puede desactivar en los ajustes."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",
@@ -1238,6 +1269,42 @@
       ]
     },
     {
+      "id": "estates",
+      "group": "domains",
+      "icon": "fa-wheat-awn",
+      "feature": "buildings",
+      "title": "Fincas, minas e influencia",
+      "intro": "Tierras que dan cosecha, vetas que se agotan y favores que se ganan.",
+      "steps": [
+        {
+          "title": "Una finca",
+          "text": "En *Panel → Construcción*, el botón {fa-wheat-awn} de un edificio le da acres, cultivo y ganado. Cada año de juego cobra la cosecha.",
+          "action": {
+            "open": "hub:buildings"
+          }
+        },
+        {
+          "title": "Una mina",
+          "text": "El botón {fa-person-digging} prospecta el territorio. Si hay veta, produce cada periodo hasta agotarse."
+        },
+        {
+          "title": "Precio del terreno",
+          "text": "En el plano, *Terreno (acres)* y *Barrio* hacen que construir pague el terreno."
+        },
+        {
+          "title": "Influencia",
+          "text": "En *Mi aventura*, gana influencia en el territorio del grupo y gástala en favores.",
+          "action": {
+            "open": "playerHub"
+          }
+        }
+      ],
+      "tips": [
+        "La estabilidad y las amenazas cambian la cosecha.",
+        "El impuesto y los multiplicadores están en los ajustes."
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",
@@ -1448,6 +1515,42 @@
       "tips": [
         "Recolectar mucho en el mismo territorio sube la dificultad unos días (sobreexplotación).",
         "Los materiales especiales con terrenos aparecen como hallazgos raros al recolectar allí."
+      ]
+    },
+    {
+      "id": "alchemy",
+      "group": "crafts",
+      "icon": "fa-flask-vial",
+      "feature": "crafting",
+      "title": "Alquimia por esencias",
+      "intro": "Mezcla ingredientes con esencias para preparar pociones y bombas.",
+      "steps": [
+        {
+          "title": "Conseguir ingredientes",
+          "text": "Recolecta hierbas, despieza criaturas o importa la biblioteca. Los objetos de tu sistema valen si su nombre aparece en *Materiales → Esencias por nombre*.",
+          "action": {
+            "open": "hub:materials"
+          }
+        },
+        {
+          "title": "Llenar el banco",
+          "text": "En *Taller → Alquimia* arrastra ingredientes al banco o pulsa +. Las esencias se emparejan en orden.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Leer la mezcla",
+          "text": "Cada pareja da un efecto; repetirla lo duplica. Elige poción o bomba: los efectos del otro tipo se pierden."
+        },
+        {
+          "title": "Preparar",
+          "text": "Pulsa **Preparar**: se tira la prueba de fabricación. Si falla, los ingredientes se pierden."
+        }
+      ],
+      "tips": [
+        "Seis ingredientes como máximo.",
+        "La característica se apaga en Fabricación → Alquimia por esencias."
       ]
     },
     {

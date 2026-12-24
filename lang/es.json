@@ -763,7 +763,8 @@
         "region": "Entrar en región",
         "talk": "Hablar (manual)",
         "custom": "Personalizado (API)"
-      }
+      },
+      "LogTitle": "Diario"
     },
     "Faction": {
       "Empty": "No hay facciones.",
@@ -1429,6 +1430,38 @@
       "playerHubButton": {
         "Name": "Botón «Mi aventura»",
         "Hint": "Muestra el botón en los controles de escena."
+      },
+      "estateTax": {
+        "Name": "Impuesto de las fincas (%)",
+        "Hint": "Se descuenta de la cosecha anual."
+      },
+      "estateYieldMult": {
+        "Name": "Multiplicador de cosechas",
+        "Hint": "1 = normal."
+      },
+      "mineYieldMult": {
+        "Name": "Multiplicador de minas",
+        "Hint": "1 = normal."
+      },
+      "landPriceMult": {
+        "Name": "Multiplicador del precio del terreno",
+        "Hint": "1 = normal."
+      },
+      "influenceDayCost": {
+        "Name": "Coste diario de ganarse a la gente",
+        "Hint": "En la moneda del sistema."
+      },
+      "influenceBuyCost": {
+        "Name": "Coste de comprar un punto de influencia",
+        "Hint": "En la moneda del sistema."
+      },
+      "repairWearChance": {
+        "Name": "Probabilidad de desgaste al reparar (%)",
+        "Hint": "Por reparación."
+      },
+      "turnReportAuto": {
+        "Name": "Abrir el informe del turno",
+        "Hint": "Al resolver días, abre el informe con lo ocurrido (solo GM)."
       }
     },
     "Sim": {
@@ -3142,7 +3175,8 @@
         "projects": "Proyectos",
         "harvest": "Despiece",
         "equipment": "Equipo",
-        "companions": "Compañeros"
+        "companions": "Compañeros",
+        "alchemy": "Alquimia"
       },
       "Character": "Personaje",
       "NoActor": "No tienes ningún personaje.",
@@ -3521,13 +3555,17 @@
         "schematics": "Esquemas",
         "schematicsHint": "Algunas recetas solo se fabrican tras leer su esquema.",
         "workplace": "Lugar de trabajo",
-        "workplaceHint": "La intemperie, el campamento o el taller de maestro cambian la dificultad."
+        "workplaceHint": "La intemperie, el campamento o el taller de maestro cambian la dificultad.",
+        "essences": "Alquimia por esencias",
+        "essencesHint": "Mezclas de ingredientes con esencias que dan pociones y bombas."
       },
       "durability": {
         "renameItems": "Estado en el nombre",
         "renameItemsHint": "Añade «[dañado]» y similares al nombre del objeto.",
         "climateWear": "Desgaste por clima",
-        "climateWearHint": "Viajar por selva, pantano o costa puede desgastar el equipo."
+        "climateWearHint": "Viajar por selva, pantano o costa puede desgastar el equipo.",
+        "repairWear": "Desgaste al reparar",
+        "repairWearHint": "Cada reparación puede dejar el objeto con menos durabilidad máxima."
       },
       "armies": {
         "stratagems": "Estratagemas",
@@ -3565,7 +3603,9 @@
         "catastrophesHint": "Desastres raros que pueden traer amenazas.",
         "vassalsHint": "Un reino puede ser vasallo de otro y pagarle tributo; el título depende de sus territorios.",
         "exploreClockHint": "Tramos de diez minutos, temporizadores y comprobaciones de encuentro.",
-        "travelScenesHint": "Escenas sin combate de camino, de ciudad o del terreno."
+        "travelScenesHint": "Escenas sin combate de camino, de ciudad o del terreno.",
+        "influence": "Influencia local",
+        "influenceHint": "Puntos por territorio para pedir favores."
       },
       "calendar": {
         "festivals": "Fiestas",
@@ -3575,7 +3615,13 @@
         "staff": "Personal",
         "staffHint": "Los edificios necesitan trabajadores con sueldo para producir al máximo.",
         "rooms": "Estancias",
-        "roomsHint": "Ampliaciones dentro de los edificios con ingresos y ventajas."
+        "roomsHint": "Ampliaciones dentro de los edificios con ingresos y ventajas.",
+        "estates": "Fincas",
+        "estatesHint": "Tierras y ganado con cosecha anual.",
+        "mines": "Minas",
+        "minesHint": "Prospectar vetas con material, tamaño y vida.",
+        "landPrice": "Precio del terreno",
+        "landPriceHint": "Construir paga el terreno según el terreno o el barrio."
       },
       "companions": {
         "sacrifice": "Interponerse",
@@ -4251,6 +4297,317 @@
     "Herbs": {
       "LoadPack": "Cargar hierbas medicinales",
       "Loaded": "Fuentes de recolección: {n}."
+    },
+    "Essence": {
+      "Name": {
+        "water": "agua",
+        "air": "aire",
+        "fire": "fuego",
+        "earth": "tierra",
+        "life": "vida",
+        "shadow": "sombra"
+      },
+      "Effect": {
+        "water_water": {
+          "Name": "Curación",
+          "Text": "Cura {dice} puntos de vida."
+        },
+        "air_water": {
+          "Name": "Niebla",
+          "Text": "Una niebla espesa tapa la vista en unos metros durante unos turnos."
+        },
+        "fire_water": {
+          "Name": "Vapor",
+          "Text": "Vapor hirviendo: {dice} de daño de fuego a quien esté cerca."
+        },
+        "earth_water": {
+          "Name": "Barro",
+          "Text": "El suelo se vuelve resbaladizo; quien lo pise puede caer."
+        },
+        "life_water": {
+          "Name": "Purificar",
+          "Text": "Quita un veneno o una enfermedad leve."
+        },
+        "shadow_water": {
+          "Name": "Ácido",
+          "Text": "Salpica ácido: {dice} de daño."
+        },
+        "air_air": {
+          "Name": "Aliento",
+          "Text": "Permite respirar sin aire durante un minuto."
+        },
+        "air_fire": {
+          "Name": "Chispazo",
+          "Text": "Descarga eléctrica de {dice}; más si el blanco lleva metal."
+        },
+        "air_earth": {
+          "Name": "Metralla",
+          "Text": "Esquirlas que hacen {dice} a todos los que estén cerca."
+        },
+        "air_life": {
+          "Name": "Pluma",
+          "Text": "Caída lenta y saltos más largos durante un minuto."
+        },
+        "air_shadow": {
+          "Name": "Estruendo",
+          "Text": "Un estallido de {dice} de daño de trueno que ensordece."
+        },
+        "fire_fire": {
+          "Name": "Llamarada",
+          "Text": "Fuego de {dice}; el doble a lo que arde con facilidad."
+        },
+        "earth_fire": {
+          "Name": "Brea",
+          "Text": "Una masa pegajosa: el daño de fuego, frío o rayo se repite cada turno."
+        },
+        "fire_life": {
+          "Name": "Destello",
+          "Text": "Un fogonazo que ciega unos instantes a quien mire."
+        },
+        "fire_shadow": {
+          "Name": "Humo tóxico",
+          "Text": "Veneno de {dice} y quien lo respire queda envenenado un rato."
+        },
+        "earth_earth": {
+          "Name": "Piel de piedra",
+          "Text": "Resistencia al daño físico durante un minuto."
+        },
+        "earth_life": {
+          "Name": "Vigor",
+          "Text": "Resistencia a un tipo de daño elemental durante un minuto."
+        },
+        "earth_shadow": {
+          "Name": "Golpe",
+          "Text": "Una onda de fuerza de {dice}."
+        },
+        "life_life": {
+          "Name": "Bendición",
+          "Text": "Suma {dice} a una tirada en la próxima hora."
+        },
+        "life_shadow": {
+          "Name": "Escarcha",
+          "Text": "Fragmentos helados de {dice} de daño de frío."
+        },
+        "shadow_shadow": {
+          "Name": "Marchitar",
+          "Text": "Energía oscura de {dice} de daño necrótico."
+        }
+      },
+      "Label": "Esencias",
+      "NodeHint": "Esencias de lo que se recolecta aquí, para la alquimia.",
+      "Match": "Nombre que contiene",
+      "MatchHint": "Cualquier objeto del sistema cuyo nombre contenga este texto tendrá estas esencias.",
+      "Sources": "Esencias por nombre",
+      "SourcesHint": "Así valen para la alquimia los objetos del sistema que ya tengas (ojo de tritón, azufre, miel…).",
+      "LoadPack": "Cargar ingredientes clásicos",
+      "PackLoaded": "Ingredientes con esencia: {n}.",
+      "PotionName": "Poción de {effect}",
+      "BombName": "Bomba de {effect}",
+      "BombNote": "Se lanza; la salvación la marca tu sistema.",
+      "Invalid": "Esta mezcla no da ningún efecto del tipo elegido.",
+      "Failed": "{actor} estropea la mezcla y pierde los ingredientes.",
+      "Made": "{actor} prepara {item}.",
+      "MadeShort": "Hecho: {item}.",
+      "FailedShort": "La mezcla se ha estropeado.",
+      "Flavor": "Alquimia",
+      "Hint": "Las esencias se emparejan en el orden en que añades los ingredientes; cada pareja da un efecto y repetir la misma pareja lo hace más fuerte. Arrastra ingredientes al banco o pulsa +.",
+      "Kind": "Tipo de mezcla",
+      "Potion": "Poción",
+      "Bomb": "Bomba",
+      "Empty": "Hueco libre",
+      "Wasted": "no vale para este tipo",
+      "NeedPair": "Hacen falta al menos dos esencias.",
+      "Leftover": "Sobra una esencia de {essence}.",
+      "Hours": "{n} h",
+      "NamePlaceholder": "Nombre (opcional)",
+      "Clear": "Vaciar",
+      "Brew": "Preparar",
+      "Ingredients": "Ingredientes con esencia",
+      "Add": "Añadir al banco",
+      "NoIngredients": "No llevas nada con esencia. Recolecta hierbas, despieza criaturas o carga los ingredientes clásicos.",
+      "NoEssence": "Este objeto no tiene esencia."
+    },
+    "Estate": {
+      "Harvest": "{name}: cosecha del año {net} (impuesto {tax}; rendimiento {pct} %).",
+      "MineOutput": "{name}: la mina da {units} × {material} ({value}).",
+      "MineExhausted": "{name}: la mina está casi agotada; da {units} × {material} ({value}).",
+      "Material": {
+        "stone": "Piedra",
+        "clay": "Arcilla",
+        "iron": "Mena de hierro",
+        "copper": "Mena de cobre",
+        "lead": "Mena de plomo",
+        "silver": "Mena de plata",
+        "gold": "Mena de oro",
+        "gems": "Gemas en bruto",
+        "mithril": "Mena de mitral"
+      },
+      "Deposit": {
+        "minor": "veta mínima",
+        "poor": "veta pobre",
+        "standard": "veta normal",
+        "rich": "veta rica",
+        "bountiful": "veta generosa"
+      },
+      "CropName": {
+        "grain": "cereal",
+        "legume": "legumbres",
+        "root": "tubérculos",
+        "vine": "viñedo",
+        "orchard": "frutales",
+        "pasture": "pastos"
+      },
+      "Animal": {
+        "cow": "Vacas",
+        "sheep": "Ovejas",
+        "goat": "Cabras",
+        "pig": "Cerdos",
+        "hen": "Gallinas",
+        "horse": "Caballos"
+      },
+      "DistrictName": {
+        "slum": "Arrabal",
+        "labour": "Barrio obrero",
+        "middle": "Barrio medio",
+        "merchant": "Barrio mercader",
+        "noble": "Barrio noble"
+      },
+      "PlotAcres": "Terreno (acres)",
+      "PlotAcresHint": "Se paga al construir según el terreno o el barrio, si está activo el precio del terreno.",
+      "District": "Barrio",
+      "Acres": "Tierras de cultivo (acres)",
+      "AcresHint": "Si es mayor que 0, el edificio nace con una finca.",
+      "Crop": "Cultivo",
+      "EstHint": "Estimación de un año normal, ya descontado el impuesto.",
+      "Chip": "{acres} acres de {crop} · ~{est}/año",
+      "MineHint": "Le quedan {years} años de vida.",
+      "MineChip": "{material} · {deposit} · {per}/periodo",
+      "OutputToggle": "Cobrar en dinero o recibir el material",
+      "Edit": "Finca: tierras y ganado",
+      "Remove": "Quitar la finca",
+      "Prospect": "Prospectar en busca de una veta",
+      "NeedTerritory": "El edificio tiene que estar en un territorio.",
+      "NoVein": "No hay veta aprovechable aquí.",
+      "VeinFound": "¡Veta encontrada! {material}, {deposit}."
+    },
+    "Influence": {
+      "Title": "Influencia en {place}",
+      "Days": "Días",
+      "Points": "Puntos",
+      "Garner": "Ganarse a la gente",
+      "Buy": "Comprar",
+      "GarnerHint": "Un punto por día, cuesta {cost} al día.",
+      "BuyHint": "{cost} por punto; rápido, pero no gusta.",
+      "NotEnough": "No tienes influencia suficiente aquí.",
+      "NoRumor": "No queda ningún rumor que averiguar.",
+      "NoWork": "No hay obras en marcha aquí.",
+      "NoRealm": "Este territorio no tiene un reino con facción.",
+      "Garnered": "{actor} se gana a la gente de {place} durante {n} días (influencia {total}).",
+      "Bought": "{actor} compra favores en {place} ({n}; influencia {total}).",
+      "Favor": "{actor} pide un favor en {place}: {favor}. {detail}",
+      "FavorName": {
+        "rumor": "Un rumor",
+        "shortcut": "Acelerar una obra",
+        "calm": "Calmar al pueblo",
+        "audience": "Una audiencia"
+      },
+      "FavorHint": {
+        "rumor": "Averiguas un rumor de la zona.",
+        "shortcut": "Una obra de aquí avanza cinco días.",
+        "calm": "La estabilidad del territorio sube.",
+        "audience": "Mejora tu reputación con la facción del reino."
+      }
+    },
+    "Library": {
+      "Title": "Biblioteca de la Forja",
+      "Folder": "Forja · Biblioteca",
+      "PackLabel": "Forja · Biblioteca",
+      "Generic": "Tu sistema ({system}) no tiene perfil propio: los objetos se crean con el perfil genérico y las rutas de datos de la configuración.",
+      "ForSystem": "Contenido adaptado a {system}.",
+      "Hint": "Importa contenido de ejemplo de todas las funciones. Puedes importarlo varias veces; los paquetes de datos no se duplican.",
+      "All": "Todo",
+      "None": "Nada",
+      "AlsoCompendium": "Copiar también los objetos a un compendio del mundo",
+      "Import": "Importar",
+      "Done": "Biblioteca importada.",
+      "CompendiumMade": "Compendio",
+      "Packs": "Compendios del módulo",
+      "PacksHint": "El módulo trae objetos y tiendas para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos (solo se ven en su sistema), y una guía, misiones, tablas y macros para cualquier sistema.",
+      "NoPacks": "No hay compendios de la Forja para este sistema.",
+      "Part": {
+        "items": "Objetos",
+        "shops": "Tiendas",
+        "containers": "Cofres",
+        "quests": "Misiones",
+        "tables": "Tablas aleatorias",
+        "macros": "Macros",
+        "crafts": "Oficios y fabricación",
+        "realms": "Terrenos, recursos y fiestas",
+        "war": "Unidades militares",
+        "calendar": "Calendario"
+      },
+      "PartHint": {
+        "items": "Armas, armaduras, consumibles, equipo, materiales y tesoros con los datos de tu sistema.",
+        "shops": "Herrería, almacén, alquimista y joyero con existencias.",
+        "containers": "Cofres y alijos con botín.",
+        "quests": "Tres misiones con objetivos que avanzan solos.",
+        "tables": "Botín, sucesos del camino, ambiente de taberna y tiempo.",
+        "macros": "Atajos para abrir ventanas y pasar el tiempo.",
+        "crafts": "Oficios, fuentes, alquimia, herrería, cocina, hierbas, despiece, materiales, mejoras, esencias y estancias.",
+        "realms": "Terrenos del mapa, recursos personalizados y fiestas.",
+        "war": "Tipos de unidad para ejércitos.",
+        "calendar": "Calendario gregoriano de ejemplo."
+      }
+    },
+    "Turn": {
+      "Title": "Informe del turno",
+      "History": "Turnos anteriores",
+      "HistoryItem": "{date} · {days} d",
+      "NoHistory": "Aún no hay informes.",
+      "MoveClock": "Mover el reloj del mundo",
+      "MoveClockHint": "Si se marca, avanza el reloj y todo lo que dependa de él (correo, perecederos, plazos).",
+      "NextDay": "Siguiente día",
+      "NextWeek": "Siguiente semana",
+      "Report": "Informe: {date} ({days} días)",
+      "Empty": "No ha pasado nada que contar. Pulsa «Siguiente día» para resolver un turno.",
+      "Cat": {
+        "economy": "Economía",
+        "buildings": "Edificios",
+        "clocks": "Relojes",
+        "resources": "Recursos",
+        "armies": "Ejércitos",
+        "threats": "Amenazas",
+        "realms": "Reinos",
+        "kingdom": "Corte",
+        "guilds": "Gremios",
+        "sieges": "Asedios",
+        "festivals": "Fiestas",
+        "injuries": "Lesiones",
+        "ships": "Barcos",
+        "families": "Familias",
+        "rumors": "Rumores",
+        "estates": "Fincas y minas"
+      }
+    },
+    "Advisor": {
+      "Title": "Consejeros",
+      "AllGood": "Todo en orden. Nada pide tu atención.",
+      "Go": "Ir",
+      "Level": {
+        "alert": "Alerta",
+        "warn": "Aviso",
+        "info": "Información"
+      },
+      "Unrest": "{name} está al borde de la revuelta (estabilidad {n}).",
+      "Threat": "{name} amenaza {place}.",
+      "Morale": "La moral de {name} está por los suelos ({n}).",
+      "Deadline": "«{name}» vence en {n} días.",
+      "Idle": "{name} está parado.",
+      "MineSpent": "La mina de {name} está agotada.",
+      "Crew": "La tripulación de {name} está descontenta.",
+      "Mail": "Cartas sin leer en el buzón del GM: {n}.",
+      "Family": "{name} necesita noticias o ayuda.",
+      "Market": "Sucesos de mercado activos: {n}."
     }
   }
 }

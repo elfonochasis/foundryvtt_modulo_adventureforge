@@ -2,7 +2,7 @@
 
 Adventure Forge toma **ideas de mecánica** de manuales de distintos sistemas y las reescribe para que funcionen con cualquiera. No se copia ningún texto ni ninguna tabla: los nombres, listas, números y descripciones del módulo son propios. Todo lo que sale de aquí se puede configurar y apagar desde **Configurar ajustes → Funciones y características**.
 
-Estas tablas recogen las revisiones de las versiones 2.14 y 2.15. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
+Estas tablas recogen las revisiones de las versiones 2.14, 2.15 y 2.16. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
 
 | Documento (tema) | Idea de mecánica | Dónde está en el módulo | Interruptor |
 |---|---|---|---|
@@ -35,6 +35,17 @@ Estas tablas recogen las revisiones de las versiones 2.14 y 2.15. Las ideas de v
 
 Las peticiones de la versión 2.15 que no salen de un documento (familia, semillas de mundo, compartir configuración, momentos de la partida y arrastrar y soltar) son diseño propio; la idea de la semilla compartible viene de los juegos de supervivencia y construcción.
 
+## Versión 2.16
+
+| Documento (tema) | Idea de mecánica | Dónde está en el módulo | Interruptor |
+|---|---|---|---|
+| Guía de supervivencia en la naturaleza (alquimia por esencias, contratar artesanos) | Los ingredientes llevan esencias y las parejas de esencias dan efectos; más ingredientes, más dificultad y valor | *Taller → Alquimia*; esencias en hierbas, materiales y despiece; colección «Esencias por nombre» | `crafting.essences` |
+| Señores y damas de la tierra (señoríos: cultivos, ganado, minas e industrias) | Cosecha anual por acres y cultivo; ganado por cabeza; minas con probabilidad y vida | Fincas y minas en los edificios | `buildings.estates`, `buildings.mines` |
+| Propiedades de los jugadores (precio del terreno, prospección, influencia por asentamiento) | El terreno cuesta según dónde; la influencia se gana con tiempo o dinero y se gasta en favores, con tope por tamaño | Precio del terreno al construir; *Mi aventura → Influencia* | `buildings.landPrice`, `realms.influence` |
+| Adversarios y aliados (arquetipos de PNJ) | Variedad de papeles para PNJ | Más arquetipos en el generador de PNJ | Función *Generadores* |
+| Equipo con durabilidad (desgaste) | Cada reparación deja el objeto un poco peor | Desgaste al reparar | `durability.repairWear` |
+| Juegos de estrategia por turnos y de gestión de imperios | Informe de fin de turno con avisos agrupados; consejeros que señalan lo urgente; botón de siguiente turno | *Informe del turno* y *Consejeros* | Ajuste «Abrir el informe del turno» |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -46,4 +57,7 @@ Las peticiones de la versión 2.15 que no salen de un documento (familia, semill
 - **Mapa → correo:** la distancia entre territorios fija los días y el coste; las amenazas del camino, el riesgo.
 - **Tiempo → todo:** cartas, perecederos, embriaguez, edades, rumores y sucesos se resuelven con el reloj del mundo.
 - **Momentos → paneles:** la fase que marca el GM abre o cierra tiendas, taberna, banco, Taller, correo y comercio.
+- **Recolectar y despiezar → alquimia:** hierbas y componentes traen esencias; la biblioteca y los objetos del sistema, por nombre.
+- **Reinos → fincas:** la estabilidad y las amenazas del territorio cambian la cosecha; la influencia calma territorios, acelera obras y mejora la reputación.
+- **Simulación → informe y consejeros:** cada turno queda resumido por categorías y los consejeros enlazan con la pestaña donde se resuelve.
 - **Semilla → mundo:** mapa, reinos, amenazas, lugares, rumores, facciones y tiendas salen del mismo código.

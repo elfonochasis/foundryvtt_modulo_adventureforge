@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.16.0
+### Correcciones, menús laterales, biblioteca y compendios, alquimia por esencias, señoríos, informe del turno y consejeros
+
+**Correcciones**
+- El módulo no arrancaba: faltaba importar una función en `main.js` («promptResolve is not defined» en `init`). Eso rompía también el buscador rápido y el calendario flotante, que ahora además se protegen por si la API no está.
+- Correo, Taller y Semillas usaban la acción `tab`, que Foundry reserva para sus pestañas («You must pass both the tab and tab group identifier»). Ahora usan su propia acción.
+- El menú lateral del panel volvía arriba al pulsar una opción: ahora conserva su posición, deja visible la opción activa y el contenido empieza arriba al cambiar de pestaña.
+- La configuración de la Forja no se podía desplazar en vertical. Las ventanas del módulo se desplazan siempre que su contenido no quepa.
+- Revisión automática de identificadores sin definir en todo el código.
+
+**Menús laterales.** Diario, Taller, Correo, Taberna, Semillas y compartir, Informe del turno, editor de misiones y fichas de tienda y cofre usan un menú vertical a la izquierda; en ventanas estrechas se queda en iconos.
+
+**Biblioteca y compendios**
+- *Biblioteca de la Forja*: importa objetos con los datos del sistema del mundo (perfiles para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos, y uno genérico), tiendas, cofres, misiones, tablas, macros y los paquetes de datos de todas las funciones; opcionalmente los copia a un compendio del mundo.
+- 26 compendios en el módulo, en español e inglés: objetos y tiendas por sistema (solo visibles en su sistema) y, para cualquier sistema, guía con un capítulo por tutorial, misiones de ejemplo, tablas y macros. Se generan con `tools/build-packs.mjs`.
+
+**De la revisión de documentos** (ideas de mecánica, textos propios; detalle en `docs/REFERENCES.md`)
+- **Alquimia por esencias:** seis esencias, 21 parejas con efecto, pociones y bombas, hasta seis ingredientes; esencias en hierbas, materiales, despiece y objetos del sistema por nombre.
+- **Fincas** con cultivos y ganado y cosecha anual según estabilidad y amenazas; **minas** que se prospectan y se agotan; **precio del terreno** al construir; **influencia local** con favores.
+- **Desgaste al reparar** y más arquetipos de PNJ.
+
+**Inspirado en juegos de estrategia:** *Informe del turno* por categorías con historial y botones de siguiente día y semana, y *Consejeros* que señalan lo urgente con enlace a la pestaña donde se resuelve.
+
+Seis características nuevas (60 en total), todas apagables. Tres tutoriales nuevos y API (`library`, `turnReport`, `advisors`).
+
 ## 2.15.0
 ### Familia, correo, el paso del tiempo, semillas de mundo, compartir, «Mi aventura» por momentos y arrastrar y soltar
 Revisión de dieciséis documentos nuevos, incluidas las 52 páginas escaneadas de unas aventuras de feria (vistas como imagen), y de los anteriores. Solo se toman ideas de mecánica; textos y tablas son originales. Detalle en `docs/REFERENCES.md`.

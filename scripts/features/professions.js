@@ -171,7 +171,7 @@ registerHandler("gather", async ({ nodeId, actorUuid, total, success }, user) =>
     const margin = ctx.total === null || ctx.total === undefined ? 0 : Math.max(0, n0(ctx.total) - dc);
     qty = Math.max(1, roll.total) + Math.floor(margin / 5);
     const tag = node.tag || PROFESSION_TAG[prof?.key] || "";
-    const data = node.item?.data ?? materialItemData(node.name, { img: node.img, value: node.value, flags: { gathered: node.professionId, tag } });
+    const data = node.item?.data ?? materialItemData(node.name, { img: node.img, value: node.value, flags: { gathered: node.professionId, tag, ...(node.essences?.length ? { essences: node.essences } : {}) } });
     await giveItem(actor, data, qty);
     lines.push(`${qty} × ${escapeHTML(node.name)}`);
     await addDepletion(1);
@@ -280,7 +280,7 @@ export async function addHerbsPack() {
     if (nodes.some(x => x.name === n.name)) continue;
     const { professionKey, ...rest } = n;
     nodes.push(newNode({ ...rest, terrains: String(rest.terrains).split(",").map(x => x.trim()), img: ICON("gens/herbs"), professionId: prof?.id ?? "",
-      item: { name: n.name, img: ICON("gens/herbs"), data: materialItemData(n.name, { img: ICON("gens/herbs"), value: n.value, description: n.notes, flags: { tag: "plant", gathered: prof?.id ?? "" } }) } }));
+      item: { name: n.name, img: ICON("gens/herbs"), data: materialItemData(n.name, { img: ICON("gens/herbs"), value: n.value, description: n.notes, flags: { tag: "plant", gathered: prof?.id ?? "", essences: n.essences } }) } }));
   }
   await saveList("gatherNodes", nodes);
   return nodes.length;
