@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.23.0
+### Correcciones y más catálogo
+
+**Correcciones**
+- Las condiciones de terreno de los acontecimientos sólo reconocían los estilos básicos: los que pedían estepa, taiga, sabana, playa, tierras baldías o mar no salían nunca. Ahora valen el estilo, la clave del catálogo y el nombre del terreno.
+- Dos barcos nuevos de la versión anterior sustituían sin querer a la carabela y al galeón de siempre; ahora son jabeque y urca.
+- La búsqueda rápida no falla si la API del módulo aún no está lista.
+
+**Catálogo**
+- 6 transportes: poni, carro de bueyes, grifo, águila gigante, esquís y caravana mercante.
+- 7 barcos: barca de pesca, gabarra, jabeque, urca, trirreme, balandra pirata y velero de hielo.
+- 8 asentamientos: caserío, castillo, academia, villa de mercado, campamento, santuario, puesto fronterizo y faro.
+- 9 recursos con iconos: madera noble, aceite, cerveza, ámbar, porcelana, salitre, caballos de guerra, gloria y secretos.
+- 24 acontecimientos nuevos (96 en total): meteoritos, incendios forestales, ferias, muertos que se levantan, coronaciones, escaramuzas, cuarentenas, edades doradas, posadas encantadas, el trol del puente, desertores, contrabandistas, estampidas, torneos, aprendices, viejos amores, duelos de honor, mapas escondidos, profecías, mecenas…
+
 ## 2.22.0
 ### Correcciones y catálogo ampliado
 

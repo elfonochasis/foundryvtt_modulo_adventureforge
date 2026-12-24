@@ -70,7 +70,7 @@ export async function loadEventPack({ replace = false, only = null } = {}) {
 export async function syncEventPack() {
   if (!game.user?.isGM) return 0;
   const seeded = !!setting("lifeEventsSeeded");
-  // Mundos de la 2.21: ya conocían los 46 primeros
+  // Mundos de la 2.21: ya conocían los 46 primeros (desde la 2.22 se guarda la lista)
   const stored = setting("lifeEventsKnown") ?? [];
   const known = new Set(stored.length ? stored : seeded ? LIFE_EVENTS.slice(0, 46).map(d => d.key) : []);
   const fresh = LIFE_EVENTS.filter(d => !known.has(d.key));
@@ -94,11 +94,14 @@ async function season() { try { return await (await import("./exploration.js")).
 function weatherNow() { return setting("weather")?.kind ?? "clear"; }
 
 async function placeInfo(ter) {
-  if (!ter) return { ter: null, pattern: "", settlement: false };
+  if (!ter) return { ter: null, pattern: "", terrainKeys: [], settlement: false };
   const { terrainOf, patternOf } = await import("./realms.js");
-  const pattern = patternOf(terrainOf(ter));
+  const terrain = terrainOf(ter);
+  const pattern = patternOf(terrain);
+  // El terreno se reconoce por su estilo (forest), por su clave del catálogo (taiga) o por su nombre
+  const terrainKeys = [pattern, terrain?.terrainKey, terrain?.key, String(terrain?.name ?? "").toLowerCase()].filter(Boolean);
   const settlement = pattern === "city" || n0(ter.development) >= 3 || !!getList("realms").find(r => r.capitalId === ter.id);
-  return { ter, pattern, settlement };
+  return { ter, pattern, terrainKeys, settlement };
 }
 
 /** ¿Se cumplen las condiciones del acontecimiento en este contexto? */
@@ -106,10 +109,14 @@ export function conditionsOk(def, ctx) {
   const c = def.cond ?? {};
   if (c.seasons?.length && !c.seasons.map(Number).includes(Number(ctx.season))) return false;
   if (c.weathers && !String(c.weathers).split(",").map(s => s.trim()).filter(Boolean).includes(ctx.weather)) return false;
-  if (c.terrains && !String(c.terrains).split(",").map(s => s.trim()).filter(Boolean).includes(ctx.pattern)) return false;
+  if (c.terrains) {
+    const want = String(c.terrains).toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+    const have = ctx.terrainKeys?.length ? ctx.terrainKeys : [ctx.pattern];
+    if (want.length && !want.some(w => have.includes(w))) return false;
+  }
   if (c.location === "settlement" && !ctx.settlement) return false;
   if (c.location === "wild" && (ctx.settlement || WATER.has(ctx.pattern) || !ctx.ter)) return false;
-  if (c.location === "water" && !WATER.has(ctx.pattern)) return false;
+  if (c.location === "water" && !WATER.has(ctx.pattern) && !(ctx.terrainKeys ?? []).some(k => WATER.has(k))) return false;
   const st = n0(ctx.ter?.stability ?? 50);
   if (c.minStability !== "" && c.minStability !== undefined && c.minStability !== null && st < n0(c.minStability)) return false;
   if (c.maxStability !== "" && c.maxStability !== undefined && c.maxStability !== null && st > n0(c.maxStability)) return false;

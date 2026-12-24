@@ -90,7 +90,9 @@ const CATALOG = {
     horses: ["horse-head", "#6a4526"], furs: ["fur-shirt", "#5a3a22"], fish: ["fish-cooked", "#2a5f8e"], honey: ["honey-jar", "#a8781a"], silk: ["sewing-string", "#8a2a5a"],
     ivory: ["ivory-tusks", "#8a7a5a"], pearls: ["pearl-necklace", "#4a6a7a"], incense: ["incense", "#5a3a6a"], dyes: ["paint-bucket", "#2a3a8a"], coal: ["coal-wagon", "#2a2a2e"],
     mithril: ["gem-chain", "#4a6a9a"], arrows: ["arrow-cluster", "#6a4a2a"], weapons: ["crossed-swords", "#4a4a5a"], tools: ["toolbox", "#6a4a2a"], recruits: ["guards", "#3e5068"],
-    faith: ["prayer", "#a0801a"], knowledge: ["book-cover", "#2a4a8a"], prestige: ["laurel-crown", "#8a5a1a"], arcana: ["magic-swirl", "#4a2a7a"], medicine: ["health-potion", "#2a7a4a"]
+    faith: ["prayer", "#a0801a"], knowledge: ["book-cover", "#2a4a8a"], prestige: ["laurel-crown", "#8a5a1a"], arcana: ["magic-swirl", "#4a2a7a"], medicine: ["health-potion", "#2a7a4a"],
+    timber: ["wood-pile", "#7a4a22"], olive: ["olive", "#6a6a22"], beer: ["beer-stein", "#a8781a"], amber: ["amber-mosquito", "#b8661a"], porcelain: ["porcelain-vase", "#3a5a8a"],
+    saltpeter: ["powder", "#6a6a5a"], warhorses: ["horse-head", "#4a2a1a"], glory: ["laurel-crown", "#b8862a"], secrets: ["secret-book", "#4a2a5a"]
   } },
   banners: { style: "glyph", items: {
     castle: "castle", tower: "stone-tower", lion: "lion", eagle: "eagle-emblem", wolf: "wolf-head", stag: "deer", raven: "raven", dragon: "dragon-head",

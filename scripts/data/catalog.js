@@ -124,7 +124,14 @@ export const TRANSPORTS = [
   ["wagon", ["Carreta", "Wagon"], [1, 0.75, 0.5, 0.25, 0.5, 0.5, 0.25, 0.25], "fa-truck-ramp-box"],
   ["coach", ["Diligencia", "Coach"], [1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], "fa-van-shuttle"],
   ["dogSled", ["Trineo de perros", "Dog sled"], [2, 2, 1, 0.5, 1, 0.5, 0.5, 0.25], "fa-sleigh"],
-  ["litter", ["Palanquín", "Litter"], [0.75, 0.75, 0.5, 0.25, 0.5, 0.5, 0.25, 0.25], "fa-couch"]
+  ["litter", ["Palanquín", "Litter"], [0.75, 0.75, 0.5, 0.25, 0.5, 0.5, 0.25, 0.25], "fa-couch"],
+  // v2.23
+  ["pony", ["Poni", "Pony"], [1.5, 1.2, 1, 0.8, 0.8, 0.8, 0.6, 0.5], "fa-horse"],
+  ["oxcart", ["Carro de bueyes", "Ox cart"], [0.8, 0.6, 0.4, 0.2, 0.3, 0.4, 0.2, 0.2], "fa-cow"],
+  ["griffin", ["Grifo", "Griffin"], [3, 3, 3, 3, 3, 3, 3, 3], "fa-feather"],
+  ["giantEagle", ["Águila gigante", "Giant eagle"], [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5], "fa-dove"],
+  ["skis", ["Esquís", "Skis"], [1, 1, 0.8, 0.6, 0.6, 0.3, 0.3, 0.3], "fa-person-skiing"],
+  ["caravan", ["Caravana mercante", "Merchant caravan"], [0.9, 0.7, 0.5, 0.3, 0.4, 0.6, 0.3, 0.3], "fa-truck-ramp-box"]
 ];
 /** Grupo de velocidad de cada estilo de terreno. */
 export const TERRAIN_GROUP = { plains: "plains", farmland: "road", city: "road", ruins: "plains", hills: "hills", mountains: "mountains", volcano: "mountains",
@@ -149,7 +156,15 @@ export const SHIPS = [
   ["largeGalley", ["Galera grande", "Large galley"], 30000, 1.25, 180, 150, 500, 15, 4, 5, 3],
   ["carrack", ["Carraca", "Carrack"], 35000, 1.2, 120, 400, 700, 20, 6, 5, 0],
   ["dromon", ["Dromón", "Dromon"], 25000, 1.3, 150, 70, 400, 16, 4, 5, 3],
-  ["junk", ["Junco", "Junk"], 18000, 1.3, 40, 250, 400, 14, 4, 5, 0]
+  ["junk", ["Junco", "Junk"], 18000, 1.3, 40, 250, 400, 14, 4, 5, 0],
+  // v2.23
+  ["fishingBoat", ["Barca de pesca", "Fishing boat"], 300, 0.7, 3, 3, 40, 2, 1, 2, 1],
+  ["barge", ["Gabarra", "Barge"], 500, 0.4, 4, 40, 80, 4, 1, 0, 1],
+  ["xebec", ["Jabeque", "Xebec"], 9000, 1.5, 40, 60, 220, 10, 3, 6, 3],
+  ["hulk", ["Urca", "Hulk"], 14000, 0.8, 30, 700, 600, 14, 3, 3, 0],
+  ["trireme", ["Trirreme", "Trireme"], 15000, 1.3, 170, 20, 300, 10, 3, 3, 4],
+  ["pirateSloop", ["Balandra pirata", "Pirate sloop"], 6000, 1.6, 30, 40, 160, 8, 3, 6, 0],
+  ["iceRunner", ["Velero de hielo", "Ice runner"], 2500, 1.5, 6, 10, 60, 4, 2, 6, 0]
 ];
 /** Viento (2d6) para veleros: [% perder el rumbo, % de inundarse, Hp/día de un barco de 5 Hp] según la tabla de la Marca. */
 export const WIND = [
@@ -261,7 +276,10 @@ export const RESOURCE_PACKS = {
     ["horses", "world", "horses", ["Caballos", "Horses"], { initial: 2, color: "#8a5a2c" }],
     ["furs", "world", "furs", ["Pieles", "Furs"], { initial: 0, color: "#6a4a2a" }],
     ["fish", "world", "fish", ["Pescado", "Fish"], { initial: 5, regenAmount: "-1", regenEvery: 7, color: "#3a7ab5" }],
-    ["honey", "world", "honey", ["Miel", "Honey"], { initial: 0, color: "#d8a020" }]
+    ["honey", "world", "honey", ["Miel", "Honey"], { initial: 0, color: "#d8a020" }],
+    ["timber", "world", "timber", ["Madera noble", "Fine timber"], { initial: 0, color: "#8b5a2b" }],
+    ["olive", "world", "olive", ["Aceite", "Olive oil"], { initial: 0, color: "#a8a040" }],
+    ["beer", "world", "beer", ["Cerveza", "Beer"], { initial: 0, color: "#d0a040" }]
   ],
   luxury: [
     ["silk", "world", "silk", ["Seda", "Silk"], { initial: 0, color: "#c85a8a" }],
@@ -269,7 +287,9 @@ export const RESOURCE_PACKS = {
     ["pearls", "world", "pearls", ["Perlas", "Pearls"], { initial: 0, color: "#c8d8e0" }],
     ["incense", "world", "incense", ["Incienso", "Incense"], { initial: 0, color: "#8a6a9a" }],
     ["dyes", "world", "dyes", ["Tintes", "Dyes"], { initial: 0, color: "#3a5ac8" }],
-    ["gems", "world", "gems", ["Gemas", "Gems"], { initial: 0, color: "#1a8a8a" }]
+    ["gems", "world", "gems", ["Gemas", "Gems"], { initial: 0, color: "#1a8a8a" }],
+    ["amber", "world", "amber", ["Ámbar", "Amber"], { initial: 0, color: "#e09a2a" }],
+    ["porcelain", "world", "porcelain", ["Porcelana", "Porcelain"], { initial: 0, color: "#e8eef4" }]
   ],
   strategic: [
     ["iron", "world", "iron", ["Hierro", "Iron"], { initial: 10, color: "#4a5868" }],
@@ -278,14 +298,18 @@ export const RESOURCE_PACKS = {
     ["arrows", "world", "arrows", ["Flechas", "Arrows"], { initial: 50, color: "#8a6a3a" }],
     ["weapons", "world", "weapons", ["Armas", "Weapons"], { initial: 10, color: "#6a6a7a" }],
     ["tools", "world", "tools", ["Herramientas", "Tools"], { initial: 10, color: "#7a5a3a" }],
-    ["recruits", "faction", "recruits", ["Reclutas", "Recruits"], { initial: 50, color: "#5a6a8a" }]
+    ["recruits", "faction", "recruits", ["Reclutas", "Recruits"], { initial: 50, color: "#5a6a8a" }],
+    ["saltpeter", "world", "saltpeter", ["Salitre", "Saltpeter"], { initial: 0, color: "#cfcfbf" }],
+    ["warhorses", "world", "warhorses", ["Caballos de guerra", "Warhorses"], { initial: 0, color: "#7a5230" }]
   ],
   culture: [
     ["faith", "faction", "faith", ["Fe", "Faith"], { initial: 0, color: "#d8b040" }],
     ["knowledge", "faction", "knowledge", ["Saber", "Knowledge"], { initial: 0, color: "#3a6ab0" }],
     ["prestige", "faction", "prestige", ["Prestigio", "Prestige"], { initial: 0, color: "#a0662a" }],
     ["arcana", "faction", "arcana", ["Esencia arcana", "Arcane essence"], { initial: 0, color: "#6a3aa0" }],
-    ["medicine", "party", "medicine", ["Medicinas", "Medicine"], { initial: 5, color: "#3a9a5a" }]
+    ["medicine", "party", "medicine", ["Medicinas", "Medicine"], { initial: 5, color: "#3a9a5a" }],
+    ["glory", "world", "glory", ["Gloria", "Glory"], { initial: 0, color: "#d4a017" }],
+    ["secrets", "world", "secrets", ["Secretos", "Secrets"], { initial: 0, color: "#5a4a6a" }]
   ]
 };
 
@@ -341,10 +365,20 @@ export const SETTLEMENTS = [
   ["tower", ["Torre", "Tower"], "fa-chess-rook", "#5a5a8a", 10, 0, 0, 0],
   ["oasis", ["Oasis", "Oasis"], "fa-droplet", "#3a9a8a", 0, 1, 1, 0.2],
   ["volcano", ["Volcán", "Volcano"], "fa-volcano", "#8a3a2a", 0, 0, -2, 0],
-  ["landmark", ["Lugar notable", "Landmark"], "fa-location-dot", "#a05a8a", 0, 0, 0, 0]
+  ["landmark", ["Lugar notable", "Landmark"], "fa-location-dot", "#a05a8a", 0, 0, 0, 0],
+  // v2.23
+  ["hamlet", ["Caserío", "Hamlet"], "fa-house", "#9c7a4e", 0, 1, 0, 0.2],
+  ["castle", ["Castillo", "Castle"], "fa-chess-rook", "#8a8a9a", 25, 2, 2, 0.1],
+  ["academy", ["Academia", "Academy"], "fa-graduation-cap", "#5b7fb5", 4, 2, 1, 0.2],
+  ["market", ["Villa de mercado", "Market town"], "fa-scale-balanced", "#c89b3c", 6, 3, 1, 0.4],
+  ["camp", ["Campamento", "Camp"], "fa-campground", "#8b6b3e", 3, 1, -1, 0.1],
+  ["shrine", ["Santuario", "Shrine"], "fa-place-of-worship", "#b59ad4", 2, 1, 2, 0.1],
+  ["outpost", ["Puesto fronterizo", "Outpost"], "fa-flag", "#a05a3c", 10, 1, 1, 0.1],
+  ["lighthouse", ["Faro", "Lighthouse"], "fa-tower-observation", "#d8c26a", 4, 1, 0, 0.1]
 ];
 /** Población, desarrollo y fortificación típicos de cada tipo de asentamiento. */
 export const SETTLEMENT_STATS = {
   capital: [24000, 5, 3], city: [9000, 4, 2], town: [2500, 3, 1], village: [700, 1, 0], port: [5000, 3, 1], fort: [800, 2, 3], temple: [600, 2, 1],
-  monastery: [300, 2, 1], ruin: [0, 0, 1], mine: [900, 2, 0], tower: [100, 1, 2], oasis: [500, 1, 0], volcano: [0, 0, 0], landmark: [200, 1, 0]
+  monastery: [300, 2, 1], ruin: [0, 0, 1], mine: [900, 2, 0], tower: [100, 1, 2], oasis: [500, 1, 0], volcano: [0, 0, 0], landmark: [200, 1, 0],
+  hamlet: [150, 1, 0], castle: [1200, 3, 3], academy: [800, 2, 1], market: [3500, 3, 1], camp: [200, 1, 1], shrine: [100, 1, 0], outpost: [150, 1, 2], lighthouse: [60, 1, 1]
 };

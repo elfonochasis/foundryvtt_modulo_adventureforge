@@ -234,7 +234,15 @@
   "knowledge",
   "prestige",
   "arcana",
-  "medicine"
+  "medicine",
+  "olive",
+  "beer",
+  "amber",
+  "porcelain",
+  "saltpeter",
+  "warhorses",
+  "glory",
+  "secrets"
  ],
  "banners": [
   "castle",

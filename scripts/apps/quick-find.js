@@ -106,7 +106,7 @@ function index() {
   }
   // Redes (también los jugadores, si son visibles)
   if (enabled("networks")) {
-    for (const n of api().networks?.getAll?.({ forPlayers: !isGM }) ?? []) push("network", "fa-diagram-project", n.name, () => api().networks.open(n.id), t("Network.Title"));
+    for (const n of api()?.networks?.getAll?.({ forPlayers: !isGM }) ?? []) push("network", "fa-diagram-project", n.name, () => api().networks.open(n.id), t("Network.Title"));
   }
   // Calendarios
   if (isGM && enabled("calendar")) {

@@ -5137,7 +5137,7 @@
         "water": "En el agua"
       },
       "Terrains": "Terrenos",
-      "TerrainsHint": "Estilos de terreno separados por comas (forest, hills…). Vacío = cualquiera.",
+      "TerrainsHint": "Estilos o claves de terreno separados por comas (forest, taiga, beach…). Vacío = cualquiera.",
       "Weathers": "Tiempo",
       "WeathersHint": "Claves del tiempo separadas por comas (rain, storm…). Vacío = cualquiera.",
       "MinStability": "Estabilidad mínima",

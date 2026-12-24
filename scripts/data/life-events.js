@@ -305,5 +305,113 @@ export const LIFE_EVENTS = [
     effects: [E("letter", "Nunca olvidaré lo que hiciste por mí. Acepta este pequeño regalo.|I'll never forget what you did for me. Please accept this small gift.", { ref: "Un desconocido agradecido|A grateful stranger" }), E("money", "3d6", { target: "actor" })] },
   { key: "dream", scope: "character", icon: "fa-eye", weight: 1, chance: 100, cooldown: 90, name: ["Un sueño revelador", "A revealing dream"],
     text: ["{actor} sueña con un lugar concreto y despierta sabiendo cómo llegar.", "{actor} dreams of a specific place and wakes knowing the way there."],
-    effects: [E("quest", "El lugar del sueño de {actor}|The place in {actor}'s dream"), E("xp", "20", { target: "actor" })] }
+    effects: [E("quest", "El lugar del sueño de {actor}|The place in {actor}'s dream"), E("xp", "20", { target: "actor" })] },
+  /* ---------------- v2.23 ---------------- */
+  { key: "meteor", scope: "world", icon: "fa-meteor", weight: 1, chance: 40, cooldown: 240, cond: { location: "wild" }, name: ["Caída de un meteorito", "Meteor strike"],
+    text: ["Una bola de fuego cae del cielo cerca de {place}. El cráter aún humea.", "A fireball falls from the sky near {place}. The crater still smokes."],
+    effects: [E("quest", "La piedra estelar de {place}|The star-stone of {place}"), E("rumor", "La piedra caída del cielo en {place} es de hierro estelar.|The stone fallen at {place} is made of star-iron.")] },
+  { key: "wildfire", scope: "world", icon: "fa-fire-flame-curved", weight: 1, chance: 50, cooldown: 120, cond: { seasons: [1], terrains: "forest,taiga,savanna,steppe" }, name: ["Incendio forestal", "Wildfire"],
+    text: ["El bosque de {place} arde durante días.", "The woods of {place} burn for days."],
+    effects: [E("population", "-2", { target: "place" }), E("stability", "-3", { target: "place" }), E("weather", "", { ref: "heat" })] },
+  { key: "fair", scope: "world", icon: "fa-store", weight: 2, chance: 70, cooldown: 60, cond: { location: "settlement" }, name: ["Gran feria", "Great fair"],
+    text: ["Mercaderes de todo el mundo montan sus puestos en la feria de {place}.", "Merchants from all over set up stalls at the fair of {place}."],
+    effects: [E("market", "15", { ref: "luxury", target: "supply" }), E("market", "10", { ref: "food", target: "supply" }), E("stability", "2", { target: "place" })] },
+  { key: "undeadRise", scope: "world", icon: "fa-skull", weight: 1, chance: 40, cooldown: 150, cond: { maxStability: 60 }, name: ["Los muertos se levantan", "The dead rise"],
+    text: ["Las tumbas de {place} aparecen vacías una mañana.", "The graves of {place} are found empty one morning."],
+    effects: [E("threat", "", { ref: "undead", target: "place" }), E("stability", "-3", { target: "place" })] },
+  { key: "migrationBirds", scope: "world", icon: "fa-dove", weight: 1, chance: 60, cooldown: 120, cond: { seasons: [0, 2] }, name: ["Augurio de las aves", "Omen of the birds"],
+    text: ["Bandadas enormes cruzan {place} volando al revés de lo normal.", "Huge flocks cross {place}, flying the wrong way."],
+    effects: [E("rumor", "Las aves huyen de algo que viene del norte.|The birds are fleeing something coming from the north.")] },
+  { key: "coronation", scope: "realm", icon: "fa-crown", weight: 1, chance: 50, cooldown: 365, name: ["Coronación", "Coronation"],
+    text: ["{realm} corona a su nuevo soberano en {place} con gran pompa.", "{realm} crowns its new sovereign in {place} with great pomp."],
+    effects: [E("unrest", "-3", { target: "realm" }), E("market", "15", { ref: "luxury" }), E("quest", "La coronación de {realm}|The coronation of {realm}")] },
+  { key: "borderSkirmish", scope: "realm", icon: "fa-shield-halved", weight: 2, chance: 50, cooldown: 90, name: ["Escaramuzas fronterizas", "Border skirmishes"],
+    text: ["Patrullas de {realm} chocan con jinetes extranjeros cerca de {place}.", "Patrols of {realm} clash with foreign riders near {place}."],
+    effects: [E("unrest", "1", { target: "realm" }), E("stability", "-2", { target: "place" }), E("market", "10", { ref: "war" })] },
+  { key: "plagueQuarantine", scope: "realm", icon: "fa-house-medical", weight: 1, chance: 40, cooldown: 180, name: ["Cuarentena", "Quarantine"],
+    text: ["{realm} cierra las puertas de {place} por miedo a la peste.", "{realm} shuts the gates of {place} for fear of plague."],
+    effects: [E("stability", "-2", { target: "place" }), E("market", "-15", { ref: "luxury", target: "supply" }), E("market", "20", { ref: "medicine" })] },
+  { key: "goldenAge", scope: "realm", icon: "fa-sun", weight: 1, chance: 40, cooldown: 365, cond: { minStability: 60 }, name: ["Edad dorada", "Golden age"],
+    text: ["Artistas y sabios acuden a {realm}. {place} vive años de esplendor.", "Artists and scholars flock to {realm}. {place} enjoys years of splendour."],
+    effects: [E("unrest", "-2", { target: "realm" }), E("stability", "3", { target: "place" }), E("population", "3", { target: "place" })] },
+  { key: "hauntedInn", scope: "party", icon: "fa-ghost", weight: 1, chance: 100, cooldown: 45, cond: { location: "settlement" }, name: ["Posada encantada", "Haunted inn"],
+    text: ["La posada de {place} es barata... porque nadie aguanta una noche entera.", "The inn at {place} is cheap... because nobody lasts a whole night."],
+    choices: [
+      { label: ["Pasar la noche", "Stay the night"], check: "1d20", dc: 13, effects: [E("xp", "40", { target: "each" }), E("money", "2d10", { target: "one" })], fail: [E("injury", "Terror nocturno|Night terror", { target: "one", amount: 3 })] },
+      { label: ["Dormir al raso", "Sleep outside"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  { key: "riddleBridge", scope: "party", icon: "fa-circle-question", weight: 1, chance: 100, cooldown: 60, cond: { location: "wild" }, name: ["El guardián del puente", "The bridge keeper"],
+    text: ["Un trol sobre un puente de piedra os cierra el paso: «Responded a mi acertijo».", "A troll on a stone bridge bars your way: “Answer my riddle”."],
+    choices: [
+      { label: ["Responder", "Answer"], check: "1d20", dc: 13, effects: [E("xp", "50", { target: "each" }), E("item", "Moneda del trol|Troll's coin", { target: "one", amount: 1 })], fail: [E("money", "-2d6", { target: "each" })] },
+      { label: ["Pagar el peaje", "Pay the toll"], check: "", dc: 0, effects: [E("money", "-5", { target: "each" })], fail: [] },
+      { label: ["Pelear", "Fight"], check: "1d20", dc: 15, effects: [E("xp", "80", { target: "each" })], fail: [E("damage", "2d6", { target: "one" })] }
+    ] },
+  { key: "deserter", scope: "party", icon: "fa-person-running", weight: 1, chance: 100, cooldown: 45, name: ["Un desertor", "A deserter"],
+    text: ["Un soldado de {realm} os suplica que no lo delatéis.", "A soldier of {realm} begs you not to turn him in."],
+    choices: [
+      { label: ["Ayudarle a huir", "Help him escape"], check: "", dc: 0, effects: [E("rumor", "El desertor cuenta los planes de guerra de {realm}.|The deserter reveals {realm}'s war plans."), E("reputation", "-3", { target: "each" })], fail: [] },
+      { label: ["Entregarlo", "Turn him in"], check: "", dc: 0, effects: [E("money", "10", { target: "one" }), E("reputation", "3", { target: "each" })], fail: [] }
+    ] },
+  { key: "mushrooms", scope: "party", icon: "fa-bowl-food", weight: 2, chance: 100, cooldown: 20, cond: { terrains: "forest,jungle,swamp,taiga" }, name: ["Setas del bosque", "Forest mushrooms"],
+    text: ["Encontráis un claro lleno de setas apetitosas.", "You find a clearing full of tasty-looking mushrooms."],
+    choices: [
+      { label: ["Cocinarlas", "Cook them"], check: "1d20", dc: 11, effects: [E("message", "Una cena excelente.|An excellent supper.")], fail: [E("injury", "Indigestión|Food poisoning", { target: "each", amount: 1 })] },
+      { label: ["Venderlas en el pueblo", "Sell them in town"], check: "", dc: 0, effects: [E("money", "1d10", { target: "one" })], fail: [] }
+    ] },
+  { key: "smugglers", scope: "party", icon: "fa-box", weight: 1, chance: 100, cooldown: 45, cond: { terrains: "coast,beach,swamp,hills" }, name: ["Contrabandistas", "Smugglers"],
+    text: ["Sorprendéis a unos contrabandistas descargando cajas a la luz de una linterna.", "You catch smugglers unloading crates by lantern light."],
+    choices: [
+      { label: ["Exigir una parte", "Demand a cut"], check: "1d20", dc: 13, effects: [E("money", "3d10", { target: "one" })], fail: [E("damage", "1d6", { target: "one" })] },
+      { label: ["Avisar a la guardia", "Alert the guard"], check: "", dc: 0, effects: [E("reputation", "4", { target: "each" }), E("money", "15", { target: "one" })], fail: [] },
+      { label: ["No haber visto nada", "See nothing"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  { key: "hermit", scope: "party", icon: "fa-hat-wizard", weight: 1, chance: 100, cooldown: 60, cond: { location: "wild" }, name: ["El ermitaño", "The hermit"],
+    text: ["Un ermitaño os ofrece sopa y una profecía a cambio de compañía.", "A hermit offers soup and a prophecy in exchange for company."],
+    effects: [E("rumor", "El ermitaño predice que {party} cambiará el destino de {realm}.|The hermit foretells that {party} will change the fate of {realm}.")],
+    choices: [
+      { label: ["Escuchar la profecía", "Hear the prophecy"], check: "", dc: 0, effects: [E("xp", "25", { target: "each" })], fail: [] }
+    ] },
+  { key: "stampede", scope: "party", icon: "fa-horse", weight: 1, chance: 100, cooldown: 30, cond: { terrains: "plains,steppe,savanna,grassland" }, name: ["Estampida", "Stampede"],
+    text: ["El suelo retumba: una manada desbocada se os echa encima.", "The ground rumbles: a stampeding herd bears down on you."],
+    choices: [
+      { label: ["Apartarse a tiempo", "Get clear"], check: "1d20", dc: 12, effects: [], fail: [E("damage", "1d8", { target: "one" })] }
+    ] },
+  { key: "tournamentInvite", scope: "party", icon: "fa-trophy", weight: 1, chance: 100, cooldown: 60, cond: { location: "settlement" }, name: ["Torneo local", "Local tournament"],
+    text: ["{place} celebra un torneo con premio en metálico.", "{place} holds a tournament with a cash prize."],
+    choices: [
+      { label: ["Inscribirse (10)", "Enter (10)"], check: "1d20", dc: 15, effects: [E("money", "100", { target: "one" }), E("reputation", "6", { target: "one" })], fail: [E("money", "-10", { target: "one" }), E("damage", "1d4", { target: "one" })] },
+      { label: ["Apostar", "Place bets"], check: "1d20", dc: 11, effects: [E("money", "2d10", { target: "one" })], fail: [E("money", "-2d10", { target: "one" })] },
+      { label: ["Mirar", "Watch"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  { key: "apprentice", scope: "character", icon: "fa-user-plus", weight: 1, chance: 100, cooldown: 120, name: ["Un aprendiz", "An apprentice"],
+    text: ["Un muchacho se empeña en convertirse en aprendiz de {actor}.", "A youngster insists on becoming {actor}'s apprentice."],
+    choices: [
+      { label: ["Aceptarlo", "Take them on"], check: "", dc: 0, effects: [E("money", "-5", { target: "actor" }), E("reputation", "3", { target: "actor" })], fail: [] },
+      { label: ["Mandarlo a casa", "Send them home"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  { key: "letterLove", scope: "character", icon: "fa-envelope-open", weight: 1, chance: 100, cooldown: 120, name: ["Un viejo amor", "An old flame"],
+    text: ["Un antiguo amor de {actor} le escribe después de muchos años.", "An old flame writes to {actor} after many years."],
+    effects: [E("letter", "No he dejado de pensar en ti. Estoy en apuros y no sé a quién más acudir.|I've never stopped thinking of you. I'm in trouble and don't know who else to turn to.", { ref: "Alguien de tu pasado|Someone from your past" }), E("quest", "Un viejo amor en apuros|An old flame in trouble")] },
+  { key: "duelChallenge", scope: "character", icon: "fa-hand-fist", weight: 1, chance: 100, cooldown: 90, name: ["Ofensa de honor", "Matter of honour"],
+    text: ["Un noble se siente ofendido por {actor} y exige satisfacción.", "A noble feels insulted by {actor} and demands satisfaction."],
+    choices: [
+      { label: ["Batirse en duelo", "Fight the duel"], check: "1d20", dc: 13, effects: [E("reputation", "6", { target: "actor" }), E("xp", "40", { target: "actor" })], fail: [E("damage", "1d8", { target: "actor" }), E("reputation", "-4", { target: "actor" })] },
+      { label: ["Pedir disculpas", "Apologise"], check: "", dc: 0, effects: [E("reputation", "-2", { target: "actor" })], fail: [] }
+    ] },
+  { key: "treasureMap", scope: "character", icon: "fa-map", weight: 1, chance: 100, cooldown: 120, name: ["Un mapa en el forro", "A map in the lining"],
+    text: ["Al remendar su capa, {actor} encuentra un mapa cosido en el forro.", "While mending their cloak, {actor} finds a map sewn into the lining."],
+    effects: [E("quest", "El mapa de la capa de {actor}|The map in {actor}'s cloak"), E("item", "Mapa cosido|Sewn map", { target: "actor", amount: 1 })] },
+  { key: "sick", scope: "character", icon: "fa-bed", weight: 1, chance: 100, cooldown: 60, name: ["Agotamiento", "Exhaustion"],
+    text: ["El viaje pasa factura a {actor}: necesita descansar.", "The road takes its toll on {actor}: they need rest."],
+    effects: [E("injury", "Agotamiento|Exhaustion", { target: "actor", amount: 2 })] },
+  { key: "prophecy", scope: "character", icon: "fa-star-and-crescent", weight: 1, chance: 100, cooldown: 180, name: ["Una profecía", "A prophecy"],
+    text: ["Una adivina toma la mano de {actor} y palidece.", "A fortune-teller takes {actor}'s hand and turns pale."],
+    effects: [E("rumor", "Dicen que {actor} está marcado por el destino.|They say {actor} is marked by fate."), E("xp", "30", { target: "actor" })] },
+  { key: "patron", scope: "character", icon: "fa-user-tie", weight: 1, chance: 100, cooldown: 180, cond: { location: "settlement" }, name: ["Un mecenas", "A patron"],
+    text: ["Un rico comerciante de {place} se ofrece a financiar a {actor} a cambio de favores.", "A wealthy merchant of {place} offers to fund {actor} in exchange for favours."],
+    choices: [
+      { label: ["Aceptar", "Accept"], check: "", dc: 0, effects: [E("money", "50", { target: "actor" }), E("quest", "Los favores del mecenas|The patron's favours")], fail: [] },
+      { label: ["Rechazar", "Decline"], check: "", dc: 0, effects: [], fail: [] }
+    ] }
 ];

@@ -5137,7 +5137,7 @@
         "water": "On water"
       },
       "Terrains": "Terrains",
-      "TerrainsHint": "Comma-separated terrain styles (forest, hills…). Empty = any.",
+      "TerrainsHint": "Comma-separated terrain styles or keys (forest, taiga, beach…). Empty = any.",
       "Weathers": "Weather",
       "WeathersHint": "Comma-separated weather keys (rain, storm…). Empty = any.",
       "MinStability": "Min stability",
