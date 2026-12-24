@@ -2,7 +2,7 @@
   "id": "adventure-forge",
   "title": "Adventure Forge · Forja de Aventuras",
   "description": "Módulo agnóstico al sistema y modular: misiones encadenadas, tiendas con economía viva, contenedores con cerraduras y trampas, botín, constructor de tablas, facciones, relaciones, rumores, banco, fabricación, viajes, comercio entre jugadores, logros, calendarios, recursos, construcción, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, ejércitos, simulador de batallas, tutoriales con ejemplos y una biblioteca de 140 iconos propios. Incluye adaptadores para dnd5e, pf2e, La Marca del Este, Vieja Escuela e Hitos, exploración con niebla de guerra y viajes, corte y sucesos de reino, generadores aleatorios y asistentes paso a paso.",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "authors": [
     {
       "name": "Adventure Forge"

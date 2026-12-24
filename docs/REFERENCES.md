@@ -67,6 +67,14 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic | Pantalla de ciudad con el castillo y los edificios sobre el paisaje | Vista «Panorámica» |
 | Juegos de gestión por turnos | Previsión del turno antes de pasarlo | *Informe del turno → Previsión* |
 
+## Versión 2.19
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Anexos del Mapamundi de La Marca del Este (tabla de huida) | Probabilidad de escapar por tamaño del grupo, ventaja numérica de los perseguidores y terreno | *Exploración → Persecución* | — |
+| Anexos del Mapamundi de La Marca del Este (tabla de viento) | Viento diario: velocidad a vela, perder el rumbo, inundarse; remos sin viento | Viajes por mar con barco activo | `ships.wind` |
+| Herramienta propia `tools/build-maps.py` | Leer un mapa ilustrado en una rejilla hexagonal | *Convertir un mapa*: agrupa colores, asigna terrenos y crea territorios desde Foundry | Función *Reinos* |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -83,3 +91,5 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 - **Simulación → informe y consejeros:** cada turno queda resumido por categorías y los consejeros enlazan con la pestaña donde se resuelve.
 - **Mapa del mundo → todo lo demás:** al cargarlo, cada reino tiene facción (tesoro), capital (edificios y ciudad), terreno (producción, viaje, combate) y lugares con característica de asentamiento; los transportes y el riesgo de perderse dependen del terreno de cada casilla.
 - **Semilla → mundo:** mapa, reinos, amenazas, lugares, rumores, facciones y tiendas salen del mismo código.
+- **Imagen propia → mapa:** un mapa convertido crea territorios con terreno (producción, viaje, combate, perderse y huida), reinos con capital y la escala del viaje; un plano convertido fija la distribución de la ciudad.
+- **Barco → viaje → casco:** el viento del día cambia los días por hexágono de agua y las inundaciones dañan el barco activo.

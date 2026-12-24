@@ -167,11 +167,12 @@
         <summary><i class="fa-solid fa-table-cells"></i> {{localize "AF.City.Layout"}}</summary>
         <p class="af-hint">{{localize "AF.City.LayoutHint"}}</p>
         <div class="af-rm-form">
-          <label>{{localize "AF.City.Cols"}} <input type="number" min="3" max="16" value="{{city.layoutCols}}" placeholder="{{city.grid.cols}}" data-city-size="cols"></label>
-          <label>{{localize "AF.City.Rows"}} <input type="number" min="3" max="16" value="{{city.layoutRows}}" placeholder="{{city.grid.rows}}" data-city-size="rows"></label>
+          <label>{{localize "AF.City.Cols"}} <input type="number" min="3" max="24" value="{{city.layoutCols}}" placeholder="{{city.grid.cols}}" data-city-size="cols"></label>
+          <label>{{localize "AF.City.Rows"}} <input type="number" min="3" max="24" value="{{city.layoutRows}}" placeholder="{{city.grid.rows}}" data-city-size="rows"></label>
           <label>{{localize "AF.Realm.Development"}} <input type="number" min="1" value="{{city.development}}" data-ter-field="development" data-type="number"></label>
           <label>{{localize "AF.Realm.Fort"}} <input type="number" min="0" max="5" value="{{city.fort}}" data-ter-field="fort" data-type="number"></label>
         </div>
+        <button type="button" data-action="importCityPlan" data-tooltip="AF.MapImport.CityHint"><i class="fa-solid fa-file-image"></i> {{localize "AF.MapImport.CityOpen"}}</button>
       </details>
       {{/if}}
 

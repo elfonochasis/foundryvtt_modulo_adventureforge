@@ -1379,6 +1379,39 @@
       ]
     },
     {
+      "id": "mapimport",
+      "group": "domains",
+      "icon": "fa-file-image",
+      "feature": "realms",
+      "title": "Convert your own map",
+      "intro": "Your drawn map, turned into playable hexes.",
+      "steps": [
+        {
+          "title": "Choose the image",
+          "text": "In *Hub → Realms* press **Convert your own map** and drop the image, upload it from your computer or pick it on the server.",
+          "action": {
+            "open": "mapImport"
+          }
+        },
+        {
+          "title": "Say what it is",
+          "text": "Choose **world**, **region**, **kingdom** or **city plan**. Each type suggests a grid width and a travel scale."
+        },
+        {
+          "title": "Check the colours",
+          "text": "Each colour in the image is listed with the guessed terrain. Change it if needed or mark legends and frames as *Ignore*. The preview updates instantly."
+        },
+        {
+          "title": "Convert",
+          "text": "**Convert to territories** creates the hexes, automatic realms with capitals, and the scale. For a city, use *Layout → Import plan* inside the city."
+        },
+        {
+          "title": "Chase and wind",
+          "text": "In *Exploration*, the **Chase** card works out evasion with the Marca table. With the *Ships → Wind* option, each day at sea changes speed and may push the ship off course or flood it."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

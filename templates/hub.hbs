@@ -125,6 +125,16 @@
           <div class="af-row"><select data-weather aria-label="{{localize 'AF.Explore.Weather'}}">{{#each explore.weathers}}<option value="{{key}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}</select><button type="button" data-action="weatherRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Explore.RollWeather"}}</button></div>
           <p class="af-hint">{{localize "AF.Explore.WeatherSpeed" speed=explore.weatherSpeed}}</p>
         </section>
+        <section class="af-ov-card af-chase-card">
+          <h3><i class="fa-solid fa-person-running"></i> {{localize "AF.Chase.Title"}}</h3>
+          <div class="af-row af-wrap">
+            <label>{{localize "AF.Chase.Fleeing"}} <input type="number" min="1" value="{{explore.chase.fleeing}}" name="chaseFleeing" class="af-num"></label>
+            <label>{{localize "AF.Chase.Pursuers"}} <input type="number" min="1" value="{{explore.chase.pursuers}}" name="chasePursuers" class="af-num"></label>
+            <label>{{localize "AF.Chase.Extra"}} <input type="number" step="5" value="0" name="chaseExtra" class="af-num" data-tooltip="AF.Chase.ExtraHint"></label>
+          </div>
+          <p class="af-hint">{{localize "AF.Chase.Hint" terrain=explore.chase.terrain mod=explore.chase.terrainMod}}</p>
+          <div class="af-row"><output class="af-chase-out" data-chase-out>{{explore.chase.chance}} %</output><span class="af-grow"></span><button type="button" data-action="rollChase"><i class="fa-solid fa-dice-d20"></i> {{localize "AF.Chase.Roll"}}</button></div>
+        </section>
       </div>
       <h3 class="af-section-title">{{localize "AF.Explore.Party"}}</h3>
       <div class="af-explore-party">
@@ -802,6 +812,7 @@
         <p class="af-hint">{{localize "AF.WorldMap.Hint"}}</p>
         <div class="af-row af-wrap">
           {{#each worldMaps}}<button type="button" data-action="loadWorldMap" data-map="{{id}}" class="{{#if loaded}}active{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if loaded}} <span class="af-badge">{{localize "AF.WorldMap.Loaded2"}}</span>{{/if}}</button>{{/each}}
+          <button type="button" data-action="openMapImport" data-tooltip="AF.MapImport.Hint"><i class="fa-solid fa-file-image"></i> {{localize "AF.MapImport.Open"}}</button>
           {{#if worldMapLoaded}}<button type="button" data-action="removeWorldMap"><i class="fa-solid fa-trash"></i> {{localize "AF.WorldMap.Remove"}}</button>{{/if}}
         </div>
       </section>

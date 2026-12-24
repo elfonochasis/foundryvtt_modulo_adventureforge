@@ -715,7 +715,7 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 | **Ranuras de edificios** | **Vista panorámica** |
 | ![](docs/screenshots/ciudad-ranuras.webp) | ![](docs/screenshots/ciudad-panoramica.webp) |
 
-- Ajuste *Vista de las ciudades*: **cuadrícula** con calles, plazas y murallas; **distritos hexagonales** con adyacencias de seis vecinos, al estilo de Civilization; **ranuras de edificios** con niveles, cadena de mejoras y progreso de obra, al estilo de Total War; o **vista panorámica**, con el castillo al fondo que crece con el desarrollo, el cielo según la hora y los edificios sobre el paisaje, al estilo de Heroes of Might and Magic.
+- Ajuste *Vista de las ciudades*: **cuadrícula** con calles, plazas y murallas; **distritos hexagonales** con adyacencias de seis vecinos, al estilo de Civilization; **ranuras de edificios** con niveles, cadena de mejoras y progreso de obra, al estilo de Total War; o **vista panorámica**, con el castillo al fondo que crece con el desarrollo, el cielo según la hora y los edificios sobre el paisaje, al estilo de Heroes of Might and Magic. La vista panorámica se dibuja entera con formas vectoriales: no usa ninguna imagen de fondo ni ilustraciones generadas por IA, sólo los iconos de edificios de siempre.
 - Las cuatro usan los mismos edificios y la misma paleta: se construye arrastrando un plano o eligiendo una casilla libre y pulsando construir.
 
 ### 50. Rendimiento y parámetros
@@ -724,13 +724,43 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - **Parámetros nuevos:** coste, tiempo e ingresos de las obras; producción de los territorios; crecimiento de la población; avance de las amenazas; probabilidad de perderse; días de previsión; azar fijado; nombres de regiones; mar costero al cargar mapas; y todos los de los avisos.
 - **Biblioteca ampliada:** 134 objetos por sistema (armas, armaduras, pociones, herramientas, materiales, gemas y tesoros), 13 tiendas, 9 cofres, 10 misiones, 12 tablas y 16 macros, también en los compendios.
 
-### 51. Comerciar entre jugadores
+### 51. Convertir un mapa propio
+
+![Convertir un mapa](docs/screenshots/map-import.webp)
+
+1. *Panel → Reinos → Convertir un mapa propio* (o `game.modules.get("adventure-forge").api.mapImport.open()`).
+2. Arrastra una imagen, súbela desde tu equipo o elígela en el servidor.
+3. Di **qué es**: mundo o continente, región, reino o comarca, o plano de ciudad. Cada tipo propone un ancho de cuadrícula y una escala (kilómetros por hexágono y hexágonos por día) que puedes cambiar.
+4. El módulo agrupa los colores de la imagen y adivina el terreno de cada uno (mar, llanura, bosque, montaña, playa, glaciar…). Revisa la lista: cambia el terreno de un color o márcalo como *Ignorar* (leyendas, rosas de los vientos, marcos). Recorta los bordes si el mapa tiene marco.
+5. La vista previa muestra los hexágonos resultantes. Elige si quieres el agua sólo en la costa, todo el mar o nada, y cuántos reinos repartir automáticamente.
+6. **Convertir en territorios**: se crean los territorios (y los reinos con su capital) a la derecha de lo que ya tengas. Convertir otra vez la misma imagen con el mismo nombre la sustituye.
+
+Para un **plano de ciudad**, abre la ciudad en el mapa y pulsa *Distribución → Importar plano*. Cada color se convierte en calle, plaza, agua, muralla, jardín, casilla bloqueada o casilla edificable (hasta 24 × 24 casillas).
+
+Funciona mejor con mapas de colores planos. Con mapas pintados o con relieve, sube el número de colores y revisa la asignación.
+
+### 52. Persecución
+
+![Persecución](docs/screenshots/chase.webp)
+
+- *Panel → Exploración → Persecución* calcula la probabilidad de escapar con la tabla de huida de La Marca del Este: 50 % si huyen 4 o menos, 35 % de 5 a 12, 25 % de 13 a 24 y 10 % si son más.
+- Si los perseguidores os superan en número entre un 26 % y un 75 %, sumad 20, 15, 10 o 15 puntos según vuestro tamaño; si os superan en más, 40, 25, 25 o 25. Los grupos grandes son más lentos.
+- El terreno donde está el grupo suma su modificador de huida (bosque +15, selva +25, pantano +20…), que puedes cambiar en cada terreno. Un ajuste libre cubre monturas, conjuros o lo que decidas.
+- *Tirar huida* publica la tirada en el chat. API: `api.chase.chance({ fleeing, pursuers, terrain })` y `api.chase.roll(...)`.
+
+### 53. Viento en el mar
+
+- Con la opción *Barcos → Viento*, cada día en el mar con un barco activo se tiran 2d6 en la tabla de viento: calma, flojo, brisa, moderado, fresco, temporal o huracanado.
+- La velocidad a vela cambia con el viento (de un 40 % en calma a un 300 % con huracán). Los barcos de remo no dependen del viento, y los que tienen vela y remo usan lo que vaya más rápido.
+- A vela se puede **perder el rumbo** (medio día más) y, con temporal o huracán, **inundarse**: el barco pierde puntos de casco y puede hundirse. Los sucesos salen en el diario del viaje.
+
+### 54. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 52. Guardar, migrar y resumir sesiones
+### 55. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -1046,6 +1076,10 @@ const code = await af.seeds.encode({ seed: 1234, realms: 4 }); await af.seeds.ge
 const pkg = await af.share.build(["world", "crafts"], { name: "Mi campaña" }); await af.share.apply(pkg, { mode: "merge" });
 await af.phases.set("town"); const ok = await af.phases.allowed("shops");
 await af.time.drink(actor, { drink: "wine", serving: "jug" }); await af.herbs.loadPack();
+const next = await af.forecast.run(7); await af.banner({ kind: "war", title: "Victoria", text: "…" }, "all");
+af.mapImport.open({ kind: "region" }); const { clusters, grid } = await af.mapImport.analyze(imageData, 8, { cols: 40 });
+const flee = await af.chase.chance({ fleeing: 4, pursuers: 10 }); await af.chase.roll({ fleeing: 4, pursuers: 10 });
+const wind = await af.wind(shipId); // { roll, key, factor, lost, flood, sailing }
 ```
 
 ### Hooks públicos

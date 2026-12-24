@@ -3799,7 +3799,9 @@
         "crewWages": "Sueldos de tripulación",
         "crewWagesHint": "La tripulación cobra por periodo; sin pagar, baja la moral y la velocidad.",
         "upgrades": "Mejoras de barco",
-        "upgradesHint": "Las mejoras ocupan puntos del casco."
+        "upgradesHint": "Las mejoras ocupan puntos del casco.",
+        "wind": "Viento",
+        "windHint": "Cada día en el mar se tira 2d6 de viento: cambia la velocidad a vela y puede desviar el rumbo o inundar el barco. Los remos no dependen del viento."
       },
       "families": {
         "aging": "Envejecer",
@@ -4816,6 +4818,93 @@
         "achievement": "Logro",
         "time": "Paso del tiempo",
         "disaster": "Catástrofe"
+      }
+    },
+    "MapImport": {
+      "Title": "Convertir un mapa",
+      "Open": "Convertir un mapa propio",
+      "Hint": "Sube una imagen de un mapa y conviértela en hexágonos con terrenos.",
+      "CityOpen": "Importar plano",
+      "CityHint": "Convierte la imagen de un plano en la distribución de esta ciudad: calles, plazas, agua y murallas.",
+      "Step1": "Elige la imagen",
+      "Step2": "Di qué es",
+      "Step3": "Revisa los colores",
+      "DropHint": "Arrastra aquí una imagen (PNG, JPG o WebP) o elígela. Funciona mejor con mapas de colores planos.",
+      "FromComputer": "Desde tu equipo",
+      "FromServer": "Desde el servidor",
+      "Reading": "Leyendo la imagen…",
+      "What": "Tipo de mapa",
+      "Kind": {
+        "world": "Mundo o continente",
+        "region": "Región",
+        "kingdom": "Reino o comarca",
+        "city": "Plano de ciudad"
+      },
+      "City": "Ciudad de destino",
+      "Cols": "Hexágonos de ancho",
+      "CityCols": "Casillas de ancho",
+      "ColsHint": "Cuántas columnas tendrá la cuadrícula. Más columnas, más detalle y más territorios.",
+      "Colors": "Colores a detectar",
+      "ColorsHint": "Cuántos grupos de color busca en la imagen. Sube el número si se mezclan terrenos distintos.",
+      "SeaLabel": "Agua",
+      "Sea": {
+        "coast": "Sólo la costa",
+        "all": "Todo el mar",
+        "none": "Sin agua"
+      },
+      "Realms": "Reinos automáticos",
+      "RealmsHint": "Reparte la tierra entre este número de reinos nuevos con capital. 0 = sin reinos.",
+      "Replace": "Sustituir los demás mapas cargados",
+      "Crop": "Recortar bordes",
+      "CropTop": "Arriba",
+      "CropRight": "Derecha",
+      "CropBottom": "Abajo",
+      "CropLeft": "Izquierda",
+      "ReguessHint": "Volver a adivinar los terrenos por el color",
+      "Original": "Original",
+      "Result": "Resultado",
+      "GridInfo": "{cols} × {rows}, {n} casillas",
+      "Buildable": "Edificable",
+      "Skip": "Ignorar",
+      "Convert": "Convertir en territorios",
+      "ConvertCity": "Aplicar a la ciudad",
+      "Done": "«{name}»: {territories} territorios y {realms} reinos creados.",
+      "CityDone": "Plano aplicado: {cols} × {rows}, {buildable} casillas edificables.",
+      "NoCity": "Elige la ciudad a la que aplicar el plano.",
+      "NoImage": "Primero elige una imagen.",
+      "NotImage": "Ese archivo no es una imagen.",
+      "LoadFail": "No se pudo leer la imagen.",
+      "Empty": "No queda ninguna casilla: revisa los colores ignorados.",
+      "DefaultName": "Mapa propio"
+    },
+    "Chase": {
+      "Title": "Persecución",
+      "Fleeing": "Huyen",
+      "Pursuers": "Persiguen",
+      "Extra": "Ajuste",
+      "ExtraHint": "Suma o resta puntos por monturas, conjuros o lo que decida el director.",
+      "Hint": "Tabla de huida: base por tamaño del grupo, más si los perseguidores os superan en número, más el terreno ({terrain}: {mod}).",
+      "Roll": "Tirar huida",
+      "Summary": "{f} huyen de {p}",
+      "Breakdown": "Base {base} · número {size} · terreno {terrain}",
+      "Escaped": "Escapan",
+      "Caught": "Les dan alcance"
+    },
+    "Ships": {
+      "WindDay": "Viento {wind} ({roll}): {pct} % de la velocidad.",
+      "OffCourse": "El viento os desvía del rumbo: perdéis {days} días.",
+      "Flooded": "Entra agua en {name}: pierde {dmg} puntos de casco.",
+      "Sunk": "{name} se hunde tras inundarse.",
+      "Wind": {
+        "normal": "normal",
+        "calm": "en calma",
+        "light": "flojo",
+        "breeze": "brisa",
+        "gentle": "suave",
+        "moderate": "moderado",
+        "fresh": "fresco",
+        "gale": "temporal",
+        "hurricane": "huracanado"
       }
     }
   }

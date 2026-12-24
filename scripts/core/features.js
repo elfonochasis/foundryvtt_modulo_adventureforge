@@ -64,7 +64,7 @@ export const FEATURE_OPTIONS = {
   companions: ["sacrifice", "trainCost"],
   tavern: ["gambling", "contests", "performance", "drinking"],
   curses: ["lootCurses"],
-  ships: ["crewWages", "upgrades"],
+  ships: ["crewWages", "upgrades", "wind"],
   families: ["aging", "events", "letters"],
   mail: ["postage", "loss", "attachments"],
   rumors: ["expire"]

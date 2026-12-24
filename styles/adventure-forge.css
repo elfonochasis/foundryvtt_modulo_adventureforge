@@ -2030,3 +2030,38 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 @media (prefers-reduced-motion: reduce) { .af-banner { transition: none; transform: none; } }
 .af-rm-canvas:has(.af-tw) .af-rm-hint { display: none; }
 .af-city-civ .af-city-cell:not(.locked):not(.special):not(.has-bld) .af-city-plot { fill: rgba(255, 248, 220, 0.18); stroke: rgba(255, 255, 255, 0.55); }
+
+/* ---------- Convertir un mapa (v2.19) ---------- */
+.af-mi { display: flex; flex-direction: column; gap: 0.9rem; padding: 0.75rem 0.9rem; height: 100%; overflow-y: auto; }
+.af-mi-step { display: flex; flex-direction: column; gap: 0.5rem; }
+.af-mi-step .af-section-title { display: flex; align-items: center; gap: 0.4rem; }
+.af-mi-step .af-section-title .af-mini-btn { margin-left: auto; }
+.af-mi-drop { display: grid; justify-items: center; gap: 0.45rem; padding: 1rem; text-align: center; border: 1px dashed var(--af-border); border-radius: var(--af-radius); }
+.af-mi-drop > i { font-size: 1.8rem; opacity: 0.6; }
+.af-mi-drop p { margin: 0; }
+.af-mi-drop.over { border-style: solid; border-color: var(--af-accent); background: var(--af-softer); }
+.af-mi-file { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); cursor: pointer; }
+.af-mi-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.af-mi-file:focus-within { outline: 2px solid var(--af-accent); outline-offset: 1px; }
+.af-mi-crop { display: flex; flex-wrap: wrap; gap: 0.6rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.35rem 0.6rem 0.5rem; margin: 0; }
+.af-mi-crop legend { padding: 0 0.3rem; font-size: 0.85rem; }
+.af-mi-crop input { width: 3.6rem; }
+.af-mi-work { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 0.8rem; align-items: start; }
+.af-mi-colors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.af-mi-colors li { display: grid; grid-template-columns: 26px 3.4rem 1fr; align-items: center; gap: 0.4rem; }
+.af-mi-swatch { width: 26px; height: 26px; border: 1px solid var(--af-border); border-radius: 4px; }
+.af-mi-share { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.af-mi-previews { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.af-mi-previews figure { margin: 0; display: flex; flex-direction: column; gap: 0.2rem; flex: 1 1 260px; }
+.af-mi-previews canvas { width: 100%; height: auto; border: 1px solid var(--af-border); border-radius: var(--af-radius); background: #141a22; image-rendering: auto; }
+.af-mi-previews figcaption { font-size: 0.8rem; opacity: 0.8; }
+.af-mi-actions { position: sticky; bottom: 0; padding: 0.5rem 0 0.1rem; background: var(--color-cool-5, #1d1f24); border-top: 1px solid var(--af-border); align-items: center; }
+.af-mi-actions p { margin: 0; }
+@media (max-width: 760px) { .af-mi-work { grid-template-columns: 1fr; } }
+
+/* ---------- Persecución ---------- */
+.af-chase-card .af-num { width: 4.2rem; }
+.af-chase-out { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.af-chase h3 { display: flex; align-items: center; gap: 0.35rem; }
+.af-mi-drop .af-row { align-items: center; justify-content: center; }
+.af-mi-drop .af-row > * { height: 2.1rem; margin: 0; box-sizing: border-box; }

@@ -11,7 +11,7 @@ import { TRANSPORTS, TRANSPORT_GROUPS, TERRAIN_GROUP, L as LANG } from "../data/
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { opt } from "../core/features.js";
-import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey } from "./realms.js";
+import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey, chaseChance, fleeModOf } from "./realms.js";
 import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
 
 const n0 = v => Number(v) || 0;
@@ -137,6 +137,7 @@ export function travelSpeedFactor(ter) {
   return f;
 }
 let _perks = null, _ship = null;
+const WATER_PATTERNS = ["coast", "lake", "sea", "ocean", "river", "reef"];
 export function setTravelProviders({ perks, ship } = {}) { if (perks) _perks = perks; if (ship) _ship = ship; }
 
 function hexDaysBase(ter, { weather = currentWeather(), pace = "normal", transport = getParty().transport } = {}) {
@@ -215,6 +216,27 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
         totalDays += lost; dayClock += lost; entry.days = Math.round((days + lost) * 10) / 10;
         const dir = t(`Explore.Dir.${["n", "ne", "e", "se", "s", "sw", "w", "nw"][Math.floor(rng() * 8)]}`);
         entry.events.push({ icon: "fa-compass", text: t("Explore.Lost", { dir, days: Math.round(lost * 10) / 10 }) });
+      }
+    }
+    // Viento en el mar (opción «ships.wind»): 1d12 al día cambia la velocidad del barco; a vela puede perder el rumbo o inundarse
+    const ship = _ship?.();
+    if (ship && WATER_PATTERNS.includes(terrainKey) && opt("ships.wind")) {
+      const { windFor, damageShip } = await import("./ships.js");
+      const w = windFor(ship, 2 + Math.floor(rng() * 6) + Math.floor(rng() * 6));
+      const adj = days / Math.max(0.2, w.factor) - days;
+      totalDays += adj; dayClock += adj;
+      entry.days = Math.round((entry.days + adj) * 10) / 10;
+      entry.events.push({ icon: "fa-wind", text: t("Ships.WindDay", { wind: t(`Ships.Wind.${w.key}`), roll: w.roll, pct: Math.round(w.factor * 100) }) });
+      if (rng() * 100 < w.lost) {
+        const lost = Math.max(0.25, days * 0.5);
+        totalDays += lost; dayClock += lost; entry.days = Math.round((entry.days + lost) * 10) / 10;
+        entry.events.push({ icon: "fa-compass", text: t("Ships.OffCourse", { days: Math.round(lost * 10) / 10 }) });
+      }
+      if (rng() * 100 < w.flood) {
+        const dmg = Math.max(n0(ship.threshold), Math.ceil(n0(ship.maxHp) * (0.05 + rng() * 0.1)));
+        const res = await damageShip(ship.id, dmg);
+        entry.events.push({ icon: "fa-water", text: t(res?.sunk ? "Ships.Sunk" : "Ships.Flooded", { name: ship.name, dmg: res?.dmg ?? dmg }) });
+        if (res?.sunk) stopped = true;
       }
     }
     const wasNew = exploreState(ter) < 2;
@@ -339,6 +361,11 @@ export function explorationView() {
     paces: Object.keys(PACES).map(k => ({ key: k, label: t(`Explore.Pace.${k}`), active: k === p.pace })),
     transports: opt("realms.transports") ? transportOptions(p.transport ?? "foot") : [],
     weathers: Object.keys(WEATHER).map(k => ({ key: k, label: t(`Weather.${k}`), active: k === w })),
+    chase: (() => {
+      const fleeing = Math.max(1, partyActors().length || 4), pursuers = fleeing * 2;
+      const terrain = ter ? terrainOf(ter) : null;
+      return { fleeing, pursuers, terrain: terrain?.name ?? "—", terrainMod: terrain ? fleeModOf(terrain) : 0, chance: chaseChance({ fleeing, pursuers, terrain }).chance };
+    })(),
     fog: fogOn()
   };
 }

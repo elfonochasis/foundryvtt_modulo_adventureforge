@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.19.0
+### Convertir mapas propios, persecución y viento en el mar
+
+- **Convertir un mapa:** sube una imagen (desde tu equipo, arrastrándola o desde el servidor), di si es un mundo, una región, un reino o el plano de una ciudad, revisa qué terreno corresponde a cada color y conviértela en territorios con reinos automáticos y escala de viaje. Vista previa en vivo, recorte de bordes, agua sólo en la costa o en todo el mar, y reconversión sin duplicar.
+- **Planos de ciudad:** *Distribución → Importar plano* convierte la imagen en calles, plazas, agua, murallas, jardines y casillas edificables. Las ciudades admiten ahora hasta 24 × 24 casillas.
+- **Persecución:** calculadora con la tabla de huida de La Marca del Este (tamaño del grupo, cuánto os superan en número y terreno) en *Exploración*, con tirada al chat. Cada terreno tiene su modificador de huida editable.
+- **Viento en el mar** (opción *Barcos → Viento*): 2d6 al día cambia la velocidad a vela; los remos no dependen del viento. A vela se puede perder el rumbo y, con temporal, inundarse y perder casco.
+- La vista panorámica de ciudad sigue siendo dibujo vectorial puro, sin imágenes de fondo.
+- API: `mapImport`, `chase`, `wind`.
+
 ## 2.18.0
 ### Previsión del director, avisos temáticos, vistas de ciudad y rendimiento
 

@@ -12,6 +12,7 @@ import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
 import { logActivity } from "../core/events.js";
 import { SHIP_TYPES, SHIP_UPGRADES, shipName } from "../data/crafts.js";
+import { WIND } from "../data/catalog.js";
 import { periods } from "./sim-utils.js";
 
 const n0 = v => Number(v) || 0;
@@ -55,6 +56,24 @@ export function activeShip() {
   const id = setting("activeShip");
   const s = getList("ships").find(x => x.id === id);
   return s ? { ...s, ...shipStats(s) } : null;
+}
+
+/**
+ * Viento del día (2d6, tabla de la Marca) para un barco: velocidad a vela escalada desde un barco de 5 Hp/día,
+ * los remos no dependen del viento. Devuelve { roll, key, factor, lost, flood, sailing }.
+ *  - factor: multiplica la velocidad de ese día (1 = la normal del barco).
+ *  - lost / flood: % de perder el rumbo y de inundarse (sólo a vela; con temporal, también a remo).
+ */
+export function windFor(ship, roll) {
+  const T = SHIP_TYPES[ship?.type] ?? {};
+  const sail = n0(T.sail), oars = n0(T.oars);
+  const r = Math.max(2, Math.min(12, Math.round(n0(roll)) || 2));
+  const [key, lost, flood, hp5] = WIND[r];
+  if (!sail) return { roll: r, key, factor: 1, lost: 0, flood: r >= 11 ? Math.round(flood / 2) : 0, sailing: false };
+  const sailHp = hp5 * sail / 5;
+  const best = Math.max(sailHp, oars);
+  const sailing = sailHp > oars;
+  return { roll: r, key, factor: Math.round(best / sail * 100) / 100, lost: sailing ? lost : 0, flood: sailing ? flood : Math.round(flood / 2), sailing };
 }
 
 export async function setActiveShip(id) { await game.settings.set(MODULE_ID, "activeShip", id || ""); }

@@ -130,7 +130,7 @@ export const SHIPS = [
   ["dromon", ["Dromón", "Dromon"], 25000, 1.3, 150, 70, 400, 16, 4, 5, 3],
   ["junk", ["Junco", "Junk"], 18000, 1.3, 40, 250, 400, 14, 4, 5, 0]
 ];
-/** Viento (1d12) para veleros: [% perder el rumbo, % de inundarse, Hp/día de un barco de 5 Hp] según la tabla de la Marca. */
+/** Viento (2d6) para veleros: [% perder el rumbo, % de inundarse, Hp/día de un barco de 5 Hp] según la tabla de la Marca. */
 export const WIND = [
   null, null,
   ["normal", 5, 0, 5], ["normal", 5, 0, 5], ["normal", 5, 0, 5], ["calm", 5, 0, 2], ["light", 10, 0, 2], ["breeze", 10, 0, 3],

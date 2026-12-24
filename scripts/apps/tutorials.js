@@ -140,6 +140,7 @@ export async function runTutorialAction(a) {
   if (open.startsWith("wizard:")) return (await import("./wizard.js")).Wizard.open(open.slice(7));
   switch (open) {
     case "realmMap": return (await import("./realm-map.js")).RealmMap.open();
+    case "mapImport": return (await import("./map-import.js")).MapImport.open();
     case "battleSim": return (await import("./battle-sim.js")).BattleSim.open();
     case "diary": return (await import("./diary.js")).QuestLog.open();
     case "calendar": return (await import("./calendar-view.js")).CalendarView.open();

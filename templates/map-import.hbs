@@ -1,0 +1,63 @@
+<div class="af-mi">
+  <section class="af-mi-step">
+    <h3 class="af-section-title"><i class="fa-solid fa-image"></i> {{localize "AF.MapImport.Step1"}}</h3>
+    <div class="af-mi-drop">
+      <i class="fa-solid fa-file-image" aria-hidden="true"></i>
+      <p>{{localize "AF.MapImport.DropHint"}}</p>
+      <div class="af-row af-wrap">
+        <label class="af-mi-file"><input type="file" accept="image/*" data-local-file> <span><i class="fa-solid fa-upload"></i> {{localize "AF.MapImport.FromComputer"}}</span></label>
+        <button type="button" data-action="pickFile"><i class="fa-solid fa-folder-open"></i> {{localize "AF.MapImport.FromServer"}}</button>
+      </div>
+      {{#if busy}}<p class="af-hint"><i class="fa-solid fa-spinner fa-spin"></i> {{localize "AF.MapImport.Reading"}}</p>{{/if}}
+    </div>
+  </section>
+
+  <section class="af-mi-step">
+    <h3 class="af-section-title"><i class="fa-solid fa-sliders"></i> {{localize "AF.MapImport.Step2"}}</h3>
+    <div class="af-settings-grid">
+      <label>{{localize "AF.MapImport.What"}} <select data-opt="kind">{{#each kinds}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      {{#if isCity}}
+      <label class="af-wide">{{localize "AF.MapImport.City"}} <select data-opt="cityId"><option value="">—</option>{{#each cities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      {{else}}
+      <label>{{localize "AF.Common.Name"}} <input type="text" data-opt="name" value="{{o.name}}"></label>
+      {{/if}}
+      <label data-tooltip="AF.MapImport.ColsHint">{{#if isCity}}{{localize "AF.MapImport.CityCols"}}{{else}}{{localize "AF.MapImport.Cols"}}{{/if}} <input type="number" min="4" max="160" data-opt="cols" value="{{o.cols}}"></label>
+      <label data-tooltip="AF.MapImport.ColorsHint">{{localize "AF.MapImport.Colors"}} <input type="number" min="3" max="16" data-opt="k" value="{{o.k}}"></label>
+      {{#unless isCity}}
+      <label>{{localize "AF.MapImport.SeaLabel"}} <select data-opt="sea">{{#each seas}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "AF.Settings.hexKm.Name"}} <input type="number" min="0" step="1" data-opt="km" value="{{o.km}}"></label>
+      <label>{{localize "AF.Settings.partyHexesPerDay.Name"}} <input type="number" min="0" step="0.05" data-opt="perDay" value="{{o.perDay}}"></label>
+      <label data-tooltip="AF.MapImport.RealmsHint">{{localize "AF.MapImport.Realms"}} <input type="number" min="0" max="16" data-opt="realms" value="{{o.realms}}"></label>
+      <label class="af-check"><input type="checkbox" data-opt="replace" {{#if o.replace}}checked{{/if}}> {{localize "AF.MapImport.Replace"}}</label>
+      {{/unless}}
+    </div>
+    <fieldset class="af-mi-crop"><legend>{{localize "AF.MapImport.Crop"}}</legend>
+      <label>{{localize "AF.MapImport.CropTop"}} <input type="number" min="0" max="45" data-opt="crop0" value="{{lookup o.crop 0}}"> %</label>
+      <label>{{localize "AF.MapImport.CropRight"}} <input type="number" min="0" max="45" data-opt="crop1" value="{{lookup o.crop 1}}"> %</label>
+      <label>{{localize "AF.MapImport.CropBottom"}} <input type="number" min="0" max="45" data-opt="crop2" value="{{lookup o.crop 2}}"> %</label>
+      <label>{{localize "AF.MapImport.CropLeft"}} <input type="number" min="0" max="45" data-opt="crop3" value="{{lookup o.crop 3}}"> %</label>
+    </fieldset>
+  </section>
+
+  {{#if hasImage}}
+  <section class="af-mi-step">
+    <h3 class="af-section-title"><i class="fa-solid fa-palette"></i> {{localize "AF.MapImport.Step3"}} <button type="button" class="af-mini-btn" data-action="reguess" data-tooltip="AF.MapImport.ReguessHint"><i class="fa-solid fa-wand-magic-sparkles"></i></button></h3>
+    <div class="af-mi-work">
+      <ul class="af-mi-colors">
+        {{#each clusters}}
+        <li><span class="af-mi-swatch" style="background: {{color}}"></span><small class="af-mi-share">{{share}} %</small>
+          <select data-assign="{{i}}" aria-label="{{color}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></li>
+        {{/each}}
+      </ul>
+      <div class="af-mi-previews">
+        <figure><canvas class="af-mi-source"></canvas><figcaption>{{localize "AF.MapImport.Original"}}</figcaption></figure>
+        <figure><canvas class="af-mi-preview"></canvas><figcaption>{{localize "AF.MapImport.Result"}} · {{gridInfo}}</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <div class="af-row af-mi-actions">
+    {{#if result}}<p class="af-good af-grow"><i class="fa-solid fa-check"></i> {{{result}}}</p>{{else}}<span class="af-grow"></span>{{/if}}
+    <button type="button" class="af-primary" data-action="convert"><i class="fa-solid fa-wand-magic-sparkles"></i> {{#if isCity}}{{localize "AF.MapImport.ConvertCity"}}{{else}}{{localize "AF.MapImport.Convert"}}{{/if}}</button>
+  </div>
+  {{/if}}
+</div>

@@ -1379,6 +1379,39 @@
       ]
     },
     {
+      "id": "mapimport",
+      "group": "domains",
+      "icon": "fa-file-image",
+      "feature": "realms",
+      "title": "Convertir un mapa propio",
+      "intro": "Tu mapa dibujado, convertido en hexágonos jugables.",
+      "steps": [
+        {
+          "title": "Elegir la imagen",
+          "text": "En *Panel → Reinos* pulsa **Convertir un mapa propio** y arrastra la imagen, súbela desde tu equipo o elígela en el servidor.",
+          "action": {
+            "open": "mapImport"
+          }
+        },
+        {
+          "title": "Decir qué es",
+          "text": "Elige si es un **mundo**, una **región**, un **reino** o el **plano de una ciudad**. Cada tipo propone un ancho de cuadrícula y una escala de viaje."
+        },
+        {
+          "title": "Revisar los colores",
+          "text": "Cada color de la imagen aparece con el terreno que se ha adivinado. Cámbialo si hace falta o marca *Ignorar* en leyendas y marcos. La vista previa se actualiza al momento."
+        },
+        {
+          "title": "Convertir",
+          "text": "**Convertir en territorios** crea los hexágonos, los reinos automáticos con capital y la escala. Para una ciudad, usa *Distribución → Importar plano* dentro de la ciudad."
+        },
+        {
+          "title": "Persecución y viento",
+          "text": "En *Exploración*, la tarjeta **Persecución** calcula la huida con la tabla de la Marca. Con la opción *Barcos → Viento*, cada día en el mar cambia la velocidad y puede desviar o inundar el barco."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

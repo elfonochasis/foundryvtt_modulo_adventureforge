@@ -3799,7 +3799,9 @@
         "crewWages": "Crew wages",
         "crewWagesHint": "The crew is paid per period; unpaid, morale and speed drop.",
         "upgrades": "Ship upgrades",
-        "upgradesHint": "Upgrades take hull points."
+        "upgradesHint": "Upgrades take hull points.",
+        "wind": "Wind",
+        "windHint": "Each day at sea rolls 2d6 for wind: it changes sailing speed and may push the ship off course or flood it. Oars don't depend on wind."
       },
       "families": {
         "aging": "Ageing",
@@ -4816,6 +4818,93 @@
         "achievement": "Achievement",
         "time": "Time passes",
         "disaster": "Catastrophe"
+      }
+    },
+    "MapImport": {
+      "Title": "Convert a map",
+      "Open": "Convert your own map",
+      "Hint": "Upload a map image and turn it into hexes with terrains.",
+      "CityOpen": "Import plan",
+      "CityHint": "Turn a city plan image into this city's layout: streets, squares, water and walls.",
+      "Step1": "Choose the image",
+      "Step2": "Say what it is",
+      "Step3": "Check the colours",
+      "DropHint": "Drop an image here (PNG, JPG or WebP) or choose one. Works best with flat-colour maps.",
+      "FromComputer": "From your computer",
+      "FromServer": "From the server",
+      "Reading": "Reading the image…",
+      "What": "Map type",
+      "Kind": {
+        "world": "World or continent",
+        "region": "Region",
+        "kingdom": "Kingdom or shire",
+        "city": "City plan"
+      },
+      "City": "Target city",
+      "Cols": "Hexes across",
+      "CityCols": "Cells across",
+      "ColsHint": "How many columns the grid gets. More columns, more detail and more territories.",
+      "Colors": "Colours to detect",
+      "ColorsHint": "How many colour groups to look for. Raise it if different terrains get merged.",
+      "SeaLabel": "Water",
+      "Sea": {
+        "coast": "Coast only",
+        "all": "All the sea",
+        "none": "No water"
+      },
+      "Realms": "Automatic realms",
+      "RealmsHint": "Split the land among this many new realms with a capital. 0 = no realms.",
+      "Replace": "Replace other loaded maps",
+      "Crop": "Crop edges",
+      "CropTop": "Top",
+      "CropRight": "Right",
+      "CropBottom": "Bottom",
+      "CropLeft": "Left",
+      "ReguessHint": "Guess terrains from colour again",
+      "Original": "Original",
+      "Result": "Result",
+      "GridInfo": "{cols} × {rows}, {n} cells",
+      "Buildable": "Buildable",
+      "Skip": "Ignore",
+      "Convert": "Convert to territories",
+      "ConvertCity": "Apply to city",
+      "Done": "“{name}”: {territories} territories and {realms} realms created.",
+      "CityDone": "Plan applied: {cols} × {rows}, {buildable} buildable cells.",
+      "NoCity": "Choose the city to apply the plan to.",
+      "NoImage": "Choose an image first.",
+      "NotImage": "That file is not an image.",
+      "LoadFail": "The image could not be read.",
+      "Empty": "No cells left: check the ignored colours.",
+      "DefaultName": "Custom map"
+    },
+    "Chase": {
+      "Title": "Chase",
+      "Fleeing": "Fleeing",
+      "Pursuers": "Pursuing",
+      "Extra": "Adjust",
+      "ExtraHint": "Add or subtract points for mounts, spells or whatever the GM decides.",
+      "Hint": "Evasion table: base by group size, more if pursuers outnumber you, plus terrain ({terrain}: {mod}).",
+      "Roll": "Roll evasion",
+      "Summary": "{f} flee from {p}",
+      "Breakdown": "Base {base} · numbers {size} · terrain {terrain}",
+      "Escaped": "They escape",
+      "Caught": "They are caught"
+    },
+    "Ships": {
+      "WindDay": "{wind} wind ({roll}): {pct}% speed.",
+      "OffCourse": "The wind pushes you off course: you lose {days} days.",
+      "Flooded": "{name} takes on water: loses {dmg} hull points.",
+      "Sunk": "{name} sinks after flooding.",
+      "Wind": {
+        "normal": "Normal",
+        "calm": "Calm",
+        "light": "Light",
+        "breeze": "Breezy",
+        "gentle": "Gentle",
+        "moderate": "Moderate",
+        "fresh": "Fresh",
+        "gale": "Gale",
+        "hurricane": "Hurricane"
       }
     }
   }

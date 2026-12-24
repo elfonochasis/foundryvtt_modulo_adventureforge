@@ -71,6 +71,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       goCity: RealmMap.#goCity,
       setBrush: RealmMap.#setBrush,
       twSlot: RealmMap.#twSlot,
+      importCityPlan: async function () { const { MapImport } = await import("./map-import.js"); MapImport.open({ kind: "city", cityId: this._cityId }); },
       buildBp: RealmMap.#buildBp,
       levelUp: RealmMap.#levelUp,
       transform: RealmMap.#transform,

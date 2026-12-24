@@ -290,6 +290,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       mineOutput: async (event, target) => patchList("holdings", target.closest("[data-holding-id]").dataset.holdingId, x => { if (x.mine) x.mine.output = x.mine.output === "items" ? "coin" : "items"; }),
       openLibrary: async () => (await import("./library.js")).LibraryWindow.open(),
       openTurn: async () => (await import("./turn-report.js")).TurnReport.open(),
+      openMapImport: async () => (await import("./map-import.js")).MapImport.open(),
       openForecast: async () => { const { TurnReport } = await import("./turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } },
       openShare: async (event, target) => { const { ShareWindow } = await import("./share.js"); ShareWindow.open(target.dataset.tab); },
       loadHerbsPack: async () => { const { addHerbsPack } = await import("../features/professions.js"); const n = await addHerbsPack(); ui.notifications.info(t("Herbs.Loaded", { n })); },
@@ -364,6 +365,14 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       genListReset: async function () { await saveListOverride(this._gen.listKey, null); this.render(); },
       fogCover: async () => { await fogAll(0); ui.notifications.info(t("Explore.FogCovered")); },
       fogReveal: async () => { await fogAll(2); ui.notifications.info(t("Explore.FogRevealed")); },
+      rollChase: async function () {
+        const { rollChase } = await import("../features/realms.js");
+        const { getParty } = await import("../features/exploration.js");
+        const { terrainOf } = await import("../features/realms.js");
+        const ter = getList("territories").find(x => x.id === getParty().territoryId);
+        const v = n => Number(this.element.querySelector(`[name='${n}']`)?.value) || 0;
+        await rollChase({ fleeing: v("chaseFleeing") || 1, pursuers: v("chasePursuers") || 1, extra: v("chaseExtra"), terrain: ter ? terrainOf(ter) : null });
+      },
       weatherRoll: async () => { await setWeather(rollWeather(await currentSeason())); },
       partyPace: async (event, target) => saveParty({ pace: target.dataset.pace }),
       openMapParty: () => RealmMap.open({ party: true }),
@@ -734,6 +743,18 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
     this.element.querySelector("[data-weather]")?.addEventListener("change", ev => setWeather(ev.currentTarget.value));
+    const chaseCard = this.element.querySelector(".af-chase-card");
+    if (chaseCard) {
+      const upd = async () => {
+        const { chaseChance, terrainOf } = await import("../features/realms.js");
+        const { getParty } = await import("../features/exploration.js");
+        const ter = getList("territories").find(x => x.id === getParty().territoryId);
+        const v = n => Number(chaseCard.querySelector(`[name='${n}']`)?.value) || 0;
+        const out = chaseCard.querySelector("[data-chase-out]");
+        if (out) out.textContent = `${chaseChance({ fleeing: v("chaseFleeing") || 1, pursuers: v("chasePursuers") || 1, extra: v("chaseExtra"), terrain: ter ? terrainOf(ter) : null }).chance} %`;
+      };
+      for (const i of chaseCard.querySelectorAll("input")) i.addEventListener("input", upd);
+    }
     this.element.querySelector("[data-party-transport]")?.addEventListener("change", ev => saveParty({ transport: ev.currentTarget.value }));
     for (const el of this.element.querySelectorAll("[data-af-setting]")) el.addEventListener("change", ev => { const i = ev.currentTarget; game.settings.set(MODULE_ID, i.dataset.afSetting, i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value).then(() => this.render()); });
     const el = this.element;

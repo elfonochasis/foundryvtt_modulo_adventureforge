@@ -153,7 +153,7 @@ export async function resizeCity(territoryId, cols, rows) {
   const list = getList("territories");
   const ter = list.find(x => x.id === territoryId);
   if (!ter) return;
-  ter.layout = { ...(ter.layout ?? { cells: {} }), cols: cols ? Math.max(3, Math.min(16, n0(cols))) : "", rows: rows ? Math.max(3, Math.min(16, n0(rows))) : "" };
+  ter.layout = { ...(ter.layout ?? { cells: {} }), cols: cols ? Math.max(3, Math.min(24, n0(cols))) : "", rows: rows ? Math.max(3, Math.min(24, n0(rows))) : "" };
   await saveList("territories", list);
 }
 

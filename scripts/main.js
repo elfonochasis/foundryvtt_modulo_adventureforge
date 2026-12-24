@@ -308,6 +308,15 @@ Hooks.once("init", () => {
       reroll: async () => (await import("./features/forecast.js")).rerollSeed(),
       open: async () => { const { TurnReport } = await import("./apps/turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } return app; }
     },
+    chase: {
+      chance: async opts => (await import("./features/realms.js")).chaseChance(opts),
+      roll: async (opts, o) => (await import("./features/realms.js")).rollChase(opts, o)
+    },
+    wind: async (shipId, roll) => { const m = await import("./features/ships.js"); const s = shipId ? (await import("./core/store.js")).getList("ships").find(x => x.id === shipId) : null; return m.windFor(s ?? m.activeShip(), roll ?? (2 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6))); },
+    mapImport: {
+      open: async opts => (await import("./apps/map-import.js")).MapImport.open(opts),
+      analyze: async (imageData, k = 8, opts = {}) => { const m = await import("./features/map-import.js"); const clusters = m.clusterColors(imageData, k); return { clusters, grid: m.readGrid(imageData, clusters, opts) }; }
+    },
     banner: async (data, audience = "gm") => (await import("./core/banner.js")).banner(data, audience),
     advisors: async () => (await import("./features/advisors.js")).advisorNotes(),
     families: {

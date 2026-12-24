@@ -77,6 +77,46 @@ export function lostChanceOf(terrain) {
   return (TERRAIN_LOST[patternOf(terrain)]?.[0] ?? 15) * k;
 }
 
+/** Modificador de huida (%) de un terreno: el suyo o el típico de su estilo. */
+export function fleeModOf(terrain) {
+  if (terrain?.flee !== undefined && terrain?.flee !== "") return Number(terrain.flee) || 0;
+  return TERRAIN_LOST[patternOf(terrain)]?.[1] ?? 0;
+}
+
+/**
+ * Persecución (tabla de huida de la Marca): probabilidad de escapar según cuántos huyen,
+ * cuánto les superan en número los perseguidores y el terreno.
+ * Devuelve { chance, base, sizeMod, terrainMod, column, outnumber }.
+ */
+export const CHASE_BASE = [50, 35, 25, 10];
+export const CHASE_MOD = { mid: [20, 15, 10, 15], high: [40, 25, 25, 25] };
+export function chaseChance({ fleeing = 1, pursuers = 1, terrain = null, extra = 0 } = {}) {
+  const f = Math.max(1, Math.round(Number(fleeing) || 1)), p = Math.max(1, Math.round(Number(pursuers) || 1));
+  const column = f <= 4 ? 0 : f <= 12 ? 1 : f <= 24 ? 2 : 3;
+  const outnumber = Math.round((p - f) / f * 100);
+  const sizeMod = outnumber > 75 ? CHASE_MOD.high[column] : outnumber > 25 ? CHASE_MOD.mid[column] : 0;
+  const terrainMod = terrain ? fleeModOf(terrain) : 0;
+  const base = CHASE_BASE[column];
+  const chance = Math.max(0, Math.min(95, base + sizeMod + terrainMod + (Number(extra) || 0)));
+  return { chance, base, sizeMod, terrainMod, column, outnumber };
+}
+
+/** Tira la huida y la publica en el chat (susurrada al director si «gmOnly»). */
+export async function rollChase(opts = {}, { chat = true, gmOnly = false } = {}) {
+  const r = chaseChance(opts);
+  const roll = Math.ceil(Math.random() * 100);
+  const escaped = roll <= r.chance;
+  if (chat) {
+    const tName = opts.terrain?.name ? ` · ${escapeHTML(opts.terrain.name)}` : "";
+    const content = `<div class="af-chase"><h3><i class="fa-solid fa-person-running"></i> ${escapeHTML(t("Chase.Title"))}</h3>
+      <p>${escapeHTML(t("Chase.Summary", { f: opts.fleeing ?? 1, p: opts.pursuers ?? 1 }))}${tName}</p>
+      <p><small>${escapeHTML(t("Chase.Breakdown", { base: r.base, size: r.sizeMod, terrain: r.terrainMod }))}</small></p>
+      <p><strong>${roll}</strong> / ${r.chance} % — <strong>${escapeHTML(t(escaped ? "Chase.Escaped" : "Chase.Caught"))}</strong></p></div>`;
+    await ChatMessage.create({ content, speaker: ChatMessage.getSpeaker({ alias: t("Chase.Title") }), whisper: gmOnly ? ChatMessage.getWhisperRecipients("GM").map(u => u.id) : [] });
+  }
+  return { ...r, roll, escaped };
+}
+
 /** Características de asentamiento (capital, ciudad, villa, puerto, fortaleza…): añade las que falten. Devuelve el mapa clave → id. */
 export async function addSettlementTraits() {
   const lang = game.i18n?.lang;
