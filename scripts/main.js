@@ -92,7 +92,8 @@ Hooks.once("init", () => {
     "af-check": tpl("partials/check"),
     "af-custom-edit": tpl("partials/custom-edit"),
     "af-collection": tpl("partials/collection"),
-    "af-res-cell": tpl("partials/res-cell")
+    "af-res-cell": tpl("partials/res-cell"),
+    "af-project": tpl("partials/project")
   });
 
   game.keybindings.register(MODULE_ID, "openLog", {
@@ -199,6 +200,35 @@ Hooks.once("init", () => {
       applyWorld: async (plan, opts) => (await import("./features/generators.js")).applyWorldPlan(plan, opts)
     },
     wizards: { open: async (kind, data) => (await import("./apps/wizard.js")).Wizard.open(kind, data) },
+    workshop: { open: async opts => (await import("./apps/workshop.js")).Workshop.open(opts) },
+    professions: {
+      view: async (actor, profId) => { const m = await import("./features/professions.js"); return m.profView(m.professionById(profId), actor); },
+      addXP: async (actor, profId, xp) => (await import("./features/professions.js")).addProfXP(actor, profId, xp),
+      nodesAt: async (territoryId, opts) => (await import("./features/professions.js")).nodesAt(territoryId, opts),
+      gather: async (nodeId, actor) => { const m = await import("./features/professions.js"); const node = (await import("./core/store.js")).getList("gatherNodes").find(n => n.id === nodeId); return node ? m.clientGather(node, actor) : null; },
+      loadPack: async () => (await import("./features/professions.js")).addCraftsPack()
+    },
+    harvest: {
+      plan: async (actor, opts) => (await import("./features/harvest.js")).harvestPlan(actor, opts),
+      harvest: async (corpse, actor, opts) => (await import("./features/harvest.js")).clientHarvest(corpse, actor, opts),
+      creatureType: async actor => (await import("./features/harvest.js")).creatureTypeKey(actor),
+      loadPack: async () => (await import("./features/harvest.js")).addHarvestPack()
+    },
+    projects: {
+      start: async (recipeId, actor, materialId) => { const m = await import("./features/projects.js"); const r = (await import("./core/store.js")).getList("recipes").find(x => x.id === recipeId); return m.clientStartProject(r, actor, materialId); },
+      work: async (projectId, actor) => { const m = await import("./features/projects.js"); return m.clientWork(m.getProjects().find(p => p.id === projectId), actor); },
+      salvage: async (item, actor) => (await import("./features/projects.js")).clientSalvage(item, actor),
+      loadMaterials: async () => (await import("./features/projects.js")).addMaterialsPack()
+    },
+    guilds: {
+      missions: async (guildId, n) => (await import("./features/guilds.js")).rollMissions(guildId, n),
+      resolve: async (guildId, missionId) => (await import("./features/guilds.js")).resolveMission(guildId, missionId)
+    },
+    durability: {
+      wear: async (amount, actors) => (await import("./features/durability.js")).wearParty(amount, actors),
+      repair: async (item, opts) => (await import("./features/durability.js")).repairItem(item, opts),
+      of: async item => (await import("./features/durability.js")).durabilityOf(item)
+    },
     exploration: {
       travel: async (territoryId, opts) => (await import("./features/exploration.js")).travelParty(territoryId, opts),
       place: async territoryId => (await import("./features/exploration.js")).placeParty(territoryId),
@@ -324,6 +354,7 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
+  if (enabled("professions") || enabled("harvest") || enabled("crafting")) add("afWorkshop", "AF.Workshop.Title", "fa-solid fa-screwdriver-wrench", true, async () => (await import("./apps/workshop.js")).Workshop.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());

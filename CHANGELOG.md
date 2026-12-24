@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.11.0
+### Oficios, despiece, proyectos de artesanía, gremios y desgaste
+Mecánicas inspiradas en manuales de artesanía, recolección y despiece, profesiones, gremios, materiales y durabilidad de varios sistemas (D&D 5e, *Forbidden Lands*, *Dao*), reescritas desde cero para cualquier sistema. Los textos y tablas son originales.
+
+- **Taller:** ventana para los jugadores con cuatro pestañas (Oficios, Proyectos, Despiece y Equipo). Se abre desde los controles de escena, el diario, el buscador rápido o `af.workshop.open()`.
+- **Oficios:** trece oficios (forrajeo, caza, pesca, minería, tala, alquimia, cocina, herrería, peletería, carpintería, joyería, sastrería y encantamiento) con niveles por XP y título, usos por día de juego, herramientas que bajan la CD y una tirada configurable en cada uno. Tabla de niveles del grupo en el panel.
+- **Recolección por terreno:** 31 fuentes repartidas por los terrenos del mapa, con CD, cantidad, nivel mínimo, valor, hallazgo raro y recursos. Una unidad más por cada 5 de margen.
+- **Despiece:** tablas para 14 tipos de criatura con componentes acumulativos por CD; tasación, forma de la muerte (limpia −5, violenta +5), descomposición de partes blandas, valor según el nivel y tiempo según el tamaño. La hora de la muerte se apunta sola al derrotar a la criatura.
+- **Proyectos de artesanía:** recetas en modo proyecto con progreso, contratiempos, inspiraciones, trabajo en equipo y desguace a mitad de ingredientes.
+- **Materiales y calidad:** 18 materiales especiales con efectos para armas y armaduras; cinco calidades (tosco a legendario) que cambian precio y durabilidad.
+- **Desguace** de objetos fabricados (devuelven la mitad de los ingredientes) y del resto (restos por un cuarto del precio).
+- **Gremios:** nivel, capacidad, miembros personajes o PNJ, tablón de encargos de cinco dificultades que se resuelven con los días, hallazgos de una tabla aleatoria o en recursos, y salarios por periodo.
+- **Desgaste del equipo:** durabilidad por calidad, magia y material; grados dañado, muy dañado y destrozado; reparación por porcentaje del precio.
+- **Generadores nuevos:** mazmorra con plano dibujado (4 a 24 salas), escena sin combate por terreno, don oscuro con su precio y suceso en la fortaleza. Las escenas sin combate también salen en los viajes.
+- **Ajustes para otros sistemas:** escala y ajuste de CD, ruta del tipo de criatura, tipos de objeto con desgaste, durabilidad base y coste de reparación.
+- 34 iconos nuevos de game-icons.net, cuatro tutoriales nuevos en el grupo *Oficios*, comandos en el buscador rápido, API (`workshop`, `professions`, `harvest`, `projects`, `guilds`, `durability`) y hooks (`gather`, `harvest`, `projectStart`, `projectWork`, `projectDone`, `professionLevel`, `guildMission`).
+- Las tiradas de los adaptadores devuelven también el resultado natural del dado (`natural`).
+
 ## 2.10.0
 ### Exploración, generadores y asistentes
 Ideas tomadas de *Forbidden Lands*, *Mutant: Year Zero*, *Hexplora*, *Kingmaker*, *Strongholds & Followers* y los hexcrawls clásicos, adaptadas a un módulo que sirve para cualquier sistema.

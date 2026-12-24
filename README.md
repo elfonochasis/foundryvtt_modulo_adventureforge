@@ -65,7 +65,7 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 
 | Dónde | Qué encontrarás |
 |---|---|
-| **Controles de token** (barra izquierda) | Diario, Panel del GM, Buscador rápido, Calendario, Mapa del reino, Tutoriales, Buscar objetos ocultos y Comerciar |
+| **Controles de token** (barra izquierda) | Diario, Panel del GM, Buscador rápido, Calendario, Mapa del reino, Taller, Tutoriales, Buscar objetos ocultos y Comerciar |
 | **Directorio de diarios** | Botones *Diario de aventuras* y *Forja de Aventuras* |
 | **Atajos de teclado** | `Mayús+K` buscador · `Mayús+J` diario · `Mayús+H` panel · `Mayús+C` calendario · `Mayús+M` mapa del reino · `Mayús+B` buscar (se cambian en *Configurar controles*) |
 | **Chat** | `/af` · `/af fecha` · `/af recurso Madera +5 grupo` · `/af ayuda` |
@@ -74,7 +74,7 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 | **Ficha de actor** | Botón *Redes* para ver sus árboles y redes de influencia |
 | **Barra flotante** (arriba) | Fecha, hora, estación, lunas y recursos fijados; el GM avanza el tiempo desde ahí |
 
-El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, fabricación, actividades, banco), *Dominios* (reinos y ejércitos) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
+El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, banco), *Oficios* (recetas, actividades, oficios, proyectos, materiales, despiece, desgaste, gremios), *Dominios* (reinos y ejércitos) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
 
 ![Buscador rápido](docs/screenshots/buscador-rapido.webp)
 
@@ -410,13 +410,67 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Sucesos:** cada turno, cada reino puede tener uno (ajuste *Probabilidad de suceso de reino*): cosechas, festivales, colonos, plagas, bandidos, traiciones, incendios… Se aplican solos y quedan en el registro del reino.
 - **Pilares:** Economía, Lealtad, Defensa y Cultura resumen el estado del reino en barras.
 
-### 19. Comerciar entre jugadores
+### 19. Oficios y recolección
+
+![El Taller con los oficios del personaje y las fuentes del lugar](docs/screenshots/crafts-ws-prof.webp)
+
+1. *Panel → Oficios → Cargar oficios y fuentes* crea trece oficios (cinco de recolección y ocho de producción) y una treintena de fuentes de recolección repartidas por terreno. Todo es editable.
+2. Cada oficio define su tirada (habilidad, característica o fórmula, igual que el resto del módulo), sus niveles por XP con título, los usos por día de juego y las herramientas que bajan la CD.
+3. Los jugadores abren el **Taller** (desde los controles de escena, el diario o el buscador rápido). En *Oficios* ven su nivel en cada oficio y las fuentes del territorio donde está el grupo en el mapa.
+4. **Recolectar** tira contra la CD: cada 5 puntos de margen dan una unidad más y puede salir un hallazgo raro. Da XP en el oficio y, si la fuente lo indica, recursos al reino.
+5. La tabla del panel muestra el nivel de cada personaje en cada oficio y deja cambiar la XP a mano.
+
+![Niveles del grupo en el panel](docs/screenshots/crafts-hub-prof.webp)
+
+> **Otros sistemas:** las CD están pensadas para d20. Para d100 o reservas de dados, cambia *Escala de CD* y *Ajuste de CD* en los ajustes (por ejemplo, escala 5 para d100), o pon en cada oficio la tirada propia de tu sistema.
+
+### 20. Despiece de criaturas
+
+![Despiece de un ogro con las CD tasadas](docs/screenshots/crafts-ws-harvest.webp)
+
+1. *Panel → Despiece → Cargar tablas por tipo* crea una tabla por tipo de criatura (bestia, dragón, muerto viviente…). Cada línea es `CD | nombre | valor | conservación | cantidad`; una tabla también puede aplicarse a nombres concretos.
+2. En el Taller, pestaña *Despiece*, aparecen las criaturas derrotadas de la escena.
+3. **Tasar** revela las CD y baja 2 la dificultad. **Cómo murió:** violenta +5, limpia −5.
+4. **Despiezar** hace una sola tirada y entrega todos los componentes con CD igual o menor que el resultado. Puedes desmarcar los que no quieras.
+5. Las partes blandas, la sangre y las esencias se estropean con las horas (la hora de la muerte se apunta sola al derrotar a la criatura). El valor puede subir con el nivel de la criatura.
+
+> Si tu sistema guarda el tipo de criatura en otro campo, indica la ruta en *Ruta del tipo de criatura*.
+
+### 21. Proyectos de artesanía, materiales y calidad
+
+![Proyecto en curso con contratiempos e inspiraciones](docs/screenshots/crafts-ws-proj.webp)
+
+1. En *Panel → Recetas*, pon una receta en **modo proyecto**: progreso necesario, contratiempos que aguanta, oficio y nivel mínimo, y unidades de material especial.
+2. *Panel → Materiales → Cargar materiales* añade dieciocho materiales (metales, maderas, cueros, telas, cristales, huesos, piedras y esencias) con multiplicadores de precio y peso, modificador de CD y efecto para armas y armaduras.
+3. Al empezar se pagan los ingredientes y el material. Cada sesión de trabajo es una tirada: éxito suma 1 más 1 por cada 5 de margen; fallar por 5 o más es un **contratiempo**; superar por 10 o más (o sacar un 20 natural) es una **inspiración**. Varios personajes pueden trabajar en el mismo proyecto.
+4. Al terminar, la **calidad** (tosco, normal, fino, obra maestra, legendario) sale de inspiraciones y contratiempos y cambia el precio y la durabilidad. El objeto lleva el material y la calidad en el nombre y sus efectos en la descripción.
+5. Un proyecto abandonado devuelve la mitad de los ingredientes; un objeto fabricado se puede desguazar desde la pestaña *Equipo*.
+
+### 22. Gremios y desgaste del equipo
+
+![Gremio con miembros y tablón de encargos](docs/screenshots/crafts-hub-guilds.webp)
+
+- **Gremios:** sede con nivel (sube con la XP de los encargos; cada nivel admite un miembro más), miembros que pueden ser personajes o PNJ y un tablón de encargos de cinco dificultades. Asigna hasta cuatro miembros (cada uno más suma un 5 %), envíalos y el encargo se resuelve al pasar los días: fracaso, éxito o éxito con hallazgo (tirada en una tabla aleatoria o recursos para la facción).
+- **Desgaste:** los objetos equipados de los tipos indicados tienen durabilidad (base + calidad + magia + material). *Desgaste* resta puntos tras un combate; al agotarse cada bloque el objeto pasa a dañado, muy dañado y destrozado, con el estado en el nombre. *Reparar* cuesta un porcentaje del precio por grado.
+
+![Estado del equipo del grupo](docs/screenshots/crafts-hub-dur.webp)
+
+### 23. Generadores de mazmorras, escenas y dones oscuros
+
+![Mazmorra generada con su plano](docs/screenshots/crafts-hub-dungeon.webp)
+
+- **Mazmorra:** constructor, propósito y destino, de 4 a 24 salas según el tamaño, con su plano dibujado y una línea por sala (rasgo, ocupante y botín).
+- **Escena sin combate:** encuentros por terreno que no son peleas; también aparecen durante los viajes cuando el hexágono no tiene amenaza.
+- **Don oscuro:** quién lo ofrece, qué da y qué precio pide.
+- **Suceso en la fortaleza:** lo que pasa en la sede del grupo entre aventuras.
+
+### 24. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 20. Guardar, migrar y resumir sesiones
+### 25. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -501,13 +555,21 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Doce generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima y suceso de reino. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Dieciséis generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro y suceso en la fortaleza. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
 - **Listas editables** con pesos, plantillas anidadas, dados y efectos.
 - **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 
 ![Pestaña de reinos en el panel](docs/screenshots/panel-reinos.webp)
 
 ![Inicio con amenazas, obras y ejércitos en marcha](docs/screenshots/panel-inicio-amenazas.webp)
+
+### Oficios y artesanía
+- **Oficios** de recolección y producción con niveles por personaje, títulos, usos por día y herramientas.
+- **Recolección por terreno** con margen, hallazgos raros, XP y recursos.
+- **Despiece** por tipo de criatura con tasación, forma de la muerte, descomposición y valor por nivel.
+- **Proyectos** en varias sesiones con contratiempos, inspiraciones, trabajo en equipo, materiales especiales y cinco calidades; desguace de proyectos y objetos.
+- **Gremios** con nivel, miembros, encargos y hallazgos; **desgaste** del equipo con reparación.
+- Todo en el **Taller**, una ventana para los jugadores con cuatro pestañas.
 
 ### Calendarios
 - Meses, días bisiestos, **meses intercalares**, semana con días de descanso, estaciones, lunas con fases, era y formato de fecha.
@@ -680,6 +742,17 @@ await af.exploration.setExplored([territoryId], 0); // 0 sin explorar, 1 avistad
 await af.kingdom.setRole(realmId, "general", actor.id);
 await af.kingdom.setUnrest(realmId, 5);
 await af.examples.load("realms");             // y af.examples.remove()
+// Oficios, despiece, proyectos, gremios y desgaste
+af.workshop.open();                              // abre el Taller
+await af.professions.loadPack();
+await af.professions.gather(nodeId, actor);
+await af.professions.addXP(actor, professionId, 5);
+const plan = await af.harvest.plan(corpse, { death: "violent", appraised: true });
+await af.harvest.harvest(corpse, actor, { death: "clean" });
+await af.projects.start(recipeId, actor, materialId);
+await af.projects.work(projectId, actor);
+await af.guilds.missions(guildId, 3);
+await af.durability.wear(1);
 ```
 
 ### Hooks públicos
@@ -704,6 +777,12 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.realmsTick` | `{ periods }` tras cada periodo de territorios |
 | `adventure-forge.threatsTick` | `{ threats }` tras el crecimiento de las amenazas |
 | `adventure-forge.partyTravel` | `{ log, totalDays, at }` al terminar un viaje del grupo |
+| `adventure-forge.preGather` / `gather` | `{ node, actor, total, success }` y después `ok`, `qty`, `rare` |
+| `adventure-forge.preHarvest` / `harvest` | `{ corpse, actor, plan, total, success }` y después `got` |
+| `adventure-forge.preProjectStart` / `projectStart` · `projectWork` | `{ recipe, actor, material }` · `{ project, actor, delta }` |
+| `adventure-forge.projectDone` | `{ project, actor, item, quality, material }` |
+| `adventure-forge.professionLevel` | `{ actor, profession, level }` |
+| `adventure-forge.guildMission` | `{ guild, mission, text }` |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.

@@ -1,0 +1,117 @@
+<div class="af-ws">
+  <header class="af-ws-head">
+    {{#if actor}}<img src="{{actor.img}}" alt="">{{/if}}
+    <select data-ws-actor aria-label="{{localize 'AF.Workshop.Character'}}">{{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    <nav class="af-ws-tabs" role="tablist">
+      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+    </nav>
+  </header>
+
+  {{#unless actor}}<div class="af-coll-empty"><p>{{localize "AF.Workshop.NoActor"}}</p></div>{{/unless}}
+
+  {{#if actor}}
+  {{#if (eq tab "professions")}}
+  <section class="af-ws-section">
+    <div class="af-prof-cards">
+      {{#each profs}}
+      <article class="af-prof-card {{#unless trained}}untrained{{/unless}}">
+        <img src="{{img}}" alt="">
+        <div class="af-grow">
+          <div class="af-row"><strong class="af-grow">{{name}}</strong><span class="af-prof-lv" data-tooltip="{{title}}">{{level}}</span></div>
+          <small>{{title}} · {{kindLabel}}{{#if usesLeft}} · {{localize "AF.Prof.UsesLeft" n=usesLeft}}{{/if}}</small>
+          <span class="af-bar af-bar-thin"><span style="width: {{pct}}%"></span></span>
+          <small class="af-hint">{{xp}}{{#if next}} / {{next}}{{/if}} XP{{#if tools}} · <i class="fa-solid fa-wrench"></i> {{tools}}{{/if}}</small>
+        </div>
+      </article>
+      {{else}}<div class="af-coll-empty"><p>{{localize "AF.Prof.None"}}</p></div>{{/each}}
+    </div>
+    <h3 class="af-section-title"><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Title"}} {{#if place}}<small>· {{place}}</small>{{/if}}</h3>
+    {{#unless place}}<p class="af-hint">{{localize "AF.Gather.NoPlace"}}</p>{{/unless}}
+    <ul class="af-nodes">
+      {{#each nodes}}
+      <li data-node="{{id}}" class="{{#if disabled}}disabled{{/if}}">
+        <img src="{{img}}" alt="">
+        <div class="af-grow"><strong>{{name}}</strong><small>{{professionName}} · {{localize "AF.Common.DC"}} {{dcScaled}}{{#if toolBonus}} ({{localize "AF.Prof.WithTools"}}){{/if}} · {{qty}}{{#if rare}} · <i class="fa-solid fa-star"></i> {{rare}}{{/if}}</small></div>
+        {{#if locked}}<span class="af-hint"><i class="fa-solid fa-lock"></i> {{localize "AF.Prof.Level"}} {{level}}</span>
+        {{else if noUses}}<span class="af-hint">{{localize "AF.Prof.NoUsesShort"}}</span>
+        {{else}}<button type="button" data-action="gather"><i class="fa-solid fa-hand"></i> {{localize "AF.Gather.Gather"}}</button>{{/if}}
+      </li>
+      {{else}}<li class="af-hint">{{localize "AF.Gather.Nothing"}}</li>{{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "projects")}}
+  <section class="af-ws-section">
+    <h3 class="af-section-title"><i class="fa-solid fa-toolbox"></i> {{localize "AF.Project.Active"}}</h3>
+    {{#each projects}}{{> af-project this canWork=true canScrap=true isGM=../isGM}}{{else}}<p class="af-hint">{{localize "AF.Project.None"}}</p>{{/each}}
+    <h3 class="af-section-title"><i class="fa-solid fa-scroll"></i> {{localize "AF.Project.Start"}}</h3>
+    <ul class="af-ws-recipes">
+      {{#each recipes}}
+      <li data-recipe="{{id}}" class="{{#unless ready}}not-ready{{/unless}}">
+        <img src="{{img}}" alt="">
+        <div class="af-grow">
+          <strong>{{name}}</strong>
+          <small>{{#if prof}}{{prof}}{{#if minLevel}} {{minLevel}}{{/if}} · {{/if}}{{localize "AF.Project.Target"}}: {{target}}</small>
+          <small class="af-ingredients">{{#each ingredients}}<span class="{{#if (gte have qty)}}ok{{else}}missing{{/if}}">{{qty}} × {{name}} ({{have}})</span>{{/each}}</small>
+        </div>
+        {{#if materialSlot}}<select data-material aria-label="{{localize 'AF.Material.Category'}}"><option value="">{{localize "AF.Material.None"}}</option>{{#each ../materials}}<option value="{{id}}">{{name}} · {{category}}</option>{{/each}}</select>{{/if}}
+        <button type="button" data-action="start" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-play"></i> {{localize "AF.Project.StartShort"}}</button>
+      </li>
+      {{else}}<li class="af-hint">{{localize "AF.Project.NoRecipes"}}</li>{{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "harvest")}}
+  <section class="af-ws-section af-ws-harvest">
+    <ul class="af-corpses af-corpses-pick">
+      {{#each corpses}}<li class="{{#if active}}active{{/if}} {{#if done}}done{{/if}}"><button type="button" data-action="pickCorpse" data-uuid="{{uuid}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"><img src="{{img}}" alt=""> {{name}}{{#if done}} <i class="fa-solid fa-check"></i>{{/if}}</button></li>{{else}}<li class="af-hint">{{localize "AF.Harvest.NoCorpses"}}</li>{{/each}}
+    </ul>
+    {{#if corpse}}
+    <article class="af-harvest-card">
+      <header><img src="{{corpse.img}}" alt=""><div class="af-grow"><h3>{{corpse.name}}</h3><small>{{corpse.type}} · {{localize "AF.Prof.Level"}} {{corpse.level}}{{#if corpse.table}}{{#if (ne corpse.table corpse.type)}} · {{corpse.table}}{{/if}}{{/if}}{{#if corpse.since}} · {{localize "AF.Harvest.HoursDead" n=corpse.since}}{{/if}}</small></div></header>
+      {{#if corpse.done}}<p class="af-hint"><i class="fa-solid fa-check"></i> {{localize "AF.Harvest.Already"}}</p>{{else}}
+      <div class="af-row">
+        <span>{{localize "AF.Harvest.DeathLabel"}}</span>
+        <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Harvest.DeathLabel'}}">{{#each corpse.deaths}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="pickCorpse" data-death="{{key}}">{{label}}</button>{{/each}}</div>
+        {{#if corpse.appraised}}<span class="af-badge ok"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraised"}}</span>{{else}}<button type="button" data-action="appraise"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraise"}} ({{localize "AF.Common.DC"}} {{corpse.appraiseDC}})</button>{{/if}}
+      </div>
+      <ul class="af-harvest-entries">
+        {{#each corpse.entries}}<li class="{{#if lost}}lost{{/if}}">
+          <label><input type="checkbox" data-skip="{{name}}" {{#unless lost}}checked{{/unless}} {{#if lost}}disabled{{/if}}> <strong>{{name}}</strong></label>
+          <small>{{keepLabel}}{{#if lost}} · {{localize "AF.Harvest.Lost"}}{{/if}}</small>
+          <span class="af-grow"></span>
+          {{#if showDC}}<span class="af-dc-tag">{{localize "AF.Common.DC"}} {{dc}}</span>{{else}}<span class="af-dc-tag">?</span>{{/if}}
+          <small>{{minutes}} min</small>
+        </li>{{/each}}
+      </ul>
+      <div class="af-row af-row-end"><button type="button" class="af-primary" data-action="harvest" {{#unless corpse.table}}disabled{{/unless}}><i class="fa-solid fa-drumstick-bite"></i> {{localize "AF.Harvest.Harvest"}}</button></div>
+      {{/if}}
+    </article>
+    {{else}}<p class="af-hint">{{localize "AF.Harvest.Pick"}}</p>{{/if}}
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "equipment")}}
+  <section class="af-ws-section">
+    {{#if durabilityOn}}
+    <h3 class="af-section-title"><i class="fa-solid fa-shield-halved"></i> {{localize "AF.Durability.Title"}}</h3>
+    <ul class="af-dur-list">
+      {{#each gear}}<li data-item-uuid="{{uuid}}" class="af-dur-{{stepKey}} {{#unless equipped}}stowed{{/unless}}">
+        <img src="{{img}}" alt="">
+        <div class="af-grow"><strong>{{name}}</strong><span class="af-pips" aria-label="{{value}}/{{max}}">{{#each pips}}<span class="{{#if on}}on{{/if}}"></span>{{/each}}</span></div>
+        <span class="af-dur-step">{{stepLabel}}</span>
+        {{#if cost}}<small>{{localize "AF.Durability.RepairCost"}}: {{costText}}</small>{{/if}}
+      </li>{{else}}<li class="af-hint">{{localize "AF.Durability.None"}}</li>{{/each}}
+    </ul>
+    {{/if}}
+    {{#if salvageable.length}}
+    <h3 class="af-section-title"><i class="fa-solid fa-recycle"></i> {{localize "AF.Salvage.Title"}}</h3>
+    <p class="af-hint">{{localize "AF.Salvage.Hint"}}</p>
+    <ul class="af-salvage">{{#each salvageable}}<li data-item-uuid="{{uuid}}"><img src="{{img}}" alt=""><span class="af-grow">{{name}}{{#if crafted}} <i class="fa-solid fa-hammer" data-tooltip="AF.Salvage.Crafted"></i>{{/if}}</span><button type="button" data-action="salvage" data-tooltip="AF.Salvage.Title" aria-label="{{localize 'AF.Salvage.Title'}}"><i class="fa-solid fa-recycle"></i></button></li>{{/each}}</ul>
+    {{/if}}
+  </section>
+  {{/if}}
+  {{/if}}
+</div>

@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -112,6 +112,13 @@ export function registerSettings() {
   reg("weather", { ...hidden, type: Object, default: {}, onChange: exploreChanged });
   reg("generatorLists", { ...hidden, type: Object, default: {}, onChange: () => refreshApps("generators") });
   reg("realmEventChance", { type: Number, default: 25 });
+  // Oficios, despiece, desgaste (v2.11)
+  reg("dcScale", { type: Number, default: 1 });
+  reg("dcOffset", { type: Number, default: 0 });
+  reg("creatureTypePath", { type: String, default: "" });
+  reg("durabilityTypes", { type: String, default: "weapon,armor,equipment,shield" });
+  reg("durabilityBase", { type: Number, default: 3 });
+  reg("repairPct", { type: Number, default: 10 });
   reg("kingdomState", { ...hidden, type: Object, default: {} });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial

@@ -94,6 +94,18 @@ const CATALOG = {
     clear: ["sun", "#c08a2a"], cloudy: ["sun-cloud", "#5a6a7a"], rain: ["heavy-rain", "#2a4a7a"], storm: ["lightning-storm", "#3a2a5a"], fog: ["fog", "#6a7078"],
     wind: ["wind-slap", "#4a6a6a"], heat: ["heat-haze", "#a04a1a"], snow: ["snowing", "#5a7a9a"], blizzard: ["tornado", "#3a4a6a"]
   } },
+  crafts: { style: "badge", items: {
+    foraging: ["herbs-bundle", "#4a6a2a"], hunting: ["hunting-horn", "#6a4a2a"], fishing: ["fishing-pole", "#2a5a7a"], mining: ["mining", "#5a4a3a"],
+    woodcutting: ["pine-tree", "#2e5a32"], alchemy: ["cauldron", "#4a2a6a"], cooking: ["cooking-pot", "#8a5a2a"], smithing: ["anvil-impact", STEEL],
+    leatherworking: ["leather-armor", "#6a4a2a"], carpentry: ["hand-saw", "#7a5a2a"], jewelcrafting: ["gem-pendant", "#2a5a7a"], tailoring: ["sewing-needle", "#6a3a5a"],
+    enchanting: ["magic-swirl", "#3a2a7a"], harvest: ["meat-cleaver", "#7a2a2a"], material: ["ore", "#5a5a5a"], quality: ["diamond-ring", "#8a6a1a"],
+    project: ["toolbox", "#6a4a2a"], guild: ["knight-banner", "#2a4a6a"], durability: ["broken-axe", "#6a3a2a"], repair: ["hammer-nails", STEEL],
+    workshop: ["anvil", "#5a4a3a"], component: ["heart-organ", "#7a2a3a"], herb: ["herbs-bundle", "#4a6a2a"], fish: ["fishbone", "#2a5a7a"],
+    hide: ["leather-armor", "#6a4a2a"], wood: ["log", "#6a4a2a"], ore: ["ore", "#5a4a3a"], gem: ["emerald", "#2a6a4a"], meat: ["knife-fork", "#7a3a2a"], stone: ["stone-block", "#5a5a5a"]
+  } },
+  gens: { style: "badge", items: {
+    darkGift: ["pentacle", "#4a1a2a"], vignette: ["forest-camp", "#2e5a32"], dungeon: ["dungeon-gate", "#3a3240"], stronghold: ["castle", "#4a4a5a"]
+  } },
   roles: { style: "badge", items: {
     guide: ["compass", "#2a5a6a"], watch: ["eye-target", "#5a3a2a"], forager: ["basket", "#5a6a2a"], hunter: ["bow-arrow", "#6a4a2a"], scout: ["binoculars", "#3a4a5a"],
     ruler: ["crown", "#8a6a1a"], counselor: ["scroll-quill", "#4a3a5a"], general: ["shield-reflect", STEEL], treasurer: ["coins", "#8a6a1a"],

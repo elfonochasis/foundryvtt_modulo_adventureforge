@@ -31,7 +31,11 @@ export const FEATURES = {
   calendar: [],
   resources: [],
   realms: [],
-  armies: []
+  armies: [],
+  professions: [],
+  harvest: [],
+  guilds: [],
+  durability: []
 };
 
 export function registerFeatureSettings() {

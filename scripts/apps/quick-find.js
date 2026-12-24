@@ -57,6 +57,8 @@ function index() {
   cmd("fa-database", "export", () => api().exportData(), isGM);
   cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
   cmd("fa-graduation-cap", "tutorials", () => api().tutorials.open(), true);
+  cmd("fa-screwdriver-wrench", "workshop", () => api().workshop.open(), true);
+  for (const g of ["dungeon", "darkGift", "scene", "stronghold"]) cmd("fa-dice", `gen_${g}`, async () => api().generators.post(await api().generators.generate(g)), isGM);
   for (const w of ["world", "realm", "settlement", "npc", "quest", "shop"]) cmd("fa-wand-magic-sparkles", `wizard_${w}`, () => api().wizards.open(w), isGM);
   for (const g of ["npc", "hook", "encounter", "rumor", "site"]) cmd("fa-dice", `gen_${g}`, async () => api().generators.post(await api().generators.generate(g)), isGM);
   cmd("fa-swords", "battle", () => api().battles.open(), isGM && enabled("armies"));

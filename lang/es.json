@@ -154,6 +154,22 @@
       "armies": {
         "Name": "Ejércitos y batallas",
         "Hint": "Tipos de unidad, ejércitos con reclutamiento, marcha y mantenimiento, y simulador de batallas."
+      },
+      "professions": {
+        "Name": "Oficios y recolección",
+        "Hint": "Oficios con niveles por personaje y recolección por terreno."
+      },
+      "harvest": {
+        "Name": "Despiece de criaturas",
+        "Hint": "Obtener componentes de criaturas derrotadas según su tipo."
+      },
+      "guilds": {
+        "Name": "Gremios",
+        "Hint": "Sedes con miembros, nivel y encargos."
+      },
+      "durability": {
+        "Name": "Desgaste del equipo",
+        "Hint": "Durabilidad, daño y reparación del equipo."
       }
     },
     "Checks": {
@@ -559,7 +575,13 @@
         "realms": "Reinos",
         "armies": "Ejércitos",
         "create": "Crear",
-        "exploration": "Exploración"
+        "exploration": "Exploración",
+        "professions": "Oficios",
+        "projects": "Proyectos",
+        "materials": "Materiales",
+        "harvest": "Despiece",
+        "durability": "Desgaste",
+        "guilds": "Gremios"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -567,7 +589,13 @@
         "downtime": "Actividades que los jugadores pueden hacer desde su diario.",
         "achievements": "Pulsa en un personaje para concederle o quitarle el logro.",
         "economyEvents": "Los eventos activos multiplican los precios de las entradas que coincidan.",
-        "customFields": "Campos extra para misiones, tiendas y contenedores."
+        "customFields": "Campos extra para misiones, tiendas y contenedores.",
+        "professions": "Oficios de recolección y de producción con niveles por personaje. La tabla muestra el nivel de cada personaje; cambia la experiencia a mano si hace falta.",
+        "harvest": "Tablas de componentes por tipo de criatura. Abajo, las criaturas derrotadas de la escena.",
+        "materials": "Materiales especiales para los proyectos: cambian nombre, precio, peso y CD del objeto y añaden su efecto a la descripción.",
+        "projects": "Proyectos de artesanía en curso y terminados. Los jugadores trabajan en ellos desde el Taller.",
+        "durability": "Durabilidad del equipo equipado del grupo. Pulsa Desgaste tras un combate o un descanso.",
+        "guilds": "Una sede con miembros, nivel y un tablón de encargos que se resuelven con el paso de los días."
       },
       "Collapse": "Plegar menú",
       "Expand": "Desplegar menú",
@@ -577,7 +605,8 @@
         "story": "Historia",
         "economy": "Economía",
         "system": "Sistema",
-        "domain": "Dominios"
+        "domain": "Dominios",
+        "crafts": "Oficios"
       }
     },
     "Log": {
@@ -1213,6 +1242,30 @@
       "realmEventChance": {
         "Name": "Probabilidad de suceso de reino (%)",
         "Hint": "Por reino y turno."
+      },
+      "dcScale": {
+        "Name": "Escala de CD",
+        "Hint": "Multiplica las CD de oficios, recolección y despiece (pensadas para d20). Por ejemplo, 5 para sistemas d100."
+      },
+      "dcOffset": {
+        "Name": "Ajuste de CD",
+        "Hint": "Suma este valor a esas CD tras escalarlas."
+      },
+      "creatureTypePath": {
+        "Name": "Ruta del tipo de criatura",
+        "Hint": "Ruta en los datos del actor con su tipo (por ejemplo system.details.type.value). Vacío: se prueban las rutas habituales."
+      },
+      "durabilityTypes": {
+        "Name": "Tipos de objeto con desgaste",
+        "Hint": "Tipos de objeto del sistema, separados por comas."
+      },
+      "durabilityBase": {
+        "Name": "Durabilidad base",
+        "Hint": "Puntos de durabilidad de un objeto normal antes de calidad, material y magia."
+      },
+      "repairPct": {
+        "Name": "Coste de reparación (%)",
+        "Hint": "Porcentaje del precio por cada grado de daño."
       }
     },
     "Sim": {
@@ -1650,7 +1703,12 @@
         "gen_hook": "Generar gancho de aventura",
         "gen_encounter": "Generar encuentro",
         "gen_rumor": "Generar rumor",
-        "gen_site": "Generar lugar de aventura"
+        "gen_site": "Generar lugar de aventura",
+        "workshop": "Abrir el taller",
+        "gen_dungeon": "Generar mazmorra",
+        "gen_darkGift": "Generar don oscuro",
+        "gen_scene": "Generar escena sin combate",
+        "gen_stronghold": "Generar suceso en la fortaleza"
       }
     },
     "ChatCmd": {
@@ -2269,7 +2327,11 @@
         "inn": "Posada",
         "realmName": "Nombre de reino",
         "weather": "Clima",
-        "realmEvent": "Suceso de reino"
+        "realmEvent": "Suceso de reino",
+        "dungeon": "Mazmorra",
+        "scene": "Escena sin combate",
+        "darkGift": "Don oscuro",
+        "stronghold": "Suceso en la fortaleza"
       },
       "Field": {
         "role": "Oficio",
@@ -2305,7 +2367,10 @@
         "ruler": "Gobernante",
         "travel": "Ritmo de marcha",
         "season": "Estación",
-        "effects": "Efectos"
+        "effects": "Efectos",
+        "giver": "Lo ofrece",
+        "boon": "Don",
+        "price": "Precio"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2328,7 +2393,10 @@
         "none": ""
       },
       "LakeName": "Lago de {name}",
-      "CoastName": "Costa de {name}"
+      "CoastName": "Costa de {name}",
+      "DungeonText": "Obra de {builder}, {motive}. Destino: {fate}. {n} salas.",
+      "DungeonMap": "Plano de la mazmorra",
+      "Entrance": "entrada"
     },
     "Poi": {
       "Kind": {
@@ -2431,7 +2499,8 @@
       "DaysShort": "{days} d",
       "ShowPois": "Lugares de interés",
       "ShowParty": "Grupo",
-      "ShowFog": "Niebla (vista del GM)"
+      "ShowFog": "Niebla (vista del GM)",
+      "Scene": "Escena: {what}"
     },
     "Kingdom": {
       "Unrest": "Malestar",
@@ -2468,6 +2537,267 @@
         "defense": "Defensa",
         "culture": "Cultura"
       }
+    },
+    "Lines": {
+      "level": "nivel",
+      "xp": "XP",
+      "title": "título",
+      "dc": "CD",
+      "name": "nombre",
+      "value": "valor",
+      "keep": "conservación (soft, blood, organ, hard, essence)",
+      "qty": "cantidad"
+    },
+    "Prof": {
+      "NewName": "Nuevo oficio",
+      "LevelUp": "{actor} sube a {title} ({level}) en {prof}.",
+      "NoUses": "Ya has usado este oficio todas las veces que permite hoy.",
+      "NoUsesShort": "Sin usos hoy",
+      "Kind": {
+        "gathering": "Recolección",
+        "production": "Producción"
+      },
+      "KindLabel": "Tipo",
+      "UsesPerDay": "Usos por día",
+      "UsesPerDayHint": "0 = sin límite.",
+      "ToolsHint": "Nombres de objetos separados por comas. Si el personaje lleva alguno, la CD baja.",
+      "ToolBonus": "Bonificador de herramientas",
+      "Tiers": "Niveles",
+      "TiersHint": "Una línea por nivel: nivel | XP necesaria | título.",
+      "Profession": "Oficio",
+      "MinLevel": "Nivel mínimo",
+      "Professions": "Oficios",
+      "LoadPack": "Cargar oficios y fuentes",
+      "PackLoaded": "{professions} oficios y {nodes} fuentes de recolección.",
+      "UsesLeft": "Usos hoy: {n}",
+      "None": "No hay oficios. El GM puede cargarlos en Panel → Oficios.",
+      "Level": "Nivel",
+      "WithTools": "con herramientas"
+    },
+    "Gather": {
+      "NewName": "Nueva fuente",
+      "Success": "{actor} recolecta {what}.",
+      "Failure": "{actor} no encuentra {what}.",
+      "Rare": "Hallazgo raro: {name}",
+      "NeedLevel": "Hace falta nivel {level} en el oficio.",
+      "Title": "Recolección",
+      "Qty": "Cantidad",
+      "QtyHint": "Fórmula de dados, por ejemplo 1d4.",
+      "Value": "Valor por unidad",
+      "RareName": "Hallazgo raro",
+      "RareChance": "Probabilidad de hallazgo raro (%)",
+      "Item": "Objeto que se obtiene",
+      "ItemHint": "Arrastra un objeto. Sin objeto, se crea un material sencillo con el nombre de la fuente.",
+      "TerrainsHint": "Terrenos donde se encuentra. Ninguno = en cualquier sitio.",
+      "Nodes": "Fuentes de recolección",
+      "NodesHint": "Lo que se puede recoger en cada terreno: CD, cantidad, nivel y hallazgo raro. Cada 5 puntos de margen dan una unidad más.",
+      "NoPlace": "El grupo no está en el mapa: se muestran todas las fuentes.",
+      "Gather": "Recolectar",
+      "Nothing": "Nada que recolectar aquí."
+    },
+    "Harvest": {
+      "NewName": "Nueva tabla de despiece",
+      "Already": "Esta criatura ya se ha despiezado.",
+      "NoTable": "Sin tabla de despiece para este tipo de criatura",
+      "Success": "{actor} despieza {creature} en {minutes} minutos.",
+      "Failure": "{actor} no consigue nada útil de {creature}.",
+      "AppraiseFlavor": "Tasar: {creature}",
+      "Flavor": "Despiezar: {creature}",
+      "Type": {
+        "aberration": "Aberración",
+        "beast": "Bestia",
+        "celestial": "Celestial",
+        "construct": "Constructo",
+        "dragon": "Dragón",
+        "elemental": "Elemental",
+        "fey": "Feérico",
+        "fiend": "Infernal",
+        "giant": "Gigante",
+        "humanoid": "Humanoide",
+        "monstrosity": "Monstruosidad",
+        "ooze": "Cieno",
+        "plant": "Planta",
+        "undead": "Muerto viviente"
+      },
+      "CreatureType": "Tipo de criatura",
+      "Names": "Nombres concretos",
+      "NamesHint": "Si el nombre del actor contiene alguno (separados por comas), se usa esta tabla antes que la del tipo.",
+      "ScaleByLevel": "El valor sube con el nivel de la criatura",
+      "Entries": "Componentes",
+      "EntriesHint": "Una línea por componente: CD | nombre | valor | conservación | cantidad. Se obtienen todos los que tengan CD igual o menor que la tirada.",
+      "LoadPack": "Cargar tablas por tipo",
+      "PackLoaded": "{n} tablas de despiece.",
+      "OnScene": "Criaturas derrotadas en la escena",
+      "Done": "Despiezada",
+      "Harvest": "Despiezar",
+      "NoCorpses": "No hay criaturas derrotadas en la escena.",
+      "Pick": "Elige una criatura.",
+      "HoursDead": "muerta hace {n} h",
+      "DeathLabel": "Cómo murió",
+      "Death": {
+        "clean": "Limpia (−5)",
+        "normal": "Normal",
+        "violent": "Violenta (+5)"
+      },
+      "Appraised": "Tasada",
+      "Appraise": "Tasar",
+      "AppraiseFail": "No sabes qué se puede aprovechar.",
+      "Keep": {
+        "soft": "Blando",
+        "blood": "Sangre",
+        "organ": "Órgano",
+        "hard": "Duro",
+        "essence": "Esencia"
+      },
+      "Lost": "estropeado"
+    },
+    "Material": {
+      "NewName": "Nuevo material",
+      "Weapon": "Armas",
+      "Armor": "Armaduras",
+      "Cat": {
+        "metal": "Metal",
+        "wood": "Madera",
+        "leather": "Cuero",
+        "cloth": "Tela",
+        "crystal": "Cristal",
+        "bone": "Hueso",
+        "stone": "Piedra",
+        "essence": "Esencia"
+      },
+      "Category": "Categoría",
+      "Rarity": "Rareza",
+      "RarityHint": "1 a 5. A partir de 3 alarga el proyecto.",
+      "PriceMult": "Multiplicador de precio",
+      "WeightMult": "Multiplicador de peso",
+      "DcMod": "Modificador de CD",
+      "LoadPack": "Cargar materiales",
+      "PackLoaded": "{n} materiales.",
+      "None": "Sin material especial"
+    },
+    "Quality": {
+      "Label": "Calidad",
+      "poor": "Tosco",
+      "normal": "Normal",
+      "fine": "Fino",
+      "masterwork": "Obra maestra",
+      "legendary": "Legendario"
+    },
+    "Project": {
+      "Mode": "Modo",
+      "ModeHint": "Proyecto: varias sesiones de trabajo con progreso, contratiempos, inspiraciones y material especial.",
+      "ModeSimple": "Una sola tirada",
+      "ModeProject": "Proyecto",
+      "Target": "Progreso necesario",
+      "TargetHint": "Puntos de progreso. Cada éxito da 1 más 1 por cada 5 de margen.",
+      "MaxSetbacks": "Contratiempos máximos",
+      "MaterialUnits": "Unidades de material especial",
+      "MaterialUnitsHint": "0 = no admite material especial.",
+      "NoMaterialSlot": "Esta receta no admite material especial.",
+      "NeedMaterial": "Hacen falta {n} de {name}.",
+      "Started": "{actor} empieza a fabricar {item}.",
+      "Setback": "Contratiempo",
+      "Inspiration": "Inspiración",
+      "Ruined": "El proyecto se arruina",
+      "Worked": "{actor} trabaja en {item}: +{delta} ({progress}/{target}).",
+      "Done": "Terminado: {item}.",
+      "WorkFlavor": "Trabajar en {item}",
+      "Scrapped": "Se desguaza el proyecto {item}.",
+      "None": "No hay proyectos en curso.",
+      "Finished": "Terminados y arruinados",
+      "Setbacks": "Contratiempos",
+      "Inspirations": "Inspiraciones",
+      "Work": "Trabajar",
+      "ScrapHint": "Desguazar y recuperar la mitad de los ingredientes",
+      "Scrap": "Desguazar proyecto",
+      "ScrapConfirm": "¿Desguazar {item}? Recuperas la mitad de los ingredientes.",
+      "Active": "Proyectos en curso",
+      "Start": "Empezar un proyecto",
+      "StartShort": "Empezar",
+      "NoRecipes": "No hay recetas en modo proyecto."
+    },
+    "Salvage": {
+      "Scrap": "Restos de {name}",
+      "Done": "{actor} desguaza {item}.",
+      "Title": "Desguazar",
+      "Confirm": "¿Desguazar {item}? Se pierde el objeto.",
+      "Hint": "Un objeto fabricado devuelve la mitad de sus ingredientes; los demás, unos restos por un cuarto de su precio.",
+      "Crafted": "Fabricado"
+    },
+    "Guild": {
+      "NewName": "Nuevo gremio",
+      "Full": "El gremio está completo ({n} miembros).",
+      "RankMember": "Miembro",
+      "Busy": "Ese miembro ya está en un encargo.",
+      "NoneAssigned": "Asigna al menos un miembro.",
+      "MissionFail": "«{name}» fracasa ({who}).",
+      "MissionSuccess": "«{name}» cumplido por {who}: +{xp} XP.",
+      "MissionTreasure": "«{name}» cumplido por {who} con hallazgo: +{xp} XP.",
+      "LevelUp": "El gremio sube a nivel {level}.",
+      "Diff": {
+        "trivial": "Trivial",
+        "easy": "Fácil",
+        "normal": "Normal",
+        "hard": "Difícil",
+        "deadly": "Mortal"
+      },
+      "Result": {
+        "fail": "Fracaso",
+        "success": "Éxito",
+        "treasure": "Éxito con hallazgo"
+      },
+      "Title": "Gremio",
+      "New": "Nuevo gremio",
+      "Level": "Nivel {level}",
+      "Capacity": "{n}/{max} miembros",
+      "Members": "Miembros",
+      "OnMission": "de encargo",
+      "MissionsDone": "Encargos: {n}",
+      "NoMembers": "Sin miembros.",
+      "NpcMember": "PNJ (nombre o al azar)",
+      "NamePlaceholder": "Nombre (vacío = al azar)",
+      "Perks": "Beneficios del gremio",
+      "Board": "Tablón de encargos",
+      "NewMissions": "Nuevos encargos",
+      "Chance": "{n} % de éxito",
+      "Dispatch": "Enviar",
+      "ResolveNow": "Resolver ya",
+      "DaysLeft": "{n} días",
+      "NoMissions": "Sin encargos. Pulsa Nuevos encargos.",
+      "Log": "Registro",
+      "None": "Aún no hay gremios."
+    },
+    "Durability": {
+      "Step": {
+        "ok": "Bien",
+        "damaged": "Dañado",
+        "battered": "Muy dañado",
+        "ruined": "Destrozado"
+      },
+      "Suffix": {
+        "damaged": "dañado",
+        "battered": "muy dañado",
+        "ruined": "destrozado"
+      },
+      "WearDone": "Desgaste: {n} objetos pierden {amount}.",
+      "Wear": "Desgaste",
+      "WearHard": "Desgaste fuerte",
+      "Repair": "Reparar",
+      "None": "Ningún objeto con desgaste.",
+      "Title": "Estado del equipo",
+      "RepairCost": "Reparar"
+    },
+    "Workshop": {
+      "Title": "Taller",
+      "Open": "Abrir taller",
+      "Tab": {
+        "professions": "Oficios",
+        "projects": "Proyectos",
+        "harvest": "Despiece",
+        "equipment": "Equipo"
+      },
+      "Character": "Personaje",
+      "NoActor": "No tienes ningún personaje."
     }
   }
 }

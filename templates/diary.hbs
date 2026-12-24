@@ -4,6 +4,7 @@
     <a class="{{#if active}}active{{/if}}" data-action="afTab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> <span>{{label}}</span></a>
     {{/each}}
     {{#if canCalendar}}<a class="af-tabs-right" data-action="openCalendar" data-tooltip="{{gameDate}}"><i class="fa-solid fa-calendar-days"></i> <span>{{gameDate}}</span></a>{{/if}}
+    {{#if canWorkshop}}<a class="af-tabs-right" data-action="workshop" data-tooltip="AF.Workshop.Title"><i class="fa-solid fa-screwdriver-wrench"></i> <span>{{localize "AF.Workshop.Title"}}</span></a>{{/if}}
     {{#if canTrade}}<a class="af-tabs-right" data-action="trade" data-tooltip="AF.Trade.Title"><i class="fa-solid fa-handshake"></i> <span>{{localize "AF.Trade.Title"}}</span></a>{{/if}}
   </nav>
 

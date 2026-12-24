@@ -144,6 +144,7 @@ export async function runTutorialAction(a) {
     case "diary": return (await import("./diary.js")).QuestLog.open();
     case "calendar": return (await import("./calendar-view.js")).CalendarView.open();
     case "quickFind": return (await import("./quick-find.js")).QuickFind.open();
+    case "workshop": return (await import("./workshop.js")).Workshop.open();
     case "config": { const { ForgeConfig } = await import("./config.js"); return new ForgeConfig().render({ force: true }); }
   }
 }

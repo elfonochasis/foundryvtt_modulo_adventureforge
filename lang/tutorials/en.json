@@ -4,6 +4,7 @@
   "adventure": "Adventure",
   "world": "World",
   "domains": "4X domains",
+  "crafts": "Crafts",
   "system": "System"
  },
  "topics": [
@@ -865,6 +866,141 @@
    ],
    "example": "realms",
    "tips": []
+  },
+  {
+   "id": "professions",
+   "group": "crafts",
+   "icon": "fa-screwdriver-wrench",
+   "feature": "professions",
+   "title": "Professions and gathering",
+   "intro": "Each character levels up in gathering and production professions. Gathering depends on the terrain where the party is.",
+   "steps": [
+    {
+     "title": "Load the professions",
+     "text": "In **Hub → Professions**, press *Load professions and sources*: thirteen professions and some thirty gathering sources by terrain. Everything can be edited or deleted.",
+     "action": {
+      "open": "hub:professions"
+     }
+    },
+    {
+     "title": "Fit it to your system",
+     "text": "Each profession has its own check (skill, ability or formula) and XP levels. In **Settings** change the *DC scale* and *DC adjustment* if your system does not use a d20: for example, scale 5 for d100."
+    },
+    {
+     "title": "Gather",
+     "text": "Players open the **Workshop** {fa-screwdriver-wrench} from the scene controls. Under *Professions* they see their levels and the sources where the party is on the map. Every 5 points of margin give one more unit, and a rare find may turn up.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Uses per day",
+     "text": "A profession can be limited to some uses per game day. With tools (items with the given name) the DC drops."
+    }
+   ],
+   "tips": [
+    "The hub table lets you edit each character's XP by hand."
+   ]
+  },
+  {
+   "id": "harvest",
+   "group": "crafts",
+   "icon": "fa-drumstick-bite",
+   "feature": "harvest",
+   "title": "Creature harvesting",
+   "intro": "Defeated creatures yield components by type: meat, hide, fangs, essences...",
+   "steps": [
+    {
+     "title": "Load the tables",
+     "text": "In **Hub → Harvesting**, *Load tables by type* creates a table for each creature type. A table can also apply to specific names (for example, *red dragon*).",
+     "action": {
+      "open": "hub:harvest"
+     }
+    },
+    {
+     "title": "Appraise",
+     "text": "In the Workshop, *Harvesting* tab, pick a defeated creature on the scene. **Appraise** reveals the DCs and lowers the difficulty by 2."
+    },
+    {
+     "title": "How it died",
+     "text": "A violent death raises the DC by 5; a clean one lowers it by 5. As hours pass, soft parts spoil."
+    },
+    {
+     "title": "Harvest",
+     "text": "One roll gets every component with a DC equal to or below the result. Untick the ones you do not want. Each creature can be harvested once."
+    }
+   ],
+   "tips": [
+    "If your system stores the creature type elsewhere, set the path in the *Creature type path* setting."
+   ]
+  },
+  {
+   "id": "projects",
+   "group": "crafts",
+   "icon": "fa-hammer",
+   "feature": "crafting",
+   "title": "Projects, materials and quality",
+   "intro": "Recipes in project mode are crafted over several sessions, with setbacks, inspirations and special materials.",
+   "steps": [
+    {
+     "title": "Project-mode recipe",
+     "text": "In **Hub → Recipes**, set *Mode* to Project, give the progress needed, the setbacks it can take and whether it allows special material.",
+     "action": {
+      "open": "hub:recipes"
+     }
+    },
+    {
+     "title": "Materials",
+     "text": "In **Hub → Materials**, *Load materials*. Each one changes price, weight and DC and adds its effect to the item's description.",
+     "action": {
+      "open": "hub:materials"
+     }
+    },
+    {
+     "title": "Work",
+     "text": "Each successful roll adds 1 plus 1 per 5 of margin. Failing by 5 or more is a setback; beating it by 10 or more, an inspiration. Several characters can work on the same project."
+    },
+    {
+     "title": "Quality",
+     "text": "On completion, inspirations and setbacks decide the quality: crude, normal, fine, masterwork or legendary. Quality changes price and durability."
+    },
+    {
+     "title": "Scrap",
+     "text": "An abandoned project returns half its ingredients. In the Workshop's *Gear* tab items can be salvaged too."
+    }
+   ],
+   "tips": []
+  },
+  {
+   "id": "guilds",
+   "group": "crafts",
+   "icon": "fa-chess-rook",
+   "feature": "guilds",
+   "title": "Guilds and wear",
+   "intro": "A guild sends its members on missions that resolve as days pass. Wear tracks the state of the gear.",
+   "steps": [
+    {
+     "title": "Found a guild",
+     "text": "In **Hub → Guilds**, *New guild*. Add members (characters or NPCs). The level rises with mission XP and each level allows one more member.",
+     "action": {
+      "open": "hub:guilds"
+     }
+    },
+    {
+     "title": "Missions",
+     "text": "*New missions* fills the board. Assign up to four members (each extra one raises the chance) and press *Send*. As days pass it resolves: failure, success or success with a find."
+    },
+    {
+     "title": "Wear",
+     "text": "In **Hub → Wear**, press *Wear* after a fight. Equipped items lose durability and go through damaged, battered and ruined. *Repair* costs a percentage of the price.",
+     "action": {
+      "open": "hub:durability"
+     }
+    }
+   ],
+   "tips": [
+    "Item types that wear and base durability are changed in Settings."
+   ]
   },
   {
    "id": "data",

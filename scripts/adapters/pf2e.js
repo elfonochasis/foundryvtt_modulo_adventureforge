@@ -92,6 +92,6 @@ export class Pf2eAdapter extends GenericAdapter {
     if (!roll) return null;
     const deg = roll.degreeOfSuccess ?? roll.options?.degreeOfSuccess;
     const success = args.dc ? (Number.isFinite(deg) ? deg >= 2 : roll.total >= Number(dc)) : null;
-    return { total: roll.total, success, degree: deg };
+    return { total: roll.total, success, degree: deg, natural: deg === 3 ? 20 : deg === 0 ? 1 : null };
   }
 }

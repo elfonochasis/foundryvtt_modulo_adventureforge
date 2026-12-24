@@ -4,6 +4,7 @@
   "adventure": "Aventura",
   "world": "Mundo",
   "domains": "Dominios 4X",
+  "crafts": "Oficios",
   "system": "Sistema"
  },
  "topics": [
@@ -865,6 +866,141 @@
    ],
    "example": "realms",
    "tips": []
+  },
+  {
+   "id": "professions",
+   "group": "crafts",
+   "icon": "fa-screwdriver-wrench",
+   "feature": "professions",
+   "title": "Oficios y recolección",
+   "intro": "Cada personaje sube de nivel en oficios de recolección y de producción. La recolección depende del terreno donde está el grupo.",
+   "steps": [
+    {
+     "title": "Carga los oficios",
+     "text": "En **Panel → Oficios**, pulsa *Cargar oficios y fuentes*: trece oficios y una treintena de fuentes de recolección por terreno. Todo se puede editar o borrar.",
+     "action": {
+      "open": "hub:professions"
+     }
+    },
+    {
+     "title": "Ajusta al sistema",
+     "text": "Cada oficio tiene su propia tirada (habilidad, característica o fórmula) y sus niveles por XP. En **Ajustes** cambia la *Escala de CD* y el *Ajuste de CD* si tu sistema no usa d20: por ejemplo, escala 5 para d100."
+    },
+    {
+     "title": "Recolecta",
+     "text": "Los jugadores abren el **Taller** {fa-screwdriver-wrench} desde los controles de escena. En *Oficios* ven sus niveles y las fuentes del lugar donde está el grupo en el mapa. Cada 5 puntos de margen dan una unidad más y puede salir un hallazgo raro.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Usos por día",
+     "text": "Un oficio puede limitarse a unos usos por día de juego. Con herramientas (objetos con el nombre indicado) la CD baja."
+    }
+   ],
+   "tips": [
+    "La tabla del panel deja cambiar la XP de cada personaje a mano."
+   ]
+  },
+  {
+   "id": "harvest",
+   "group": "crafts",
+   "icon": "fa-drumstick-bite",
+   "feature": "harvest",
+   "title": "Despiece de criaturas",
+   "intro": "Las criaturas derrotadas dan componentes según su tipo: carne, piel, colmillos, esencias...",
+   "steps": [
+    {
+     "title": "Carga las tablas",
+     "text": "En **Panel → Despiece**, *Cargar tablas por tipo* crea una tabla para cada tipo de criatura. Una tabla también puede aplicarse a nombres concretos (por ejemplo, *dragón rojo*).",
+     "action": {
+      "open": "hub:harvest"
+     }
+    },
+    {
+     "title": "Tasar",
+     "text": "En el Taller, pestaña *Despiece*, elige una criatura derrotada de la escena. **Tasar** revela las CD y baja 2 la dificultad."
+    },
+    {
+     "title": "Cómo murió",
+     "text": "Una muerte violenta sube 5 la CD; una limpia la baja 5. Con el paso de las horas, las partes blandas se estropean."
+    },
+    {
+     "title": "Despiezar",
+     "text": "Una sola tirada consigue todos los componentes con CD igual o menor que el resultado. Desmarca los que no quieras. Cada criatura se despieza una vez."
+    }
+   ],
+   "tips": [
+    "Si tu sistema guarda el tipo de criatura en otro sitio, indica la ruta en el ajuste *Ruta del tipo de criatura*."
+   ]
+  },
+  {
+   "id": "projects",
+   "group": "crafts",
+   "icon": "fa-hammer",
+   "feature": "crafting",
+   "title": "Proyectos, materiales y calidad",
+   "intro": "Las recetas en modo proyecto se fabrican en varias sesiones, con contratiempos, inspiraciones y materiales especiales.",
+   "steps": [
+    {
+     "title": "Receta en modo proyecto",
+     "text": "En **Panel → Recetas**, cambia el *Modo* a Proyecto, indica el progreso necesario, los contratiempos que aguanta y si admite material especial.",
+     "action": {
+      "open": "hub:recipes"
+     }
+    },
+    {
+     "title": "Materiales",
+     "text": "En **Panel → Materiales**, *Cargar materiales*. Cada uno cambia precio, peso y CD y añade su efecto a la descripción del objeto.",
+     "action": {
+      "open": "hub:materials"
+     }
+    },
+    {
+     "title": "Trabajar",
+     "text": "Cada tirada de éxito suma 1 más 1 por cada 5 de margen. Fallar por 5 o más es un contratiempo; superar por 10 o más, una inspiración. Varios personajes pueden trabajar en el mismo proyecto."
+    },
+    {
+     "title": "Calidad",
+     "text": "Al terminar, inspiraciones y contratiempos deciden la calidad: tosco, normal, fino, obra maestra o legendario. La calidad cambia el precio y la durabilidad."
+    },
+    {
+     "title": "Desguazar",
+     "text": "Un proyecto abandonado devuelve la mitad de los ingredientes. En la pestaña *Equipo* del Taller también se pueden desguazar objetos."
+    }
+   ],
+   "tips": []
+  },
+  {
+   "id": "guilds",
+   "group": "crafts",
+   "icon": "fa-chess-rook",
+   "feature": "guilds",
+   "title": "Gremios y desgaste",
+   "intro": "Un gremio envía a sus miembros a encargos que se resuelven con los días. El desgaste lleva la cuenta del estado del equipo.",
+   "steps": [
+    {
+     "title": "Funda un gremio",
+     "text": "En **Panel → Gremios**, *Nuevo gremio*. Añade miembros (personajes o PNJ). El nivel sube con la XP de los encargos y cada nivel admite un miembro más.",
+     "action": {
+      "open": "hub:guilds"
+     }
+    },
+    {
+     "title": "Encargos",
+     "text": "*Nuevos encargos* llena el tablón. Asigna hasta cuatro miembros (cada uno más sube la probabilidad) y pulsa *Enviar*. Al pasar los días se resuelve: fracaso, éxito o éxito con hallazgo."
+    },
+    {
+     "title": "Desgaste",
+     "text": "En **Panel → Desgaste**, pulsa *Desgaste* tras un combate. Los objetos equipados pierden durabilidad y pasan por dañado, muy dañado y destrozado. *Reparar* cuesta un porcentaje del precio.",
+     "action": {
+      "open": "hub:durability"
+     }
+    }
+   ],
+   "tips": [
+    "Los tipos de objeto con desgaste y la durabilidad base se cambian en Ajustes."
+   ]
   },
   {
    "id": "data",

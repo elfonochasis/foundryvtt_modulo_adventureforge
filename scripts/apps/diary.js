@@ -77,6 +77,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       downtime: QuestLog.#downtime,
       bank: QuestLog.#bank,
       trade: () => startTrade(),
+      workshop: async () => (await import("./workshop.js")).Workshop.open(),
       openNetwork: QuestLog.#openNetwork,
       buildHere: QuestLog.#buildHere,
       upgradeMine: QuestLog.#upgradeMine
@@ -110,6 +111,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const ctx = {
       isGM, tab: this._tab, tabs, search: this._search,
       canTrade: enabled("trade") && !isGM,
+      canWorkshop: enabled("professions") || enabled("harvest") || enabled("crafting"),
       canCalendar: enabled("calendar"), gameDate: enabled("calendar") ? formatGameDate() : "",
       actor,
       actors: candidateActors().map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }))

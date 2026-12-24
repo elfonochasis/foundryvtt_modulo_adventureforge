@@ -19,6 +19,9 @@ import { newTrait, newRealm, TERRAIN_PATTERNS } from "../features/realms.js";
 import { newThreat, THREAT_KINDS } from "../features/threats.js";
 import { BUILDING_CATEGORIES } from "../features/cities.js";
 import { newUnitType, UNIT_CATEGORIES } from "../features/armies.js";
+import { newProfession, newNode } from "../features/professions.js";
+import { newHarvestTable } from "../features/harvest.js";
+import { newMaterial, MATERIAL_CATEGORIES } from "../features/projects.js";
 
 export const COLLECTIONS = {
   resourceDefs: {
@@ -79,6 +82,12 @@ export const COLLECTIONS = {
       { name: "dc", type: "number", label: "Common.DC" },
       { name: "hours", type: "number", label: "Craft.Hours" },
       { name: "consumeOnFail", type: "checkbox", label: "Craft.ConsumeOnFail" },
+      { name: "mode", type: "select", label: "Project.Mode", hint: "Project.ModeHint", options: () => ({ simple: t("Project.ModeSimple"), project: t("Project.ModeProject") }) },
+      { name: "professionId", type: "select", label: "Prof.Profession", feature: "professions", options: () => ({ "": "—", ...Object.fromEntries(getList("professions").map(x => [x.id, x.name])) }) },
+      { name: "minLevel", type: "number", label: "Prof.MinLevel", feature: "professions" },
+      { name: "progressTarget", type: "number", label: "Project.Target", hint: "Project.TargetHint" },
+      { name: "maxSetbacks", type: "number", label: "Project.MaxSetbacks" },
+      { name: "materialUnits", type: "number", label: "Project.MaterialUnits", hint: "Project.MaterialUnitsHint" },
       { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" },
       { name: "known", type: "actors", label: "Craft.Known", hint: "Craft.KnownHint", wide: true },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
@@ -255,6 +264,79 @@ export const COLLECTIONS = {
       { name: "visible", type: "checkbox", label: "Realm.Visible" },
       { name: "units", type: "units", label: "Threat.Units", hint: "Threat.UnitsHint", wide: true, feature: "armies" },
       { name: "reward", type: "rescosts", label: "Threat.Reward", hint: "Threat.RewardHint", wide: true, feature: "resources" },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  professions: {
+    feature: "professions",
+    icon: "fa-screwdriver-wrench",
+    create: newProfession,
+    title: p => `${p.name} · ${t(`Prof.Kind.${p.kind}`)}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "kind", type: "select", label: "Prof.KindLabel", options: () => ({ gathering: t("Prof.Kind.gathering"), production: t("Prof.Kind.production") }) },
+      { name: "check", type: "check", label: "Checks.Check", purpose: "craft" },
+      { name: "usesPerDay", type: "number", label: "Prof.UsesPerDay", hint: "Prof.UsesPerDayHint" },
+      { name: "tools", type: "text", label: "Craft.Tools", hint: "Prof.ToolsHint" },
+      { name: "toolBonus", type: "number", label: "Prof.ToolBonus" },
+      { name: "tiers", type: "lines", label: "Prof.Tiers", hint: "Prof.TiersHint", wide: true, columns: ["level", "xp", "title"], numeric: ["level", "xp"] },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  gatherNodes: {
+    feature: "professions",
+    icon: "fa-leaf",
+    create: newNode,
+    title: n => `${n.name} · ${t("Common.DC")} ${n.dc}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "professionId", type: "select", label: "Prof.Profession", options: () => ({ "": "—", ...Object.fromEntries(getList("professions").map(x => [x.id, x.name])) }) },
+      { name: "dc", type: "number", label: "Common.DC" },
+      { name: "qty", type: "text", label: "Gather.Qty", hint: "Gather.QtyHint" },
+      { name: "level", type: "number", label: "Prof.MinLevel" },
+      { name: "value", type: "number", label: "Gather.Value" },
+      { name: "hours", type: "number", label: "Craft.Hours" },
+      { name: "rare", type: "text", label: "Gather.RareName" },
+      { name: "rareChance", type: "number", label: "Gather.RareChance" },
+      { name: "item", type: "item", label: "Gather.Item", hint: "Gather.ItemHint" },
+      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Gather.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
+      { name: "resourceGains", type: "rescosts", label: "Craft.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
+      { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" }
+    ]
+  },
+  harvestTables: {
+    feature: "harvest",
+    icon: "fa-drumstick-bite",
+    create: newHarvestTable,
+    title: h => `${h.name}${h.creatureType ? ` · ${t(`Harvest.Type.${h.creatureType}`)}` : ""} · ${(h.entries ?? []).length}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "creatureType", type: "select", label: "Harvest.CreatureType", options: () => ({ "": "—", ...Object.fromEntries(["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"].map(k => [k, t(`Harvest.Type.${k}`)])) }) },
+      { name: "names", type: "text", label: "Harvest.Names", hint: "Harvest.NamesHint" },
+      { name: "check", type: "check", label: "Checks.Check", purpose: "craft" },
+      { name: "scaleByLevel", type: "checkbox", label: "Harvest.ScaleByLevel" },
+      { name: "entries", type: "lines", label: "Harvest.Entries", hint: "Harvest.EntriesHint", wide: true, columns: ["dc", "name", "value", "keep", "qty"], numeric: ["dc", "value"] },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  materials: {
+    feature: "crafting",
+    icon: "fa-gem",
+    create: newMaterial,
+    title: m => `${m.name} · ${t(`Material.Cat.${m.category}`)} · ×${m.priceMult}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "category", type: "select", label: "Material.Category", options: () => Object.fromEntries(MATERIAL_CATEGORIES.map(k => [k, t(`Material.Cat.${k}`)])) },
+      { name: "rarity", type: "number", label: "Material.Rarity", hint: "Material.RarityHint" },
+      { name: "priceMult", type: "number", step: "0.05", label: "Material.PriceMult" },
+      { name: "weightMult", type: "number", step: "0.05", label: "Material.WeightMult" },
+      { name: "dcMod", type: "number", label: "Material.DcMod" },
+      { name: "weaponEffect", type: "textarea", label: "Material.Weapon", wide: true },
+      { name: "armorEffect", type: "textarea", label: "Material.Armor", wide: true },
       { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
     ]
   },

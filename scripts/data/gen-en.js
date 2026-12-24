@@ -127,5 +127,36 @@ export default {
   ],
 
   /* ---------- Shop names ---------- */
-  shop: ["{inn.noun} {inn.of}", "{name}'s Bazaar", "{place.a} Store", "{name}'s Shop", "House {name.surname}"]
+  shop: ["{inn.noun} {inn.of}", "{name}'s Bazaar", "{place.a} Store", "{name}'s Shop", "House {name.surname}"],
+
+  /* ---------- Dark gifts (pacts with a price) ---------- */
+  "gift.giver": ["a voice in a dry well", "a merchant with no shadow", "the queen of crows", "a forgotten god beneath the hill", "a girl who never ages", "the mirror in a crypt", "a tree that bleeds black sap", "a knight with empty armour"],
+  "gift.boon": ["your wounds close while you sleep", "you see in total darkness", "once a day, you know whether someone is lying", "your weapon never breaks or gets lost", "animals obey you without question", "you can speak with the dead for one minute", "your steps leave no trail", "fire does not burn you", "you remember everything you read", "once a week, you reroll a failed roll", "locks give way to your touch", "your voice calms any crowd"],
+  "gift.price": ["each night you forget a happy memory", "children cry when they see you", "your reflection lags a moment behind", "food tastes of ash", "once a month you must follow an order without asking", "plants wither as you pass", "you cannot cross running water without permission", "your true name belongs to whoever gave you this", "every wound you heal opens on an ally", "dogs attack you for no reason", "you age a year with each use", "someone you love dreams of you every night and wakes screaming"],
+  gift: ["{gift.giver} offers you this: {gift.boon}. In exchange: {gift.price}."],
+
+  /* ---------- Non-combat scenes by terrain ---------- */
+  "scene.common": ["an old signpost points to a place on no map", "two travellers argue about an inheritance and want a judge", "a dog follows the party for hours, then vanishes", "you find an abandoned camp with the food still warm", "a crier announces a bounty on someone who looks like one of you", "a cart with a broken wheel blocks the road; its owner offers to pay", "a raven drops a ring at your feet", "a pilgrim shares bread and asks you to pray for his daughter"],
+  "scene.forest": ["a perfect ring of mushrooms surrounds a runestone", "a white stag watches you and does not flee", "a woodcutter says the trees move at night", "a hut with an open door and a boiling kettle, nobody inside", "a clearing full of fireflies in broad daylight", "bare footprints climbing up an oak trunk", "a flute plays among the trees, always at the same distance"],
+  "scene.jungle": ["a vine-covered statue with an outstretched hand, as if asking for something", "monkeys mimic every gesture of the party", "a huge flower opens when it hears a song", "a warm river full of colourful fish", "a lost explorer swears he has sought the way out for ten years", "distant drums that fall silent when you stop"],
+  "scene.coast": ["a bottle with a map washed up on the sand", "a dead whale draws fishers and birds", "an unlit lighthouse with its door sealed from outside", "children build a toy ship from wreck timber", "low tide reveals a stone path to an islet", "an old woman mending nets knew your father"],
+  "scene.plains": ["a caravan offers a ride in exchange for night watch", "a scarecrow dressed in noble clothes", "a dry lightning storm lights up a distant tower", "shepherdless flocks all walking the same way", "a boundary stone marks a realm that no longer exists"],
+  "scene.hills": ["a shepherd blows a horn and another hill answers", "a small cave painted with animals that no longer exist", "a barrow with fresh flowers", "stacked stones marking a secret path"],
+  "scene.mountains": ["a rotten rope bridge is the only way across", "a hermit offers tea in exchange for a story", "echoes repeat words nobody said", "pink snow that smells of iron", "an eagle circles the party all day"],
+  "scene.swamp": ["floating lights over the water that spell words", "a half-sunk boat with a chest tied to it", "a woman sings while washing clothes in black water", "frogs that all fall silent at once", "a plank path that someone maintains unseen"],
+  "scene.desert": ["an oasis that only appears at dusk", "a sandstorm uncovers a bronze dome", "nomads offer water in exchange for news", "huge half-buried bones forming an arch", "a mirage shows a city that comes closer"],
+  "scene.tundra": ["a mammoth frozen inside a block of ice", "auroras that seem to point a direction", "a hide tent with a fire and nobody around", "white wolves that walk with the party without attacking"],
+  "scene.ruins": ["an intact door in a collapsed wall", "a mosaic of a battle no one remembers", "an old man sweeps the floor of a roofless temple", "a bell rings by itself at nightfall"],
+
+  /* ---------- Dungeons ---------- */
+  "dungeon.builder": ["no one: it is a natural cave", "dwarves", "a cult", "a sorcerer", "a forgotten king", "bandits", "a dragon", "the region's first people", "a monastery", "a retreating army"],
+  "dungeon.motive": ["out of greed", "out of fear", "out of faith", "for revenge", "to hide a treasure", "to imprison something", "to survive", "out of pride"],
+  "dungeon.fate": ["a plague killed everyone", "it flooded", "its owners fled from something they woke", "it was looted and forgotten", "a collapse sealed it", "its inhabitants vanished one night", "its enemies conquered it"],
+  "dungeon.room": ["3|corridor", "2|chamber", "guard room", "storeroom", "chapel", "crypt", "well", "dormitory", "workshop", "library", "throne room", "prison", "kitchen", "natural gallery", "bridge over a chasm"],
+  "dungeon.feature": ["3|nothing special", "flooded floor", "broken statues", "a faded mural", "thick cobwebs", "a cold draught", "a stained altar", "scattered bones", "a door barred from inside", "glowing moss", "a strange echo", "a hidden trap"],
+  "dungeon.occupant": ["4|empty", "2|rats or vermin", "{threat.word}", "an ancient guardian", "a prisoner", "a restless spirit", "a lost explorer", "a sleeping beast"],
+  "dungeon.loot": ["5|nothing", "{d:2d10} coins", "a rusty but usable weapon", "a gem", "a scroll", "a ceremonial object", "supplies", "a key"],
+
+  /* ---------- Stronghold events ---------- */
+  "event.stronghold": ["A traveller asks for shelter for the night; they bring strange news.", "The servants complain about a noise in the cellar.", "A merchant offers goods at a good price.", "A messenger brings a letter from an old enemy.", "Some supplies go missing: someone is stealing.", "A storm damages the roof.", "A craftsperson asks for work in exchange for lodging.", "Villagers ask for protection against a beast.", "A worker finds a passage while digging.", "Two servants fight and one threatens to leave.", "An envoy of the regional lord demands tribute.", "A mild illness spreads among the guard.", "A village child wants to enter the stronghold's service.", "Bandits watch the stronghold from the woods."]
 };

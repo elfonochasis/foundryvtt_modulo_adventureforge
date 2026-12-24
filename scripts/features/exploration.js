@@ -10,7 +10,7 @@
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey } from "./realms.js";
-import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults } from "./generators.js";
+import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
 
 const n0 = v => Number(v) || 0;
 
@@ -182,7 +182,12 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     // Encuentro: más probable con amenazas, menos con ritmo lento; el vigía evita la sorpresa
     const here = threats.filter(x => x.territoryId === ter.id);
     const chance = Math.min(0.95, encBase * (WEATHER[weather]?.enc ?? 1) * (p.pace === "fast" ? 1.25 : p.pace === "slow" ? 0.8 : 1) + here.length * 0.3);
-    if (rng() < chance) {
+    const hit = rng() < chance;
+    if (hit && !here.length && rng() < 0.4) {
+      // Escena sin combate: da color al viaje y no lo detiene
+      const own = listEntries(`scene.${terrainKey}`);
+      entry.events.push({ icon: "fa-eye", text: t("Explore.Scene", { what: own.length && rng() < 0.7 ? roll(`scene.${terrainKey}`, rng) : roll("scene.common", rng) }) });
+    } else if (hit) {
       const what = here.length && rng() < 0.6 ? here[0].name : encounterFor(terrainKey, rng);
       const surprise = !has("watch") && rng() < 0.4;
       entry.events.push({ icon: "fa-dragon", text: t(surprise ? "Explore.Ambush" : "Explore.Encounter", { what }), encounter: true });

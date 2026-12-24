@@ -148,7 +148,11 @@ export const GENERATORS = {
   inn: { icon: "fa-beer-mug-empty", img: "presets/inn", create: null },
   realmName: { icon: "fa-chess-rook", img: "banners/castle", create: null },
   weather: { icon: "fa-cloud-sun", img: "weather/clear", create: null },
-  realmEvent: { icon: "fa-bolt", img: "presets/event", create: null }
+  realmEvent: { icon: "fa-bolt", img: "presets/event", create: null },
+  dungeon: { icon: "fa-dungeon", img: "gens/dungeon", create: "journal" },
+  scene: { icon: "fa-eye", img: "gens/vignette", create: null },
+  darkGift: { icon: "fa-hand-holding-droplet", img: "gens/darkGift", create: "journal" },
+  stronghold: { icon: "fa-chess-rook", img: "gens/stronghold", create: null }
 };
 
 /**
@@ -210,6 +214,26 @@ export async function generate(kind, opts = {}) {
       out = { title: expand(e?.text ?? "", rng), data: { effects: e?.effects ?? {} }, fields: [F("effects", effectsLabel(e?.effects ?? {}))] };
       break;
     }
+    case "dungeon": {
+      const d = dungeonPlan(rng, opts.size);
+      out = {
+        title: roll("poi.dungeon", rng), text: t("Gen.DungeonText", { builder: d.builder, motive: d.motive, fate: d.fate, n: d.rooms.length }),
+        data: d, html: dungeonSVG(d),
+        fields: d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: [r.feature, r.occupant, r.loot].filter(x => x && !/^(nada|nothing|nada especial|nothing special|vacía|empty)$/i.test(x)).map(cap).join(" · ") || "—" }))
+      };
+      break;
+    }
+    case "scene": {
+      const own = opts.terrain ? listEntries(`scene.${opts.terrain}`) : [];
+      out = { title: cap(own.length && rng() < 0.7 ? roll(`scene.${opts.terrain}`, rng) : roll("scene.common", rng)), fields: [F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain"))] };
+      break;
+    }
+    case "darkGift": {
+      const giver = roll("gift.giver", rng), boon = roll("gift.boon", rng), price = roll("gift.price", rng);
+      out = { title: cap(boon), text: cap(expand(pickEntry("gift", rng)?.text ?? "", rng, 0, { "gift.giver": giver, "gift.boon": boon, "gift.price": price })), fields: [F("giver", cap(giver)), F("boon", cap(boon)), F("price", cap(price))] };
+      break;
+    }
+    case "stronghold": out = { title: roll("event.stronghold", rng), fields: [] }; break;
     default: throw new Error(`Generador desconocido: ${kind}`);
   }
   return { kind, seed, img: out.img ?? imgOf(GENERATORS[kind]?.img ?? "presets/quest"), icon: GENERATORS[kind]?.icon, label: t(`Gen.Kind.${kind}`), text: "", ...out };
@@ -225,6 +249,52 @@ export function effectsLabel(fx = {}) {
   if (fx.pop) parts.push(`${sign(fx.pop)} % ${t("Realm.Population").toLowerCase()}`);
   if (fx.threat) parts.push(`${t("Threat.Threat")}: ${t(`Threat.Kind.${fx.threat}`)}`);
   return parts.join(", ") || "—";
+}
+
+/* ---------------- Mazmorras ---------------- */
+
+const DUNGEON_SIZES = { small: "1d4+2", average: "2d4+4", large: "3d4+8", huge: "4d4+14" };
+/** Plan de mazmorra: quién la hizo, por qué, qué pasó y sus salas conectadas en una cuadrícula. */
+export function dungeonPlan(rng = Math.random, size = null) {
+  const sizeKey = DUNGEON_SIZES[size] ? size : ["small", "average", "average", "large", "huge"][Math.floor(rng() * 5)];
+  const n = Math.min(30, Math.max(2, rollDice(DUNGEON_SIZES[sizeKey], rng)));
+  const rooms = [], used = new Map();
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  let x = 0, y = 0;
+  for (let i = 0; i < n; i++) {
+    if (i) {
+      // Crece desde una sala anterior (más a menudo la última, para que haya pasillos largos)
+      let placed = false;
+      for (let tries = 0; tries < 40 && !placed; tries++) {
+        const from = rng() < 0.6 ? rooms[rooms.length - 1] : rooms[Math.floor(rng() * rooms.length)];
+        const [dx, dy] = dirs[Math.floor(rng() * 4)];
+        const nx = from.x + dx, ny = from.y + dy;
+        if (!used.has(`${nx},${ny}`)) { x = nx; y = ny; placed = true; rooms.push({ x, y, parent: from.n }); }
+      }
+      if (!placed) break;
+    } else rooms.push({ x, y, parent: null });
+    const r = rooms.at(-1);
+    r.n = rooms.length;
+    used.set(`${r.x},${r.y}`, r);
+    r.type = i === 0 ? t("Gen.Entrance") : roll("dungeon.room", rng);
+    r.feature = roll("dungeon.feature", rng); r.occupant = i === 0 ? "" : roll("dungeon.occupant", rng); r.loot = i === 0 ? "" : roll("dungeon.loot", rng);
+  }
+  return { size: sizeKey, builder: roll("dungeon.builder", rng), motive: roll("dungeon.motive", rng), fate: roll("dungeon.fate", rng), rooms };
+}
+/** Plano esquemático de la mazmorra: salas numeradas y pasillos. */
+export function dungeonSVG(d, { cell = 34 } = {}) {
+  const xs = d.rooms.map(r => r.x), ys = d.rooms.map(r => r.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const w = (Math.max(...xs) - minX + 1) * cell + 16, h = (Math.max(...ys) - minY + 1) * cell + 16;
+  const P = r => ({ cx: 8 + (r.x - minX) * cell + cell / 2, cy: 8 + (r.y - minY) * cell + cell / 2 });
+  let s = "";
+  for (const r of d.rooms) if (r.parent) { const a = P(r), b = P(d.rooms[r.parent - 1]); s += `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" class="af-dg-corr"/>`; }
+  for (const r of d.rooms) {
+    const { cx, cy } = P(r), big = /cámara|sala|chamber|room|throne|trono|galer|biblio|library|capilla|chapel|cripta|crypt/i.test(r.type), sz = big ? cell * 0.78 : cell * 0.56;
+    const cls = r.n === 1 ? "entry" : /vacía|empty/i.test(r.occupant) || !r.occupant ? "" : "occupied";
+    s += `<rect x="${cx - sz / 2}" y="${cy - sz / 2}" width="${sz}" height="${sz}" rx="3" class="af-dg-room ${cls}"/><text x="${cx}" y="${cy + 4}" class="af-dg-num">${r.n}</text>`;
+  }
+  return `<svg class="af-dungeon-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHTML(t("Gen.DungeonMap"))}">${s}</svg>`;
 }
 
 /* ---------------- Exploración: lugares y encuentros ---------------- */
@@ -461,7 +531,7 @@ export async function applyWorldPlan(plan, { replace = false, offset = { q: 0, r
 
 export function resultHTML(res) {
   const rows = res.fields.map(f => `<dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd>`).join("");
-  return `<div class="af-gen-card"><header><img src="${res.img}" alt=""><div><small>${escapeHTML(res.label)}</small><h3>${escapeHTML(res.title)}</h3></div></header>${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<dl>${rows}</dl></div>`;
+  return `<div class="af-gen-card"><header><img src="${res.img}" alt=""><div><small>${escapeHTML(res.label)}</small><h3>${escapeHTML(res.title)}</h3></div></header>${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}${res.html ?? ""}<dl>${rows}</dl></div>`;
 }
 
 export async function postResult(res, { whisper = true } = {}) {

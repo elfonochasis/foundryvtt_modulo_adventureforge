@@ -1,0 +1,160 @@
+/**
+ * Taller: la ventana de oficios para jugadores y GM.
+ *  - Oficios: niveles del personaje y fuentes de recolección del lugar donde está el grupo.
+ *  - Proyectos: empezar recetas en modo proyecto (con material especial) y trabajar en los proyectos abiertos.
+ *  - Despiece: criaturas derrotadas de la escena; tasar, elegir cómo murió y despiezar.
+ *  - Equipo: durabilidad del equipo del personaje, reparar (GM) y desguazar objetos.
+ */
+import { t, tpl, MODULE_ID } from "../core/utils.js";
+import { getList } from "../core/store.js";
+import { enabled } from "../core/features.js";
+import { adapter } from "../adapters/index.js";
+import { AFMixin } from "./base.js";
+import { getProfessions, profView, nodesAt, clientGather, toolBonus } from "../features/professions.js";
+import { harvestPlan, clientHarvest, clientAppraise, harvested, tableFor, creatureTypeKey } from "../features/harvest.js";
+import { getProjects, projectView, clientStartProject, clientWork, clientScrap, clientSalvage, getMaterials } from "../features/projects.js";
+import { recipesFor, recipeStatus } from "../features/crafting.js";
+import { durabilityView } from "../features/durability.js";
+
+const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
+
+export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+  static DEFAULT_OPTIONS = {
+    id: "af-workshop",
+    classes: ["adventure-forge", "af-workshop"],
+    position: { width: 860, height: 720 },
+    window: { title: "AF.Workshop.Title", icon: "fa-solid fa-hammer", resizable: true },
+    actions: {
+      tab: Workshop.#tab, gather: Workshop.#gather, start: Workshop.#start, projectWork: Workshop.#work, projectScrap: Workshop.#scrap,
+      pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage
+    }
+  };
+  static PARTS = { main: { template: tpl("workshop") } };
+  static refreshOn = ["professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "recipes", "territories", "exploration", "forge"];
+
+  _tab = "professions";
+  _actorId = null;
+  _corpse = null;
+  _death = "normal";
+  _appraised = {};
+
+  static open({ tab, corpse } = {}) {
+    const app = foundry.applications.instances.get("af-workshop") ?? new Workshop();
+    if (tab) app._tab = tab;
+    if (corpse) app._corpse = corpse;
+    return app.render({ force: true });
+  }
+
+  get actor() {
+    const mine = game.user.isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner);
+    return game.actors.get(this._actorId) ?? game.user.character ?? mine[0] ?? null;
+  }
+
+  async _prepareContext() {
+    const actor = this.actor;
+    const isGM = game.user.isGM;
+    const choices = (isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner)).map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }));
+    const tabs = [
+      { id: "professions", icon: "fa-screwdriver-wrench", on: enabled("professions") },
+      { id: "projects", icon: "fa-toolbox", on: enabled("crafting") },
+      { id: "harvest", icon: "fa-drumstick-bite", on: enabled("harvest") },
+      { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") }
+    ].filter(x => x.on).map(x => ({ ...x, label: t(`Workshop.Tab.${x.id}`), active: x.id === this._tab }));
+    if (!tabs.some(x => x.active) && tabs.length) { this._tab = tabs[0].id; tabs[0].active = true; }
+    const ctx = { isGM, actor: actor ? { id: actor.id, name: actor.name, img: actor.img } : null, choices, tabs, tab: this._tab };
+    if (!actor) return ctx;
+
+    if (this._tab === "professions") {
+      ctx.profs = getProfessions().map(p => { const v = profView(p, actor); const tb = toolBonus(p, actor); return { ...v, kindLabel: t(`Prof.Kind.${p.kind}`), tools: tb.have.join(", "), missingTools: tb.missing.join(", ") }; });
+      const { getParty } = await import("../features/exploration.js");
+      const terId = getParty().territoryId;
+      const ter = getList("territories").find(x => x.id === terId);
+      ctx.place = ter?.name ?? "";
+      ctx.nodes = (await nodesAt(terId, { actor })).map(n => ({ ...n, disabled: n.locked || n.noUses }));
+    }
+    if (this._tab === "projects") {
+      ctx.recipes = recipesFor(actor).filter(r => r.mode === "project").map(r => {
+        const st = recipeStatus(r, actor);
+        const prof = getProfessions().find(p => p.id === r.professionId);
+        const lvl = prof ? profView(prof, actor).level : null;
+        return { id: r.id, name: r.name, img: r.result?.img || r.img || prof?.img || "icons/svg/item-bag.svg", ready: st.ready && (!prof || lvl >= Number(r.minLevel || 0)), ingredients: st.ingredients, prof: prof?.name ?? "", minLevel: r.minLevel, target: r.progressTarget || 3, materialSlot: Number(r.materialUnits) > 0, materialUnits: r.materialUnits };
+      });
+      ctx.materials = getMaterials().map(m => ({ id: m.id, name: m.name, category: t(`Material.Cat.${m.category}`) }));
+      ctx.projects = getProjects().filter(p => p.status === "active").map(projectView);
+    }
+    if (this._tab === "harvest") {
+      const tokens = (canvas?.tokens?.placeables ?? []).filter(tk => tk.actor && adapter().isDefeated(tk.actor, tk.combatant));
+      ctx.corpses = tokens.map(tk => ({ uuid: tk.actor.uuid, name: tk.name, img: tk.document.texture?.src ?? tk.actor.img, done: harvested(tk.actor), table: tableFor(tk.actor)?.name ?? "", active: tk.actor.uuid === this._corpse }));
+      const corpseTk = tokens.find(tk => tk.actor.uuid === this._corpse);
+      const corpse = this._corpse ? (corpseTk?.actor ?? await fromUuid(this._corpse)) : null;
+      if (corpse) {
+        const appraised = !!this._appraised[this._corpse];
+        const plan = harvestPlan(corpse, { death: this._death, appraised });
+        ctx.corpse = {
+          uuid: corpse.uuid, name: corpseTk?.name ?? corpse.name, img: corpseTk?.document.texture?.src ?? corpse.img, done: harvested(corpse), type: creatureTypeKey(corpse) ? t(`Harvest.Type.${creatureTypeKey(corpse)}`) : "—",
+          level: plan.level, table: plan.table?.name ?? "", appraiseDC: plan.appraiseDC, appraised, since: plan.since,
+          deaths: ["clean", "normal", "violent"].map(k => ({ key: k, label: t(`Harvest.Death.${k}`), active: k === this._death })),
+          entries: plan.entries.map(e => ({ ...e, showDC: appraised || isGM, keepLabel: t(`Harvest.Keep.${e.keep}`) }))
+        };
+      }
+    }
+    if (this._tab === "equipment") {
+      ctx.durabilityOn = enabled("durability");
+      ctx.gear = durabilityView([actor])[0]?.items ?? [];
+      ctx.salvageable = enabled("crafting") ? actor.items.filter(i => adapter().isLootable?.(i) ?? true).slice(0, 60).map(i => ({ uuid: i.uuid, name: i.name, img: i.img, crafted: !!i.getFlag(MODULE_ID, "crafted") })) : [];
+    }
+    return ctx;
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    this.element.querySelector("[data-ws-actor]")?.addEventListener("change", ev => { this._actorId = ev.currentTarget.value; this.render(); });
+  }
+
+  static #tab(event, target) { this._tab = target.dataset.tab; this.render(); }
+  static async #gather(event, target) {
+    const node = getList("gatherNodes").find(n => n.id === target.closest("[data-node]").dataset.node);
+    if (node && this.actor) { await clientGather(node, this.actor); this.render(); }
+  }
+  static async #start(event, target) {
+    const row = target.closest("[data-recipe]");
+    const recipe = getList("recipes").find(r => r.id === row.dataset.recipe);
+    const mat = row.querySelector("[data-material]")?.value ?? "";
+    if (recipe && this.actor) { try { await clientStartProject(recipe, this.actor, mat); } catch (err) { ui.notifications.warn(err.message); } this.render(); }
+  }
+  static async #work(event, target) {
+    const p = getProjects().find(x => x.id === target.closest("[data-project]").dataset.project);
+    if (p && this.actor) { await clientWork(p, this.actor); this.render(); }
+  }
+  static async #scrap(event, target) {
+    const p = getProjects().find(x => x.id === target.closest("[data-project]").dataset.project);
+    if (!p || !this.actor) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Project.Scrap") }, content: `<p>${t("Project.ScrapConfirm", { item: p.name })}</p>` });
+    if (ok) { await clientScrap(p, this.actor); this.render(); }
+  }
+  static #pickCorpse(event, target) {
+    if (target.dataset.death) this._death = target.dataset.death; else this._corpse = target.dataset.uuid;
+    this.render();
+  }
+  static async #appraise() {
+    const corpse = await fromUuid(this._corpse);
+    if (!corpse || !this.actor) return;
+    const ok = await clientAppraise(corpse, this.actor, tableFor(corpse));
+    this._appraised[this._corpse] = ok;
+    if (!ok) ui.notifications.info(t("Harvest.AppraiseFail"));
+    this.render();
+  }
+  static async #harvest() {
+    const corpse = await fromUuid(this._corpse);
+    if (!corpse || !this.actor) return;
+    const skip = [...this.element.querySelectorAll("[data-skip]:not(:checked)")].map(i => i.dataset.skip);
+    await clientHarvest(corpse, this.actor, { death: this._death, appraised: !!this._appraised[this._corpse], skip });
+    this.render();
+  }
+  static async #salvage(event, target) {
+    const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid);
+    if (!item || !this.actor) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` });
+    if (ok) { await clientSalvage(item, this.actor); this.render(); }
+  }
+}

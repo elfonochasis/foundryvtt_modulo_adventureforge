@@ -1,0 +1,17 @@
+<article class="af-project af-project-{{status}}" data-project="{{id}}">
+  <img src="{{img}}" alt="">
+  <div class="af-grow">
+    <div class="af-row"><strong class="af-grow">{{name}}</strong>{{#if materialName}}<span class="af-badge">{{materialName}}</span>{{/if}}<span class="af-quality af-q-{{qualityKey}}">{{qualityLabel}}</span></div>
+    <div class="af-project-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{target}}" aria-valuenow="{{progress}}"><span style="width: {{pct}}%"></span><em>{{progress}} / {{target}}</em></div>
+    <div class="af-row af-project-meta">
+      <span data-tooltip="AF.Project.Setbacks" class="af-setbacks">{{#each setbackPips}}<i class="fa-solid fa-heart-crack {{#if on}}on{{/if}}"></i>{{/each}}</span>
+      <span data-tooltip="AF.Project.Inspirations"><i class="fa-solid fa-lightbulb"></i> {{inspirations}}</span>
+      <span>{{localize "AF.Common.DC"}} {{dc}}</span>
+      <span class="af-grow af-project-actors">{{#each actors}}<img src="{{img}}" alt="{{name}}" data-tooltip="{{name}}">{{/each}}</span>
+      {{#if active}}{{#if canWork}}<button type="button" data-action="projectWork"><i class="fa-solid fa-hammer"></i> {{localize "AF.Project.Work"}}</button>{{/if}}{{/if}}
+      {{#if canScrap}}<button type="button" data-action="projectScrap" data-tooltip="AF.Project.ScrapHint"><i class="fa-solid fa-recycle"></i></button>{{/if}}
+      {{#if isGM}}<a data-action="projectDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </div>
+    {{#if log.length}}<ul class="af-project-log">{{#each log}}{{#if (lt @index 3)}}<li>{{actor}}: {{#if total}}{{total}} → {{/if}}+{{delta}} {{#if note}}<em>{{note}}</em>{{/if}}</li>{{/if}}{{/each}}</ul>{{/if}}
+  </div>
+</article>

@@ -97,6 +97,6 @@ export class Dnd5eAdapter extends GenericAdapter {
     }
     const roll = Array.isArray(res) ? res[0] : res;
     if (!roll) return null;
-    return { total: roll.total, success: target === undefined ? null : roll.total >= target };
+    return { total: roll.total, success: target === undefined ? null : roll.total >= target, natural: roll.dice?.find(d => d.faces === 20)?.results?.find(r => r.active !== false)?.result ?? null };
   }
 }

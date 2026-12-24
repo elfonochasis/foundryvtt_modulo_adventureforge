@@ -65,6 +65,7 @@
           <article class="af-gen-card">
             <header><img src="{{gen.result.img}}" alt=""><div><small>{{gen.result.label}}</small><h3>{{gen.result.title}}</h3></div></header>
             {{#if gen.result.text}}<p>{{gen.result.text}}</p>{{/if}}
+            {{#if gen.result.html}}<div class="af-gen-visual">{{{gen.result.html}}}</div>{{/if}}
             <dl>{{#each gen.result.fields}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
             <footer>
               <button type="button" data-action="genPost"><i class="fa-solid fa-comment"></i> {{localize "AF.Gen.Post"}}</button>
@@ -132,6 +133,129 @@
         <label>{{localize "AF.Explore.FoodResource"}} <select data-af-setting="travelFoodResource">{{#each explore.foodOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="af-check"><input type="checkbox" data-af-setting="travelAdvancesTime" {{checked explore.advance}}> {{localize "AF.Settings.travelAdvancesTime.Name"}}</label>
       </div>
+    {{/if}}
+
+    {{#if (eq tab "professions")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.professions"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial" data-topic="crafts" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
+          <button type="button" data-action="loadCraftsPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Prof.LoadPack"}}</button>
+          <button type="button" class="af-primary" data-action="openWorkshop" data-tab="professions"><i class="fa-solid fa-hammer"></i> {{localize "AF.Workshop.Open"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.professions"}}</p>
+      {{#if profHeads.length}}{{#if profParty.length}}
+      <div class="af-prof-grid-wrap">
+        <table class="af-prof-grid">
+          <thead><tr><th></th>{{#each profHeads}}<th data-tooltip="{{name}}"><img src="{{img}}" alt="{{name}}"></th>{{/each}}</tr></thead>
+          <tbody>
+          {{#each profParty}}
+            <tr><th><img src="{{img}}" alt=""> {{name}}</th>
+            {{#each profs}}<td class="{{#unless trained}}untrained{{/unless}}" data-tooltip="{{name}} · {{title}} · {{xp}} XP">
+              <span class="af-prof-lv">{{level}}</span>
+              <span class="af-bar af-bar-thin"><span style="width: {{pct}}%"></span></span>
+              <input type="number" min="0" value="{{xp}}" class="af-num" data-prof-xp="{{id}}" data-actor="{{../id}}" aria-label="{{name}} XP">
+            </td>{{/each}}</tr>
+          {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{/if}}{{/if}}
+      <details data-remember="hub-prof-coll" open><summary><h3><i class="fa-solid fa-screwdriver-wrench"></i> {{localize "AF.Prof.Professions"}}</h3></summary>{{> af-collection collection}}</details>
+      <details data-remember="hub-nodes-coll"><summary><h3><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Nodes"}}</h3></summary><p class="af-hint">{{localize "AF.Gather.NodesHint"}}</p>{{> af-collection collNodes}}</details>
+    {{/if}}
+
+    {{#if (eq tab "harvest")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.harvest"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="loadHarvestPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Harvest.LoadPack"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.harvest"}}</p>
+      {{#if corpses.length}}
+      <h3 class="af-section-title">{{localize "AF.Harvest.OnScene"}}</h3>
+      <ul class="af-corpses">
+        {{#each corpses}}<li class="{{#if done}}done{{/if}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong><small>{{#if table}}{{table}}{{else}}{{localize "AF.Harvest.NoTable"}}{{/if}}</small></div>
+          {{#if done}}<span class="af-hint"><i class="fa-solid fa-check"></i> {{localize "AF.Harvest.Done"}}</span>{{else}}<button type="button" data-action="openWorkshop" data-tab="harvest" data-corpse="{{uuid}}" {{#unless table}}disabled{{/unless}}><i class="fa-solid fa-drumstick-bite"></i> {{localize "AF.Harvest.Harvest"}}</button>{{/if}}</li>{{/each}}
+      </ul>
+      {{/if}}
+      {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "materials")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.materials"}}</h2>
+        <div class="af-hub-actions"><button type="button" data-action="loadMaterialsPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Material.LoadPack"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.materials"}}</p>
+      {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "projects")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.projects"}}</h2>
+        <div class="af-hub-actions"><button type="button" class="af-primary" data-action="openWorkshop" data-tab="projects"><i class="fa-solid fa-hammer"></i> {{localize "AF.Workshop.Open"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.projects"}}</p>
+      {{#each projectsActive}}{{> af-project this isGM=true}}{{else}}<div class="af-coll-empty"><p>{{localize "AF.Project.None"}}</p></div>{{/each}}
+      {{#if projectsDone.length}}<h3 class="af-section-title">{{localize "AF.Project.Finished"}}</h3>{{#each projectsDone}}{{> af-project this isGM=true}}{{/each}}{{/if}}
+    {{/if}}
+
+    {{#if (eq tab "durability")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.durability"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="wear" data-amount="1"><i class="fa-solid fa-burst"></i> {{localize "AF.Durability.Wear"}}</button>
+          <button type="button" data-action="wear" data-amount="2"><i class="fa-solid fa-fire"></i> {{localize "AF.Durability.WearHard"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.durability"}}</p>
+      {{#each durability}}
+      <section class="af-dur-actor">
+        <h3><img src="{{img}}" alt=""> {{name}}</h3>
+        <ul class="af-dur-list">
+          {{#each items}}<li data-item-uuid="{{uuid}}" class="af-dur-{{stepKey}} {{#unless equipped}}stowed{{/unless}}">
+            <img src="{{img}}" alt="">
+            <div class="af-grow"><strong>{{name}}</strong><span class="af-pips" aria-label="{{value}}/{{max}}">{{#each pips}}<span class="{{#if on}}on{{/if}}"></span>{{/each}}</span></div>
+            <span class="af-dur-step">{{stepLabel}}</span>
+            {{#if cost}}<button type="button" data-action="repair" data-tooltip="AF.Durability.Repair"><i class="fa-solid fa-hammer"></i> {{costText}}</button>{{/if}}
+          </li>{{/each}}
+        </ul>
+      </section>
+      {{else}}<div class="af-coll-empty"><p>{{localize "AF.Durability.None"}}</p></div>{{/each}}
+    {{/if}}
+
+    {{#if (eq tab "guilds")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.guilds"}}</h2>
+        <div class="af-hub-actions"><button type="button" class="af-primary" data-action="guildAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Guild.New"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.guilds"}}</p>
+      {{#each guilds}}
+      <section class="af-guild" data-guild="{{id}}">
+        <header class="af-guild-head">
+          <img src="{{img}}" alt="">
+          <div class="af-grow">
+            <input type="text" value="{{name}}" data-guild-field="name" class="af-title-input" aria-label="{{localize 'AF.Common.Name'}}">
+            <div class="af-guild-level"><strong>{{localize "AF.Guild.Level" level=level}}</strong><span class="af-bar"><span style="width: {{pct}}%"></span></span><small>{{xp}}{{#if next}} / {{next}}{{/if}} XP · {{localize "AF.Guild.Capacity" n=members.length max=capacity}}</small></div>
+          </div>
+          <a data-action="guildDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <div class="af-guild-body">
+          <div>
+            <h4><i class="fa-solid fa-users"></i> {{localize "AF.Guild.Members"}}</h4>
+            <ul class="af-guild-members">{{#each members}}<li data-member="{{id}}" class="{{#if busy}}busy{{/if}}"><img src="{{img}}" alt=""><span class="af-grow">{{name}} <small>{{#if busy}}{{localize "AF.Guild.OnMission"}}{{else}}{{localize "AF.Guild.MissionsDone" n=missions}}{{/if}}</small></span><a data-action="guildRemoveMember" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-xmark"></i></a></li>{{else}}<li class="af-hint">{{localize "AF.Guild.NoMembers"}}</li>{{/each}}</ul>
+            {{#unless full}}<div class="af-row"><select data-guild-actor aria-label="{{localize 'AF.Guild.Members'}}"><option value="">{{localize "AF.Guild.NpcMember"}}</option>{{#each ../guildActors}}<option value="{{id}}">{{name}}</option>{{/each}}</select><input type="text" data-guild-name placeholder="{{localize 'AF.Guild.NamePlaceholder'}}"><button type="button" data-action="guildMember"><i class="fa-solid fa-user-plus"></i></button></div>{{/unless}}
+            <label class="af-guild-perks">{{localize "AF.Guild.Perks"}}<textarea rows="3" data-guild-field="perks">{{perks}}</textarea></label>
+          </div>
+          <div>
+            <div class="af-row af-guild-board-head"><h4><i class="fa-solid fa-thumbtack"></i> {{localize "AF.Guild.Board"}}</h4><button type="button" data-action="guildMissions"><i class="fa-solid fa-dice"></i> {{localize "AF.Guild.NewMissions"}}</button></div>
+            <ul class="af-guild-missions">
+              {{#each missions}}<li data-mission="{{id}}" class="af-gm-{{difficulty}} {{status}}">
+                <div class="af-row"><strong class="af-grow">{{name}}</strong><span class="af-badge">{{diffLabel}}</span></div>
+                {{#if open}}
+                <div class="af-guild-slots">{{#each slots}}<button type="button" class="{{#if on}}active{{/if}}" data-action="guildAssign" data-member="{{id}}" {{#if busy}}disabled{{/if}} aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{name}}</button>{{/each}}</div>
+                <div class="af-row"><small class="af-grow">{{localize "AF.Guild.Chance" n=chance}}</small><button type="button" data-action="guildDispatch"><i class="fa-solid fa-paper-plane"></i> {{localize "AF.Guild.Dispatch"}}</button><button type="button" data-action="guildResolve" data-tooltip="AF.Guild.ResolveNow"><i class="fa-solid fa-dice-d20"></i></button></div>
+                {{/if}}
+                {{#if active}}<div class="af-row"><small class="af-grow"><i class="fa-solid fa-hourglass-half"></i> {{localize "AF.Guild.DaysLeft" n=daysLeft}}</small><button type="button" data-action="guildResolve"><i class="fa-solid fa-forward"></i> {{localize "AF.Guild.ResolveNow"}}</button></div>{{/if}}
+                {{#if done}}<small class="af-guild-result {{result}}">{{resultLabel}}</small>{{/if}}
+              </li>{{else}}<li class="af-hint">{{localize "AF.Guild.NoMissions"}}</li>{{/each}}
+            </ul>
+            {{#if log.length}}<details><summary>{{localize "AF.Guild.Log"}}</summary><ul class="af-rm-list">{{#each log}}<li>{{{text}}}</li>{{/each}}</ul></details>{{/if}}
+          </div>
+        </div>
+      </section>
+      {{else}}<div class="af-coll-empty"><p>{{localize "AF.Guild.None"}}</p><button type="button" class="af-primary" data-action="guildAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Guild.New"}}</button></div>{{/each}}
     {{/if}}
 
     {{#if (eq tab "quests")}}

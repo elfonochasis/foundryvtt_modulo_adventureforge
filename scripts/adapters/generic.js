@@ -280,6 +280,8 @@ export class GenericAdapter {
     if (hasDC && setting("showDC")) fl += ` <span class="af-dc">${t("Common.DC")} ${dc}</span>`;
     if (hasDC) fl += ` — <span class="af-${success ? "success" : "failure"}">${t(success ? "Common.Success" : "Common.Failure")}</span>`;
     await roll.toMessage({ speaker: getSpeaker(actor), flavor: fl });
-    return { total: roll.total, success };
+    // Resultado natural del primer dado de 20 caras (para contratiempos e inspiraciones)
+    const d20 = roll.dice?.find(d => d.faces === 20);
+    return { total: roll.total, success, natural: d20?.results?.find(r => r.active !== false)?.result ?? null };
   }
 }

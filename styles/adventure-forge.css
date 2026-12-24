@@ -1452,3 +1452,136 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 @media (prefers-reduced-motion: reduce) { .af-pillar-bar > span, .af-unrest-bar > span { transition: none; } }
 .af-rm-side > * { flex-shrink: 0; }
 .af-rm-date { white-space: nowrap; }
+
+/* ================= v2.11: oficios, despiece, proyectos, gremios y desgaste ================= */
+.adventure-forge .af-bar { display: block; height: 0.45rem; border-radius: 999px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.adventure-forge .af-bar > span { display: block; height: 100%; background: var(--af-accent); }
+.adventure-forge .af-bar-thin { height: 0.3rem; }
+.adventure-forge .af-lines { width: 100%; font-family: var(--font-mono, monospace); font-size: 0.85em; }
+
+/* Tabla de niveles del grupo */
+.adventure-forge .af-prof-grid-wrap { overflow-x: auto; margin-bottom: 0.6rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.adventure-forge .af-prof-grid { border-collapse: collapse; width: 100%; margin: 0; }
+.adventure-forge .af-prof-grid th, .adventure-forge .af-prof-grid td { padding: 0.25rem 0.3rem; border-bottom: 1px solid var(--af-border); text-align: center; }
+.adventure-forge .af-prof-grid thead img { width: 26px; height: 26px; border: 0; }
+.adventure-forge .af-prof-grid tbody th { text-align: left; white-space: nowrap; font-weight: 600; }
+.adventure-forge .af-prof-grid tbody th img { width: 24px; height: 24px; border: 0; border-radius: 50%; vertical-align: middle; object-fit: cover; }
+.adventure-forge .af-prof-grid td { min-width: 3.4rem; }
+.adventure-forge .af-prof-grid td.untrained { opacity: 0.5; }
+.adventure-forge .af-prof-grid td input { width: 3rem; height: 1.4rem; font-size: 0.8em; margin-top: 0.15rem; }
+.adventure-forge .af-prof-lv { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--af-border); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Taller */
+.af-workshop .window-content { padding: 0; }
+.af-ws { display: flex; flex-direction: column; min-height: 100%; }
+.af-ws-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--af-border); }
+.af-ws-head > img { width: 40px; height: 40px; border: 0; border-radius: 50%; object-fit: cover; flex: none; }
+.af-ws-head > select { width: 13rem; flex: none; }
+.af-ws-tabs { display: flex; gap: 0.2rem; margin-left: auto; }
+.af-ws-tabs button { width: auto; flex: none; gap: 0.35rem; background: transparent; border: 1px solid transparent; }
+.af-ws-tabs button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.af-ws-section { padding: 0.6rem 0.8rem 1rem; overflow-y: auto; }
+.af-prof-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.4rem; }
+.af-prof-card { display: flex; gap: 0.55rem; align-items: center; padding: 0.4rem 0.5rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-prof-card.untrained { opacity: 0.65; border-style: dashed; }
+.af-prof-card > img { width: 40px; height: 40px; border: 0; flex: none; }
+.af-prof-card .af-grow { display: grid; gap: 0.15rem; min-width: 0; }
+.af-prof-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-nodes, .af-ws-recipes, .af-salvage, .af-corpses, .af-harvest-entries, .af-dur-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.af-nodes li, .af-ws-recipes li, .af-salvage li, .af-corpses li, .af-dur-list li { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-nodes li.disabled, .af-ws-recipes li.not-ready { opacity: 0.65; }
+.af-nodes img, .af-ws-recipes img, .af-salvage img, .af-corpses img, .af-dur-list img { width: 34px; height: 34px; border: 0; flex: none; object-fit: cover; border-radius: 4px; }
+.af-nodes .af-grow, .af-ws-recipes .af-grow, .af-corpses .af-grow, .af-dur-list .af-grow { display: grid; min-width: 0; }
+.af-nodes small, .af-ws-recipes small, .af-corpses small { opacity: 0.8; }
+.af-nodes button, .af-ws-recipes button, .af-salvage button, .af-corpses button, .af-dur-list button { width: auto; flex: none; }
+.af-ws-recipes select { width: 12rem; flex: none; }
+.af-ingredients span { margin-right: 0.6rem; }
+.af-ingredients .ok { color: var(--af-ok); }
+.af-ingredients .missing { color: var(--af-bad); }
+
+/* Despiece */
+.af-corpses-pick { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin-bottom: 0.6rem; }
+.af-corpses-pick li { padding: 0; border: 0; }
+.af-corpses-pick button { width: 100%; justify-content: flex-start; gap: 0.45rem; padding: 0.25rem 0.4rem; }
+.af-corpses-pick li.active button { border-color: var(--af-accent); background: var(--af-soft); }
+.af-corpses li.done, .af-corpses-pick li.done { opacity: 0.6; }
+.af-harvest-card { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.6rem 0.75rem; }
+.af-harvest-card header { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
+.af-harvest-card header img { width: 52px; height: 52px; border: 0; border-radius: 6px; object-fit: cover; }
+.af-harvest-card h3 { margin: 0; border: 0; }
+.af-harvest-card > .af-row { gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.af-harvest-card > .af-row button { width: auto; flex: none; }
+.af-harvest-entries li { display: flex; gap: 0.5rem; align-items: center; padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--af-border); }
+.af-harvest-entries li.lost { opacity: 0.5; text-decoration: line-through; }
+.af-harvest-entries label { display: inline-flex; gap: 0.35rem; align-items: center; }
+.af-dc-tag { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.5rem; text-align: right; }
+
+/* Proyectos */
+.af-project { display: flex; gap: 0.6rem; padding: 0.5rem 0.6rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); margin-bottom: 0.4rem; }
+.af-project > img { width: 48px; height: 48px; border: 0; flex: none; }
+.af-project .af-grow { display: grid; gap: 0.3rem; min-width: 0; }
+.af-project-failed { opacity: 0.6; border-style: dashed; }
+.af-project-bar { position: relative; height: 1.1rem; border-radius: 4px; background: rgba(127, 127, 127, 0.2); overflow: hidden; }
+.af-project-bar > span { display: block; height: 100%; background: color-mix(in srgb, var(--af-accent) 70%, transparent); transition: width 0.3s ease; }
+.af-project-bar em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 0.8em; font-variant-numeric: tabular-nums; }
+.af-project-meta { gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+.af-project-meta button { width: auto; flex: none; }
+.af-setbacks i { opacity: 0.25; margin-right: 0.1rem; }
+.af-setbacks i.on { opacity: 1; color: var(--af-bad); }
+.af-project-actors img { width: 22px; height: 22px; border: 0; border-radius: 50%; object-fit: cover; margin-right: -0.3rem; box-shadow: 0 0 0 2px var(--color-bg, #222); }
+.af-project-log { list-style: none; margin: 0; padding: 0; font-size: 0.85em; opacity: 0.8; }
+.af-quality { font-size: 0.85em; font-weight: 600; padding: 0 0.4rem; border-radius: 999px; border: 1px solid currentColor; }
+.af-q-poor { color: #8a7a6a; } .af-q-normal { color: inherit; opacity: 0.7; } .af-q-fine { color: #3a8a5a; } .af-q-masterwork { color: #3a6ab0; } .af-q-legendary { color: #c08a2a; }
+
+/* Desgaste */
+.adventure-forge .af-dur-actor h3 { display: flex; align-items: center; gap: 0.4rem; border: 0; margin: 0.6rem 0 0.3rem; }
+.adventure-forge .af-dur-actor h3 img { width: 28px; height: 28px; border: 0; border-radius: 50%; object-fit: cover; }
+.af-dur-list li.stowed { opacity: 0.6; }
+.af-pips { display: flex; gap: 0.15rem; margin-top: 0.15rem; }
+.af-pips span { width: 0.6rem; height: 0.6rem; border-radius: 2px; background: rgba(127, 127, 127, 0.3); }
+.af-pips span.on { background: #6a9a5a; }
+.af-dur-step { font-size: 0.85em; font-weight: 600; min-width: 6rem; text-align: right; }
+.af-dur-damaged .af-dur-step { color: #c08a2a; }
+.af-dur-battered .af-dur-step { color: #c0602a; }
+.af-dur-ruined .af-dur-step { color: var(--af-bad); }
+.af-dur-ruined .af-pips span.on { background: var(--af-bad); }
+
+/* Gremios */
+.adventure-forge .af-guild { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.6rem 0.75rem; margin-bottom: 0.7rem; }
+.adventure-forge .af-guild-head { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
+.adventure-forge .af-guild-head > img { width: 52px; height: 52px; border: 0; }
+.adventure-forge .af-guild-level { display: grid; grid-template-columns: auto minmax(6rem, 14rem) auto; gap: 0.5rem; align-items: center; }
+.adventure-forge .af-guild-level small { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-guild-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; }
+.adventure-forge .af-guild h4 { margin: 0.2rem 0 0.35rem; }
+.adventure-forge .af-guild-members, .adventure-forge .af-guild-missions { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.25rem; }
+.adventure-forge .af-guild-members li { display: flex; gap: 0.4rem; align-items: center; }
+.adventure-forge .af-guild-members img { width: 26px; height: 26px; border: 0; border-radius: 50%; object-fit: cover; }
+.adventure-forge .af-guild-members li.busy { opacity: 0.7; }
+.adventure-forge .af-guild-members small { opacity: 0.75; }
+.adventure-forge .af-guild-perks { display: grid; gap: 0.2rem; margin-top: 0.4rem; }
+.adventure-forge .af-guild-board-head { align-items: center; justify-content: space-between; }
+.adventure-forge .af-guild-board-head button { width: auto; flex: none; }
+.adventure-forge .af-guild-missions li { display: grid; gap: 0.3rem; padding: 0.35rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.adventure-forge .af-guild-missions li.done { opacity: 0.7; }
+.adventure-forge .af-guild-missions li.active { border-color: var(--af-accent); }
+.adventure-forge .af-guild-missions button { width: auto; flex: none; }
+.adventure-forge .af-guild-slots { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.adventure-forge .af-guild-slots button { height: 1.6rem; padding: 0 0.5rem; font-size: 0.85em; }
+.adventure-forge .af-guild-slots button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.adventure-forge .af-guild-result.fail { color: var(--af-bad); }
+.adventure-forge .af-guild-result.success { color: var(--af-ok); }
+.adventure-forge .af-guild-result.treasure { color: #c08a2a; font-weight: 600; }
+.adventure-forge .af-gm-hard .af-badge, .adventure-forge .af-gm-deadly .af-badge { color: var(--af-bad); }
+
+/* Mazmorra generada */
+.af-gen-visual { margin: 0.3rem 0 0.5rem; }
+.af-dungeon-map { display: block; width: 100%; max-height: 320px; background: #1e1b17; border-radius: 4px; }
+.af-dg-corr { stroke: #8a7a62; stroke-width: 6; stroke-linecap: round; }
+.af-dg-room { fill: #e8dcc0; stroke: #4a3f30; stroke-width: 1.5; }
+.af-dg-room.entry { fill: #a8d08d; }
+.af-dg-room.occupied { fill: #e3b28a; }
+.af-dg-num { font-size: 11px; font-weight: 700; text-anchor: middle; fill: #2a2018; font-family: var(--font-primary, sans-serif); }
+@media (max-width: 760px) { .adventure-forge .af-guild-body { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .af-project-bar > span { transition: none; } }
+.af-project-actors img { display: inline-block; vertical-align: middle; }

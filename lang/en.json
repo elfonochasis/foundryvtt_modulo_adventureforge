@@ -154,6 +154,22 @@
       "armies": {
         "Name": "Armies and battles",
         "Hint": "Unit types, armies with recruitment, marching and upkeep, and a battle simulator."
+      },
+      "professions": {
+        "Name": "Professions and gathering",
+        "Hint": "Professions with levels per character and gathering by terrain."
+      },
+      "harvest": {
+        "Name": "Creature harvesting",
+        "Hint": "Get components from defeated creatures by type."
+      },
+      "guilds": {
+        "Name": "Guilds",
+        "Hint": "Guildhalls with members, level and missions."
+      },
+      "durability": {
+        "Name": "Equipment wear",
+        "Hint": "Durability, damage and repair of gear."
       }
     },
     "Checks": {
@@ -559,7 +575,13 @@
         "realms": "Realms",
         "armies": "Armies",
         "create": "Create",
-        "exploration": "Exploration"
+        "exploration": "Exploration",
+        "professions": "Professions",
+        "projects": "Projects",
+        "materials": "Materials",
+        "harvest": "Harvesting",
+        "durability": "Wear",
+        "guilds": "Guilds"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -567,7 +589,13 @@
         "downtime": "Activities players can do from their log.",
         "achievements": "Click a character to award or remove the achievement.",
         "economyEvents": "Active events multiply the prices of matching entries.",
-        "customFields": "Extra fields for quests, shops and containers."
+        "customFields": "Extra fields for quests, shops and containers.",
+        "professions": "Gathering and production professions with levels per character. The table shows each character's level; edit the XP by hand if needed.",
+        "harvest": "Component tables by creature type. Below, the defeated creatures on the scene.",
+        "materials": "Special materials for projects: they change the item's name, price, weight and DC and add their effect to the description.",
+        "projects": "Crafting projects in progress and finished. Players work on them from the Workshop.",
+        "durability": "Durability of the party's equipped gear. Press Wear after a fight or a rest.",
+        "guilds": "A guildhall with members, level and a mission board resolved as days pass."
       },
       "Collapse": "Collapse menu",
       "Expand": "Expand menu",
@@ -577,7 +605,8 @@
         "story": "Story",
         "economy": "Economy",
         "system": "System",
-        "domain": "Domains"
+        "domain": "Domains",
+        "crafts": "Crafts"
       }
     },
     "Log": {
@@ -1213,6 +1242,30 @@
       "realmEventChance": {
         "Name": "Realm event chance (%)",
         "Hint": "Per realm and turn."
+      },
+      "dcScale": {
+        "Name": "DC scale",
+        "Hint": "Multiplies profession, gathering and harvesting DCs (designed for d20). For example, 5 for d100 systems."
+      },
+      "dcOffset": {
+        "Name": "DC adjustment",
+        "Hint": "Adds this value to those DCs after scaling."
+      },
+      "creatureTypePath": {
+        "Name": "Creature type path",
+        "Hint": "Path in the actor data holding its type (e.g. system.details.type.value). Empty: common paths are tried."
+      },
+      "durabilityTypes": {
+        "Name": "Item types that wear",
+        "Hint": "System item types, comma separated."
+      },
+      "durabilityBase": {
+        "Name": "Base durability",
+        "Hint": "Durability points of a normal item before quality, material and magic."
+      },
+      "repairPct": {
+        "Name": "Repair cost (%)",
+        "Hint": "Percentage of the price per damage step."
       }
     },
     "Sim": {
@@ -1650,7 +1703,12 @@
         "gen_hook": "Generate adventure hook",
         "gen_encounter": "Generate encounter",
         "gen_rumor": "Generate rumour",
-        "gen_site": "Generate adventure site"
+        "gen_site": "Generate adventure site",
+        "workshop": "Open the workshop",
+        "gen_dungeon": "Generate dungeon",
+        "gen_darkGift": "Generate dark gift",
+        "gen_scene": "Generate non-combat scene",
+        "gen_stronghold": "Generate stronghold event"
       }
     },
     "ChatCmd": {
@@ -2269,7 +2327,11 @@
         "inn": "Inn",
         "realmName": "Realm name",
         "weather": "Weather",
-        "realmEvent": "Realm event"
+        "realmEvent": "Realm event",
+        "dungeon": "Dungeon",
+        "scene": "Non-combat scene",
+        "darkGift": "Dark gift",
+        "stronghold": "Stronghold event"
       },
       "Field": {
         "role": "Trade",
@@ -2305,7 +2367,10 @@
         "ruler": "Ruler",
         "travel": "March pace",
         "season": "Season",
-        "effects": "Effects"
+        "effects": "Effects",
+        "giver": "Offered by",
+        "boon": "Gift",
+        "price": "Price"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2328,7 +2393,10 @@
         "none": ""
       },
       "LakeName": "Lake {name}",
-      "CoastName": "{name} Coast"
+      "CoastName": "{name} Coast",
+      "DungeonText": "Built by {builder} {motive}. Fate: {fate}. {n} rooms.",
+      "DungeonMap": "Dungeon map",
+      "Entrance": "entrance"
     },
     "Poi": {
       "Kind": {
@@ -2431,7 +2499,8 @@
       "DaysShort": "{days} d",
       "ShowPois": "Points of interest",
       "ShowParty": "Party",
-      "ShowFog": "Fog (GM view)"
+      "ShowFog": "Fog (GM view)",
+      "Scene": "Scene: {what}"
     },
     "Kingdom": {
       "Unrest": "Unrest",
@@ -2468,6 +2537,267 @@
         "defense": "Defence",
         "culture": "Culture"
       }
+    },
+    "Lines": {
+      "level": "level",
+      "xp": "XP",
+      "title": "title",
+      "dc": "DC",
+      "name": "name",
+      "value": "value",
+      "keep": "keeps (soft, blood, organ, hard, essence)",
+      "qty": "quantity"
+    },
+    "Prof": {
+      "NewName": "New profession",
+      "LevelUp": "{actor} becomes {title} ({level}) in {prof}.",
+      "NoUses": "You have used this profession as many times as allowed today.",
+      "NoUsesShort": "No uses today",
+      "Kind": {
+        "gathering": "Gathering",
+        "production": "Production"
+      },
+      "KindLabel": "Type",
+      "UsesPerDay": "Uses per day",
+      "UsesPerDayHint": "0 = unlimited.",
+      "ToolsHint": "Item names, comma separated. If the character carries any, the DC drops.",
+      "ToolBonus": "Tool bonus",
+      "Tiers": "Levels",
+      "TiersHint": "One line per level: level | XP needed | title.",
+      "Profession": "Profession",
+      "MinLevel": "Minimum level",
+      "Professions": "Professions",
+      "LoadPack": "Load professions and sources",
+      "PackLoaded": "{professions} professions and {nodes} gathering sources.",
+      "UsesLeft": "Uses today: {n}",
+      "None": "No professions. The GM can load them in Hub → Professions.",
+      "Level": "Level",
+      "WithTools": "with tools"
+    },
+    "Gather": {
+      "NewName": "New source",
+      "Success": "{actor} gathers {what}.",
+      "Failure": "{actor} finds no {what}.",
+      "Rare": "Rare find: {name}",
+      "NeedLevel": "Requires level {level} in the profession.",
+      "Title": "Gathering",
+      "Qty": "Quantity",
+      "QtyHint": "Dice formula, e.g. 1d4.",
+      "Value": "Value per unit",
+      "RareName": "Rare find",
+      "RareChance": "Rare find chance (%)",
+      "Item": "Item obtained",
+      "ItemHint": "Drop an item. Without one, a simple material named after the source is created.",
+      "TerrainsHint": "Terrains where it is found. None = anywhere.",
+      "Nodes": "Gathering sources",
+      "NodesHint": "What can be gathered on each terrain: DC, quantity, level and rare find. Every 5 points of margin give one more unit.",
+      "NoPlace": "The party is not on the map: all sources are shown.",
+      "Gather": "Gather",
+      "Nothing": "Nothing to gather here."
+    },
+    "Harvest": {
+      "NewName": "New harvest table",
+      "Already": "This creature has already been harvested.",
+      "NoTable": "No harvest table for this creature type",
+      "Success": "{actor} harvests {creature} in {minutes} minutes.",
+      "Failure": "{actor} gets nothing useful from {creature}.",
+      "AppraiseFlavor": "Appraise: {creature}",
+      "Flavor": "Harvest: {creature}",
+      "Type": {
+        "aberration": "Aberration",
+        "beast": "Beast",
+        "celestial": "Celestial",
+        "construct": "Construct",
+        "dragon": "Dragon",
+        "elemental": "Elemental",
+        "fey": "Fey",
+        "fiend": "Fiend",
+        "giant": "Giant",
+        "humanoid": "Humanoid",
+        "monstrosity": "Monstrosity",
+        "ooze": "Ooze",
+        "plant": "Plant",
+        "undead": "Undead"
+      },
+      "CreatureType": "Creature type",
+      "Names": "Specific names",
+      "NamesHint": "If the actor's name contains any of these (comma separated), this table is used before the type's.",
+      "ScaleByLevel": "Value rises with the creature's level",
+      "Entries": "Components",
+      "EntriesHint": "One line per component: DC | name | value | keeps | quantity. Every component with a DC equal to or below the roll is obtained.",
+      "LoadPack": "Load tables by type",
+      "PackLoaded": "{n} harvest tables.",
+      "OnScene": "Defeated creatures on the scene",
+      "Done": "Harvested",
+      "Harvest": "Harvest",
+      "NoCorpses": "There are no defeated creatures on the scene.",
+      "Pick": "Pick a creature.",
+      "HoursDead": "dead for {n} h",
+      "DeathLabel": "How it died",
+      "Death": {
+        "clean": "Clean (−5)",
+        "normal": "Normal",
+        "violent": "Violent (+5)"
+      },
+      "Appraised": "Appraised",
+      "Appraise": "Appraise",
+      "AppraiseFail": "You cannot tell what is worth taking.",
+      "Keep": {
+        "soft": "Soft",
+        "blood": "Blood",
+        "organ": "Organ",
+        "hard": "Hard",
+        "essence": "Essence"
+      },
+      "Lost": "spoiled"
+    },
+    "Material": {
+      "NewName": "New material",
+      "Weapon": "Weapons",
+      "Armor": "Armour",
+      "Cat": {
+        "metal": "Metal",
+        "wood": "Wood",
+        "leather": "Leather",
+        "cloth": "Cloth",
+        "crystal": "Crystal",
+        "bone": "Bone",
+        "stone": "Stone",
+        "essence": "Essence"
+      },
+      "Category": "Category",
+      "Rarity": "Rarity",
+      "RarityHint": "1 to 5. From 3 on it lengthens the project.",
+      "PriceMult": "Price multiplier",
+      "WeightMult": "Weight multiplier",
+      "DcMod": "DC modifier",
+      "LoadPack": "Load materials",
+      "PackLoaded": "{n} materials.",
+      "None": "No special material"
+    },
+    "Quality": {
+      "Label": "Quality",
+      "poor": "Crude",
+      "normal": "Normal",
+      "fine": "Fine",
+      "masterwork": "Masterwork",
+      "legendary": "Legendary"
+    },
+    "Project": {
+      "Mode": "Mode",
+      "ModeHint": "Project: several work sessions with progress, setbacks, inspirations and special material.",
+      "ModeSimple": "Single roll",
+      "ModeProject": "Project",
+      "Target": "Progress needed",
+      "TargetHint": "Progress points. Each success gives 1 plus 1 per 5 of margin.",
+      "MaxSetbacks": "Maximum setbacks",
+      "MaterialUnits": "Special material units",
+      "MaterialUnitsHint": "0 = no special material allowed.",
+      "NoMaterialSlot": "This recipe does not allow special material.",
+      "NeedMaterial": "You need {n} of {name}.",
+      "Started": "{actor} starts crafting {item}.",
+      "Setback": "Setback",
+      "Inspiration": "Inspiration",
+      "Ruined": "The project is ruined",
+      "Worked": "{actor} works on {item}: +{delta} ({progress}/{target}).",
+      "Done": "Finished: {item}.",
+      "WorkFlavor": "Work on {item}",
+      "Scrapped": "Project {item} is scrapped.",
+      "None": "No projects in progress.",
+      "Finished": "Finished and ruined",
+      "Setbacks": "Setbacks",
+      "Inspirations": "Inspirations",
+      "Work": "Work",
+      "ScrapHint": "Scrap and recover half the ingredients",
+      "Scrap": "Scrap project",
+      "ScrapConfirm": "Scrap {item}? You recover half the ingredients.",
+      "Active": "Projects in progress",
+      "Start": "Start a project",
+      "StartShort": "Start",
+      "NoRecipes": "No recipes in project mode."
+    },
+    "Salvage": {
+      "Scrap": "Remains of {name}",
+      "Done": "{actor} salvages {item}.",
+      "Title": "Salvage",
+      "Confirm": "Salvage {item}? The item is lost.",
+      "Hint": "A crafted item returns half its ingredients; others give remains worth a quarter of their price.",
+      "Crafted": "Crafted"
+    },
+    "Guild": {
+      "NewName": "New guild",
+      "Full": "The guild is full ({n} members).",
+      "RankMember": "Member",
+      "Busy": "That member is already on a mission.",
+      "NoneAssigned": "Assign at least one member.",
+      "MissionFail": "\"{name}\" fails ({who}).",
+      "MissionSuccess": "\"{name}\" completed by {who}: +{xp} XP.",
+      "MissionTreasure": "\"{name}\" completed by {who} with a find: +{xp} XP.",
+      "LevelUp": "The guild reaches level {level}.",
+      "Diff": {
+        "trivial": "Trivial",
+        "easy": "Easy",
+        "normal": "Normal",
+        "hard": "Hard",
+        "deadly": "Deadly"
+      },
+      "Result": {
+        "fail": "Failure",
+        "success": "Success",
+        "treasure": "Success with a find"
+      },
+      "Title": "Guild",
+      "New": "New guild",
+      "Level": "Level {level}",
+      "Capacity": "{n}/{max} members",
+      "Members": "Members",
+      "OnMission": "on a mission",
+      "MissionsDone": "Missions: {n}",
+      "NoMembers": "No members.",
+      "NpcMember": "NPC (name or random)",
+      "NamePlaceholder": "Name (empty = random)",
+      "Perks": "Guild perks",
+      "Board": "Mission board",
+      "NewMissions": "New missions",
+      "Chance": "{n}% success",
+      "Dispatch": "Send",
+      "ResolveNow": "Resolve now",
+      "DaysLeft": "{n} days",
+      "NoMissions": "No missions. Press New missions.",
+      "Log": "Log",
+      "None": "No guilds yet."
+    },
+    "Durability": {
+      "Step": {
+        "ok": "Good",
+        "damaged": "Damaged",
+        "battered": "Battered",
+        "ruined": "Ruined"
+      },
+      "Suffix": {
+        "damaged": "damaged",
+        "battered": "battered",
+        "ruined": "ruined"
+      },
+      "WearDone": "Wear: {n} items lose {amount}.",
+      "Wear": "Wear",
+      "WearHard": "Heavy wear",
+      "Repair": "Repair",
+      "None": "No items with wear.",
+      "Title": "Gear condition",
+      "RepairCost": "Repair"
+    },
+    "Workshop": {
+      "Title": "Workshop",
+      "Open": "Open workshop",
+      "Tab": {
+        "professions": "Professions",
+        "projects": "Projects",
+        "harvest": "Harvesting",
+        "equipment": "Gear"
+      },
+      "Character": "Character",
+      "NoActor": "You have no character."
     }
   }
 }

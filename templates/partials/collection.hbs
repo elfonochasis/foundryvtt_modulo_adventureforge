@@ -15,6 +15,7 @@
         {{else}}<span>{{label}}</span>
           {{#if is_text}}<input type="text" value="{{value}}" data-coll-field="{{name}}">{{/if}}
           {{#if is_textarea}}<textarea rows="2" data-coll-field="{{name}}">{{value}}</textarea>{{/if}}
+          {{#if is_lines}}<textarea rows="6" class="af-lines" data-coll-lines="{{name}}" placeholder="{{columnsText}}">{{text}}</textarea><p class="af-hint">{{columnsText}}</p>{{/if}}
           {{#if is_number}}<input type="number" step="{{#if step}}{{step}}{{else}}1{{/if}}" value="{{value}}" data-coll-field="{{name}}">{{/if}}
           {{#if is_select}}<select data-coll-field="{{name}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
           {{#if is_check}}{{> af-check picker}}{{/if}}

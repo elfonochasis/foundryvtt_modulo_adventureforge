@@ -42,6 +42,11 @@ import { checkPicker, bindCheckPickers } from "./check-picker.js";
 import { GENERATORS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
 import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES } from "../features/exploration.js";
 import { WIZARDS, Wizard } from "./wizard.js";
+import { getProfessions, profView, addCraftsPack, setProfXP } from "../features/professions.js";
+import { addHarvestPack, harvested, tableFor } from "../features/harvest.js";
+import { getProjects, projectView, addMaterialsPack } from "../features/projects.js";
+import { getGuilds, guildView, newGuild, addMember, removeMember, rollMissions, assign, dispatch, resolveMission } from "../features/guilds.js";
+import { durabilityView, wearParty, repairItem } from "../features/durability.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -121,10 +126,17 @@ const TABS = [
   { id: "market", group: "economy", icon: "fa-scale-unbalanced-flip", feature: "market" },
   { id: "economyEvents", group: "economy", icon: "fa-chart-line", feature: "economy" },
   { id: "buildings", group: "economy", icon: "fa-building", feature: "buildings" },
-  { id: "recipes", group: "economy", icon: "fa-hammer", feature: "crafting" },
-  { id: "downtime", group: "economy", icon: "fa-mug-hot", feature: "downtime" },
+
   { id: "bank", group: "economy", icon: "fa-building-columns", feature: "bank" },
   { id: "wallets", group: "economy", icon: "fa-coins", feature: "wallets" },
+  { id: "professions", group: "crafts", icon: "fa-screwdriver-wrench", feature: "professions" },
+  { id: "recipes", group: "crafts", icon: "fa-hammer", feature: "crafting" },
+  { id: "projects", group: "crafts", icon: "fa-toolbox", feature: "crafting" },
+  { id: "materials", group: "crafts", icon: "fa-gem", feature: "crafting" },
+  { id: "harvest", group: "crafts", icon: "fa-drumstick-bite", feature: "harvest" },
+  { id: "durability", group: "crafts", icon: "fa-shield-halved", feature: "durability" },
+  { id: "guilds", group: "crafts", icon: "fa-people-roof", feature: "guilds" },
+  { id: "downtime", group: "crafts", icon: "fa-mug-hot", feature: "downtime" },
   { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
   { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
   { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
@@ -133,7 +145,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity"];
+  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -219,6 +231,21 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       resRemove: ForgeHub.#resRemove,
       manageCalendars: () => CalendarManager.open(),
       openWizard: (event, target) => Wizard.open(target.dataset.wizard),
+      loadCraftsPack: async () => { const r = await addCraftsPack(); ui.notifications.info(t("Prof.PackLoaded", r)); },
+      loadHarvestPack: async () => { const n = await addHarvestPack(); ui.notifications.info(t("Harvest.PackLoaded", { n })); },
+      loadMaterialsPack: async () => { const n = await addMaterialsPack(); ui.notifications.info(t("Material.PackLoaded", { n })); },
+      openWorkshop: async (event, target) => { const { Workshop } = await import("./workshop.js"); Workshop.open({ tab: target.dataset.tab, corpse: target.dataset.corpse }); },
+      projectDelete: async (event, target) => { await saveList("craftProjects", getProjects().filter(p => p.id !== target.closest("[data-project]").dataset.project)); },
+      guildAdd: async () => saveList("guilds", [...getGuilds(), newGuild()]),
+      guildDelete: async (event, target) => { const id = target.closest("[data-guild]").dataset.guild; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Guild.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("guilds", getGuilds().filter(g => g.id !== id)); },
+      guildMember: ForgeHub.#guildMember,
+      guildRemoveMember: (event, target) => removeMember(target.closest("[data-guild]").dataset.guild, target.closest("[data-member]").dataset.member),
+      guildMissions: (event, target) => rollMissions(target.closest("[data-guild]").dataset.guild, 5),
+      guildAssign: (event, target) => assign(target.closest("[data-guild]").dataset.guild, target.closest("[data-mission]").dataset.mission, target.dataset.member).catch(e => ui.notifications.warn(e.message)),
+      guildDispatch: (event, target) => dispatch(target.closest("[data-guild]").dataset.guild, target.closest("[data-mission]").dataset.mission).catch(e => ui.notifications.warn(e.message)),
+      guildResolve: (event, target) => resolveMission(target.closest("[data-guild]").dataset.guild, target.closest("[data-mission]").dataset.mission),
+      wear: async function (event, target) { await wearParty(Number(target.dataset.amount) || 1); this.render(); },
+      repair: async function (event, target) { const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid); if (item) { await repairItem(item); this.render(); } },
       genRoll: ForgeHub.#genRoll,
       genPost: async function () { if (this._gen?.result) await postResult(this._gen.result); },
       genCreate: ForgeHub.#genCreate,
@@ -355,6 +382,31 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
+      case "professions": {
+        const profs = getProfessions();
+        ctx.profParty = partyActors().map(a => ({ id: a.id, name: a.name, img: a.img, profs: profs.map(p => { const v = profView(p, a); return { id: p.id, img: p.img, name: p.name, level: v.level, title: v.title, xp: v.xp, pct: v.pct, trained: v.trained }; }) }));
+        ctx.profHeads = profs.map(p => ({ id: p.id, name: p.name, img: p.img, kind: p.kind }));
+        ctx.collection = this.#collectionContext("professions");
+        ctx.collNodes = this.#collectionContext("gatherNodes");
+        break;
+      }
+      case "harvest": {
+        ctx.collection = this.#collectionContext("harvestTables");
+        ctx.corpses = (canvas?.tokens?.placeables ?? []).filter(tk => tk.actor && adapter().isDefeated(tk.actor, tk.combatant)).map(tk => {
+          const table = tableFor(tk.actor);
+          return { uuid: tk.actor.uuid, name: tk.name, img: tk.document.texture?.src ?? tk.actor.img, table: table?.name ?? "", done: harvested(tk.actor) };
+        });
+        break;
+      }
+      case "materials": ctx.collection = this.#collectionContext("materials"); break;
+      case "projects": {
+        const all = getProjects().map(projectView);
+        ctx.projectsActive = all.filter(p => p.status === "active");
+        ctx.projectsDone = all.filter(p => p.status !== "active").slice(-10).reverse();
+        break;
+      }
+      case "guilds": ctx.guilds = getGuilds().map(g => guildView(g)); ctx.guildActors = game.actors.filter(a => !a.getFlag(MODULE_ID, "kind")).map(a => ({ id: a.id, name: a.name })); break;
+      case "durability": ctx.durability = durabilityView(); break;
       case "create": {
         await loadDefaults();
         this._gen ??= { kind: "npc", result: null, history: [], terrain: "", season: 0, listKey: "npc.role" };
@@ -365,7 +417,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           ...g, result: g.result, canCreate: !!(g.result && GENERATORS[g.result.kind]?.create && GENERATORS[g.result.kind].create !== "poi"),
           createLabel: g.result ? t(`Gen.Create.${GENERATORS[g.result.kind]?.create ?? "none"}`) : "",
           history: g.history.map((h, index) => ({ index, title: h.title, label: h.label, img: h.img })),
-          needsTerrain: ["encounter", "poi"].includes(g.kind), needsSeason: g.kind === "weather",
+          needsTerrain: ["encounter", "poi", "scene"].includes(g.kind), needsSeason: g.kind === "weather",
           terrains: [{ value: "", label: t("Gen.AnyTerrain") }, ...["plains", "farmland", "forest", "jungle", "hills", "mountains", "tundra", "swamp", "desert", "volcano", "coast", "lake", "city", "ruins"].map(k => ({ value: k, label: t(`Realm.TerrainName.${k}`), selected: k === g.terrain }))],
           seasons: [0, 1, 2, 3].map(i => ({ value: i, label: t(`Weather.Season.${i}`), selected: i === Number(g.season) })),
           lists: listKeys().map(k => ({ value: k, label: k, selected: k === g.listKey })),
@@ -464,6 +516,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           if (f.type === "select") v.options = Object.entries(f.options()).map(([val, label]) => ({ value: val, label, selected: String(val) === String(value ?? "") }));
           if (f.type === "check") v.picker = checkPicker(value, `data-coll-field="${f.name}"`, { purpose: f.purpose });
           if (f.type === "pairs") v.rows = (value ?? []).map((p, i) => ({ ...p, index: i }));
+          if (f.type === "lines") { v.text = (value ?? []).map(r => f.columns.map(c => r[c] ?? "").join(" | ")).join("\n"); v.columnsText = f.columns.map(c => L(`Lines.${c}`)).join(" | "); }
           if (f.type === "rescosts") { v.rows = entriesContext(value); v.noDefs = !getDefs().length; }
           if (f.type === "actors") v.actors = party.map(a => ({ id: a.id, name: a.name, checked: (value ?? []).includes(a.id) }));
           if (f.type === "multi") v.multi = Object.entries(f.options()).map(([val, label]) => ({ value: val, label, checked: (value ?? []).includes(val) }));
@@ -503,6 +556,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    for (const el of this.element.querySelectorAll("[data-prof-xp]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const a = game.actors.get(i.dataset.actor); if (a) setProfXP(a, i.dataset.profXp, Number(i.value)).then(() => this.render()); });
+    for (const el of this.element.querySelectorAll("[data-guild-field]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const id = i.closest("[data-guild]").dataset.guild; const list = getGuilds(); const g = list.find(x => x.id === id); if (!g) return; g[i.dataset.guildField] = i.type === "number" ? Number(i.value) || 0 : i.value; saveList("guilds", list); });
     for (const el of this.element.querySelectorAll("[data-gen-opt]")) el.addEventListener("change", ev => { this._gen[ev.currentTarget.dataset.genOpt] = ev.currentTarget.value; if (ev.currentTarget.dataset.genOpt === "listKey") this.render(); });
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
@@ -562,6 +617,20 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const i = ev.currentTarget;
         const value = i.type === "number" ? Number(i.value) || 0 : parseValue(i);
         this.#collPatch(i, item => { item[i.dataset.collField] = value; });
+      });
+    }
+    for (const input of el.querySelectorAll("[data-coll-lines]")) {
+      input.addEventListener("change", ev => {
+        const i = ev.currentTarget;
+        const def = COLLECTIONS[i.closest("[data-coll-key]")?.dataset.collKey]?.fields.find(f => f.name === i.dataset.collLines);
+        if (!def) return;
+        const rows = i.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+          const parts = l.split("|").map(x => x.trim());
+          const row = { id: foundry.utils.randomID() };
+          def.columns.forEach((c, k) => { const raw = parts[k] ?? ""; row[c] = (def.numeric ?? []).includes(c) ? Number(raw) || 0 : raw; });
+          return row;
+        });
+        this.#collPatch(i, item => { item[i.dataset.collLines] = rows; });
       });
     }
     for (const input of el.querySelectorAll("[data-pair-field]")) {
@@ -1023,6 +1092,16 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   /* ---------------- Simulación ---------------- */
 
   static async #resolveTime() { await promptResolve(); }
+
+  static async #guildMember(event, target) {
+    const id = target.closest("[data-guild]").dataset.guild;
+    const sel = target.closest("[data-guild]").querySelector("[data-guild-actor]");
+    const name = target.closest("[data-guild]").querySelector("[data-guild-name]")?.value?.trim();
+    try {
+      if (sel?.value) await addMember(id, { actorId: sel.value });
+      else { const { generate } = await import("../features/generators.js"); await addMember(id, { name: name || (await generate("npc")).title }); }
+    } catch (err) { ui.notifications.warn(err.message); }
+  }
 
   static async #genRoll(event, target) {
     const g = this._gen;
