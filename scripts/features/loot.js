@@ -122,6 +122,8 @@ export async function generateLoot({ tableUuid, count = 1, destination = "new", 
     const e = mergeEntry(entries, makeEntry(item, { qty }));
     if (rarity) e.rarity = rarity;
   }
+  // Maldiciones: los objetos mágicos (con rareza) pueden salir malditos
+  try { const { maybeCurseEntries } = await import("./curses.js"); await maybeCurseEntries(entries.filter(e => e.rarity)); } catch (err) { console.warn(err); }
   let target;
   if (destination === "new") {
     target = await createForgeActor("container", { name: table.name, data: { entries, currency } });

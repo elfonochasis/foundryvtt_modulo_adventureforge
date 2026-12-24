@@ -1,6 +1,6 @@
 /* Vista mensual del calendario: fecha actual, eventos, lunas, estaciones y plazos del módulo */
 import { t, tpl, escapeHTML, promptForm, confirm, worldTime, secondsPerDay, formatDuration } from "../core/utils.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import {
   activeCalendar, fromCore, decompose, compose, monthLength, firstWeekdayOf, seasonOf, moonPhase, phaseIndex, moonSVG,
   eventsInMonth, formatDate, formatTime, getCalendars, saveCalendars, newEvent, valid
@@ -52,6 +52,7 @@ export class CalendarView extends AFMixin(HandlebarsApplicationMixin(Application
       today: CalendarView.#today,
       pickDay: CalendarView.#pickDay,
       addEvent: CalendarView.#addEvent,
+      loadFestivals: async function () { const { addFestivalsPack } = await import("../features/festivals.js"); const n = await addFestivalsPack(); ui.notifications.info(t("Festival.PackLoaded", { n })); this.render(); },
       editEvent: CalendarView.#editEvent,
       deleteEvent: CalendarView.#deleteEvent,
       goToDate: CalendarView.#goToDate,
@@ -119,7 +120,7 @@ export class CalendarView extends AFMixin(HandlebarsApplicationMixin(Application
     }
     const season = seasonOf(cal, month);
     return {
-      isGM, own, canEdit: isGM && own, cal,
+      isGM, own, canEdit: isGM && own, cal, festivalsOn: opt("calendar.festivals"),
       monthName: m.name, year, era: cal.era ?? "", intercalary: m.intercalary, season,
       weekdays: first === null ? [] : cal.weekdays.map(w => ({ label: w.abbr || w.name, title: w.name, rest: w.rest })),
       cols: first === null ? 7 : nW,
@@ -169,12 +170,21 @@ export class CalendarView extends AFMixin(HandlebarsApplicationMixin(Application
       <p class="hint">${t("Calendar.YearHint")}</p>
       <div class="form-group"><label>${t("Common.Color")}</label><input type="color" name="color" value="${escapeHTML(ev.color)}"></div>
       <div class="form-group"><label>${t("Calendar.VisiblePlayers")}</label><input type="checkbox" name="visible" ${ev.visible ? "checked" : ""}></div>
-      <div class="form-group stacked"><label>${t("Common.Description")}</label><textarea name="description">${escapeHTML(ev.description)}</textarea></div>`);
+      <div class="form-group stacked"><label>${t("Common.Description")}</label><textarea name="description">${escapeHTML(ev.description)}</textarea></div>
+      <fieldset><legend><label class="af-check"><input type="checkbox" name="isFestival" ${ev.festival ? "checked" : ""}> ${t("Festival.IsFestival")}</label></legend>
+        <p class="hint">${t("Festival.Hint")}</p>
+        <div class="form-group"><label>${t("Festival.Days")}</label><input type="number" name="festDays" min="1" value="${ev.festival?.days ?? 1}"></div>
+        <div class="form-group"><label>${t("Festival.PriceMult")}</label><input type="number" name="festPrice" step="0.05" min="0" value="${ev.festival?.priceMult ?? 1}"></div>
+        <div class="form-group"><label>${t("Festival.Stab")}</label><input type="number" name="festStab" value="${ev.festival?.stab ?? 0}"></div>
+        <div class="form-group"><label>${t("Festival.Unrest")}</label><input type="number" name="festUnrest" value="${ev.festival?.unrest ?? 0}"></div>
+        <div class="form-group"><label>${t("Festival.RumorLabel")}</label><input type="checkbox" name="festRumor" ${ev.festival?.rumor ? "checked" : ""}></div>
+      </fieldset>`);
     if (!res) return null;
     return {
       ...ev, name: String(res.name || ev.name), day: Math.max(1, Number(res.day) || 1), month: Number(res.month) || 0,
       year: res.year === "" || res.year === null || res.year === undefined ? null : Number(res.year),
-      color: res.color || ev.color, visible: !!res.visible, description: res.description ?? ""
+      color: res.color || ev.color, visible: !!res.visible, description: res.description ?? "",
+      festival: res.isFestival ? { days: Math.max(1, Number(res.festDays) || 1), priceMult: Number(res.festPrice) || 1, stab: Number(res.festStab) || 0, unrest: Number(res.festUnrest) || 0, rumor: !!res.festRumor } : null
     };
   }
 

@@ -237,6 +237,32 @@ Hooks.once("init", () => {
       train: async (id, order = "") => { const m = await import("./features/companions.js"); return m.clientTrain(m.getCompanions().find(c => c.id === id), order); },
       view: async id => { const m = await import("./features/companions.js"); return m.companionView(m.getCompanions().find(c => c.id === id)); }
     },
+    tavern: {
+      open: async () => (await import("./apps/tavern.js")).Tavern.open(),
+      bones: async (actor, bet) => (await import("./features/tavern.js")).playBones(actor, bet),
+      contest: async (actor, game, bet, rival) => (await import("./features/tavern.js")).playContest(actor, game, bet, rival),
+      perform: async (actor, venue) => (await import("./features/tavern.js")).perform(actor, venue)
+    },
+    curses: {
+      apply: async (item, curse) => (await import("./features/curses.js")).curseItem(item, curse),
+      reveal: async item => (await import("./features/curses.js")).revealCurse(item),
+      lift: async item => (await import("./features/curses.js")).liftCurse(item),
+      of: async item => (await import("./features/curses.js")).curseOf(item)
+    },
+    injuries: {
+      add: async (actor, data) => (await import("./features/injuries.js")).addInjury(actor, data),
+      heal: async (actor, id) => (await import("./features/injuries.js")).healInjury(actor, id),
+      of: async actor => (await import("./features/injuries.js")).injuriesOf(actor)
+    },
+    festivals: {
+      loadPack: async () => (await import("./features/festivals.js")).addFestivalsPack(),
+      start: async ev => (await import("./features/festivals.js")).startFestival(ev)
+    },
+    clock: {
+      spend: async (segments, label) => (await import("./features/exploration.js")).spendTime(segments, label),
+      timer: async (label, segments) => (await import("./features/exploration.js")).addTimer(label, segments),
+      view: async () => (await import("./features/exploration.js")).clockView()
+    },
     upgrades: {
       loadPack: async () => (await import("./features/upgrades.js")).addUpgradesPack(),
       apply: async (item, actor, upgradeId, opts) => (await import("./features/upgrades.js")).clientUpgrade(item, actor, upgradeId, opts),
@@ -261,7 +287,9 @@ Hooks.once("init", () => {
       setRole: async (realmId, role, actorId) => (await import("./features/kingdom.js")).setCourtRole(realmId, role, actorId),
       setUnrest: async (realmId, v) => (await import("./features/kingdom.js")).setUnrest(realmId, v),
       event: async (realmId, effects, text) => (await import("./features/kingdom.js")).applyRealmEvent(realmId, effects, text),
-      setEdict: async (realmId, key, level) => (await import("./features/kingdom.js")).setEdict(realmId, key, level)
+      setEdict: async (realmId, key, level) => (await import("./features/kingdom.js")).setEdict(realmId, key, level),
+      setLiege: async (realmId, liegeId, tribute) => (await import("./features/kingdom.js")).setLiege(realmId, liegeId, tribute),
+      title: async realmId => { const m = await import("./features/kingdom.js"); return m.titleOf((await import("./core/store.js")).getList("realms").find(r => r.id === realmId)); }
     },
     examples: { load: id => loadExample(id), remove: () => removeExamples(), list: Object.keys(EXAMPLES) },
     armies: {
@@ -376,6 +404,7 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
+  if (enabled("tavern")) add("afTavern", "AF.Tavern.Title", "fa-solid fa-beer-mug-empty", true, async () => (await import("./apps/tavern.js")).Tavern.open());
   if (enabled("professions") || enabled("harvest") || enabled("crafting") || enabled("companions") || enabled("upgrades")) add("afWorkshop", "AF.Workshop.Title", "fa-solid fa-screwdriver-wrench", true, async () => (await import("./apps/workshop.js")).Workshop.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());

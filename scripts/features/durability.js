@@ -8,6 +8,7 @@
  *  - Reparar cuesta un % del precio por grado y deja el objeto como nuevo.
  */
 import { t, escapeHTML, setting, MODULE_ID, partyActors } from "../core/utils.js";
+import { opt } from "../core/features.js";
 import { chat } from "../core/events.js";
 import { adapter } from "../adapters/index.js";
 import { QUALITIES } from "../data/crafts.js";
@@ -60,6 +61,7 @@ export async function wearItems(items, amount = 1) {
 }
 /** Añade o quita el sufijo de daño del nombre: «Espada larga [dañada]». */
 async function renameForStep(item, step) {
+  if (!opt("durability.renameItems")) return;
   const base = item.name.replace(/\s*\[[^\]]*\]$/, "");
   const name = step ? `${base} [${t(`Durability.Suffix.${DAMAGE_STEPS[step]}`)}]` : base;
   if (name !== item.name) await item.update({ name });

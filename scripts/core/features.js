@@ -37,10 +37,33 @@ export const FEATURES = {
   guilds: [],
   durability: [],
   companions: [],
-  upgrades: []
+  upgrades: [],
+  sieges: ["armies"],
+  tavern: [],
+  curses: []
+};
+
+/**
+ * Características: partes de cada función que se pueden apagar por separado sin recargar.
+ * Clave «función.característica»; todas empiezan activas.
+ */
+export const FEATURE_OPTIONS = {
+  professions: ["usesPerDay", "tools", "rareFinds", "weatherMods"],
+  harvest: ["appraise", "decay", "venom", "scaleByLevel"],
+  crafting: ["quality", "materials", "setbacks"],
+  durability: ["renameItems"],
+  armies: ["stratagems", "battleEvents", "veterancy", "heroes", "injuries"],
+  sieges: ["starvation", "subterfuge", "undermining"],
+  realms: ["court", "unrest", "edicts", "realmEvents", "catastrophes", "vassals", "exploreClock", "travelScenes"],
+  calendar: ["festivals"],
+  buildings: ["staff"],
+  companions: ["sacrifice", "trainCost"],
+  tavern: ["gambling", "contests", "performance"],
+  curses: ["lootCurses"]
 };
 
 export function registerFeatureSettings() {
+  game.settings.register(MODULE_ID, "featureOptions", { scope: "world", config: false, type: Object, default: {} });
   for (const id of Object.keys(FEATURES)) {
     game.settings.register(MODULE_ID, `feature.${id}`, {
       name: `AF.Features.${id}.Name`,
@@ -68,3 +91,10 @@ export function enabled(id) {
 }
 
 export function clearFeatureCache() { cache.clear(); }
+
+/** ¿Está activa la característica? opt("harvest.decay") → función activa y característica sin apagar. */
+export function opt(path) {
+  const [feature] = String(path).split(".");
+  if (!enabled(feature)) return false;
+  try { return (game.settings.get(MODULE_ID, "featureOptions") ?? {})[path] !== false; } catch { return true; }
+}

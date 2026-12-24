@@ -158,7 +158,13 @@ export const GENERATORS = {
   itemHistory: { icon: "fa-scroll", img: "gens/itemHistory", create: "journal" },
   blackMarket: { icon: "fa-mask", img: "gens/blackMarket", create: null },
   dread: { icon: "fa-ghost", img: "gens/dread", create: null },
-  companion: { icon: "fa-paw", img: "gens/companion", create: "companion" }
+  companion: { icon: "fa-paw", img: "gens/companion", create: "companion" },
+  catastrophe: { icon: "fa-house-flood-water", img: "gens/catastrophe", create: null },
+  injury: { icon: "fa-user-injured", img: "gens/injury", create: "injury" },
+  curse: { icon: "fa-skull", img: "gens/curse", create: null },
+  plot: { icon: "fa-masks-theater", img: "gens/plot", create: "quest" },
+  merchant: { icon: "fa-store", img: "gens/merchant", create: "shop" },
+  hoard: { icon: "fa-gem", img: "gens/hoard", create: "container" }
 };
 
 /**
@@ -181,7 +187,7 @@ export async function generate(kind, opts = {}) {
     }
     case "settlement": {
       const name = roll("place", rng);
-      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`)] };
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng)))] };
       break;
     }
     case "hook": {
@@ -267,6 +273,49 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "dread": out = { title: roll("scene.dread", rng), fields: [] }; break;
+    case "catastrophe": {
+      const e = pickEntry("catastrophe", rng);
+      out = { title: expand(e?.text ?? "", rng), data: { effects: e?.effects ?? {} }, fields: [F("effects", effectsLabel(e?.effects ?? {}))] };
+      break;
+    }
+    case "injury": {
+      const e = pickEntry("injury", rng);
+      const [name, effect = ""] = String(e?.text ?? "").split(" :: ");
+      const days = Number(e?.effects?.days) || 7;
+      out = { title: cap(name), fields: [F("effect", cap(effect)), F("days", t("Gen.Days", { n: days }))], data: { days } };
+      break;
+    }
+    case "curse": {
+      out = { title: cap(roll("curse.effect", rng)), fields: [F("trigger", cap(roll("curse.trigger", rng))), F("removal", cap(roll("curse.removal", rng)))] };
+      break;
+    }
+    case "plot": {
+      const who = roll("plot.who", rng);
+      let who2 = roll("plot.who", rng), guard = 0;
+      while (who2 === who && guard++ < 5) who2 = roll("plot.who", rng);
+      const text = expand(pickEntry("plot", rng)?.text ?? "", rng, 0, { "plot.who": who, "plot.who2": who2 });
+      out = { title: cap(text.split(/[,:.]/)[0]), text: cap(text), fields: [F("place", cap(roll("hook.place", rng))), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      break;
+    }
+    case "merchant": {
+      const specialty = roll("merchant.specialty", rng);
+      out = { title: `${personName(rng)} ${roll("name.surname", rng)}`, fields: [F("specialty", cap(specialty)), F("quirk", cap(roll("merchant.quirk", rng))), F("special", cap(roll("merchant.special", rng))), F("place", cap(roll("bm.place", rng)))], data: { specialty } };
+      break;
+    }
+    case "hoard": {
+      const tier = Math.max(1, Math.min(4, Number(opts.tier) || 1 + Math.floor(rng() * 4)));
+      const coins = rollDice(["4d10", "4d10", "6d10", "8d10"][tier - 1], rng) * [1, 10, 25, 100][tier - 1];
+      const gems = Array.from({ length: Math.floor(rng() * (tier + 1)) }, () => roll("hoard.gem", rng));
+      const art = Array.from({ length: Math.floor(rng() * tier) }, () => roll("hoard.art", rng));
+      const items = Array.from({ length: rng() < 0.3 * tier ? 1 + Math.floor(rng() * Math.ceil(tier / 2)) : 0 }, () => roll("hoard.item", rng));
+      const gemValue = [10, 25, 50, 100][tier - 1], artValue = [25, 75, 250, 750][tier - 1];
+      out = {
+        title: t("Gen.HoardTitle", { tier }),
+        fields: [F("coins", String(coins)), F("gems", gems.map(cap).join(", ") || "—"), F("art", art.map(cap).join(", ") || "—"), F("items", items.map(cap).join(", ") || "—")],
+        data: { tier, coins, gems, art, items, gemValue, artValue }
+      };
+      break;
+    }
     case "companion": {
       const kinds = ["dog", "wolf", "cat", "bigcat", "bear", "horse", "mule", "hawk", "owl", "raven", "snake", "boar", "ferret", "lizard"];
       const kind = opts.kind && kinds.includes(opts.kind) ? opts.kind : kinds[Math.floor(rng() * kinds.length)];
@@ -589,6 +638,33 @@ export async function createFromResult(res, { territoryId = null } = {}) {
   const field = k => res.fields.find(f => f.key === k)?.value ?? "";
   const bio = `${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<ul>${res.fields.map(f => `<li><strong>${escapeHTML(f.label)}:</strong> ${escapeHTML(f.value)}</li>`).join("")}</ul>`;
   switch (GENERATORS[res.kind]?.create) {
+    case "injury": {
+      const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
+      if (!actor) { ui.notifications.warn(t("Injury.NoTarget")); return null; }
+      const { addInjury, announceInjury } = await import("./injuries.js");
+      const inj = await addInjury(actor, { name: res.title, effect: res.fields.find(x => x.key === "effect")?.value ?? "", days: res.data?.days ?? 7, source: "generator" });
+      await announceInjury(actor, inj);
+      return inj;
+    }
+    case "shop": {
+      const { createForgeActor } = await import("./forge.js");
+      const f = k => res.fields.find(x => x.key === k)?.value ?? "";
+      return createForgeActor("shop", { name: res.title, data: { tags: res.data?.specialty ?? "", description: `<p><strong>${escapeHTML(t("Gen.Field.specialty"))}:</strong> ${escapeHTML(f("specialty"))}</p><p>${escapeHTML(f("quirk"))}.</p><p><strong>${escapeHTML(t("Gen.Field.special"))}:</strong> ${escapeHTML(f("special"))}</p>` } });
+    }
+    case "container": {
+      const { createForgeActor } = await import("./forge.js");
+      const { materialItemData } = await import("./professions.js");
+      const { makeEntry } = await import("./forge.js");
+      const d = res.data ?? {};
+      const entries = [
+        ...(d.gems ?? []).map(n => makeEntry(materialItemData(cap(n), { value: d.gemValue, img: "modules/adventure-forge/assets/icons/crafts/gem.svg" }), { qty: 1 })),
+        ...(d.art ?? []).map(n => makeEntry(materialItemData(cap(n), { value: d.artValue }), { qty: 1 })),
+        ...(d.items ?? []).map(n => makeEntry(materialItemData(cap(n), { value: 0, description: `<p>${escapeHTML(t("Gen.HoardItemHint"))}</p>` }), { qty: 1 }))
+      ];
+      const { maybeCurseEntries } = await import("./curses.js");
+      if ((d.items ?? []).length) await maybeCurseEntries(entries.slice(-d.items.length), { force: false });
+      return createForgeActor("container", { name: res.title, data: { entries, currency: Number(d.coins) || 0 } });
+    }
     case "companion": {
       const { addCompanion } = await import("./companions.js");
       const f = k => res.fields.find(x => x.key === k)?.value ?? "";

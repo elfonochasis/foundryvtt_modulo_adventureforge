@@ -51,8 +51,8 @@
         <div class="af-bs-sliders">
           <label>{{localize "AF.Battle.Morale"}} <span class="af-row"><input type="range" min="0" max="100" value="{{morale}}" data-side-field="morale"> <output>{{morale}}</output></span></label>
           <label>{{localize "AF.Battle.Command"}} <span class="af-row"><input type="number" min="0" max="100" value="{{command}}" data-side-field="command" class="af-num"> %</span></label>
-          <label>{{localize "AF.Strat.Label"}} <select data-side-field="stratagem">{{#each stratagemOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          {{#if stratagem}}<p class="af-bs-strat {{#if stratagem.unmet}}unmet{{/if}}{{#if stratagem.countered}}countered{{/if}}"><i class="fa-solid {{stratagem.icon}}"></i> {{stratagem.hint}}{{#if stratagem.unmet}} <strong>{{localize "AF.Strat.Unmet"}}</strong>{{/if}}{{#if stratagem.countered}} <strong>{{localize "AF.Strat.Countered"}}</strong>{{/if}}</p>{{/if}}
+          {{#if ../stratagemsOn}}<label>{{localize "AF.Strat.Label"}} <select data-side-field="stratagem">{{#each stratagemOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if stratagem}}<p class="af-bs-strat {{#if stratagem.unmet}}unmet{{/if}}{{#if stratagem.countered}}countered{{/if}}"><i class="fa-solid {{stratagem.icon}}"></i> {{stratagem.hint}}{{#if stratagem.unmet}} <strong>{{localize "AF.Strat.Unmet"}}</strong>{{/if}}{{#if stratagem.countered}} <strong>{{localize "AF.Strat.Countered"}}</strong>{{/if}}</p>{{/if}}{{/if}}
         </div>
       </section>
       {{#if (eq index 0)}}<div class="af-bs-vs"><button type="button" data-action="swap" data-tooltip="AF.Battle.Swap"><i class="fa-solid fa-right-left"></i></button><span>VS</span></div>{{/if}}
@@ -98,7 +98,7 @@
         <summary><i class="fa-solid fa-list-ol"></i> {{localize "AF.Battle.RoundLog"}}</summary>
         <table class="af-bs-rounds">
           <thead><tr><th>#</th><th>{{result.sides.[0].name}}</th><th>{{result.sides.[1].name}}</th></tr></thead>
-          <tbody>{{#each result.rounds}}<tr><td>{{round}}</td><td>−{{a.lost}} · {{a.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{a.morale}}</td><td>−{{b.lost}} · {{b.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{b.morale}}</td></tr>{{/each}}</tbody>
+          <tbody>{{#each result.rounds}}<tr><td>{{round}}</td><td>−{{a.lost}} · {{a.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{a.morale}}{{#if evA}}<br><small><i class="fa-solid fa-bolt"></i> {{evA}}</small>{{/if}}</td><td>−{{b.lost}} · {{b.remaining}} · <i class="fa-solid fa-fire-flame-curved"></i> {{b.morale}}{{#if evB}}<br><small><i class="fa-solid fa-bolt"></i> {{evB}}</small>{{/if}}</td></tr>{{/each}}</tbody>
         </table>
       </details>
       <div class="af-row af-bs-apply">

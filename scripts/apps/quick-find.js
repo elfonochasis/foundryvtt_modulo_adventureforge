@@ -1,6 +1,6 @@
 /* Buscador rápido (Mayús+K): salta a cualquier elemento del módulo o lanza una acción frecuente */
 import { MODULE_ID, t, tpl, escapeHTML } from "../core/utils.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { getList } from "../core/store.js";
 import { AFMixin } from "./base.js";
 
@@ -58,7 +58,9 @@ function index() {
   cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
   cmd("fa-graduation-cap", "tutorials", () => api().tutorials.open(), true);
   cmd("fa-screwdriver-wrench", "workshop", () => api().workshop.open(), true);
-  for (const g of ["dungeon", "darkGift", "scene", "stronghold", "trap", "itemHistory", "blackMarket", "dread", "companion"]) cmd("fa-dice", `gen_${g}`, async () => api().generators.post(await api().generators.generate(g)), isGM);
+  for (const g of ["dungeon", "darkGift", "scene", "stronghold", "trap", "itemHistory", "blackMarket", "dread", "companion", "catastrophe", "injury", "curse", "plot", "merchant", "hoard"]) cmd("fa-dice", `gen_${g}`, async () => api().generators.post(await api().generators.generate(g)), isGM);
+  cmd("fa-beer-mug-empty", "tavern", () => api().tavern.open(), enabled("tavern"));
+  cmd("fa-hourglass-half", "clockSearch", () => api().clock.spend(1, t("Clock.Action.search")), isGM && opt("realms.exploreClock"));
   for (const w of ["world", "realm", "settlement", "npc", "quest", "shop"]) cmd("fa-wand-magic-sparkles", `wizard_${w}`, () => api().wizards.open(w), isGM);
   for (const g of ["npc", "hook", "encounter", "rumor", "site"]) cmd("fa-dice", `gen_${g}`, async () => api().generators.post(await api().generators.generate(g)), isGM);
   cmd("fa-swords", "battle", () => api().battles.open(), isGM && enabled("armies"));

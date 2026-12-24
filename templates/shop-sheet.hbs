@@ -13,6 +13,7 @@
         {{#each badges}}<span class="af-badge {{#if (lt pct 0)}}ok{{else}}bad{{/if}}" {{#if partial}}data-tooltip="AF.Economy.Partial"{{/if}}>{{label}} {{#if (gt pct 0)}}+{{/if}}{{pct}}%</span>{{/each}}
         {{#each custom}}{{#if value}}<span class="af-badge">{{label}}: {{value}}</span>{{/if}}{{/each}}
       </div>
+      {{#if isTavern}}<button type="button" class="af-tv-open" data-action="openTavern"><i class="fa-solid fa-beer-mug-empty"></i> {{localize "AF.Tavern.Open"}}</button>{{/if}}
     </div>
     {{#if realGM}}
     <div class="af-gm-tools">

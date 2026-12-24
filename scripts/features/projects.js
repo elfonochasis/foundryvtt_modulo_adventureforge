@@ -17,7 +17,7 @@ import { adapter } from "../adapters/index.js";
 import { getOwnedActor, giveItem, consumeByName, takeItem, countByName } from "./forge.js";
 import { payCosts } from "./resources.js";
 import { recipeStatus } from "./crafting.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { scaleDC, addProfXP, professionById, profView, toolBonus, materialItemData, ICON } from "./professions.js";
 import { materialsPack, QUALITIES, qualityName, MATERIAL_CATEGORIES } from "../data/crafts.js";
 
@@ -33,6 +33,7 @@ export const getProjects = () => getList("craftProjects");
 
 /** Calidad según las inspiraciones (y un contratiempo resta una). */
 export function qualityFor(inspirations, setbacks = 0) {
+  if (!opt("crafting.quality")) inspirations = setbacks = 0;
   const score = n0(inspirations) - (n0(setbacks) > 0 ? 1 : 0);
   let q = QUALITIES[1];
   for (const x of QUALITIES) if (score >= x.inspirations) q = x;
@@ -67,7 +68,7 @@ registerHandler("projectStart", async ({ recipeId, actorUuid, materialId }, user
   if (!st.ready) throw new Error(t("Errors.MissingIngredients"));
   const prof = professionById(recipe.professionId);
   if (prof && profView(prof, actor).level < n0(recipe.minLevel)) throw new Error(t("Gather.NeedLevel", { level: recipe.minLevel }));
-  const mat = getMaterials().find(m => m.id === materialId);
+  const mat = opt("crafting.materials") ? getMaterials().find(m => m.id === materialId) : null;
   if (mat && !(n0(recipe.materialUnits) > 0)) throw new Error(t("Project.NoMaterialSlot"));
   // El material especial se gasta como un ingrediente más (unidades con su nombre)
   if (mat && countByName(actor, mat.name) < (n0(recipe.materialUnits) || 1)) throw new Error(t("Project.NeedMaterial", { name: mat.name, n: recipe.materialUnits }));
@@ -104,8 +105,8 @@ registerHandler("projectWork", async ({ projectId, actorUuid, total, success, na
   const setback = natural === 1 || (!ok && margin <= -5);
   const inspiration = natural === 20 || (ok && margin >= 10);
   if (ok) delta = 1 + Math.floor(Math.max(0, margin) / 5);
-  if (setback) { p.setbacks++; note = t("Project.Setback"); }
-  if (inspiration) { p.inspirations++; note = t("Project.Inspiration"); }
+  if (setback && opt("crafting.setbacks")) { p.setbacks++; note = t("Project.Setback"); }
+  if (inspiration && opt("crafting.quality")) { p.inspirations++; note = t("Project.Inspiration"); }
   p.progress = Math.min(n0(p.target), n0(p.progress) + delta);
   if (!p.actorIds.includes(actor.id)) p.actorIds.push(actor.id);
   p.log = [{ actor: actor.name, total: known ? total : null, delta, note, at: game.time.worldTime }, ...(p.log ?? [])].slice(0, 20);

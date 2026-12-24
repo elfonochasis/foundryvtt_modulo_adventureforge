@@ -36,6 +36,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
     viewPermission: CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED,
     form: { handler: async () => {}, submitOnChange: false, closeOnSubmit: false },
     actions: {
+      openTavern: async () => (await import("./tavern.js")).Tavern.open(),
       gmTab: ForgeActorSheet.#gmTab,
       togglePreview: ForgeActorSheet.#togglePreview,
       editImage: ForgeActorSheet.#editImage,
@@ -180,6 +181,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
     ctx.hoursText = shop.hours.enabled ? t("Shop.Hours", { open: shop.hours.open, close: shop.hours.close }) : null;
     ctx.refused = actor && refusesService(shop, actor);
     ctx.badges = priceBadges(shop, actor);
+    ctx.isTavern = enabled("tavern") && /taberna|tavern|posada|inn|mes[oó]n|cantina/i.test(`${shop.tags ?? ""} ${this.document?.name ?? ""}`);
     ctx.haggleResult = actor ? shop.haggle.results?.[actor.id] : null;
     ctx.canHaggle = shop.haggle.enabled && actor && !(shop.haggle.once && ctx.haggleResult);
     ctx.shopFunds = shop.funds === null || shop.funds === undefined ? null : money(shop.funds);

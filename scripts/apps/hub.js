@@ -40,7 +40,7 @@ import { realmsView, getTerritories, territoryView, addTerrainPack } from "../fe
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
 import { GENERATORS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
-import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES } from "../features/exploration.js";
+import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES, clockView, spendTime, addTimer, removeTimer } from "../features/exploration.js";
 import { WIZARDS, Wizard } from "./wizard.js";
 import { getProfessions, profView, addCraftsPack, setProfXP } from "../features/professions.js";
 import { addHarvestPack, harvested, tableFor } from "../features/harvest.js";
@@ -145,7 +145,7 @@ const TABS = [
   { id: "downtime", group: "crafts", icon: "fa-mug-hot", feature: "downtime" },
   { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
   { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
-  { id: "sieges", group: "domain", icon: "fa-tower-observation", feature: "armies" },
+  { id: "sieges", group: "domain", icon: "fa-tower-observation", feature: "sieges" },
   { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
@@ -281,7 +281,10 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       fogReveal: async () => { await fogAll(2); ui.notifications.info(t("Explore.FogRevealed")); },
       weatherRoll: async () => { await setWeather(rollWeather(await currentSeason())); },
       partyPace: async (event, target) => saveParty({ pace: target.dataset.pace }),
-      openMapParty: () => RealmMap.open({ party: true })
+      openMapParty: () => RealmMap.open({ party: true }),
+      clockSpend: async function (event, target) { await spendTime(Number(target.dataset.n) || 1, target.dataset.label ?? ""); this.render(); },
+      clockTimerAdd: async function () { const l = this.element.querySelector("[name=timerLabel]")?.value; const n = this.element.querySelector("[name=timerSegs]")?.value; await addTimer(l, n); this.render(); },
+      clockTimerRemove: async function (event, target) { await removeTimer(target.dataset.timer); this.render(); }
     }
   };
 
@@ -470,6 +473,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       }
       case "exploration": {
         ctx.explore = explorationView();
+        ctx.clock = await clockView();
         ctx.explore.territories = [{ value: "", label: "—" }, ...getTerritories().map(x => ({ value: x.id, label: x.name, selected: x.id === ctx.explore.territoryId }))];
         ctx.explore.actors = game.actors.filter(a => !a.getFlag(MODULE_ID, "kind"));
         ctx.explore.roles = ctx.explore.roles.map(r => ({ ...r, options: [{ value: "", label: "—" }, ...ctx.explore.actors.map(a => ({ value: a.id, label: a.name, selected: a.id === r.actorId }))] }));

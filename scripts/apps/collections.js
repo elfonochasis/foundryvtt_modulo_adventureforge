@@ -241,6 +241,8 @@ export const COLLECTIONS = {
       { name: "adjacency", type: "text", label: "City.Adjacency", hint: "City.AdjacencyHint", wide: true, feature: "realms" },
       { name: "terrainIds", type: "multi", label: "City.Terrains", hint: "City.TerrainsHint", wide: true, feature: "realms", options: () => Object.fromEntries(getList("terrains").map(x => [x.id, x.name])) },
       { name: "unlockUnits", type: "multi", label: "City.UnlockUnits", hint: "City.UnlockUnitsHint", wide: true, feature: "armies", options: () => Object.fromEntries(getList("unitTypes").map(x => [x.id, x.name])) },
+      { name: "staff", type: "number", label: "Building.StaffNeed", hint: "Building.StaffNeedHint" },
+      { name: "wage", type: "number", step: "0.1", label: "Building.Wage", hint: "Building.WageHint" },
       { name: "partyBenefit", type: "textarea", label: "City.PartyBenefit", hint: "City.PartyBenefitHint", wide: true, feature: "realms" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]

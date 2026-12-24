@@ -493,13 +493,60 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Alquimia:** *Panel → Recetas → Cargar recetas de alquimia* crea catorce pociones y venenos con ingredientes de las fuentes de recolección. Los venenos indican su tipo: contacto, ingerido, inhalado o herida.
 - **Despiece ampliado:** doce tablas de criaturas concretas (lobo, oso, araña gigante, serpiente, guiverno, trol…) que se usan antes que la del tipo, componentes marcados como trofeo, práctico o arcano, y glándulas de veneno que se estropean pronto y exponen al veneno a quien falle por 5 o más.
 
-### 27. Comerciar entre jugadores
+### 27. Funciones y características: un módulo a tu medida
+
+![Funciones y características en la configuración](docs/screenshots/config-options.webp)
+
+Cada función del módulo se activa o desactiva en *Configuración del módulo*; las que dependen de otra se apagan con ella. Debajo de cada función aparecen sus **características**, que se apagan por separado y sin recargar. Algunos ejemplos:
+
+| Función | Características |
+|---|---|
+| Ejércitos | estratagemas, sucesos de batalla, experiencia de las tropas, héroes al mando, lesiones |
+| Territorios y reinos | corte, malestar, edictos, sucesos, catástrofes, vasallaje, reloj de exploración, escenas de viaje |
+| Oficios | usos por día, herramientas, hallazgos raros, clima y forrajeador |
+| Despiece | tasación, descomposición, veneno, valor por nivel |
+| Fabricación | calidad, materiales especiales, contratiempos |
+| Asedios | hambre, subterfugio, zapa |
+| Taberna | apuestas, desafíos, actuaciones |
+| Calendario, construcción, compañeros, maldiciones, desgaste | fiestas · personal · interponerse y coste · botín maldito · estado en el nombre |
+
+### 28. Fiestas, catástrofes y reloj de exploración
+
+![Reloj de exploración](docs/screenshots/explore-clock.webp)
+
+- **Fiestas:** en el calendario, *Cargar fiestas* añade doce fiestas repartidas por el año. Cualquier evento puede ser fiesta: al llegar el día crea un suceso de mercado temporal (los precios de las tiendas cambian mientras dura), sube la estabilidad de los territorios, baja el malestar de los reinos y puede traer un rumor.
+- **Catástrofes:** riadas, plagas, terremotos, profetas falsos o un dragón. Con la probabilidad de los ajustes, afectan al tesoro, la población, la estabilidad y el malestar, y pueden crear amenazas en el mapa.
+- **Reloj de exploración** (*Panel → Exploración*): el día en seis tramos, el tiempo en turnos de diez minutos (ajustable), acciones con su coste (registrar, forzar una cerradura, descansar…), temporizadores para antorchas o conjuros y una comprobación de encuentro cada pocos turnos según el clima. En ciudades salen escenas urbanas; en el campo, de camino o del terreno.
+- **Clima y recolección:** el clima sube la dificultad de recolectar y el forrajeador del grupo la baja.
+
+### 29. Vasallos, veteranos, héroes y lesiones
+
+![Ejércitos con su rango](docs/screenshots/armies-veterancy.webp)
+
+- **Vasallaje:** un reino puede jurar fidelidad a otro y pagarle un tributo (porcentaje de su producción, que se transfiere solo cada turno). No se permiten ciclos. El **título** (señorío, baronía, condado, ducado, reino, imperio) depende del número de territorios, con umbrales configurables.
+- **Experiencia de las tropas:** cada batalla superada da experiencia (más si se gana): bisoños, instruidos, disciplinados, curtidos, veteranos, escogidos y élite, con más ataque y moral. Los reemplazos diluyen la experiencia.
+- **Héroes al mando:** el actor que dirige un ejército aporta mando según su nivel; si el ejército pierde, puede caer herido.
+- **Lesiones:** duran días y se curan con la simulación. Se ven en el *Taller → Equipo*; el generador de lesiones las aplica al token seleccionado.
+- **Sucesos de batalla:** cansancio, lluvia, refuerzos, campeones o pánico en mitad de la batalla, anotados en el registro de rondas.
+- **Personal:** los planos de edificio pueden pedir trabajadores con sueldo; sin ellos el edificio produce en proporción.
+
+### 30. Taberna, maldiciones y tesoros
+
+![La taberna](docs/screenshots/tavern-crowns.webp)
+
+- **Taberna:** *Huesos* (tres dados contra la casa), *Tres coronas* (suma dados y plántate antes de un 1), *Pulso*, *Concurso de bebida* y *Faroles* (tiradas de tu sistema contra un rival) y *Actuar* (propinas según el local). Se abre desde los controles de escena, el buscador o cualquier tienda etiquetada como taberna o posada. El dinero lo mueve el GM con una apuesta máxima.
+- **Maldiciones:** el GM maldice un objeto desde el Taller (efecto, cuándo se activa y cómo se quita), la revela cuando el personaje la descubre y la quita al romperla. El botín mágico generado puede salir maldito.
+- **Tesoros por rango:** monedas, gemas, objetos de arte y objetos que se convierten en un cofre con un clic.
+
+![Lesiones y maldiciones en el Taller](docs/screenshots/workshop-injuries-curses.webp)
+
+### 31. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 28. Guardar, migrar y resumir sesiones
+### 32. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -585,7 +632,7 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Veintiún generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante y compañero animal. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Veintisiete generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader y tesoro. El de asentamientos añade industria y ambiente de las calles. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
 - **Listas editables** con pesos, plantillas anidadas, dados y efectos.
 - **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 
@@ -793,6 +840,13 @@ const pet = await af.companions.add({ kind: "wolf", ownerId: actor.id });
 await af.companions.command(pet.id, "track");
 await af.upgrades.apply(item, actor, upgradeId);
 await af.professions.loadAlchemy();
+// Vasallaje, fiestas, reloj, taberna, lesiones y maldiciones
+await af.kingdom.setLiege(vassalRealmId, liegeRealmId, 15);
+await af.festivals.loadPack();
+await af.clock.spend(1, "Registrar"); await af.clock.timer("Antorcha", 6);
+await af.tavern.bones(actor, 10);
+await af.injuries.add(actor, { name: "Costilla rota", effect: "…", days: 21 });
+await af.curses.apply(item); await af.curses.reveal(item);
 ```
 
 ### Hooks públicos
@@ -825,6 +879,9 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.guildMission` | `{ guild, mission, text }` |
 | `adventure-forge.companionTrained` | `{ companion, owner, success, learned }` |
 | `adventure-forge.itemUpgraded` | `{ actor, item, upgrade, cost }` |
+| `adventure-forge.festival` | `{ event, effects }` al empezar una fiesta |
+| `adventure-forge.injury` | `{ actor, injury }` |
+| `adventure-forge.tavern` | `{ actor, delta, bet }` |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.

@@ -409,6 +409,34 @@
    "tips": []
   },
   {
+   "id": "tavern",
+   "group": "adventure",
+   "icon": "fa-beer-mug-empty",
+   "feature": "tavern",
+   "title": "Taberna",
+   "intro": "Juegos de dados, desafíos y actuaciones para las noches en la posada.",
+   "steps": [
+    {
+     "title": "Abrir la taberna",
+     "text": "Desde los controles de escena, el buscador rápido o el botón *Juegos de taberna* de cualquier tienda etiquetada como taberna o posada.",
+     "action": {
+      "open": "tavern"
+     }
+    },
+    {
+     "title": "Apuestas",
+     "text": "**Huesos**: tres dados contra la casa. **Tres coronas**: suma dados y plántate antes de sacar un 1. La apuesta máxima se fija en Ajustes."
+    },
+    {
+     "title": "Desafíos y actuaciones",
+     "text": "**Pulso**, **concurso de bebida** y **faroles** usan las tiradas de tu sistema contra un rival de la dificultad que elijas. **Actuar** da propinas según el local y el resultado."
+    }
+   ],
+   "tips": [
+    "Cada juego se puede apagar por separado en la configuración."
+   ]
+  },
+  {
    "id": "factions",
    "group": "world",
    "icon": "fa-people-group",
@@ -607,6 +635,39 @@
     }
    ],
    "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "festivals",
+   "group": "world",
+   "icon": "fa-champagne-glasses",
+   "feature": "calendar",
+   "title": "Fiestas, catástrofes y reloj de exploración",
+   "intro": "El calendario trae fiestas con efectos, los reinos sufren catástrofes y la exploración se mide en tramos de diez minutos.",
+   "steps": [
+    {
+     "title": "Fiestas",
+     "text": "En el **calendario**, *Cargar fiestas* añade doce fiestas. Cualquier evento puede ser fiesta: al llegar el día cambia los precios de las tiendas, la estabilidad, el malestar y puede traer un rumor.",
+     "action": {
+      "open": "calendar"
+     }
+    },
+    {
+     "title": "Catástrofes",
+     "text": "Con la probabilidad de *Ajustes*, un reino puede sufrir una riada, una plaga o un dragón: bajan la estabilidad o la población y pueden crear amenazas en el mapa."
+    },
+    {
+     "title": "Reloj de exploración",
+     "text": "En **Panel → Exploración**, cada acción (registrar, forzar una cerradura, descansar) gasta tramos de tiempo. Cada pocos tramos se comprueba si hay un encuentro o una escena; los temporizadores avisan cuando se acaba una antorcha o un conjuro.",
+     "action": {
+      "open": "hub:exploration"
+     }
+    },
+    {
+     "title": "Escenas y clima",
+     "text": "Los viajes muestran escenas de camino, de ciudad o del terreno. El clima sube la dificultad de recolectar y el forrajeador del grupo la baja."
+    }
+   ],
    "tips": []
   },
   {
@@ -951,6 +1012,36 @@
    ]
   },
   {
+   "id": "vassals",
+   "group": "domains",
+   "icon": "fa-chess-king",
+   "feature": "realms",
+   "title": "Vasallos, veteranos y héroes",
+   "intro": "Los reinos se ordenan en vasallaje, las tropas ganan experiencia y los héroes al mando arriesgan su salud.",
+   "steps": [
+    {
+     "title": "Vasallaje y títulos",
+     "text": "En el panel de un reino, elige su **señor** y el **tributo**: esa parte de la producción va al señor cada turno. El título (señorío, baronía, condado…) depende de los territorios.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Experiencia de las tropas",
+     "text": "Cada batalla superada da experiencia al ejército (más si gana): de bisoños a élite, con más ataque y moral. Los reemplazos diluyen la experiencia."
+    },
+    {
+     "title": "Héroes y lesiones",
+     "text": "El actor al mando de un ejército aporta mando según su nivel. Si su ejército pierde, puede salir herido con una lesión que se cura con los días y aparece en el Taller."
+    },
+    {
+     "title": "Personal de los edificios",
+     "text": "Los planos pueden pedir trabajadores con sueldo; sin ellos, el edificio produce menos."
+    }
+   ],
+   "tips": []
+  },
+  {
    "id": "professions",
    "group": "crafts",
    "icon": "fa-screwdriver-wrench",
@@ -1176,6 +1267,31 @@
     }
    ],
    "example": null,
+   "tips": []
+  },
+  {
+   "id": "modular",
+   "group": "system",
+   "icon": "fa-toggle-on",
+   "title": "Funciones y características",
+   "intro": "Todo el módulo se puede encender y apagar por partes, y cada parte se ajusta a tu sistema.",
+   "steps": [
+    {
+     "title": "Funciones",
+     "text": "En **Configuración del módulo** cada función (tiendas, reinos, oficios, taberna…) se activa o desactiva. Las que dependen de otra se apagan con ella.",
+     "action": {
+      "open": "config"
+     }
+    },
+    {
+     "title": "Características",
+     "text": "Debajo de cada función están sus **características**: por ejemplo, en Ejércitos puedes quitar las estratagemas o los sucesos de batalla y dejar el resto. Se guardan sin recargar."
+    },
+    {
+     "title": "Tiradas y escalas",
+     "text": "Las tiradas (regatear, buscar, actuar, pulso…) se eligen para tu sistema, y la *Escala de CD* adapta todas las dificultades a d20, d100 o lo que uses."
+    }
+   ],
    "tips": []
   }
  ]

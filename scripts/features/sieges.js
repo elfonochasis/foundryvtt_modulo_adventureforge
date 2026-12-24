@@ -11,7 +11,7 @@
 import { t, escapeHTML, randomId, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { chat, logActivity } from "../core/events.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { WALL_MATERIALS, SIEGE_ENGINES, SIEGE_TACTICS } from "../data/warfare.js";
 
 const n0 = v => Number(v) || 0;
@@ -115,7 +115,7 @@ export async function advanceSiege(id, days = 1, { random = Math.random } = {}) 
       }
       // Provisiones: se gastan siempre; con la táctica de hambre, el doble (no entra nada)
       s.supplies = Math.max(0, n0(s.supplies) - (s.tactic === "starvation" ? 2 : 1));
-      if (s.tactic === "starvation" && s.supplies <= 0) {
+      if (s.tactic === "starvation" && opt("sieges.starvation") && s.supplies <= 0) {
         notes.push(t("Siege.Log.Hunger"));
         // Desgaste de la guarnición
         const armies = getList("armies");
@@ -128,7 +128,7 @@ export async function advanceSiege(id, days = 1, { random = Math.random } = {}) 
         s.hungerDays = n0(s.hungerDays) + 1;
       }
       // Subterfugio: posibilidad de abrir la puerta desde dentro
-      if (s.tactic === "subterfuge") {
+      if (s.tactic === "subterfuge" && opt("sieges.subterfuge")) {
         const chance = 0.04 + command / 500 + n0(s.spies) * 0.02;
         const r = random();
         if (r < chance) { s.gateHp = 0; notes.push(t("Siege.Log.GateOpened")); }
@@ -136,7 +136,7 @@ export async function advanceSiege(id, days = 1, { random = Math.random } = {}) 
         else s.spies = n0(s.spies) + 1;
       }
       // Zapa
-      if (s.tactic === "undermining") {
+      if (s.tactic === "undermining" && opt("sieges.undermining")) {
         const diggers = s.engines.filter(e => SIEGE_ENGINES[e.key]?.mine).reduce((a, e) => a + e.count, 0) || 1;
         s.mine = n0(s.mine) + diggers;
         if (s.mine >= mat.mine * s.fort) {
@@ -174,7 +174,7 @@ export async function siegeAssaultResult(id, result, { conquer = false } = {}) {
 
 /** Simulación por días: avanza los asedios activos. */
 export async function siegesTick(days) {
-  if (!enabled("realms") || days <= 0) return [];
+  if (!enabled("sieges") || days <= 0) return [];
   const out = [];
   for (const s of getSieges().filter(x => x.status === "active")) {
     try { out.push(...(await advanceSiege(s.id, Math.min(days, 60)))); } catch (err) { console.warn("adventure-forge | siege", err); }
@@ -204,7 +204,7 @@ export function siegeView(s) {
       key, icon: e.icon, label: t(`Siege.Engine.${key}`), hint: t(`Siege.EngineHint.${key}`),
       count: s.engines.find(x => x.key === key)?.count ?? 0, useless: e.wall > 0 && e.wall * 1.5 <= thr
     })),
-    tactics: Object.entries(SIEGE_TACTICS).map(([key, x]) => ({ key, icon: x.icon, label: t(`Siege.Tactic.${key}`), hint: t(`Siege.TacticHint.${key}`), active: s.tactic === key })),
+    tactics: Object.entries(SIEGE_TACTICS).filter(([key]) => key === "bombard" || opt(`sieges.${key}`)).map(([key, x]) => ({ key, icon: x.icon, label: t(`Siege.Tactic.${key}`), hint: t(`Siege.TacticHint.${key}`), active: s.tactic === key })),
     attackers: armies.filter(a => s.attackerIds.includes(a.id) || !owner || a.realmId !== owner).map(a => ({ id: a.id, name: a.name, checked: s.attackerIds.includes(a.id), here: a.territoryId === s.territoryId })),
     garrison: garrison.map(a => ({ id: a.id, name: a.name, size: (a.units ?? []).reduce((x, u) => x + n0(u.count), 0) })),
     logShort: (s.log ?? []).slice(0, 6)

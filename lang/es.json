@@ -178,6 +178,18 @@
       "upgrades": {
         "Name": "Mejoras de equipo",
         "Hint": "Mejoras por rangos con coste creciente."
+      },
+      "sieges": {
+        "Name": "Asedios",
+        "Hint": "Asedios con máquinas, tácticas y asalto."
+      },
+      "tavern": {
+        "Name": "Taberna",
+        "Hint": "Juegos de apuestas, desafíos y actuaciones."
+      },
+      "curses": {
+        "Name": "Maldiciones",
+        "Hint": "Objetos malditos que el GM revela o quita."
       }
     },
     "Checks": {
@@ -214,7 +226,8 @@
       "Requires": "requiere",
       "Checks": "Pruebas por defecto",
       "ChecksHint": "Se usan cuando una tienda, cofre o receta no indica otra. «Por defecto» usa la del adaptador del sistema.",
-      "Reload": "Recarga el mundo para aplicar los cambios."
+      "Reload": "Recarga el mundo para aplicar los cambios.",
+      "OptionsHint": "Debajo de cada función, sus características se pueden apagar por separado sin recargar."
     },
     "Common": {
       "Add": "Añadir",
@@ -504,7 +517,8 @@
       "ShopNoFunds": "El tendero no tiene dinero suficiente para pagarte.",
       "Timeout": "El GM no ha respondido a tiempo.",
       "TooFar": "Estás demasiado lejos.",
-      "TooHeavy": "Pesa demasiado para caber aquí."
+      "TooHeavy": "Pesa demasiado para caber aquí.",
+      "Disabled": "Esa característica está desactivada."
     },
     "Notify": {
       "Achievement": "Logro: {name} ({actor})",
@@ -1308,6 +1322,58 @@
       "upgradesPlayers": {
         "Name": "Los jugadores compran mejoras",
         "Hint": "Si se desactiva, solo el GM puede aplicar mejoras."
+      },
+      "heroInjuryChance": {
+        "Name": "Probabilidad de herir al héroe (%)",
+        "Hint": "Probabilidad de que el actor al mando salga herido cuando su ejército pierde."
+      },
+      "titleThresholds": {
+        "Name": "Umbrales de títulos",
+        "Hint": "Territorios necesarios para cada título, separados por comas: señorío, baronía, condado, ducado, reino, imperio."
+      },
+      "defaultTribute": {
+        "Name": "Tributo por defecto (%)",
+        "Hint": "Parte de la producción que un vasallo entrega a su señor."
+      },
+      "catastropheChance": {
+        "Name": "Probabilidad de catástrofe (%)",
+        "Hint": "Por reino y turno."
+      },
+      "exploreTurnMinutes": {
+        "Name": "Minutos por tramo de exploración",
+        "Hint": "Lo que dura cada tramo del reloj de exploración."
+      },
+      "exploreCheckEvery": {
+        "Name": "Comprobación cada N tramos",
+        "Hint": "Cada cuántos tramos se comprueba si hay un encuentro."
+      },
+      "exploreCheckChance": {
+        "Name": "Probabilidad de encuentro (%)",
+        "Hint": "En cada comprobación; el clima la modifica."
+      },
+      "tavernMaxBet": {
+        "Name": "Apuesta máxima en la taberna",
+        "Hint": "En la moneda principal del sistema."
+      },
+      "tavernContestCheck": {
+        "Name": "Tirada de pulso",
+        "Hint": "Habilidad, característica o fórmula. Vacío: la tirada por defecto."
+      },
+      "tavernEnduranceCheck": {
+        "Name": "Tirada de aguante (bebida)",
+        "Hint": "Habilidad, característica o fórmula. Vacío: la salvación por defecto."
+      },
+      "tavernBluffCheck": {
+        "Name": "Tirada de faroles",
+        "Hint": "Habilidad, característica o fórmula. Vacío: la de regatear."
+      },
+      "tavernPerformCheck": {
+        "Name": "Tirada de actuación",
+        "Hint": "Habilidad, característica o fórmula."
+      },
+      "curseChance": {
+        "Name": "Probabilidad de botín maldito (%)",
+        "Hint": "Para cada objeto mágico del botín generado."
       }
     },
     "Sim": {
@@ -1385,7 +1451,7 @@
       "Rep": "Cambio de reputación",
       "RepFaction": "Reputación con",
       "Repeat": "Se repite",
-      "Segments": "Segmentos",
+      "Segments": "Tramos",
       "Threshold": "Umbral",
       "ThresholdHint": "Si se indica, avanza «Cantidad» cuando la tirada iguala o supera el umbral; si no, avanza lo que salga",
       "Visible": "Visible para jugadores",
@@ -1399,7 +1465,31 @@
         "reset": "reinicia"
       },
       "Configure": "Configurar",
-      "EveryN": "cada {n} días"
+      "EveryN": "cada {n} días",
+      "Title": "Reloj de exploración",
+      "Spent": "Tiempo gastado",
+      "Minutes": "{n} minutos",
+      "TimerDone": "Se acaba: {label}",
+      "Timer": "Temporizador",
+      "Stage": {
+        "earlyMorning": "Madrugada",
+        "morning": "Mañana",
+        "afternoon": "Tarde",
+        "evening": "Anochecer",
+        "night": "Noche",
+        "lateNight": "Medianoche"
+      },
+      "Action": {
+        "search": "Registrar",
+        "lock": "Forzar cerradura",
+        "door": "Derribar puerta",
+        "map": "Cartografiar",
+        "shortRest": "Descanso corto",
+        "longRest": "Descanso largo"
+      },
+      "Turn": "tramo de {n} min",
+      "UntilCheck": "{n} hasta la próxima comprobación",
+      "TimerPlaceholder": "Antorcha, conjuro, guardia…"
     },
     "Network": {
       "AddNode": "Añadir persona",
@@ -1509,7 +1599,13 @@
       "UnpaidResource": "{name} no puede pagar su mantenimiento ({resource}): queda inactivo.",
       "UpkeepOf": "Mantenimiento de {name}",
       "Demolished": "Edificio derribado: {name}.",
-      "Transforming": "{name} se está mejorando a {into} ({days} días)."
+      "Transforming": "{name} se está mejorando a {into} ({days} días).",
+      "Staff": "Personal",
+      "StaffTip": "Produce al {pct} %. Sueldos: {wages} por periodo.",
+      "StaffNeed": "Personal por nivel",
+      "StaffNeedHint": "Trabajadores necesarios por cada nivel. 0 = no necesita.",
+      "Wage": "Sueldo",
+      "WageHint": "Dinero por trabajador y periodo; se suma al mantenimiento."
     },
     "Calendar": {
       "Title": "Calendario",
@@ -1755,7 +1851,15 @@
         "gen_itemHistory": "Generar historia de un arma",
         "gen_blackMarket": "Generar objeto del mercado negro",
         "gen_dread": "Generar escena inquietante",
-        "gen_companion": "Generar compañero animal"
+        "gen_companion": "Generar compañero animal",
+        "gen_catastrophe": "Generar catástrofe",
+        "gen_injury": "Generar lesión",
+        "gen_curse": "Generar maldición",
+        "gen_plot": "Generar situación dramática",
+        "gen_merchant": "Generar mercader",
+        "gen_hoard": "Generar tesoro",
+        "tavern": "Abrir la taberna",
+        "clockSearch": "Gastar un tramo registrando"
       }
     },
     "ChatCmd": {
@@ -1989,7 +2093,19 @@
       "ConfirmDelete": "¿Borrar el ejército «{name}»?",
       "HubHint": "El reino paga el reclutamiento y el mantenimiento con su tesoro. Si un ejército coincide con un enemigo, queda una batalla pendiente.",
       "Intercepted": "{army} se detiene en {place}: hay enemigos.",
-      "NeedsBuilding": "Para reclutar {unit} el ejército debe estar en un territorio con: {building}."
+      "NeedsBuilding": "Para reclutar {unit} el ejército debe estar en un territorio con: {building}.",
+      "Vet": {
+        "green": "Bisoños",
+        "trained": "Instruidos",
+        "disciplined": "Disciplinados",
+        "proven": "Curtidos",
+        "veteran": "Veteranos",
+        "crack": "Escogidos",
+        "elite": "Élite"
+      },
+      "VetTip": "Experiencia {xp}: +{atk} % de ataque, +{morale} de moral",
+      "HeroHurt": "{hero} sale herido de la derrota de {army}.",
+      "HeroInjured": "{hero} cae herido en la derrota de {army}: {injury}."
     },
     "Battle": {
       "Simulator": "Simulador de batallas",
@@ -2023,7 +2139,16 @@
       "Apply": "Aplicar resultado",
       "Applied": "Resultado aplicado a los ejércitos.",
       "Conquer": "El ganador conquista el territorio",
-      "Resolve": "Resolver batalla"
+      "Resolve": "Resolver batalla",
+      "Event": {
+        "fatigue": "cansancio (−10 % de ataque)",
+        "rain": "lluvia (peor para arqueros y caballería)",
+        "reinforcements": "llegan refuerzos",
+        "rally": "se rehace la moral",
+        "panic": "cunde el pánico",
+        "champion": "un campeón destaca (+15 % de ataque)",
+        "confusion": "confusión en las filas (−10 % de resistencia)"
+      }
     },
     "City": {
       "Adjacency": "Adyacencia",
@@ -2383,7 +2508,13 @@
         "itemHistory": "Historia de un arma",
         "blackMarket": "Mercado negro",
         "dread": "Escena inquietante",
-        "companion": "Compañero animal"
+        "companion": "Compañero animal",
+        "catastrophe": "Catástrofe",
+        "injury": "Lesión",
+        "curse": "Maldición",
+        "plot": "Situación dramática",
+        "merchant": "Mercader",
+        "hoard": "Tesoro"
       },
       "Field": {
         "role": "Oficio",
@@ -2432,7 +2563,19 @@
         "now": "Hoy en día",
         "catch": "La pega",
         "seller": "Vendedor",
-        "scar": "Señas"
+        "scar": "Señas",
+        "industry": "Industria",
+        "traffic": "Calles",
+        "effect": "Efecto",
+        "days": "Curación",
+        "trigger": "Se activa",
+        "removal": "Para quitarla",
+        "specialty": "Especialidad",
+        "special": "Pieza especial",
+        "coins": "Monedas",
+        "gems": "Gemas",
+        "art": "Objetos de arte",
+        "items": "Objetos"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2453,7 +2596,10 @@
         "faction": "Crear facción",
         "poi": "Añadir al mapa",
         "none": "",
-        "companion": "Crear compañero"
+        "companion": "Crear compañero",
+        "injury": "Aplicar al token",
+        "shop": "Crear tienda",
+        "container": "Crear cofre"
       },
       "LakeName": "Lago de {name}",
       "CoastName": "Costa de {name}",
@@ -2463,7 +2609,10 @@
       "TrapTitle": "Al {trigger}, {effect}",
       "HistTitle": "{weapon} de {owner}",
       "HistDeed": "Dicen que {deed}.",
-      "PriceMult": "×{n} del precio normal"
+      "PriceMult": "×{n} del precio normal",
+      "Days": "{n} días",
+      "HoardTitle": "Tesoro de rango {tier}",
+      "HoardItemHint": "Sustitúyelo por un objeto de tu sistema."
     },
     "Poi": {
       "Kind": {
@@ -3206,6 +3355,215 @@
       "ingested": "ingerido",
       "inhaled": "inhalado",
       "injury": "herida"
+    },
+    "FeatureOpt": {
+      "professions": {
+        "usesPerDay": "Usos por día",
+        "tools": "Herramientas",
+        "rareFinds": "Hallazgos raros",
+        "weatherMods": "Clima y forrajeador",
+        "usesPerDayHint": "Limita cuántas veces al día se usa cada oficio.",
+        "toolsHint": "Las herramientas del oficio bajan la dificultad.",
+        "rareFindsHint": "Al recolectar puede salir un objeto raro.",
+        "weatherModsHint": "El clima sube la dificultad de recolectar; el forrajeador del grupo la baja."
+      },
+      "harvest": {
+        "appraise": "Tasación",
+        "decay": "Descomposición",
+        "venom": "Veneno",
+        "scaleByLevel": "Valor por nivel",
+        "appraiseHint": "Tasar revela las dificultades y las baja.",
+        "decayHint": "Las partes blandas se estropean con las horas.",
+        "venomHint": "Fallar mucho con una criatura venenosa expone al veneno.",
+        "scaleByLevelHint": "Las criaturas de más nivel dan componentes más valiosos."
+      },
+      "crafting": {
+        "quality": "Calidad",
+        "materials": "Materiales especiales",
+        "setbacks": "Contratiempos",
+        "qualityHint": "Las inspiraciones y los contratiempos deciden la calidad.",
+        "materialsHint": "Los proyectos admiten materiales especiales.",
+        "setbacksHint": "Fallar mucho suma contratiempos y puede arruinar el proyecto."
+      },
+      "durability": {
+        "renameItems": "Estado en el nombre",
+        "renameItemsHint": "Añade «[dañado]» y similares al nombre del objeto."
+      },
+      "armies": {
+        "stratagems": "Estratagemas",
+        "battleEvents": "Sucesos de batalla",
+        "veterancy": "Experiencia de las tropas",
+        "heroes": "Héroes al mando",
+        "injuries": "Lesiones",
+        "stratagemsHint": "Cada bando elige una estratagema antes de la batalla.",
+        "battleEventsHint": "En cada ronda puede pasar algo: refuerzos, lluvia, cansancio, pánico…",
+        "veterancyHint": "Los ejércitos ganan rango con las batallas; los reemplazos lo diluyen.",
+        "heroesHint": "El actor que dirige un ejército aporta mando y arriesga su salud al perder.",
+        "injuriesHint": "Lesiones duraderas que se curan con los días."
+      },
+      "sieges": {
+        "starvation": "Hambre",
+        "subterfuge": "Subterfugio",
+        "undermining": "Zapa",
+        "starvationHint": "Táctica de cerco que agota las provisiones.",
+        "subterfugeHint": "Espías que pueden abrir la puerta.",
+        "underminingHint": "Túneles que derrumban la muralla."
+      },
+      "realms": {
+        "court": "Corte",
+        "unrest": "Malestar y revueltas",
+        "edicts": "Edictos",
+        "realmEvents": "Sucesos de reino",
+        "catastrophes": "Catástrofes",
+        "vassals": "Vasallaje y títulos",
+        "exploreClock": "Reloj de exploración",
+        "travelScenes": "Escenas de viaje",
+        "courtHint": "Cargos de la corte con sus ventajas.",
+        "unrestHint": "El malestar sube y baja cada turno y provoca revueltas.",
+        "edictsHint": "Impuestos, fiestas y levas.",
+        "realmEventsHint": "Sucesos al azar cada turno.",
+        "catastrophesHint": "Desastres raros que pueden traer amenazas.",
+        "vassalsHint": "Un reino puede ser vasallo de otro y pagarle tributo; el título depende de sus territorios.",
+        "exploreClockHint": "Tramos de diez minutos, temporizadores y comprobaciones de encuentro.",
+        "travelScenesHint": "Escenas sin combate de camino, de ciudad o del terreno."
+      },
+      "calendar": {
+        "festivals": "Fiestas",
+        "festivalsHint": "Eventos del calendario con efectos en precios, reinos y rumores."
+      },
+      "buildings": {
+        "staff": "Personal",
+        "staffHint": "Los edificios necesitan trabajadores con sueldo para producir al máximo."
+      },
+      "companions": {
+        "sacrifice": "Interponerse",
+        "trainCost": "Coste de adiestrar",
+        "sacrificeHint": "El compañero puede recibir un golpe por su dueño.",
+        "trainCostHint": "Adiestrar cuesta dinero."
+      },
+      "tavern": {
+        "gambling": "Apuestas con dados",
+        "contests": "Desafíos",
+        "performance": "Actuaciones",
+        "gamblingHint": "Huesos y Tres coronas.",
+        "contestsHint": "Pulso, concurso de bebida y faroles.",
+        "performanceHint": "Actuar a cambio de propinas."
+      },
+      "curses": {
+        "lootCurses": "Botín maldito",
+        "lootCursesHint": "El botín mágico generado puede salir maldito."
+      }
+    },
+    "Injury": {
+      "Unknown": "Lesión",
+      "Healed": "{actor} se recupera de {injury}.",
+      "Chat": "{actor} sufre una lesión: {injury}. {effect} ({days} días).",
+      "NoTarget": "Selecciona un token o asigna un personaje para aplicar la lesión.",
+      "Title": "Lesiones",
+      "DaysLeft": "{n} días",
+      "Heal": "Curar ya"
+    },
+    "Vassal": {
+      "Cycle": "Ese reino ya está por debajo en la cadena de vasallaje.",
+      "TributePaid": "{vassal} paga tributo a {liege}: {what}",
+      "Independent": "Independiente",
+      "Title": {
+        "lordship": "Señorío",
+        "barony": "Baronía",
+        "county": "Condado",
+        "duchy": "Ducado",
+        "kingdom": "Reino",
+        "empire": "Imperio"
+      },
+      "Territories": "{n} territorios",
+      "Liege": "Señor",
+      "Tribute": "Tributo",
+      "VassalOf": "Vasallo de {liege} ({n} % de tributo)",
+      "Vassals": "Vasallos"
+    },
+    "Festival": {
+      "Prices": "Precios {pct} %",
+      "Stability": "Estabilidad {n}",
+      "Rumor": "Corre un rumor nuevo",
+      "Starts": "Empieza {name} ({days} días).",
+      "IsFestival": "Es una fiesta",
+      "Hint": "Al llegar el día se aplican sus efectos: precios de las tiendas, estabilidad de los territorios, malestar de los reinos y un rumor.",
+      "Days": "Duración (días)",
+      "PriceMult": "Multiplicador de precios",
+      "Stab": "Estabilidad de los territorios",
+      "Unrest": "Malestar de los reinos",
+      "RumorLabel": "Trae un rumor",
+      "LoadPack": "Cargar fiestas",
+      "PackLoaded": "{n} fiestas añadidas al calendario."
+    },
+    "Tavern": {
+      "Title": "Taberna",
+      "Open": "Juegos de taberna",
+      "None": "Los juegos de taberna están desactivados en la configuración.",
+      "TooMuch": "La apuesta máxima es {n}.",
+      "BonesText": "{actor} tira huesos: {me} contra {house} de la casa.",
+      "CrownsBust": "{actor} saca un 1 en Tres coronas ({rolls}) y lo pierde todo.",
+      "CrownsStand": "{actor} se planta en Tres coronas con {total} ({rolls}).",
+      "DrinkRound": "Concurso de bebida, ronda {n}",
+      "DrinkDetail": "{me} rondas contra {rival}",
+      "Game": {
+        "bones": "Huesos",
+        "crowns": "Tres coronas",
+        "armwrestle": "Pulso",
+        "drinking": "Concurso de bebida",
+        "bluff": "Faroles"
+      },
+      "ContestWon": "{actor} gana a {game} contra un rival {rival}.",
+      "ContestLost": "{actor} pierde a {game} contra un rival {rival}.",
+      "Perform": "Actuar",
+      "PerformOk": "{actor} actúa en un local {venue} y recibe {money} en propinas.",
+      "PerformBad": "{actor} actúa en un local {venue}, pero el público no se anima.",
+      "Wins": "Gana {money}.",
+      "Loses": "Pierde {money}.",
+      "Even": "Recupera su apuesta.",
+      "Hint": {
+        "bones": "Tres dados contra tres de la casa. Gana el más alto; un trío paga el triple; el empate devuelve la apuesta.",
+        "crowns": "Tira dados y suma. Plántate cuando quieras: con 10 recuperas la apuesta doblada, con 15 el triple, con 20 el cuádruple. Un 1 lo pierde todo.",
+        "armwrestle": "Una tirada de fuerza contra la dificultad del rival.",
+        "drinking": "Tiradas de aguante cada vez más difíciles; gana quien aguante más rondas.",
+        "bluff": "Una tirada de engaño contra la dificultad del rival; paga una vez y media.",
+        "perform": "Una tirada de actuación; cuanto mejor el local y el resultado, más propinas."
+      },
+      "Rival": {
+        "easy": "flojo",
+        "average": "normal",
+        "tough": "duro",
+        "legendary": "legendario"
+      },
+      "Venue": {
+        "humble": "humilde",
+        "common": "corriente",
+        "fine": "elegante",
+        "noble": "noble"
+      },
+      "VenueLabel": "Local",
+      "PaysX": "pagaría ×{n}",
+      "NotYet": "aún no paga",
+      "RollAgain": "Tirar otra vez",
+      "Stand": "Plantarse",
+      "Bet": "Apuesta",
+      "RivalLabel": "Rival",
+      "Play": "Jugar",
+      "Won": "Victoria",
+      "Lost": "Derrota",
+      "Applause": "Aplausos",
+      "Booed": "Silbidos"
+    },
+    "Curse": {
+      "Applied": "{item} queda maldito: {effect}.",
+      "Title": "Maldición",
+      "RemovalLabel": "Para quitarla",
+      "Revealed": "La maldición de {item} se revela: {effect}.",
+      "Lifted": "La maldición de {item} se desvanece.",
+      "Hint": "Solo tú ves las maldiciones ocultas. Revélalas cuando el personaje las descubra.",
+      "Reveal": "Revelar",
+      "Lift": "Quitar",
+      "Apply": "Maldecir"
     }
   }
 }

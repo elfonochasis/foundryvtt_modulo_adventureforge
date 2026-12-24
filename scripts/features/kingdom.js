@@ -8,7 +8,7 @@
  */
 import { t, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { logActivity } from "../core/events.js";
 import { periods } from "./sim-utils.js";
 import { EDICTS } from "../data/warfare.js";
@@ -38,6 +38,7 @@ export const edictLevel = (realm, key) => {
 /** Suma de los efectos de los edictos de un reino. */
 export function edictMods(realm) {
   const out = { yield: 0, stab: 0, def: 0, growth: 0, unrest: 0 };
+  if (!opt("realms.edicts")) return out;
   for (const key of Object.keys(EDICTS)) {
     const fx = EDICTS[key].levels[edictLevel(realm, key)] ?? {};
     for (const k of Object.keys(out)) out[k] += n0(fx[k]);
@@ -53,12 +54,12 @@ export async function setEdict(realmId, key, level) {
   await saveList("realms", realms);
 }
 
-const filled = (realm, key) => !!realm?.roles?.[key] && !!game.actors?.get(realm.roles[key]);
+const filled = (realm, key) => opt("realms.court") && !!realm?.roles?.[key] && !!game.actors?.get(realm.roles[key]);
 
 /** Modificadores de la corte y del malestar para un territorio del reino (los usa territoryStats). */
 export function courtMods(realm) {
   if (!realm) return { stability: 0, defense: 0, yieldPct: 0, influence: 0, growth: 0, threatFactor: 1 };
-  const unrest = Math.max(0, Math.min(MAX_UNREST, n0(realm.unrest)));
+  const unrest = opt("realms.unrest") ? Math.max(0, Math.min(MAX_UNREST, n0(realm.unrest))) : 0;
   const ed = edictMods(realm);
   return {
     stability: (filled(realm, "ruler") ? 1 : 0) + (filled(realm, "priest") ? 1 : 0) - Math.floor(unrest / 4) + ed.stab,
@@ -140,8 +141,9 @@ export async function kingdomTick(days) {
     for (const realm of realms) {
       const mine = ters.filter(x => x.realmId === realm.id);
       if (!mine.length) continue;
+      if (!opt("realms.unrest")) continue;
       let delta = 0;
-      if (COURT_ROLES.ruler.vacancy && !filled(realm, "ruler")) delta += 1;
+      if (COURT_ROLES.ruler.vacancy && opt("realms.court") && !filled(realm, "ruler")) delta += 1;
       if (mine.some(x => n0(x.stability) < 25)) delta += 1;
       if (filled(realm, "counselor")) delta -= 1;
       delta += edictMods(realm).unrest;
@@ -158,15 +160,82 @@ export async function kingdomTick(days) {
     await saveList("realms", realms);
     // Sucesos
     for (const realm of getList("realms")) {
-      if (!ters.some(x => x.realmId === realm.id) || Math.random() >= chance) continue;
+      if (!opt("realms.realmEvents") || !ters.some(x => x.realmId === realm.id) || Math.random() >= chance) continue;
       let ev = await generate("realmEvent");
       if (filled(realm, "spymaster") && isBad(ev.data.effects)) ev = await generate("realmEvent");
       const label = await applyRealmEvent(realm.id, ev.data.effects, ev.title);
       lines.push(`<strong>${escapeHTML(realm.name)}</strong>: ${escapeHTML(ev.title)} <small>(${escapeHTML(label)})</small>`);
     }
+    // Catástrofes: raras pero graves (probabilidad aparte)
+    const cat = Math.max(0, Math.min(100, n0(setting("catastropheChance")))) / 100;
+    if (opt("realms.catastrophes") && cat > 0) {
+      for (const realm of getList("realms")) {
+        if (!ters.some(x => x.realmId === realm.id) || Math.random() >= cat) continue;
+        const ev = await generate("catastrophe");
+        const label = await applyRealmEvent(realm.id, ev.data.effects, ev.title);
+        lines.push(`<strong>${escapeHTML(realm.name)}</strong>: <i class="fa-solid fa-house-flood-water"></i> ${escapeHTML(ev.title)} <small>(${escapeHTML(label)})</small>`);
+      }
+    }
   }
   for (const l of lines) await logActivity("realm", l);
   return lines;
+}
+
+/* ---------------- Títulos y vasallaje ---------------- */
+
+export const TITLE_RANKS = ["lordship", "barony", "county", "duchy", "kingdom", "empire"];
+
+/** Rango del título según el número de territorios (umbrales configurables). */
+export function titleOf(realm, territories = getList("territories")) {
+  const n = territories.filter(x => x.realmId === realm?.id).length;
+  const th = String(setting("titleThresholds") || "1,3,6,12,25,50").split(",").map(x => Number(x) || 0);
+  let rank = 0;
+  th.forEach((v, i) => { if (n >= v) rank = i; });
+  return { key: TITLE_RANKS[Math.min(rank, TITLE_RANKS.length - 1)], territories: n };
+}
+
+/** Reinos vasallos directos de un reino. */
+export const vassalsOf = (realmId, realms = getList("realms")) => realms.filter(r => r.liegeId === realmId);
+
+/** ¿B está por encima de A en la cadena de vasallaje? (evita ciclos). */
+function isAbove(realms, a, b) {
+  let cur = realms.find(r => r.id === a), guard = 0;
+  while (cur?.liegeId && guard++ < 50) { if (cur.liegeId === b) return true; cur = realms.find(r => r.id === cur.liegeId); }
+  return false;
+}
+
+/** Fija el señor de un reino y el tributo (% de su producción). */
+export async function setLiege(realmId, liegeId, tribute = null) {
+  const realms = getList("realms");
+  const r = realms.find(x => x.id === realmId);
+  if (!r) return;
+  if (liegeId && (liegeId === realmId || isAbove(realms, liegeId, realmId))) throw new Error(t("Vassal.Cycle"));
+  r.liegeId = liegeId || "";
+  if (tribute !== null) r.tribute = Math.max(0, Math.min(100, Math.round(n0(tribute))));
+  else r.tribute ??= Number(setting("defaultTribute") ?? 10);
+  await saveList("realms", realms);
+}
+
+/** Parte de la producción que se queda el vasallo y la que va a su señor. */
+export function tributeShare(realm, realms = getList("realms")) {
+  if (!opt("realms.vassals") || !realm?.liegeId) return { keep: 1, give: 0, liege: null };
+  const liege = realms.find(x => x.id === realm.liegeId);
+  if (!liege) return { keep: 1, give: 0, liege: null };
+  const give = Math.max(0, Math.min(1, n0(realm.tribute ?? setting("defaultTribute") ?? 10) / 100));
+  return { keep: 1 - give, give, liege };
+}
+
+/** Vista del vasallaje de un reino para el panel. */
+export function vassalView(realm) {
+  const realms = getList("realms");
+  const title = titleOf(realm);
+  const liege = realms.find(x => x.id === realm?.liegeId);
+  return {
+    on: opt("realms.vassals"), titleKey: title.key, titleLabel: t(`Vassal.Title.${title.key}`), territories: title.territories,
+    liegeName: liege?.name ?? "", liegeColor: liege?.color ?? "", tribute: n0(realm?.tribute ?? setting("defaultTribute") ?? 10),
+    vassals: vassalsOf(realm?.id, realms).map(v => ({ id: v.id, name: v.name, color: v.color, tribute: n0(v.tribute ?? 10), title: t(`Vassal.Title.${titleOf(v).key}`) })),
+    liegeOptions: [{ value: "", label: t("Vassal.Independent") }, ...realms.filter(x => x.id !== realm?.id && !isAbove(realms, x.id, realm?.id)).map(x => ({ value: x.id, label: x.name, selected: x.id === realm?.liegeId }))]
+  };
 }
 
 /** Texto corto con los efectos de un nivel de edicto. */
@@ -185,6 +254,7 @@ export function edictEffectText(fx) {
 export function courtView(realm) {
   const mods = courtMods(realm);
   return {
+    unrestOn: opt("realms.unrest"), courtOn: opt("realms.court"), edictsOn: opt("realms.edicts"),
     unrest: n0(realm?.unrest), unrestPct: Math.round(100 * n0(realm?.unrest) / MAX_UNREST), unrestBad: n0(realm?.unrest) >= 10,
     roles: Object.entries(COURT_ROLES).map(([k, r]) => {
       const a = game.actors?.get(realm?.roles?.[k] ?? "");

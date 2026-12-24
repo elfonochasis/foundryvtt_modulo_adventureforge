@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.13.0
+### Modularidad, vasallos, veteranos, fiestas, reloj de exploración, taberna y maldiciones
+Segunda pasada por los documentos anteriores (capítulos de guerra, lesiones, duelos, sucesos de combate, fortalezas, influencia y propiedades) y veinte documentos nuevos (combate de masas, señoríos y títulos, fortalezas y mercaderes, fiestas, catástrofes, juegos de taberna, supervivencia, oficios, medición del tiempo, tesoros, maldiciones, ciudades, encuentros de camino y de ciudad, situaciones dramáticas). Todo reescrito desde cero para cualquier sistema.
+
+- **Características por función:** 36 interruptores en la configuración, debajo de cada función, para apagar partes concretas sin recargar (estratagemas, sucesos de batalla, experiencia, héroes, lesiones, corte, malestar, edictos, sucesos, catástrofes, vasallaje, reloj, escenas, usos por día, herramientas, hallazgos raros, clima, tasación, descomposición, veneno, calidad, materiales, contratiempos, fiestas, personal, interponerse, coste de adiestrar, juegos, botín maldito…). Asedios, taberna y maldiciones son funciones nuevas que se desactivan por separado.
+- **Vasallaje y títulos:** señor y tributo por reino, transferencia automática de producción, sin ciclos; títulos según territorios con umbrales configurables.
+- **Experiencia de las tropas** (siete rangos), **héroes al mando** (mando por nivel y riesgo de lesión al perder), **sucesos de batalla** por ronda y **lesiones** que se curan con los días.
+- **Fiestas** en el calendario con efectos en precios (suceso de mercado temporal), estabilidad, malestar y rumores; paquete de doce fiestas. **Catástrofes** con efectos y amenazas.
+- **Reloj de exploración:** seis tramos del día, turnos configurables, acciones, temporizadores y comprobaciones de encuentro; escenas de ciudad y de camino en los viajes; el clima y el forrajeador cambian la dificultad de recolectar.
+- **Taberna:** Huesos, Tres coronas, Pulso, Concurso de bebida, Faroles y Actuar, con apuesta máxima y tiradas configurables; botón en las tiendas que son tabernas.
+- **Maldiciones de objetos** ocultas, reveladas o quitadas por el GM, y botín mágico maldito con probabilidad configurable.
+- **Personal de los edificios:** trabajadores necesarios por nivel y sueldos; producción proporcional.
+- **Generadores nuevos:** catástrofe, lesión, maldición, situación dramática (crea misión), mercader (crea tienda) y tesoro por rango (crea cofre); asentamientos con industria y ambiente.
+- 10 iconos nuevos, cuatro tutoriales, comandos del buscador, API (`tavern`, `curses`, `injuries`, `festivals`, `clock`, `kingdom.setLiege`) y hooks (`festival`, `injury`, `tavern`).
+
 ## 2.12.0
 ### Guerra, compañeros animales, mejoras de equipo y alquimia
 Ideas sacadas de manuales de guerra, de compañeros animales, de mejora de equipo, de venenos y pociones, de despiece por criatura, de construcción de ciudades y de dominios, y de listas de trampas, historias de armas, mercado negro y escenas de miedo. Están reescritas desde cero para cualquier sistema; los textos y tablas son originales.

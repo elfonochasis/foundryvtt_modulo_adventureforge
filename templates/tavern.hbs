@@ -1,0 +1,37 @@
+<div class="af-tv">
+  <header class="af-ws-head">
+    {{#if actor}}<img src="{{actor.img}}" alt="">{{/if}}
+    <select data-tv-actor aria-label="{{localize 'AF.Workshop.Character'}}">{{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    {{#if actor.funds}}<span class="af-tv-funds"><i class="fa-solid fa-coins"></i> {{actor.funds}}</span>{{/if}}
+  </header>
+  {{#if none}}<div class="af-coll-empty"><p>{{localize "AF.Tavern.None"}}</p></div>{{else}}
+  <nav class="af-tv-games" role="tablist">
+    {{#each games}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="game" data-game="{{key}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+  </nav>
+  {{#if actor}}
+  <section class="af-tv-table">
+    <p class="af-hint">{{hint}}</p>
+    {{#if (eq game "perform")}}
+      <div class="af-row af-tv-controls">
+        <label>{{localize "AF.Tavern.VenueLabel"}} <select name="venue">{{#each venues}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <button type="button" class="af-primary" data-action="perform"><i class="fa-solid fa-music"></i> {{localize "AF.Tavern.Perform"}}</button>
+      </div>
+    {{else}}
+      {{#if crowns}}{{#unless crowns.done}}
+      <div class="af-tv-crowns">
+        <p class="af-tv-dice">{{#each crowns.rolls}}<span class="af-tv-die">{{this}}</span>{{/each}}</p>
+        <p><strong>{{crowns.total}}</strong> · {{#if (gt crowns.payout 0)}}{{localize "AF.Tavern.PaysX" n=crowns.payout}}{{else}}{{localize "AF.Tavern.NotYet"}}{{/if}}</p>
+        <div class="af-row"><button type="button" data-action="roll"><i class="fa-solid fa-dice"></i> {{localize "AF.Tavern.RollAgain"}}</button><button type="button" class="af-primary" data-action="stand"><i class="fa-solid fa-hand"></i> {{localize "AF.Tavern.Stand"}}</button></div>
+      </div>
+      {{/unless}}{{/if}}
+      <div class="af-row af-tv-controls">
+        <label>{{localize "AF.Tavern.Bet"}} <input type="number" name="bet" min="{{#if contest}}0{{else}}1{{/if}}" max="{{maxBet}}" value="{{#if contest}}0{{else}}5{{/if}}" class="af-num"></label>
+        {{#if contest}}<label>{{localize "AF.Tavern.RivalLabel"}} <select name="rival">{{#each rivals}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+        <button type="button" class="af-primary" data-action="play"><i class="fa-solid fa-play"></i> {{localize "AF.Tavern.Play"}}</button>
+      </div>
+    {{/if}}
+    {{#if last}}<p class="af-tv-last {{#if (gt last.delta 0)}}win{{/if}}{{#if (lt last.delta 0)}}loss{{/if}}">{{last.text}}</p>{{/if}}
+  </section>
+  {{else}}<div class="af-coll-empty"><p>{{localize "AF.Workshop.NoActor"}}</p></div>{{/if}}
+  {{/if}}
+</div>

@@ -87,3 +87,29 @@ export const EDICTS = {
     ]
   }
 };
+
+/**
+ * Experiencia de las tropas: batallas superadas → rango, % de ataque y moral.
+ * Una unidad que recibe reemplazos diluye su experiencia en proporción.
+ */
+export const VETERANCY = [
+  { key: "green", xp: 0, atk: -5, morale: -5 },
+  { key: "trained", xp: 1, atk: 0, morale: 0 },
+  { key: "disciplined", xp: 3, atk: 4, morale: 5 },
+  { key: "proven", xp: 6, atk: 8, morale: 8 },
+  { key: "veteran", xp: 10, atk: 12, morale: 12 },
+  { key: "crack", xp: 15, atk: 16, morale: 15 },
+  { key: "elite", xp: 21, atk: 20, morale: 20 }
+];
+export const veterancyOf = xp => [...VETERANCY].reverse().find(v => (Number(xp) || 0) >= v.xp) ?? VETERANCY[0];
+
+/** Sucesos que pueden ocurrir en una ronda de batalla. */
+export const BATTLE_EVENTS = {
+  fatigue: { atk: -10 },
+  rain: { cat: { ranged: -25, cavalry: -10 } },
+  reinforcements: { reinforce: 0.08 },
+  rally: { morale: 12 },
+  panic: { morale: -12 },
+  champion: { atk: 15 },
+  confusion: { def: -10 }
+};

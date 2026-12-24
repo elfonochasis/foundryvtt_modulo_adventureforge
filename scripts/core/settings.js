@@ -127,6 +127,21 @@ export function registerSettings() {
   reg("upgradeWeaponTypes", { type: String, default: "weapon" });
   reg("upgradeArmorTypes", { type: String, default: "armor,equipment,shield" });
   reg("upgradesPlayers", { type: Boolean, default: true });
+  // Guerra, reinos, fiestas, exploración, taberna y maldiciones (v2.13)
+  reg("heroInjuryChance", { type: Number, default: 25 });
+  reg("titleThresholds", { type: String, default: "1,3,6,12,25,50" });
+  reg("defaultTribute", { type: Number, default: 10 });
+  reg("catastropheChance", { type: Number, default: 3 });
+  reg("exploreTurnMinutes", { type: Number, default: 10 });
+  reg("exploreCheckEvery", { type: Number, default: 3 });
+  reg("exploreCheckChance", { type: Number, default: 17 });
+  reg("exploreClock", { ...hidden, type: Object, default: {}, onChange: () => refreshApps("exploration") });
+  reg("tavernMaxBet", { type: Number, default: 50 });
+  reg("tavernContestCheck", { type: String, default: "" });
+  reg("tavernEnduranceCheck", { type: String, default: "" });
+  reg("tavernBluffCheck", { type: String, default: "" });
+  reg("tavernPerformCheck", { type: String, default: "" });
+  reg("curseChance", { type: Number, default: 10 });
   reg("kingdomState", { ...hidden, type: Object, default: {} });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial

@@ -227,7 +227,17 @@
   "itemHistory",
   "blackMarket",
   "dread",
-  "companion"
+  "companion",
+  "catastrophe",
+  "injury",
+  "curse",
+  "plot",
+  "merchant",
+  "hoard",
+  "tavern",
+  "festival",
+  "clock",
+  "vassal"
  ],
  "companions": [
   "companion",

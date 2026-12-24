@@ -30,7 +30,7 @@
           <div class="af-cal-cell {{#if today}}today{{/if}} {{#if selected}}selected{{/if}} {{#if rest}}rest{{/if}}" data-action="pickDay" data-day="{{day}}">
             <span class="af-cal-num">{{day}}</span>
             <span class="af-cal-moons">{{{moons}}}</span>
-            {{#each events}}<span class="af-cal-ev" style="--af-ev: {{color}}" title="{{title}}">{{#if icon}}<i class="fa-solid {{icon}}"></i> {{/if}}{{name}}</span>{{/each}}
+            {{#each events}}<span class="af-cal-ev {{#if festival}}festival{{/if}}" style="--af-ev: {{color}}" title="{{title}}">{{#if festival}}<i class="fa-solid fa-champagne-glasses"></i> {{/if}}{{#if icon}}<i class="fa-solid {{icon}}"></i> {{/if}}{{name}}</span>{{/each}}
             {{#if more}}<span class="af-cal-more">+{{more}}</span>{{/if}}
           </div>
           {{/if}}
@@ -70,6 +70,7 @@
         {{#if isGM}}
         <div class="af-row">
           {{#if canEdit}}<button type="button" data-action="addEvent"><i class="fa-solid fa-plus"></i> {{localize "AF.Calendar.AddEvent"}}</button>{{/if}}
+          {{#if canEdit}}{{#if festivalsOn}}<button type="button" data-action="loadFestivals"><i class="fa-solid fa-champagne-glasses"></i> {{localize "AF.Festival.LoadPack"}}</button>{{/if}}{{/if}}
           {{#unless detail.isToday}}<button type="button" data-action="goToDate" data-tooltip="AF.Calendar.GoToHint"><i class="fa-solid fa-forward"></i> {{localize "AF.Calendar.GoTo"}}</button>{{/unless}}
         </div>
         {{/if}}

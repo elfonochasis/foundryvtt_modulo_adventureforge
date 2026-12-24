@@ -7,7 +7,7 @@
  */
 import { t, tpl, MODULE_ID } from "../core/utils.js";
 import { getList } from "../core/store.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
 import { AFMixin } from "./base.js";
 import { getProfessions, profView, nodesAt, clientGather, toolBonus } from "../features/professions.js";
@@ -17,6 +17,8 @@ import { recipesFor, recipeStatus } from "../features/crafting.js";
 import { durabilityView } from "../features/durability.js";
 import { getCompanions, companionView, companionAction, clientTrain } from "../features/companions.js";
 import { upgradeView, clientUpgrade, getUpgrades } from "../features/upgrades.js";
+import { injuryView, healInjury } from "../features/injuries.js";
+import { curseOf, curseItem, revealCurse, liftCurse } from "../features/curses.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -29,7 +31,9 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     actions: {
       tab: Workshop.#tab, gather: Workshop.#gather, start: Workshop.#start, projectWork: Workshop.#work, projectScrap: Workshop.#scrap,
       pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage,
-      companion: Workshop.#companion, train: Workshop.#train, upgrade: Workshop.#upgrade
+      companion: Workshop.#companion, train: Workshop.#train, upgrade: Workshop.#upgrade,
+      healInjury: async function (event, target) { await healInjury(this.actor, target.dataset.injury); this.render(); },
+      curse: Workshop.#curse
     }
   };
   static PARTS = { main: { template: tpl("workshop") } };
@@ -61,7 +65,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       { id: "professions", icon: "fa-screwdriver-wrench", on: enabled("professions") },
       { id: "projects", icon: "fa-toolbox", on: enabled("crafting") },
       { id: "harvest", icon: "fa-drumstick-bite", on: enabled("harvest") },
-      { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") || enabled("upgrades") },
+      { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") || enabled("upgrades") || enabled("curses") || opt("armies.injuries") },
       { id: "companions", icon: "fa-paw", on: enabled("companions") }
     ].filter(x => x.on).map(x => ({ ...x, label: t(`Workshop.Tab.${x.id}`), active: x.id === this._tab }));
     if (!tabs.some(x => x.active) && tabs.length) { this._tab = tabs[0].id; tabs[0].active = true; }
@@ -96,7 +100,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const plan = harvestPlan(corpse, { death: this._death, appraised });
         ctx.corpse = {
           uuid: corpse.uuid, name: corpseTk?.name ?? corpse.name, img: corpseTk?.document.texture?.src ?? corpse.img, done: harvested(corpse), type: creatureTypeKey(corpse) ? t(`Harvest.Type.${creatureTypeKey(corpse)}`) : "—",
-          level: plan.level, table: plan.table?.name ?? "", appraiseDC: plan.appraiseDC, appraised, since: plan.since,
+          level: plan.level, table: plan.table?.name ?? "", appraiseDC: plan.appraiseDC, appraised: appraised && opt("harvest.appraise"), appraiseOn: opt("harvest.appraise"), since: plan.since,
           deaths: ["clean", "normal", "violent"].map(k => ({ key: k, label: t(`Harvest.Death.${k}`), active: k === this._death })),
           entries: plan.entries.map(e => ({ ...e, showDC: appraised || isGM, keepLabel: t(`Harvest.Keep.${e.keep}`), useLabel: e.use ? t(`Harvest.Use.${e.use}`) : "" }))
         };
@@ -106,6 +110,12 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       ctx.companions = getCompanions().filter(c => c.ownerId === actor.id).map(c => companionView(c, { isGM }));
     }
     if (this._tab === "equipment") {
+      ctx.injuries = opt("armies.injuries") ? injuryView(actor) : [];
+      ctx.cursesOn = enabled("curses");
+      if (ctx.cursesOn) ctx.curseItems = actor.items.filter(i => isGM || curseOf(i)?.revealed).slice(0, 80).map(i => {
+        const c = curseOf(i);
+        return { uuid: i.uuid, name: i.name, img: i.img, cursed: !!c, revealed: !!c?.revealed, effect: c && (isGM || c.revealed) ? `${c.effect} (${c.trigger}) · ${c.removal}` : "" };
+      }).filter(i => isGM ? true : i.cursed);
       ctx.upgradesOn = enabled("upgrades") && getUpgrades().length > 0;
       if (ctx.upgradesOn) ctx.upgradable = upgradeView(actor);
       ctx.durabilityOn = enabled("durability");
@@ -182,6 +192,13 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (!item || !id || !this.actor) return;
     const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Upgrade.Title") }, content: `<p>${t("Upgrade.Confirm", { item: item.name, cost: row.dataset.cost })}</p>` });
     if (ok) { await clientUpgrade(item, this.actor, id); this.render(); }
+  }
+  static async #curse(event, target) {
+    const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid);
+    if (!item || !game.user.isGM) return;
+    const op = target.dataset.op;
+    if (op === "apply") await curseItem(item); else if (op === "reveal") await revealCurse(item); else if (op === "lift") await liftCurse(item);
+    this.render();
   }
   static async #salvage(event, target) {
     const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid);

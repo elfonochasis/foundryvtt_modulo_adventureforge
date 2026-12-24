@@ -12,6 +12,7 @@ import { getList, saveList } from "../core/store.js";
 import { registerHandler, call } from "../core/socket.js";
 import { chat, logActivity } from "../core/events.js";
 import { adapter } from "../adapters/index.js";
+import { opt } from "../core/features.js";
 import { getOwnedActor } from "./forge.js";
 import { scaleDC, ICON } from "./professions.js";
 import { COMPANION_ABILITIES, COMPANION_PERKS, COMPANION_KINDS, COMPANION_XP, PERK_LEVELS, BOND_MAX, abilitySlots, perkSlots } from "../data/companions.js";
@@ -71,6 +72,7 @@ registerHandler("companion", async ({ id, op, value, total, success }, user) => 
       return true;
     }
     case "sacrifice": {
+      if (!opt("companions.sacrifice")) throw new Error(t("Errors.Disabled"));
       if (c.status === "hurt") throw new Error(t("Companion.Hurt"));
       await patch(id, x => { x.status = "hurt"; x.active = ""; x.bond = Math.min(BOND_MAX, n0(x.bond) + (n0(x.bond) < 3 ? 1 : 0)); });
       await chat(t("Companion.SacrificeChat", { name: who, owner: escapeHTML(owner.name) }), { actor: owner });
@@ -85,7 +87,7 @@ registerHandler("companion", async ({ id, op, value, total, success }, user) => 
       const lv = companionLevel(c).level;
       const ok = total === null || total === undefined ? !!success : n0(total) >= scaleDC(10 + lv);
       const days = Math.max(0, n0(setting("companionTrainDays")));
-      const cost = Math.max(0, n0(setting("companionTrainCost"))) * lv;
+      const cost = opt("companions.trainCost") ? Math.max(0, n0(setting("companionTrainCost"))) * lv : 0;
       if (cost) {
         const funds = adapter().getFunds?.(owner) ?? null;
         if (funds !== null && funds < cost) throw new Error(t("Errors.NotEnoughFunds"));
@@ -149,7 +151,7 @@ export function companionView(c, { isGM = game.user.isGM } = {}) {
   return {
     ...c, ...lv, ownerName: owner?.name ?? "", ownerImg: owner?.img ?? "",
     canCommand: isGM || !!owner?.isOwner,
-    hurt: c.status === "hurt",
+    hurt: c.status === "hurt", canSacrifice: opt("companions.sacrifice"),
     kindLabel: t(`Companion.Kind.${c.kind}`),
     bondLabel: t(`Companion.Bond.${Math.max(0, Math.min(BOND_MAX, n0(c.bond)))}`),
     bondPips: Array.from({ length: BOND_MAX }, (_, i) => ({ on: i < n0(c.bond) })),

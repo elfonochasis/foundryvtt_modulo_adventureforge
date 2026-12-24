@@ -5,6 +5,7 @@ import { getTerritories, terrainOf, parseMods } from "../features/realms.js";
 import { getArmies, getUnitTypes, sidesFromArmies, applyBattle, postBattle, armySize } from "../features/armies.js";
 import { simulateBattle, battleOdds, battleChart, stratagemEffects } from "../features/battles.js";
 import { STRATAGEMS } from "../data/warfare.js";
+import { opt } from "../core/features.js";
 import { AFMixin } from "./base.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -112,7 +113,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     });
     const ters = getTerritories();
     const ctx = {
-      isGM, sides, hasTypes: types.length > 0,
+      isGM, sides, hasTypes: types.length > 0, stratagemsOn: opt("armies.stratagems"), eventsOn: opt("armies.battleEvents"),
       field: this._field,
       territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: x.name, selected: x.id === this._field.territoryId }))],
       terrainOptions: [{ value: "", label: t("Battle.OpenField") }, ...getList("terrains").map(x => ({ value: x.id, label: x.name, selected: x.id === this._field.terrainId }))],
@@ -130,7 +131,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
           ...s, lost: s.start - s.remaining, pct: s.start ? Math.round(100 * s.remaining / s.start) : 0,
           units: s.units.map(u => ({ ...u, pct: u.start ? Math.round(100 * u.count / u.start) : 0 }))
         })),
-        rounds: r.rounds.map(rd => ({ round: rd.round, a: rd.sides[0], b: rd.sides[1] }))
+        rounds: r.rounds.map(rd => ({ round: rd.round, a: rd.sides[0], b: rd.sides[1], evA: rd.events?.[0] ? t(`Battle.Event.${rd.events[0]}`) : "", evB: rd.events?.[1] ? t(`Battle.Event.${rd.events[1]}`) : "" }))
       };
     }
     return ctx;

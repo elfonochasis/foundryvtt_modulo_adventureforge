@@ -1668,3 +1668,67 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 @media (max-width: 760px) { .adventure-forge .af-siege-body, .af-comp-cols { grid-template-columns: 1fr; } }
 .af-comp-fields select, .af-comp-fields input { width: 100%; min-width: 0; }
 .af-comp-head .af-title-input { width: 100%; }
+
+/* ================= v2.13: características, reloj, taberna, vasallaje, lesiones y maldiciones ================= */
+.af-feature-opts { list-style: none; margin: 0.25rem 0 0.1rem 1.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; }
+.af-feature-opts .af-check { font-size: 0.85em; font-weight: normal; }
+
+/* Reloj de exploración */
+.adventure-forge .af-clock { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.55rem 0.75rem; margin-bottom: 0.8rem; }
+.adventure-forge .af-clock h3 { margin: 0; border: 0; }
+.adventure-forge .af-clock-time { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-clock-stages { list-style: none; margin: 0.4rem 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.adventure-forge .af-clock-stages li { text-align: center; font-size: 0.8em; padding: 0.2rem 0.1rem; border: 1px solid var(--af-border); border-radius: 3px; opacity: 0.7; }
+.adventure-forge .af-clock-stages li.past { opacity: 0.45; }
+.adventure-forge .af-clock-stages li.active { opacity: 1; border-color: var(--af-accent); font-weight: 600; }
+.adventure-forge .af-clock-segs { gap: 0.6rem; align-items: center; margin-bottom: 0.4rem; }
+.adventure-forge .af-clock-segs .af-pips span { width: 0.9rem; height: 0.9rem; border-radius: 50%; }
+.adventure-forge .af-clock-segs .af-pips span.on { background: var(--af-accent); }
+.adventure-forge .af-clock-segs small { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-clock-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.4rem; }
+.adventure-forge .af-clock-actions button { width: auto; flex: none; height: 1.8rem; padding: 0 0.55rem; }
+.adventure-forge .af-clock-actions small { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-clock-timers { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.adventure-forge .af-clock-timer { display: inline-flex; gap: 0.3rem; align-items: center; padding: 0.1rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); font-size: 0.85em; }
+.adventure-forge .af-clock-timers input[type=text] { width: 12rem; }
+.adventure-forge .af-clock-timers button { width: auto; flex: none; }
+
+/* Vasallaje y experiencia */
+.af-vassal { border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.35rem 0.5rem; margin: 0.4rem 0; display: grid; gap: 0.3rem; }
+.af-vassal p { margin: 0; }
+.af-vassal label { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 0.4rem; }
+.adventure-forge .af-vet { font-size: 0.85em; white-space: nowrap; opacity: 0.9; }
+.adventure-forge .af-staff { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.85em; white-space: nowrap; }
+.adventure-forge .af-staff input { width: 3.2rem; height: 1.6rem; }
+.adventure-forge .af-staff.short { color: #c08a2a; }
+
+/* Lesiones y maldiciones en el Taller */
+.af-injuries, .af-curses { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.3rem; }
+.af-injuries li, .af-curses li { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-injuries .af-grow, .af-curses .af-grow { display: grid; gap: 0.15rem; min-width: 0; }
+.af-injuries small, .af-curses small { opacity: 0.85; }
+.af-injuries button, .af-curses button { width: auto; flex: none; }
+.af-curses img { width: 30px; height: 30px; border: 0; flex: none; object-fit: cover; border-radius: 4px; }
+.af-curses li.cursed { border-color: #6a3a8a; }
+
+/* Taberna */
+.af-tavern .window-content { padding: 0; }
+.af-tv { display: flex; flex-direction: column; min-height: 100%; }
+.af-tv-funds { margin-left: auto; font-variant-numeric: tabular-nums; }
+.af-tv-games { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--af-border); }
+.af-tv-games button { width: auto; flex: none; gap: 0.35rem; background: transparent; border: 1px solid transparent; }
+.af-tv-games button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.af-tv-table { padding: 0.8rem; display: grid; gap: 0.6rem; align-content: start; }
+.af-tv-controls { gap: 0.6rem; align-items: end; flex-wrap: wrap; }
+.af-tv-controls label { display: grid; gap: 0.15rem; }
+.af-tv-controls select { width: 11rem; }
+.af-tv-controls button { width: auto; flex: none; }
+.af-tv-crowns { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.6rem; display: grid; gap: 0.4rem; justify-items: start; }
+.af-tv-crowns .af-row button { width: auto; flex: none; }
+.af-tv-dice { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; }
+.af-tv-die { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--af-border); border-radius: 5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.af-tv-last { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.af-tv-last.win { color: var(--af-ok); }
+.af-tv-last.loss { color: var(--af-bad); }
+.af-shop .af-tv-open { width: auto; margin-top: 0.4rem; }
+.af-cal-ev.festival { font-weight: 600; }

@@ -7,7 +7,7 @@ import { t, randomId, escapeHTML, setting, partyActors } from "../core/utils.js"
 import { getList, saveList } from "../core/store.js";
 import { registerHandler, call } from "../core/socket.js";
 import { chat, logActivity, notify, callPre, callPost } from "../core/events.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
 import { forgeData, flagPath, giveItem, makeEntry, mergeEntry, countByName, consumeByName, getOwnedActor } from "./forge.js";
 import { periods, quickRoll } from "./sim-utils.js";
@@ -28,11 +28,21 @@ export function newBlueprint() {
     resourceCosts: [], resourceUpkeep: [], resourceProduce: [],
     // Ciudades y reinos (v2.7)
     category: "economy", effDefense: 0, effStability: 0, effGrowth: 0, effInfluence: 0, effSlots: 0,
-    adjacency: "", upgradeTo: "", requires: "", minDevelopment: 0, terrainIds: [], unlockUnits: [], partyBenefit: ""
+    adjacency: "", upgradeTo: "", requires: "", minDevelopment: 0, terrainIds: [], unlockUnits: [], partyBenefit: "",
+    // Personal (v2.13): trabajadores necesarios por nivel y sueldo de cada uno por periodo
+    staff: 0, wage: 0
   };
 }
 
 const L = h => Math.max(1, Number(h.level) || 1);
+
+/** Personal: sin el necesario, el edificio produce en proporción; cada trabajador cobra su sueldo. */
+export function staffFactor(h, bp) {
+  if (!opt("buildings.staff")) return { need: 0, have: 0, factor: 1, wages: 0 };
+  const need = Math.max(0, Number(bp?.staff) || 0) * L(h);
+  const have = Math.max(0, Number(h.staff ?? need) || 0);
+  return { need, have, factor: need ? Math.min(1, have / need) : 1, wages: have * Math.max(0, Number(bp?.wage) || 0) };
+}
 
 /* ---------------- Coste ---------------- */
 
@@ -238,9 +248,10 @@ export async function buildingsTick(days) {
     const curBp = blueprints.find(b => b.id === h.blueprintId) ?? bp;
     for (let i = 0; i < n; i++) {
       const lvl = L(h);
-      const prodMult = lvl * (1 + adj / 100);
-      // Mantenimiento
-      const upkeep = (Number(curBp.upkeep) || 0) * lvl;
+      const sf = staffFactor(h, curBp);
+      const prodMult = lvl * (1 + adj / 100) * sf.factor;
+      // Mantenimiento (más los sueldos del personal contratado)
+      const upkeep = (Number(curBp.upkeep) || 0) * lvl + sf.wages;
       if (upkeep) {
         const owner = game.actors.get(h.ownerId);
         if (owner && A.getFunds(owner) + 0.001 >= upkeep) await A.adjustFunds(owner, -upkeep);
@@ -328,7 +339,8 @@ export function holdingsView({ actorIds = null } = {}) {
         canUpgrade: h.status !== "building" && L(h) < (Number(bp.maxLevel) || 1),
         upgradeCost: [A.formatMoney(costFor(bp, L(h) + 1).money), enabled("resources") ? describeEntries(bp.resourceCosts, L(h) + 1) : ""].filter(Boolean).join(" + "),
         produceText: enabled("resources") ? describeEntries(bp.resourceProduce, L(h)) : "",
-        resUpkeepText: enabled("resources") ? describeEntries(bp.resourceUpkeep, L(h)) : ""
+        resUpkeepText: enabled("resources") ? describeEntries(bp.resourceUpkeep, L(h)) : "",
+        staff: (() => { const sf = staffFactor(h, bp); return sf.need ? { ...sf, short: sf.have < sf.need, tip: t("Building.StaffTip", { pct: Math.round(sf.factor * 100), wages: A.formatMoney(sf.wages) }) } : null; })()
       };
     });
 }

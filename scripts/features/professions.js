@@ -14,7 +14,8 @@ import { getList, saveList } from "../core/store.js";
 import { adapter } from "../adapters/index.js";
 import { getOwnedActor, giveItem, countByName } from "./forge.js";
 import { grantGains } from "./resources.js";
-import { enabled } from "../core/features.js";
+import { gatherWeatherMod } from "./exploration.js";
+import { enabled, opt } from "../core/features.js";
 import { professionsPack, nodesPack, PROF_TIERS, alchemyPack } from "../data/crafts.js";
 
 const n0 = v => Number(v) || 0;
@@ -67,7 +68,7 @@ export function profView(prof, actor) {
   const p = progressOf(actor)[prof.id] ?? {};
   const xp = n0(p.xp), lv = levelFor(prof, xp);
   const used = p.day === today() ? n0(p.uses) : 0;
-  const per = Math.max(0, n0(prof.usesPerDay));
+  const per = opt("professions.usesPerDay") ? Math.max(0, n0(prof.usesPerDay)) : 0;
   return {
     ...prof, xp, ...lv, pct: lv.max ? 100 : Math.round(100 * (xp - lv.prev) / Math.max(1, lv.next - lv.prev)),
     usesLeft: per ? Math.max(0, per - used) : null, trained: xp > 0 || !!p.trained
@@ -107,7 +108,7 @@ export async function setProfXP(actor, profId, xp) {
 /** Bonificador de herramientas: cada herramienta del oficio que lleva el actor baja la CD. */
 export function toolBonus(prof, actor) {
   const tools = String(prof?.tools ?? "").split(",").map(s => s.trim()).filter(Boolean);
-  const have = tools.filter(name => actor && countByName(actor, name) > 0);
+  const have = opt("professions.tools") ? tools.filter(name => actor && countByName(actor, name) > 0) : [];
   return { have, missing: tools.filter(x => !have.includes(x)), bonus: have.length ? n0(prof.toolBonus || 2) : 0 };
 }
 
@@ -132,7 +133,7 @@ export async function nodesAt(territoryId, { actor = null, includeHidden = game.
     const pv = prof && actor ? profView(prof, actor) : null;
     const tb = toolBonus(prof, actor);
     return {
-      ...n, professionName: prof?.name ?? "—", profImg: prof?.img, dcScaled: Math.max(1, scaleDC(n.dc) - tb.bonus), toolBonus: tb.bonus,
+      ...n, professionName: prof?.name ?? "—", profImg: prof?.img, dcScaled: Math.max(1, scaleDC(n.dc) - tb.bonus + gatherWeatherMod(actor)), weatherMod: gatherWeatherMod(actor), toolBonus: tb.bonus,
       locked: !!(pv && pv.level < n0(n.level)), noUses: !!(pv && pv.usesLeft === 0), myLevel: pv?.level ?? 1
     };
   });
@@ -160,7 +161,7 @@ registerHandler("gather", async ({ nodeId, actorUuid, total, success }, user) =>
   if (!callPre("gather", ctx)) throw new Error(t("Errors.Cancelled"));
   const pv = prof ? profView(prof, actor) : null;
   if (pv && pv.usesLeft === 0) throw new Error(t("Prof.NoUses"));
-  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus);
+  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor));
   const ok = ctx.success !== false && (ctx.total === null || ctx.total === undefined || n0(ctx.total) >= dc);
   let qty = 0, rare = false, lines = [];
   if (ok) {
@@ -170,7 +171,7 @@ registerHandler("gather", async ({ nodeId, actorUuid, total, success }, user) =>
     const data = node.item?.data ?? materialItemData(node.name, { img: node.img, value: node.value, flags: { gathered: node.professionId } });
     await giveItem(actor, data, qty);
     lines.push(`${qty} × ${escapeHTML(node.name)}`);
-    if (node.rare && Math.random() * 100 < n0(node.rareChance)) {
+    if (node.rare && opt("professions.rareFinds") && Math.random() * 100 < n0(node.rareChance)) {
       rare = true;
       await giveItem(actor, materialItemData(node.rare, { img: ICON("crafts/gem"), value: n0(node.value) * 10, flags: { gathered: node.professionId, rare: true } }), 1);
       lines.push(`<strong>${escapeHTML(t("Gather.Rare", { name: node.rare }))}</strong>`);
@@ -192,7 +193,7 @@ export async function clientGather(node, actor) {
   const pv = prof ? profView(prof, actor) : null;
   if (pv && pv.level < n0(node.level)) return ui.notifications.warn(t("Gather.NeedLevel", { level: node.level }));
   if (pv && pv.usesLeft === 0) return ui.notifications.warn(t("Prof.NoUses"));
-  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus);
+  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor));
   const r = await adapter().rollCheck(actor, prof?.check, { dc, flavor: `${prof?.name ?? t("Gather.Title")}: ${node.name}`, purpose: "craft" });
   if (!r) return null;
   return call("gather", { nodeId: node.id, actorUuid: actor.uuid, total: r.total, success: r.success });

@@ -2,12 +2,13 @@
   <div class="af-scroll af-pad">
     <p class="af-hint"><i class="fa-solid fa-plug"></i> {{localize "AF.Config.Adapter"}}: <strong>{{adapter}}</strong></p>
     <h3><i class="fa-solid fa-toggle-on"></i> {{localize "AF.Config.Features"}}</h3>
-    <p class="af-hint">{{localize "AF.Config.FeaturesHint"}}</p>
+    <p class="af-hint">{{localize "AF.Config.FeaturesHint"}} {{localize "AF.Config.OptionsHint"}}</p>
     <ul class="af-feature-list">
       {{#each features}}
       <li>
         <label class="af-check"><input type="checkbox" name="feature.{{id}}" {{checked enabled}}> <strong>{{label}}</strong></label>
         <small>{{hint}}{{#if deps}} · {{localize "AF.Config.Requires"}}: {{deps}}{{/if}}</small>
+        {{#if options.length}}<ul class="af-feature-opts">{{#each options}}<li><label class="af-check" data-tooltip="{{hint}}"><input type="checkbox" name="opt.{{key}}" {{checked on}}> {{label}}</label></li>{{/each}}</ul>{{/if}}
       </li>
       {{/each}}
     </ul>

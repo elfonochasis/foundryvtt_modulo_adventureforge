@@ -4,7 +4,9 @@
  */
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
+import { adapter } from "../adapters/index.js";
+import { veterancyOf } from "../data/warfare.js";
 import { chat, logActivity, callPost } from "../core/events.js";
 import { periods } from "./sim-utils.js";
 import { checkCosts, payCosts, describeEntries } from "./resources.js";
@@ -198,6 +200,9 @@ export async function recruit(armyId, unitTypeId, count, { free = false } = {}) 
       if (!ok) throw new Error(t("Army.NeedsBuilding", { unit: ty.name, building: need.map(b => b.name).join(" / ") }));
     }
     if (!free && ty.cost?.length && enabled("resources")) await payCosts(ty.cost, realmCtx(a.realmId), count, t("Army.RecruitReason", { unit: ty.name, army: a.name }));
+    // Los reemplazos diluyen la experiencia del ejército
+    const before = armySize(a);
+    if (n0(a.xp) > 0) a.xp = Math.round(n0(a.xp) * before / (before + count) * 10) / 10;
     const row = a.units.find(u => u.unitTypeId === unitTypeId);
     if (row) row.count = n0(row.count) + count;
     else a.units.push({ id: randomId(), unitTypeId, count });
@@ -291,6 +296,29 @@ export async function armiesTick(days) {
 /* ---------------- Batallas con ejércitos reales ---------------- */
 
 /** Prepara los bandos de una batalla a partir de ejércitos. */
+/** Mando que aporta el héroe que dirige el ejército (actor): su nivel × 5, si la característica está activa. */
+export function heroCommand(army) {
+  if (!opt("armies.heroes") || !army?.commanderId) return 0;
+  const actor = game.actors?.get(army.commanderId);
+  if (!actor) return 0;
+  return Math.min(50, Math.max(5, (adapter().level?.(actor) || 1) * 5));
+}
+
+/** Tras una derrota, el héroe al mando puede salir herido (25 %) o ileso. */
+export async function heroAfterDefeat(army, result, { random = Math.random } = {}) {
+  const actor = game.actors.get(army.commanderId);
+  if (!actor) return null;
+  const roll = random();
+  if (roll >= Number(setting("heroInjuryChance") ?? 25) / 100) return null;
+  if (!opt("armies.injuries")) { await chat(t("Army.HeroHurt", { hero: escapeHTML(actor.name), army: escapeHTML(army.name) })); return "hurt"; }
+  const { generate } = await import("./generators.js");
+  const { addInjury } = await import("./injuries.js");
+  const inj = await generate("injury");
+  await addInjury(actor, { name: inj.title, effect: inj.fields.find(f => f.key === "effect")?.value ?? "", days: inj.data?.days ?? 7 });
+  await chat(t("Army.HeroInjured", { hero: escapeHTML(actor.name), army: escapeHTML(army.name), injury: escapeHTML(inj.title) }));
+  return inj.title;
+}
+
 export function sidesFromArmies(armyIdsA, armyIdsB, { defender = 1, territoryId = "" } = {}) {
   const armies = getArmies();
   const types = getUnitTypes();
@@ -307,9 +335,13 @@ export function sidesFromArmies(armyIdsA, armyIdsB, { defender = 1, territoryId 
     const size = as.reduce((s, a) => s + armySize(a), 0) || 1;
     return {
       name: as.map(a => a.name).join(" + ") || "—", color: realm?.color ?? ths[0]?.color ?? (i ? "#d0524a" : "#4a86d8"), defender: defender === i,
-      morale: Math.round(as.reduce((s, a) => s + n0(a.morale) * armySize(a), 0) / size) || 70,
-      command: Math.max(0, ...as.map(a => n0(a.command))),
-      units: as.flatMap(a => armyUnits(a, types))
+      morale: Math.min(100, (Math.round(as.reduce((s, a) => s + n0(a.morale) * armySize(a), 0) / size) || 70) + Math.round(as.reduce((s, a) => s + (opt("armies.veterancy") && !String(a.id).startsWith("threat:") ? veterancyOf(a.xp).morale : 0) * armySize(a), 0) / size)),
+      command: Math.max(0, ...as.map(a => n0(a.command)), ...as.map(a => heroCommand(a))),
+      units: as.flatMap(a => {
+        const vet = opt("armies.veterancy") && !String(a.id).startsWith("threat:") ? veterancyOf(a.xp) : null;
+        return armyUnits(a, types).map(u => (vet ? { ...u, vetAtk: vet.atk } : u));
+      }),
+      moraleBonus: 0
     };
   };
   const ter = getTerritories().find(x => x.id === territoryId);
@@ -328,6 +360,7 @@ export function sidesFromArmies(armyIdsA, armyIdsB, { defender = 1, territoryId 
 export async function applyBattle(result, { territoryId = "", conquer = false } = {}) {
   const list = getArmies();
   const byArmy = new Map();
+  const heroFates = [];
   result.sides.forEach((s, i) => s.units.forEach(u => { if (u.armyId) byArmy.set(u.armyId, { side: i, morale: s.morale }); }));
   for (const s of result.sides) {
     for (const u of s.units) {
@@ -342,6 +375,10 @@ export async function applyBattle(result, { territoryId = "", conquer = false } 
     const info = byArmy.get(a.id);
     if (!info) continue;
     a.morale = info.morale;
+    // Experiencia: sobrevivir a una batalla da 1; ganarla, 2
+    if (opt("armies.veterancy")) a.xp = Math.round((n0(a.xp) + (result.winner === info.side ? 2 : 1)) * 10) / 10;
+    // Héroes al mando: si su bando pierde, pueden resultar heridos
+    if (result.winner !== null && info.side !== result.winner && a.commanderId) heroFates.push(a);
     a.units = a.units.filter(u => n0(u.count) > 0);
     // Retirada del perdedor a un territorio vecino propio (o cualquiera libre)
     if (result.winner !== null && info.side !== result.winner) {
@@ -351,6 +388,7 @@ export async function applyBattle(result, { territoryId = "", conquer = false } 
     }
   }
   await saveList("armies", list.filter(a => armySize(a) > 0 || (a.units ?? []).length));
+  if (opt("armies.heroes")) for (const a of heroFates) await heroAfterDefeat(a, result).catch(err => console.warn(err));
   // Amenazas: si pierden, desaparecen (y dan su recompensa); si no, conservan las tropas que les queden
   const threatSides = new Map();
   result.sides.forEach((s, i) => s.units.forEach(u => { if (String(u.armyId).startsWith("threat:")) threatSides.set(u.armyId.slice(7), i); }));
@@ -410,6 +448,7 @@ export function armiesView() {
       territoryName: ter?.name ?? "", destName: dest?.name ?? "", marching: a.status === "marching",
       eta: a.path?.length ? etaDays(a, types) : 0, speed: Math.round(armySpeed(a, types) * 100) / 100,
       commanderName: a.commanderId ? game.actors.get(a.commanderId)?.name ?? "" : "",
+      vet: opt("armies.veterancy") ? (() => { const v = veterancyOf(a.xp); return { key: v.key, label: t(`Army.Vet.${v.key}`), xp: n0(a.xp), atk: v.atk, morale: v.morale }; })() : null,
       upkeepText: enabled("resources") ? describeEntries(armyUpkeep(a, types)) : "",
       unitsView: armyUnits(a, types).map(u => ({ ...u, catLabel: t(`Army.Cat.${u.category}`) })),
       moraleClass: n0(a.morale) < 30 ? "af-bad" : n0(a.morale) > 70 ? "af-good" : ""

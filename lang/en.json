@@ -178,6 +178,18 @@
       "upgrades": {
         "Name": "Equipment upgrades",
         "Hint": "Rank-based upgrades with rising cost."
+      },
+      "sieges": {
+        "Name": "Sieges",
+        "Hint": "Sieges with engines, tactics and assault."
+      },
+      "tavern": {
+        "Name": "Tavern",
+        "Hint": "Gambling games, contests and performances."
+      },
+      "curses": {
+        "Name": "Curses",
+        "Hint": "Cursed items the GM reveals or lifts."
       }
     },
     "Checks": {
@@ -214,7 +226,8 @@
       "Requires": "requires",
       "Checks": "Default checks",
       "ChecksHint": "Used when a shop, chest or recipe doesn't set its own. \"Default\" uses the system adapter's.",
-      "Reload": "Reload the world to apply the changes."
+      "Reload": "Reload the world to apply the changes.",
+      "OptionsHint": "Under each feature, its characteristics can be turned off separately without reloading."
     },
     "Common": {
       "Add": "Add",
@@ -504,7 +517,8 @@
       "ShopNoFunds": "The shopkeeper can't afford to pay you.",
       "Timeout": "The GM didn't respond in time.",
       "TooFar": "You are too far away.",
-      "TooHeavy": "It's too heavy to fit here."
+      "TooHeavy": "It's too heavy to fit here.",
+      "Disabled": "That characteristic is turned off."
     },
     "Notify": {
       "Achievement": "Achievement: {name} ({actor})",
@@ -1308,6 +1322,58 @@
       "upgradesPlayers": {
         "Name": "Players buy upgrades",
         "Hint": "If off, only the GM can apply upgrades."
+      },
+      "heroInjuryChance": {
+        "Name": "Hero injury chance (%)",
+        "Hint": "Chance that the actor in command is hurt when their army loses."
+      },
+      "titleThresholds": {
+        "Name": "Title thresholds",
+        "Hint": "Territories needed for each title, comma separated: lordship, barony, county, duchy, kingdom, empire."
+      },
+      "defaultTribute": {
+        "Name": "Default tribute (%)",
+        "Hint": "Share of production a vassal hands to its liege."
+      },
+      "catastropheChance": {
+        "Name": "Catastrophe chance (%)",
+        "Hint": "Per kingdom and turn."
+      },
+      "exploreTurnMinutes": {
+        "Name": "Minutes per exploration turn",
+        "Hint": "How long each turn of the exploration clock lasts."
+      },
+      "exploreCheckEvery": {
+        "Name": "Check every N turns",
+        "Hint": "How many turns between encounter checks."
+      },
+      "exploreCheckChance": {
+        "Name": "Encounter chance (%)",
+        "Hint": "On each check; weather modifies it."
+      },
+      "tavernMaxBet": {
+        "Name": "Maximum tavern bet",
+        "Hint": "In the system's main currency."
+      },
+      "tavernContestCheck": {
+        "Name": "Arm-wrestling check",
+        "Hint": "Skill, ability or formula. Empty: the default check."
+      },
+      "tavernEnduranceCheck": {
+        "Name": "Endurance check (drinking)",
+        "Hint": "Skill, ability or formula. Empty: the default save."
+      },
+      "tavernBluffCheck": {
+        "Name": "Bluffing check",
+        "Hint": "Skill, ability or formula. Empty: the haggle check."
+      },
+      "tavernPerformCheck": {
+        "Name": "Performance check",
+        "Hint": "Skill, ability or formula."
+      },
+      "curseChance": {
+        "Name": "Cursed loot chance (%)",
+        "Hint": "For each magic item in generated loot."
       }
     },
     "Sim": {
@@ -1385,7 +1451,7 @@
       "Rep": "Reputation change",
       "RepFaction": "Reputation with",
       "Repeat": "Repeats",
-      "Segments": "Segments",
+      "Segments": "Turns",
       "Threshold": "Threshold",
       "ThresholdHint": "If set, advances by Amount when the roll meets or beats the threshold; otherwise advances by the roll",
       "Visible": "Visible to players",
@@ -1399,7 +1465,31 @@
         "reset": "resets"
       },
       "Configure": "Configure",
-      "EveryN": "every {n} days"
+      "EveryN": "every {n} days",
+      "Title": "Exploration clock",
+      "Spent": "Time spent",
+      "Minutes": "{n} minutes",
+      "TimerDone": "Runs out: {label}",
+      "Timer": "Timer",
+      "Stage": {
+        "earlyMorning": "Early morning",
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "night": "Night",
+        "lateNight": "Late night"
+      },
+      "Action": {
+        "search": "Search",
+        "lock": "Pick a lock",
+        "door": "Break a door",
+        "map": "Map the area",
+        "shortRest": "Short rest",
+        "longRest": "Long rest"
+      },
+      "Turn": "{n}-min turn",
+      "UntilCheck": "{n} until the next check",
+      "TimerPlaceholder": "Torch, spell, watch…"
     },
     "Network": {
       "AddNode": "Add person",
@@ -1509,7 +1599,13 @@
       "UnpaidResource": "{name} can't pay its upkeep ({resource}): it is now inactive.",
       "UpkeepOf": "Upkeep of {name}",
       "Demolished": "Building demolished: {name}.",
-      "Transforming": "{name} is being upgraded to {into} ({days} days)."
+      "Transforming": "{name} is being upgraded to {into} ({days} days).",
+      "Staff": "Staff",
+      "StaffTip": "Producing at {pct}%. Wages: {wages} per period.",
+      "StaffNeed": "Staff per level",
+      "StaffNeedHint": "Workers needed per level. 0 = none needed.",
+      "Wage": "Wage",
+      "WageHint": "Money per worker and period; added to upkeep."
     },
     "Calendar": {
       "Title": "Calendar",
@@ -1755,7 +1851,15 @@
         "gen_itemHistory": "Generate weapon history",
         "gen_blackMarket": "Generate black market item",
         "gen_dread": "Generate unsettling scene",
-        "gen_companion": "Generate animal companion"
+        "gen_companion": "Generate animal companion",
+        "gen_catastrophe": "Generate catastrophe",
+        "gen_injury": "Generate injury",
+        "gen_curse": "Generate curse",
+        "gen_plot": "Generate dramatic situation",
+        "gen_merchant": "Generate merchant",
+        "gen_hoard": "Generate treasure",
+        "tavern": "Open the tavern",
+        "clockSearch": "Spend a turn searching"
       }
     },
     "ChatCmd": {
@@ -1989,7 +2093,19 @@
       "ConfirmDelete": "Delete the army \"{name}\"?",
       "HubHint": "The realm pays recruitment and upkeep from its treasury. When an army meets an enemy, a battle becomes pending.",
       "Intercepted": "{army} stops at {place}: enemies ahead.",
-      "NeedsBuilding": "To recruit {unit} the army must be in a territory with: {building}."
+      "NeedsBuilding": "To recruit {unit} the army must be in a territory with: {building}.",
+      "Vet": {
+        "green": "Green",
+        "trained": "Trained",
+        "disciplined": "Disciplined",
+        "proven": "Proven",
+        "veteran": "Veteran",
+        "crack": "Crack",
+        "elite": "Elite"
+      },
+      "VetTip": "Experience {xp}: +{atk}% attack, +{morale} morale",
+      "HeroHurt": "{hero} comes out of the defeat of {army} hurt.",
+      "HeroInjured": "{hero} is injured in the defeat of {army}: {injury}."
     },
     "Battle": {
       "Simulator": "Battle simulator",
@@ -2023,7 +2139,16 @@
       "Apply": "Apply result",
       "Applied": "Result applied to the armies.",
       "Conquer": "The winner conquers the territory",
-      "Resolve": "Resolve battle"
+      "Resolve": "Resolve battle",
+      "Event": {
+        "fatigue": "fatigue (−10% attack)",
+        "rain": "rain (worse for archers and cavalry)",
+        "reinforcements": "reinforcements arrive",
+        "rally": "morale rallies",
+        "panic": "panic spreads",
+        "champion": "a champion stands out (+15% attack)",
+        "confusion": "confusion in the ranks (−10% toughness)"
+      }
     },
     "City": {
       "Adjacency": "Adjacency",
@@ -2383,7 +2508,13 @@
         "itemHistory": "Weapon history",
         "blackMarket": "Black market",
         "dread": "Unsettling scene",
-        "companion": "Animal companion"
+        "companion": "Animal companion",
+        "catastrophe": "Catastrophe",
+        "injury": "Injury",
+        "curse": "Curse",
+        "plot": "Dramatic situation",
+        "merchant": "Merchant",
+        "hoard": "Treasure"
       },
       "Field": {
         "role": "Trade",
@@ -2432,7 +2563,19 @@
         "now": "Nowadays",
         "catch": "The catch",
         "seller": "Seller",
-        "scar": "Marks"
+        "scar": "Marks",
+        "industry": "Industry",
+        "traffic": "Streets",
+        "effect": "Effect",
+        "days": "Healing",
+        "trigger": "Triggers",
+        "removal": "To lift it",
+        "specialty": "Specialty",
+        "special": "Special piece",
+        "coins": "Coins",
+        "gems": "Gems",
+        "art": "Art objects",
+        "items": "Items"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2453,7 +2596,10 @@
         "faction": "Create faction",
         "poi": "Add to map",
         "none": "",
-        "companion": "Create companion"
+        "companion": "Create companion",
+        "injury": "Apply to token",
+        "shop": "Create shop",
+        "container": "Create chest"
       },
       "LakeName": "Lake {name}",
       "CoastName": "{name} Coast",
@@ -2463,7 +2609,10 @@
       "TrapTitle": "If you {trigger}, {effect}",
       "HistTitle": "{weapon} of {owner}",
       "HistDeed": "They say it {deed}.",
-      "PriceMult": "×{n} the normal price"
+      "PriceMult": "×{n} the normal price",
+      "Days": "{n} days",
+      "HoardTitle": "Tier {tier} treasure",
+      "HoardItemHint": "Replace it with an item from your system."
     },
     "Poi": {
       "Kind": {
@@ -3206,6 +3355,215 @@
       "ingested": "ingested",
       "inhaled": "inhaled",
       "injury": "injury"
+    },
+    "FeatureOpt": {
+      "professions": {
+        "usesPerDay": "Uses per day",
+        "tools": "Tools",
+        "rareFinds": "Rare finds",
+        "weatherMods": "Weather and forager",
+        "usesPerDayHint": "Limits how many times a day each profession can be used.",
+        "toolsHint": "Profession tools lower the difficulty.",
+        "rareFindsHint": "Gathering can turn up a rare item.",
+        "weatherModsHint": "Weather raises the gathering difficulty; the party's forager lowers it."
+      },
+      "harvest": {
+        "appraise": "Appraisal",
+        "decay": "Decay",
+        "venom": "Venom",
+        "scaleByLevel": "Value by level",
+        "appraiseHint": "Appraising reveals and lowers the difficulties.",
+        "decayHint": "Soft parts spoil as hours pass.",
+        "venomHint": "Failing badly on a venomous creature exposes you to its venom.",
+        "scaleByLevelHint": "Higher-level creatures give more valuable components."
+      },
+      "crafting": {
+        "quality": "Quality",
+        "materials": "Special materials",
+        "setbacks": "Setbacks",
+        "qualityHint": "Inspirations and setbacks decide quality.",
+        "materialsHint": "Projects accept special materials.",
+        "setbacksHint": "Bad failures add setbacks and can ruin the project."
+      },
+      "durability": {
+        "renameItems": "State in the name",
+        "renameItemsHint": "Adds \"[damaged]\" and similar to the item name."
+      },
+      "armies": {
+        "stratagems": "Stratagems",
+        "battleEvents": "Battle events",
+        "veterancy": "Troop experience",
+        "heroes": "Heroes in command",
+        "injuries": "Injuries",
+        "stratagemsHint": "Each side picks a stratagem before the battle.",
+        "battleEventsHint": "Something may happen each round: reinforcements, rain, fatigue, panic…",
+        "veterancyHint": "Armies gain rank with battles; replacements dilute it.",
+        "heroesHint": "The actor leading an army adds command and risks harm on defeat.",
+        "injuriesHint": "Lingering injuries that heal over days."
+      },
+      "sieges": {
+        "starvation": "Starvation",
+        "subterfuge": "Subterfuge",
+        "undermining": "Undermining",
+        "starvationHint": "Blockade tactic that drains supplies.",
+        "subterfugeHint": "Spies who may open the gate.",
+        "underminingHint": "Tunnels that bring down the wall."
+      },
+      "realms": {
+        "court": "Court",
+        "unrest": "Unrest and revolts",
+        "edicts": "Edicts",
+        "realmEvents": "Kingdom events",
+        "catastrophes": "Catastrophes",
+        "vassals": "Vassalage and titles",
+        "exploreClock": "Exploration clock",
+        "travelScenes": "Travel scenes",
+        "courtHint": "Court roles and their advantages.",
+        "unrestHint": "Unrest rises and falls each turn and causes revolts.",
+        "edictsHint": "Taxes, festivals and levies.",
+        "realmEventsHint": "Random events each turn.",
+        "catastrophesHint": "Rare disasters that can bring threats.",
+        "vassalsHint": "A kingdom can be another's vassal and pay tribute; its title depends on its territories.",
+        "exploreClockHint": "Ten-minute turns, timers and encounter checks.",
+        "travelScenesHint": "Non-combat road, city or terrain scenes."
+      },
+      "calendar": {
+        "festivals": "Festivals",
+        "festivalsHint": "Calendar events with effects on prices, kingdoms and rumours."
+      },
+      "buildings": {
+        "staff": "Staff",
+        "staffHint": "Buildings need paid workers to produce at full capacity."
+      },
+      "companions": {
+        "sacrifice": "Take the blow",
+        "trainCost": "Training cost",
+        "sacrificeHint": "The companion can take a blow for its owner.",
+        "trainCostHint": "Training costs money."
+      },
+      "tavern": {
+        "gambling": "Dice gambling",
+        "contests": "Contests",
+        "performance": "Performances",
+        "gamblingHint": "Bones and Three crowns.",
+        "contestsHint": "Arm-wrestling, drinking contest and bluffing.",
+        "performanceHint": "Perform for tips."
+      },
+      "curses": {
+        "lootCurses": "Cursed loot",
+        "lootCursesHint": "Generated magic loot may be cursed."
+      }
+    },
+    "Injury": {
+      "Unknown": "Injury",
+      "Healed": "{actor} recovers from {injury}.",
+      "Chat": "{actor} suffers an injury: {injury}. {effect} ({days} days).",
+      "NoTarget": "Select a token or assign a character to apply the injury.",
+      "Title": "Injuries",
+      "DaysLeft": "{n} days",
+      "Heal": "Heal now"
+    },
+    "Vassal": {
+      "Cycle": "That kingdom is already below in the vassal chain.",
+      "TributePaid": "{vassal} pays tribute to {liege}: {what}",
+      "Independent": "Independent",
+      "Title": {
+        "lordship": "Lordship",
+        "barony": "Barony",
+        "county": "County",
+        "duchy": "Duchy",
+        "kingdom": "Kingdom",
+        "empire": "Empire"
+      },
+      "Territories": "{n} territories",
+      "Liege": "Liege",
+      "Tribute": "Tribute",
+      "VassalOf": "Vassal of {liege} ({n}% tribute)",
+      "Vassals": "Vassals"
+    },
+    "Festival": {
+      "Prices": "Prices {pct}%",
+      "Stability": "Stability {n}",
+      "Rumor": "A new rumour spreads",
+      "Starts": "{name} begins ({days} days).",
+      "IsFestival": "It is a festival",
+      "Hint": "When the day comes its effects apply: shop prices, territory stability, kingdom unrest and a rumour.",
+      "Days": "Duration (days)",
+      "PriceMult": "Price multiplier",
+      "Stab": "Territory stability",
+      "Unrest": "Kingdom unrest",
+      "RumorLabel": "Brings a rumour",
+      "LoadPack": "Load festivals",
+      "PackLoaded": "{n} festivals added to the calendar."
+    },
+    "Tavern": {
+      "Title": "Tavern",
+      "Open": "Tavern games",
+      "None": "Tavern games are turned off in the configuration.",
+      "TooMuch": "The maximum bet is {n}.",
+      "BonesText": "{actor} throws bones: {me} against the house's {house}.",
+      "CrownsBust": "{actor} rolls a 1 at Three crowns ({rolls}) and loses it all.",
+      "CrownsStand": "{actor} stands at Three crowns with {total} ({rolls}).",
+      "DrinkRound": "Drinking contest, round {n}",
+      "DrinkDetail": "{me} rounds against {rival}",
+      "Game": {
+        "bones": "Bones",
+        "crowns": "Three crowns",
+        "armwrestle": "Arm-wrestling",
+        "drinking": "Drinking contest",
+        "bluff": "Bluffing"
+      },
+      "ContestWon": "{actor} wins at {game} against a {rival} rival.",
+      "ContestLost": "{actor} loses at {game} against a {rival} rival.",
+      "Perform": "Perform",
+      "PerformOk": "{actor} performs at a {venue} venue and earns {money} in tips.",
+      "PerformBad": "{actor} performs at a {venue} venue, but the crowd stays cold.",
+      "Wins": "Wins {money}.",
+      "Loses": "Loses {money}.",
+      "Even": "Gets the bet back.",
+      "Hint": {
+        "bones": "Three dice against the house's three. Highest wins; a triple pays three times; a tie returns the bet.",
+        "crowns": "Roll dice and add them up. Stand whenever you like: at 10 you get double back, at 15 triple, at 20 quadruple. A 1 loses everything.",
+        "armwrestle": "A strength roll against the rival's difficulty.",
+        "drinking": "Ever harder endurance rolls; whoever lasts more rounds wins.",
+        "bluff": "A deception roll against the rival's difficulty; pays one and a half times.",
+        "perform": "A performance roll; the better the venue and the result, the more tips."
+      },
+      "Rival": {
+        "easy": "weak",
+        "average": "average",
+        "tough": "tough",
+        "legendary": "legendary"
+      },
+      "Venue": {
+        "humble": "humble",
+        "common": "common",
+        "fine": "fine",
+        "noble": "noble"
+      },
+      "VenueLabel": "Venue",
+      "PaysX": "would pay ×{n}",
+      "NotYet": "does not pay yet",
+      "RollAgain": "Roll again",
+      "Stand": "Stand",
+      "Bet": "Bet",
+      "RivalLabel": "Rival",
+      "Play": "Play",
+      "Won": "Victory",
+      "Lost": "Defeat",
+      "Applause": "Applause",
+      "Booed": "Boos"
+    },
+    "Curse": {
+      "Applied": "{item} is now cursed: {effect}.",
+      "Title": "Curse",
+      "RemovalLabel": "To lift it",
+      "Revealed": "The curse of {item} is revealed: {effect}.",
+      "Lifted": "The curse of {item} fades.",
+      "Hint": "Only you see hidden curses. Reveal them when the character finds out.",
+      "Reveal": "Reveal",
+      "Lift": "Lift",
+      "Apply": "Curse"
     }
   }
 }

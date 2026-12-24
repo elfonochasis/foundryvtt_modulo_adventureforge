@@ -75,7 +75,7 @@
       <div class="af-row">
         <span>{{localize "AF.Harvest.DeathLabel"}}</span>
         <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Harvest.DeathLabel'}}">{{#each corpse.deaths}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="pickCorpse" data-death="{{key}}">{{label}}</button>{{/each}}</div>
-        {{#if corpse.appraised}}<span class="af-badge ok"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraised"}}</span>{{else}}<button type="button" data-action="appraise"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraise"}} ({{localize "AF.Common.DC"}} {{corpse.appraiseDC}})</button>{{/if}}
+        {{#if corpse.appraiseOn}}{{#if corpse.appraised}}<span class="af-badge ok"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraised"}}</span>{{else}}<button type="button" data-action="appraise"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Harvest.Appraise"}} ({{localize "AF.Common.DC"}} {{corpse.appraiseDC}})</button>{{/if}}{{/if}}
       </div>
       <ul class="af-harvest-entries">
         {{#each corpse.entries}}<li class="{{#if lost}}lost{{/if}}">
@@ -95,6 +95,10 @@
 
   {{#if (eq tab "equipment")}}
   <section class="af-ws-section">
+    {{#if injuries.length}}
+    <h3 class="af-section-title"><i class="fa-solid fa-user-injured"></i> {{localize "AF.Injury.Title"}}</h3>
+    <ul class="af-injuries">{{#each injuries}}<li><div class="af-grow"><strong>{{name}}</strong><small>{{effect}}</small><span class="af-bar af-bar-thin"><span style="width: {{pct}}%"></span></span></div><small>{{localize "AF.Injury.DaysLeft" n=left}}</small>{{#if ../isGM}}<button type="button" data-action="healInjury" data-injury="{{id}}" data-tooltip="AF.Injury.Heal" aria-label="{{localize 'AF.Injury.Heal'}}"><i class="fa-solid fa-kit-medical"></i></button>{{/if}}</li>{{/each}}</ul>
+    {{/if}}
     {{#if upgradesOn}}
     <h3 class="af-section-title"><i class="fa-solid fa-arrow-up-right-dots"></i> {{localize "AF.Upgrade.Title"}}</h3>
     <p class="af-hint">{{localize "AF.Upgrade.Hint"}}</p>
@@ -120,6 +124,13 @@
       </li>{{else}}<li class="af-hint">{{localize "AF.Durability.None"}}</li>{{/each}}
     </ul>
     {{/if}}
+    {{#if cursesOn}}{{#if curseItems.length}}
+    <h3 class="af-section-title"><i class="fa-solid fa-skull"></i> {{localize "AF.Curse.Title"}}</h3>
+    {{#if isGM}}<p class="af-hint">{{localize "AF.Curse.Hint"}}</p>{{/if}}
+    <ul class="af-curses">{{#each curseItems}}<li data-item-uuid="{{uuid}}" class="{{#if cursed}}cursed{{/if}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong>{{#if effect}}<small>{{effect}}</small>{{/if}}</div>
+      {{#if ../isGM}}{{#if cursed}}{{#unless revealed}}<button type="button" data-action="curse" data-op="reveal"><i class="fa-solid fa-eye"></i> {{localize "AF.Curse.Reveal"}}</button>{{/unless}}<button type="button" data-action="curse" data-op="lift"><i class="fa-solid fa-hand-sparkles"></i> {{localize "AF.Curse.Lift"}}</button>{{else}}<button type="button" data-action="curse" data-op="apply" data-tooltip="AF.Curse.Apply" aria-label="{{localize 'AF.Curse.Apply'}}"><i class="fa-solid fa-skull"></i></button>{{/if}}{{/if}}
+    </li>{{/each}}</ul>
+    {{/if}}{{/if}}
     {{#if salvageable.length}}
     <h3 class="af-section-title"><i class="fa-solid fa-recycle"></i> {{localize "AF.Salvage.Title"}}</h3>
     <p class="af-hint">{{localize "AF.Salvage.Hint"}}</p>
@@ -145,7 +156,7 @@
       <div class="af-comp-orders">{{#each perkList}}<button type="button" data-action="companion" data-op="perkUse" data-value="{{key}}" data-tooltip="{{hint}}"><i class="fa-solid fa-star"></i> {{label}}</button>{{/each}}</div>{{/if}}
       <div class="af-row af-comp-actions">
         {{#if hurt}}<button type="button" data-action="companion" data-op="heal"><i class="fa-solid fa-heart-pulse"></i> {{localize "AF.Companion.Heal"}}</button>
-        {{else}}<button type="button" data-action="companion" data-op="sacrifice" data-tooltip="AF.Companion.SacrificeHint"><i class="fa-solid fa-shield-heart"></i> {{localize "AF.Companion.Sacrifice"}}</button>{{/if}}
+        {{else}}{{#if canSacrifice}}<button type="button" data-action="companion" data-op="sacrifice" data-tooltip="AF.Companion.SacrificeHint"><i class="fa-solid fa-shield-heart"></i> {{localize "AF.Companion.Sacrifice"}}</button>{{/if}}{{/if}}
         <span class="af-grow"></span>
         {{#if freeSlots}}<select name="learn" aria-label="{{localize 'AF.Companion.Learn'}}"><option value="">{{localize "AF.Companion.LearnNone"}}</option>{{#each learnable}}<option value="{{value}}">{{label}}</option>{{/each}}</select>{{/if}}
         <button type="button" data-action="train"><i class="fa-solid fa-bone"></i> {{localize "AF.Companion.Train"}} <small>({{localize "AF.Common.DC"}} {{trainDC}})</small></button>

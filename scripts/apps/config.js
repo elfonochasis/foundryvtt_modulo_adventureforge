@@ -1,6 +1,6 @@
 /* Configuración de la Forja: funciones activables y pruebas por defecto */
 import { MODULE_ID, t, tpl, setting, readForm } from "../core/utils.js";
-import { FEATURES, clearFeatureCache } from "../core/features.js";
+import { FEATURES, FEATURE_OPTIONS, clearFeatureCache } from "../core/features.js";
 import { CHECK_PURPOSES } from "../core/settings.js";
 import { adapter } from "../adapters/index.js";
 import { AFMixin } from "./base.js";
@@ -29,7 +29,8 @@ export class ForgeConfig extends AFMixin(HandlebarsApplicationMixin(ApplicationV
         label: t(`Features.${id}.Name`),
         hint: t(`Features.${id}.Hint`),
         deps: deps.map(d => t(`Features.${d}.Name`)).join(", "),
-        enabled: setting(`feature.${id}`) !== false
+        enabled: setting(`feature.${id}`) !== false,
+        options: (FEATURE_OPTIONS[id] ?? []).map(o => ({ key: `${id}.${o}`, label: t(`FeatureOpt.${id}.${o}`), hint: t(`FeatureOpt.${id}.${o}Hint`), on: (setting("featureOptions") ?? {})[`${id}.${o}`] !== false }))
       })),
       checks: CHECK_PURPOSES.map(p => ({
         id: p,
@@ -52,6 +53,9 @@ export class ForgeConfig extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       const v = !!data[`feature.${id}`];
       if (setting(`feature.${id}`) !== v) { await game.settings.set(MODULE_ID, `feature.${id}`, v); reload = true; }
     }
+    const opts = {};
+    for (const [id, list] of Object.entries(FEATURE_OPTIONS)) for (const o of list) if (!data[`opt.${id}.${o}`]) opts[`${id}.${o}`] = false;
+    await game.settings.set(MODULE_ID, "featureOptions", opts);
     for (const p of CHECK_PURPOSES) await game.settings.set(MODULE_ID, `check.${p}`, data[`check.${p}`] ?? "");
     clearFeatureCache();
     if (reload) foundry.applications.settings?.SettingsConfig?.reloadConfirm?.({ world: true }) ?? ui.notifications.warn(t("Config.Reload"));

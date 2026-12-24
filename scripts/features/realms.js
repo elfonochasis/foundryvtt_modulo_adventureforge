@@ -14,7 +14,7 @@ import { enabled } from "../core/features.js";
 import { logActivity, callPost } from "../core/events.js";
 import { periods } from "./sim-utils.js";
 import { grantGains, describeEntries } from "./resources.js";
-import { courtMods } from "./kingdom.js";
+import { courtMods, tributeShare } from "./kingdom.js";
 
 /* ---------------- Modelos ---------------- */
 
@@ -326,11 +326,21 @@ export async function realmsTick(days) {
       const k = `${e.resourceId}|${e.factionId ?? ""}`;
       sum.set(k, { ...e, amount: (sum.get(k)?.amount ?? 0) + e.amount });
     }
-    const fixed = [...sum.values()].map(e => ({ ...e, amount: Math.round(e.amount * 100) / 100 }));
+    // Vasallaje: una parte de la producción va al señor
+    const share = tributeShare(realm, state);
+    const fixed = [...sum.values()].map(e => ({ ...e, amount: Math.round(e.amount * share.keep * 100) / 100 }));
     try {
       const got = [...await grantGains(fixed, { factionId: realm.factionId || undefined, actor: ruler }, 1, realm.name)];
-      for (const e of rolled) got.push(...await grantGains([e], { factionId: realm.factionId || undefined, actor: ruler }, e.mult, realm.name));
+      for (const e of rolled) got.push(...await grantGains([e], { factionId: realm.factionId || undefined, actor: ruler }, e.mult * share.keep, realm.name));
       if (got.length) lines.push(`<strong>${escapeHTML(realm.name)}</strong>: ${got.join(", ")}`);
+      if (share.give > 0 && share.liege) {
+        const liegeRuler = share.liege.rulerId ? game.actors.get(share.liege.rulerId) : null;
+        const ctx = { factionId: share.liege.factionId || undefined, actor: liegeRuler };
+        const tribute = [...sum.values()].map(e => ({ ...e, amount: Math.round(e.amount * share.give * 100) / 100 })).filter(e => e.amount > 0);
+        const paid = [...await grantGains(tribute, ctx, 1, share.liege.name)];
+        for (const e of rolled) paid.push(...await grantGains([e], ctx, e.mult * share.give, share.liege.name));
+        if (paid.length) lines.push(t("Vassal.TributePaid", { vassal: escapeHTML(realm.name), liege: escapeHTML(share.liege.name), what: paid.join(", ") }));
+      }
     } catch (err) { console.warn(err); }
   }
   await saveList("territories", list);

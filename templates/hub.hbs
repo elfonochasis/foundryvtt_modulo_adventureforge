@@ -99,6 +99,18 @@
           <button type="button" class="af-primary" data-action="openMapParty"><i class="fa-solid fa-map"></i> {{localize "AF.Realm.OpenMap"}}</button>
         </div></div>
       <p class="af-hint">{{localize "AF.Explore.HubHint"}}</p>
+      {{#if clock.on}}
+      <section class="af-clock">
+        <header class="af-row"><h3><i class="fa-solid fa-hourglass-half"></i> {{localize "AF.Clock.Title"}}</h3><span class="af-grow"></span><strong class="af-clock-time">{{clock.hour}}:{{clock.minute}}</strong></header>
+        <ol class="af-clock-stages">{{#each clock.stages}}<li class="{{#if active}}active{{/if}} {{#if past}}past{{/if}}">{{label}}</li>{{/each}}</ol>
+        <div class="af-row af-clock-segs"><span class="af-pips">{{#each clock.segments}}<span class="{{#if on}}on{{/if}}"></span>{{/each}}</span><small>{{localize "AF.Clock.Turn" n=clock.mins}} · {{localize "AF.Clock.UntilCheck" n=clock.untilCheck}}</small></div>
+        <div class="af-clock-actions">{{#each clock.actions}}<button type="button" data-action="clockSpend" data-n="{{n}}" data-label="{{label}}">{{label}} <small>×{{n}}</small></button>{{/each}}</div>
+        <div class="af-clock-timers">
+          {{#each clock.timers}}<span class="af-clock-timer" data-tooltip="{{left}}/{{total}}"><i class="fa-solid fa-bell"></i> {{label}} <small>{{left}}</small><a data-action="clockTimerRemove" data-timer="{{id}}" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a></span>{{/each}}
+          <span class="af-row"><input type="text" name="timerLabel" placeholder="{{localize 'AF.Clock.TimerPlaceholder'}}"><input type="number" name="timerSegs" min="1" value="6" class="af-num" aria-label="{{localize 'AF.Clock.Segments'}}"><button type="button" data-action="clockTimerAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Clock.Timer"}}</button></span>
+        </div>
+      </section>
+      {{/if}}
       <div class="af-ov-grid">
         <section class="af-ov-card">
           <h3><i class="fa-solid fa-cloud"></i> {{localize "AF.Explore.Fog"}}</h3>
@@ -605,6 +617,7 @@
           </div>
           <select data-holding-field="ownerId" aria-label="{{localize 'AF.Building.Owner'}}">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           <select data-holding-field="regionId" aria-label="{{localize 'AF.Building.Region'}}">{{#each regionOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if staff}}<label class="af-staff {{#if staff.short}}short{{/if}}" data-tooltip="{{staff.tip}}"><i class="fa-solid fa-people-carry-box"></i> <input type="number" min="0" value="{{staff.have}}" data-holding-field="staff" class="af-num" aria-label="{{localize 'AF.Building.Staff'}}"> / {{staff.need}}</label>{{/if}}
           <select data-holding-field="stockpile" aria-label="{{localize 'AF.Building.Stockpile'}}">{{#each stockOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           {{#if (eq status "building")}}<a data-action="finishNow" data-tooltip="AF.Building.FinishNow"><i class="fa-solid fa-forward-fast"></i></a>{{/if}}
           {{#if canUpgrade}}<a data-action="upgradeHolding" data-tooltip="AF.Building.Upgrade"><i class="fa-solid fa-arrow-up"></i></a>{{/if}}
@@ -805,6 +818,7 @@
             <input type="text" class="af-title-input af-grow" value="{{name}}" data-army-field="name" aria-label="{{localize 'AF.Common.Name'}}">
             <span class="af-badge" data-tooltip="AF.Army.Size"><i class="fa-solid fa-users"></i> {{size}}</span>
             <span class="af-badge {{moraleClass}}" data-tooltip="AF.Battle.Morale"><i class="fa-solid fa-fire-flame-curved"></i> {{morale}}</span>
+            {{#if vet}}<span class="af-vet" data-tooltip="{{localize 'AF.Army.VetTip' xp=vet.xp atk=vet.atk morale=vet.morale}}"><i class="fa-solid fa-medal"></i> {{vet.label}}</span>{{/if}}
             <a data-action="openRealmMap" data-army-id="{{id}}" data-tooltip="AF.Realm.ShowOnMap"><i class="fa-solid fa-map-pin"></i></a>
             <a data-action="armyDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
           </header>

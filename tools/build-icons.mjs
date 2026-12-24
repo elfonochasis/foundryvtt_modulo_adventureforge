@@ -105,7 +105,9 @@ const CATALOG = {
   } },
   gens: { style: "badge", items: {
     darkGift: ["pentacle", "#4a1a2a"], vignette: ["forest-camp", "#2e5a32"], dungeon: ["dungeon-gate", "#3a3240"], stronghold: ["castle", "#4a4a5a"],
-    trap: ["spiky-pit", "#5a2a22"], itemHistory: ["ancient-sword", "#5a4a2a"], blackMarket: ["cloak-dagger", "#2a2a32"], dread: ["haunting", "#2a3a3a"], companion: ["paw-heart", "#5a4a2a"]
+    trap: ["spiky-pit", "#5a2a22"], itemHistory: ["ancient-sword", "#5a4a2a"], blackMarket: ["cloak-dagger", "#2a2a32"], dread: ["haunting", "#2a3a3a"], companion: ["paw-heart", "#5a4a2a"],
+    catastrophe: ["flood", "#2a4a6a"], injury: ["arm-bandage", "#6a2a2a"], curse: ["cursed-star", "#3a1a4a"], plot: ["drama-masks", "#5a3a5a"],
+    merchant: ["shop", "#6a5a2a"], hoard: ["open-treasure-chest", "#8a6a1a"], tavern: ["beer-stein", "#7a5a2a"], festival: ["party-flags", "#7a3a3a"], clock: ["hourglass", "#3a4a5a"], vassal: ["knight-banner", "#4a3a6a"]
   } },
   companions: { style: "badge", items: {
     companion: ["paw", "#5a4a2a"], dog: ["sitting-dog", "#6a4a2a"], wolf: ["wolf-head", "#4a4a52"], cat: ["cat", "#5a4a3a"], bigcat: ["lion", "#8a6a1a"],

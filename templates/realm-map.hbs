@@ -263,7 +263,7 @@
         <h3 class="af-grow">{{army.name}}</h3>
         <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
       </div>
-      <p class="af-rm-sub">{{#if army.realmName}}<span style="color: {{army.realmColor}}">■</span> {{army.realmName}} · {{/if}}{{#if army.commanderName}}<i class="fa-solid fa-crown"></i> {{army.commanderName}}{{/if}}</p>
+      <p class="af-rm-sub">{{#if army.realmName}}<span style="color: {{army.realmColor}}">■</span> {{army.realmName}} · {{/if}}{{#if army.commanderName}}<i class="fa-solid fa-crown"></i> {{army.commanderName}}{{/if}}{{#if army.vet}} · <i class="fa-solid fa-medal"></i> {{army.vet.label}}{{/if}}</p>
       <div class="af-rm-stats af-rm-stats-4">
         <span data-tooltip="AF.Army.Size"><i class="fa-solid fa-users"></i> {{army.size}}</span>
         <span class="{{army.moraleClass}}" data-tooltip="AF.Battle.Morale"><i class="fa-solid fa-fire-flame-curved"></i> {{army.morale}}</span>
@@ -325,12 +325,22 @@
       <div class="af-pillars">
         {{#each realmPanel.pillars}}<div class="af-pillar {{#if low}}low{{/if}}"><span><i class="fa-solid {{icon}}"></i> {{label}}</span><span class="af-pillar-bar"><span style="width: {{value}}%"></span></span><strong>{{value}}</strong></div>{{/each}}
       </div>
-      <div class="af-unrest {{#if realmPanel.court.unrestBad}}bad{{/if}}">
+      {{#if realmPanel.vassal.on}}
+      <div class="af-vassal">
+        <p><i class="fa-solid fa-chess-king"></i> <strong>{{realmPanel.vassal.titleLabel}}</strong> <small>({{localize "AF.Vassal.Territories" n=realmPanel.vassal.territories}})</small></p>
+        {{#if isGM}}
+        <label>{{localize "AF.Vassal.Liege"}} <select data-liege>{{#each realmPanel.vassal.liegeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if realmPanel.vassal.liegeName}}<label>{{localize "AF.Vassal.Tribute"}} <span class="af-row"><input type="number" min="0" max="100" value="{{realmPanel.vassal.tribute}}" data-tribute class="af-num"> %</span></label>{{/if}}
+        {{else}}{{#if realmPanel.vassal.liegeName}}<p>{{localize "AF.Vassal.VassalOf" liege=realmPanel.vassal.liegeName n=realmPanel.vassal.tribute}}</p>{{/if}}{{/if}}
+        {{#if realmPanel.vassal.vassals.length}}<p><small>{{localize "AF.Vassal.Vassals"}}: {{#each realmPanel.vassal.vassals}}<span style="color: {{color}}">●</span> {{name}} ({{tribute}} %){{#unless @last}}, {{/unless}}{{/each}}</small></p>{{/if}}
+      </div>
+      {{/if}}
+      {{#if realmPanel.court.unrestOn}}<div class="af-unrest {{#if realmPanel.court.unrestBad}}bad{{/if}}">
         <span><i class="fa-solid fa-fire"></i> {{localize "AF.Kingdom.Unrest"}}</span>
         <span class="af-unrest-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="{{realmPanel.court.unrest}}"><span style="width: {{realmPanel.court.unrestPct}}%"></span></span>
         {{#if isGM}}<input type="number" min="0" max="20" value="{{realmPanel.court.unrest}}" data-unrest class="af-num" aria-label="{{localize 'AF.Kingdom.Unrest'}}">{{else}}<strong>{{realmPanel.court.unrest}}</strong>{{/if}}
-      </div>
-      <h4><i class="fa-solid fa-crown"></i> {{localize "AF.Kingdom.Court"}}</h4>
+      </div>{{/if}}
+      {{#if realmPanel.court.courtOn}}<h4><i class="fa-solid fa-crown"></i> {{localize "AF.Kingdom.Court"}}</h4>
       <ul class="af-court">
         {{#each realmPanel.court.roles}}
         <li class="{{#if vacant}}vacant{{/if}} {{#if penalty}}penalty{{/if}}" data-tooltip="{{effect}}">
@@ -339,15 +349,15 @@
           {{#if ../isGM}}<select data-court-role="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<small>{{#if actorName}}{{actorName}}{{else}}{{localize "AF.Kingdom.Vacant"}}{{/if}}</small>{{/if}}
         </li>
         {{/each}}
-      </ul>
-      <h4><i class="fa-solid fa-scroll"></i> {{localize "AF.Edict.Title"}}</h4>
+      </ul>{{/if}}
+      {{#if realmPanel.court.edictsOn}}<h4><i class="fa-solid fa-scroll"></i> {{localize "AF.Edict.Title"}}</h4>
       <ul class="af-edicts">
         {{#each realmPanel.court.edicts}}
         <li><span><i class="fa-solid {{icon}}"></i> {{label}}</span>
           {{#if ../isGM}}<select data-edict="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<strong>{{#each options}}{{#if selected}}{{label}}{{/if}}{{/each}}</strong>{{/if}}
           <small>{{effects}}</small></li>
         {{/each}}
-      </ul>
+      </ul>{{/if}}
       {{#if realmPanel.court.log.length}}
       <h4><i class="fa-solid fa-book"></i> {{localize "AF.Kingdom.Events"}}</h4>
       <ul class="af-rm-list af-realm-log">{{#each realmPanel.court.log}}<li><span class="af-grow">{{text}} <small>{{effects}}</small></span>{{#if date}}<small>{{date}}</small>{{/if}}</li>{{/each}}</ul>

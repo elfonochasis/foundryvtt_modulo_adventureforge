@@ -13,7 +13,7 @@ import { registerHandler, call } from "../core/socket.js";
 import { chat, logActivity, callPre, callPost } from "../core/events.js";
 import { getList, saveList } from "../core/store.js";
 import { adapter } from "../adapters/index.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { getOwnedActor, giveItem } from "./forge.js";
 import { materialItemData, scaleDC, ICON, addProfXP, getProfessions } from "./professions.js";
 import { harvestPack, CREATURE_KEYWORDS, DECAY_HOURS } from "../data/crafts.js";
@@ -81,12 +81,12 @@ export function harvestPlan(actor, { death = "normal", appraised = false, hours 
   if (!table) return { table: null, entries: [], level: 0 };
   const level = Math.max(0, adapter().level(actor) || 0);
   const since = hours ?? (deathTime(actor) !== null ? (game.time.worldTime - deathTime(actor)) / 3600 : 0);
-  const mod = (death === "violent" ? 5 : death === "clean" ? -5 : 0) - (appraised ? 2 : 0);
+  const mod = (death === "violent" ? 5 : death === "clean" ? -5 : 0) - (appraised && opt("harvest.appraise") ? 2 : 0);
   const sizeMult = { huge: 5, gargantuan: 10 }[creatureSize(actor)] ?? 1;
   const entries = (table.entries ?? []).map(e => {
-    const lost = since >= (DECAY_HOURS[e.keep] ?? Infinity);
+    const lost = opt("harvest.decay") && since >= (DECAY_HOURS[e.keep] ?? Infinity);
     const dc = Math.max(1, scaleDC(e.dc) + mod);
-    const value = Math.round(n0(e.value) * (table.scaleByLevel ? 1 + level / 2 : 1) * 100) / 100;
+    const value = Math.round(n0(e.value) * (table.scaleByLevel && opt("harvest.scaleByLevel") ? 1 + level / 2 : 1) * 100) / 100;
     return { ...e, dc, value, lost, minutes: Math.max(1, Math.round(n0(e.dc) / 5)) * sizeMult };
   });
   return { table, entries, level, appraiseDC: scaleDC(8 + level), since: Math.round(since) };
@@ -116,7 +116,7 @@ registerHandler("harvest", async ({ tokenActorUuid, actorUuid, total, success, d
   await corpse.setFlag(MODULE_ID, "harvested", true);
   // Veneno: fallar por 5 o más con una criatura venenosa expone al que despieza
   const venom = plan.entries.find(e => e.keep === "venom" && !e.lost);
-  const exposed = !!venom && ctx.total !== null && ctx.total !== undefined && n0(ctx.total) <= venom.dc - 5;
+  const exposed = opt("harvest.venom") && !!venom && ctx.total !== null && ctx.total !== undefined && n0(ctx.total) <= venom.dc - 5;
   const prof = getProfessions().find(p => p.key === "hunting" || p.key === "leatherworking");
   if (prof && got.length) await addProfXP(actor, prof.id, Math.max(1, Math.round(plan.level / 2)));
   await chat(t(got.length ? "Harvest.Success" : "Harvest.Failure", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, creature: escapeHTML(corpse.name), minutes })

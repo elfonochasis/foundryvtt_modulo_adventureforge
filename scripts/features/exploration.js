@@ -9,6 +9,7 @@
  */
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
+import { opt } from "../core/features.js";
 import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey } from "./realms.js";
 import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
 
@@ -185,8 +186,8 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     const hit = rng() < chance;
     if (hit && !here.length && rng() < 0.4) {
       // Escena sin combate: da color al viaje y no lo detiene
-      const own = listEntries(`scene.${terrainKey}`);
-      entry.events.push({ icon: "fa-eye", text: t("Explore.Scene", { what: own.length && rng() < 0.7 ? roll(`scene.${terrainKey}`, rng) : roll("scene.common", rng) }) });
+      const what = sceneFor(ter, rng);
+      if (what) entry.events.push({ icon: "fa-eye", text: t("Explore.Scene", { what }) });
     } else if (hit) {
       const what = here.length && rng() < 0.6 ? here[0].name : encounterFor(terrainKey, rng);
       const surprise = !has("watch") && rng() < 0.4;
@@ -287,5 +288,107 @@ export function explorationView() {
     paces: Object.keys(PACES).map(k => ({ key: k, label: t(`Explore.Pace.${k}`), active: k === p.pace })),
     weathers: Object.keys(WEATHER).map(k => ({ key: k, label: t(`Weather.${k}`), active: k === w })),
     fog: fogOn()
+  };
+}
+
+/* ---------------- Escenas de viaje ---------------- */
+
+/**
+ * Escena sin combate según el lugar: en territorios desarrollados (ciudades) escenas urbanas,
+ * en el resto escenas de camino o del terreno. Devuelve null si la característica está apagada.
+ */
+export function sceneFor(ter, rng = Math.random) {
+  if (!opt("realms.travelScenes")) return null;
+  const key = patternOf(terrainOf(ter ?? {}));
+  if (n0(ter?.development) >= 3 && listEntries("scene.urban").length && rng() < 0.7) return roll("scene.urban", rng);
+  if (rng() < 0.35 && listEntries("scene.road").length) return roll("scene.road", rng);
+  const own = listEntries(`scene.${key}`);
+  return own.length && rng() < 0.7 ? roll(`scene.${key}`, rng) : roll("scene.common", rng);
+}
+
+/** Dificultad extra para recolectar según el clima (y el forrajeador del grupo la reduce). */
+export const WEATHER_GATHER = { clear: 0, cloudy: 0, wind: 1, heat: 1, rain: 2, fog: 3, snow: 3, storm: 5, blizzard: 6 };
+export function gatherWeatherMod(actor) {
+  if (!opt("professions.weatherMods")) return 0;
+  const p = getParty();
+  const forager = actor && p.roles?.forager === actor.id ? -2 : 0;
+  return (WEATHER_GATHER[currentWeather()] ?? 0) + forager;
+}
+
+/* ---------------- Reloj de exploración ---------------- */
+
+/** Seis tramos del día de cuatro horas cada uno. */
+export const DAY_STAGES = ["earlyMorning", "morning", "afternoon", "evening", "night", "lateNight"];
+const clockState = () => ({ spent: 0, timers: [], ...(setting("exploreClock") ?? {}) });
+const saveClock = s => game.settings.set("adventure-forge", "exploreClock", s);
+
+/** Hora del día (0-24) según el calendario activo o las 24 h de Foundry. */
+async function hourNow() {
+  try {
+    const { activeCalendar, decompose } = await import("./calendar.js");
+    const cal = activeCalendar();
+    if (cal) { const d = decompose(cal); return { hour: d.hour ?? 0, minute: d.minute ?? 0, hpd: Number(cal.hoursPerDay) || 24 }; }
+  } catch { /* sin calendario */ }
+  const secs = game.time.worldTime % 86400;
+  return { hour: Math.floor(secs / 3600), minute: Math.floor((secs % 3600) / 60), hpd: 24 };
+}
+
+/**
+ * Gasta tramos de tiempo (por defecto 10 minutos cada uno): avanza el reloj, consume temporizadores
+ * y cada N tramos comprueba si hay un encuentro o una escena en el lugar del grupo.
+ */
+export async function spendTime(segments = 1, label = "", { random = Math.random } = {}) {
+  if (!opt("realms.exploreClock")) return null;
+  segments = Math.max(1, Math.round(n0(segments)));
+  const mins = Math.max(1, n0(setting("exploreTurnMinutes")) || 10);
+  const every = Math.max(1, n0(setting("exploreCheckEvery")) || 3);
+  const chance = Math.max(0, Math.min(100, n0(setting("exploreCheckChance") ?? 17))) / 100;
+  const s = clockState();
+  const out = { label, segments, events: [], expired: [] };
+  for (let i = 0; i < segments; i++) {
+    s.spent = n0(s.spent) + 1;
+    for (const tm of s.timers) tm.left = n0(tm.left) - 1;
+    if (s.spent % every === 0 && random() < chance * (WEATHER[currentWeather()]?.enc ?? 1)) {
+      const ter = getList("territories").find(x => x.id === getParty().territoryId);
+      await loadDefaults();
+      if (random() < 0.5) { const sc = sceneFor(ter, random); if (sc) out.events.push({ icon: "fa-eye", text: sc }); }
+      else out.events.push({ icon: "fa-dragon", text: t("Explore.Encounter", { what: encounterFor(patternOf(terrainOf(ter ?? {})), random) }) });
+    }
+  }
+  out.expired = s.timers.filter(tm => tm.left <= 0).map(tm => tm.label);
+  s.timers = s.timers.filter(tm => tm.left > 0);
+  await saveClock(s);
+  await game.time.advance(segments * mins * 60);
+  const lines = [
+    `<p><i class="fa-solid fa-hourglass-half"></i> ${escapeHTML(label || t("Clock.Spent"))}: ${t("Clock.Minutes", { n: segments * mins })}</p>`,
+    ...out.expired.map(x => `<p><i class="fa-solid fa-bell"></i> ${escapeHTML(t("Clock.TimerDone", { label: x }))}</p>`),
+    ...out.events.map(e => `<p><i class="fa-solid ${e.icon}"></i> ${escapeHTML(e.text)}</p>`)
+  ];
+  await ChatMessage.create({ content: `<div class="af-journey">${lines.join("")}</div>`, speaker: ChatMessage.getSpeaker({ alias: t("Clock.Title") }), whisper: out.events.length ? ChatMessage.getWhisperRecipients("GM").map(u => u.id) : [] });
+  return out;
+}
+
+export async function addTimer(label, segments) {
+  const s = clockState();
+  s.timers.push({ id: Math.random().toString(36).slice(2, 10), label: String(label || t("Clock.Timer")), left: Math.max(1, Math.round(n0(segments))), total: Math.max(1, Math.round(n0(segments))) });
+  await saveClock(s);
+}
+export async function removeTimer(id) { const s = clockState(); s.timers = s.timers.filter(x => x.id !== id); await saveClock(s); }
+
+export async function clockView() {
+  const { hour, minute, hpd } = await hourNow();
+  const stageLen = hpd / 6;
+  const stage = Math.min(5, Math.floor(hour / stageLen));
+  const mins = Math.max(1, n0(setting("exploreTurnMinutes")) || 10);
+  const seg = Math.floor(minute / mins);
+  const perHour = Math.max(1, Math.round(60 / mins));
+  const s = clockState();
+  return {
+    on: opt("realms.exploreClock"), mins, hour, minute: String(minute).padStart(2, "0"),
+    stages: DAY_STAGES.map((k, i) => ({ key: k, label: t(`Clock.Stage.${k}`), active: i === stage, past: i < stage })),
+    segments: Array.from({ length: Math.min(12, perHour) }, (_, i) => ({ on: i < seg })),
+    every: Math.max(1, n0(setting("exploreCheckEvery")) || 3), untilCheck: Math.max(1, n0(setting("exploreCheckEvery")) || 3) - (n0(s.spent) % (Math.max(1, n0(setting("exploreCheckEvery")) || 3))),
+    timers: s.timers.map(x => ({ ...x, pct: Math.round(100 * n0(x.left) / Math.max(1, n0(x.total))) })),
+    actions: [["search", 1], ["lock", 1], ["door", 1], ["map", 2], ["shortRest", 6], ["longRest", 48]].map(([k, n]) => ({ key: k, n, label: t(`Clock.Action.${k}`) }))
   };
 }

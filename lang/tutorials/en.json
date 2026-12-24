@@ -409,6 +409,34 @@
    "tips": []
   },
   {
+   "id": "tavern",
+   "group": "adventure",
+   "icon": "fa-beer-mug-empty",
+   "feature": "tavern",
+   "title": "Tavern",
+   "intro": "Dice games, contests and performances for nights at the inn.",
+   "steps": [
+    {
+     "title": "Open the tavern",
+     "text": "From the scene controls, the quick search or the *Tavern games* button of any shop tagged as tavern or inn.",
+     "action": {
+      "open": "tavern"
+     }
+    },
+    {
+     "title": "Gambling",
+     "text": "**Bones**: three dice against the house. **Three crowns**: add up dice and stand before rolling a 1. The maximum bet is set in Settings."
+    },
+    {
+     "title": "Contests and performances",
+     "text": "**Arm-wrestling**, **drinking contest** and **bluffing** use your system's checks against a rival of the difficulty you pick. **Perform** earns tips based on the venue and the result."
+    }
+   ],
+   "tips": [
+    "Each game can be turned off separately in the configuration."
+   ]
+  },
+  {
    "id": "factions",
    "group": "world",
    "icon": "fa-people-group",
@@ -607,6 +635,39 @@
     }
    ],
    "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "festivals",
+   "group": "world",
+   "icon": "fa-champagne-glasses",
+   "feature": "calendar",
+   "title": "Festivals, catastrophes and exploration clock",
+   "intro": "The calendar brings festivals with effects, kingdoms suffer catastrophes and exploration is measured in ten-minute turns.",
+   "steps": [
+    {
+     "title": "Festivals",
+     "text": "In the **calendar**, *Load festivals* adds twelve festivals. Any event can be a festival: when the day comes it changes shop prices, stability, unrest and may bring a rumour.",
+     "action": {
+      "open": "calendar"
+     }
+    },
+    {
+     "title": "Catastrophes",
+     "text": "With the chance set in *Settings*, a kingdom can suffer a flood, a plague or a dragon: stability or population drop and threats may appear on the map."
+    },
+    {
+     "title": "Exploration clock",
+     "text": "In **Hub → Exploration**, each action (search, pick a lock, rest) spends turns of time. Every few turns there is a check for an encounter or a scene; timers warn when a torch or a spell runs out.",
+     "action": {
+      "open": "hub:exploration"
+     }
+    },
+    {
+     "title": "Scenes and weather",
+     "text": "Journeys show road, city or terrain scenes. Weather raises the gathering difficulty and the party's forager lowers it."
+    }
+   ],
    "tips": []
   },
   {
@@ -951,6 +1012,36 @@
    ]
   },
   {
+   "id": "vassals",
+   "group": "domains",
+   "icon": "fa-chess-king",
+   "feature": "realms",
+   "title": "Vassals, veterans and heroes",
+   "intro": "Kingdoms are ranked in vassalage, troops gain experience and heroes in command risk their health.",
+   "steps": [
+    {
+     "title": "Vassalage and titles",
+     "text": "In a kingdom's panel, pick its **liege** and **tribute**: that share of production goes to the liege each turn. The title (lordship, barony, county…) depends on territories.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Troop experience",
+     "text": "Every battle survived gives the army experience (more if it wins): from green to elite, with more attack and morale. Replacements dilute experience."
+    },
+    {
+     "title": "Heroes and injuries",
+     "text": "The actor commanding an army adds command based on their level. If the army loses, they may suffer an injury that heals over days and shows in the Workshop."
+    },
+    {
+     "title": "Building staff",
+     "text": "Blueprints can require paid workers; without them, the building produces less."
+    }
+   ],
+   "tips": []
+  },
+  {
    "id": "professions",
    "group": "crafts",
    "icon": "fa-screwdriver-wrench",
@@ -1176,6 +1267,31 @@
     }
    ],
    "example": null,
+   "tips": []
+  },
+  {
+   "id": "modular",
+   "group": "system",
+   "icon": "fa-toggle-on",
+   "title": "Features and characteristics",
+   "intro": "The whole module can be switched on and off in parts, and each part adapts to your system.",
+   "steps": [
+    {
+     "title": "Features",
+     "text": "In **Module configuration** each feature (shops, kingdoms, professions, tavern…) is turned on or off. Those that depend on another switch off with it.",
+     "action": {
+      "open": "config"
+     }
+    },
+    {
+     "title": "Characteristics",
+     "text": "Under each feature are its **characteristics**: for example, in Armies you can drop stratagems or battle events and keep the rest. They save without reloading."
+    },
+    {
+     "title": "Checks and scales",
+     "text": "Checks (haggle, search, perform, arm-wrestling…) are chosen for your system, and the *DC scale* adapts every difficulty to d20, d100 or whatever you use."
+    }
+   ],
    "tips": []
   }
  ]
