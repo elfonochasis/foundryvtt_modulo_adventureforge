@@ -1,1298 +1,1404 @@
 {
- "groups": {
-  "basics": "Básico",
-  "adventure": "Aventura",
-  "world": "Mundo",
-  "domains": "Dominios 4X",
-  "crafts": "Oficios",
-  "system": "Sistema"
- },
- "topics": [
-  {
-   "id": "start",
-   "group": "basics",
-   "icon": "fa-flag-checkered",
-   "feature": null,
-   "title": "Primeros pasos",
-   "intro": "Un recorrido de cinco minutos por el módulo: dónde está cada cosa y cómo probarlo todo con datos de ejemplo.",
-   "steps": [
-    {
-     "title": "Abre el Panel del GM",
-     "text": "El **Panel** (botón {fa-hammer} de los controles de token o `Mayús+H`) reúne todas las herramientas. La pestaña **Inicio** resume lo importante: misiones activas, relojes, batallas pendientes, recursos bajos…",
-     "action": {
-      "open": "hub:overview"
-     }
-    },
-    {
-     "title": "Elige qué partes usar",
-     "text": "En *Configurar Adventure Forge* (ajustes del módulo) activas o desactivas cada función y eliges el adaptador del sistema. Lo que desactives desaparece de los menús.",
-     "action": {
-      "open": "config"
-     }
-    },
-    {
-     "title": "Carga ejemplos",
-     "text": "Cada tutorial tiene un botón **Cargar ejemplo** que crea datos de muestra. Puedes quitarlos todos con **Quitar ejemplos** al pie de esta ventana."
-    },
-    {
-     "title": "Busca cualquier cosa",
-     "text": "`Mayús+K` abre el **buscador rápido**: misiones, tiendas, territorios, ejércitos, órdenes… Escribe y pulsa Intro.",
-     "action": {
-      "open": "quickFind"
-     }
-    },
-    {
-     "title": "Los jugadores",
-     "text": "Los jugadores usan el **Diario** (`Mayús+J`): misiones, recursos, reinos, facciones y su historial.",
-     "action": {
-      "open": "diary"
-     }
-    }
-   ],
-   "example": null,
-   "tips": [
-    "Pasa el ratón sobre cualquier botón para ver qué hace.",
-    "Todo se puede exportar e importar desde Panel → Datos."
-   ]
+  "groups": {
+    "basics": "Básico",
+    "adventure": "Aventura",
+    "world": "Mundo",
+    "domains": "Dominios 4X",
+    "crafts": "Oficios",
+    "system": "Sistema"
   },
-  {
-   "id": "hub",
-   "group": "basics",
-   "icon": "fa-hammer",
-   "feature": null,
-   "title": "El Panel del GM",
-   "intro": "Cómo moverse por el panel, sus grupos de pestañas y las acciones rápidas.",
-   "steps": [
+  "topics": [
     {
-     "title": "Grupos de pestañas",
-     "text": "Las pestañas se agrupan en *Inicio*, *Escenario*, *Historia*, *Economía*, *Dominios* y *Sistema*. Cada grupo se puede plegar; el modo compacto deja sólo los iconos.",
-     "action": {
-      "open": "hub:overview"
-     }
+      "id": "start",
+      "group": "basics",
+      "icon": "fa-flag-checkered",
+      "feature": null,
+      "title": "Primeros pasos",
+      "intro": "Un recorrido de cinco minutos por el módulo: dónde está cada cosa y cómo probarlo todo con datos de ejemplo.",
+      "steps": [
+        {
+          "title": "Abre el Panel del GM",
+          "text": "El **Panel** (botón {fa-hammer} de los controles de token o `Mayús+H`) reúne todas las herramientas. La pestaña **Inicio** resume lo importante: misiones activas, relojes, batallas pendientes, recursos bajos…",
+          "action": {
+            "open": "hub:overview"
+          }
+        },
+        {
+          "title": "Elige qué partes usar",
+          "text": "En *Configurar Adventure Forge* (ajustes del módulo) activas o desactivas cada función y eliges el adaptador del sistema. Lo que desactives desaparece de los menús.",
+          "action": {
+            "open": "config"
+          }
+        },
+        {
+          "title": "Carga ejemplos",
+          "text": "Cada tutorial tiene un botón **Cargar ejemplo** que crea datos de muestra. Puedes quitarlos todos con **Quitar ejemplos** al pie de esta ventana."
+        },
+        {
+          "title": "Busca cualquier cosa",
+          "text": "`Mayús+K` abre el **buscador rápido**: misiones, tiendas, territorios, ejércitos, órdenes… Escribe y pulsa Intro.",
+          "action": {
+            "open": "quickFind"
+          }
+        },
+        {
+          "title": "Los jugadores",
+          "text": "Los jugadores usan el **Diario** (`Mayús+J`): misiones, recursos, reinos, facciones y su historial.",
+          "action": {
+            "open": "diary"
+          }
+        }
+      ],
+      "example": null,
+      "tips": [
+        "Pasa el ratón sobre cualquier botón para ver qué hace.",
+        "Todo se puede exportar e importar desde Panel → Datos."
+      ]
     },
     {
-     "title": "Colecciones editables",
-     "text": "Muchas pestañas usan tarjetas con campos: **Añadir**, editar en el sitio, **Duplicar** y **Borrar**. Los cambios se guardan solos."
+      "id": "hub",
+      "group": "basics",
+      "icon": "fa-hammer",
+      "feature": null,
+      "title": "El Panel del GM",
+      "intro": "Cómo moverse por el panel, sus grupos de pestañas y las acciones rápidas.",
+      "steps": [
+        {
+          "title": "Grupos de pestañas",
+          "text": "Las pestañas se agrupan en *Inicio*, *Escenario*, *Historia*, *Economía*, *Dominios* y *Sistema*. Cada grupo se puede plegar; el modo compacto deja sólo los iconos.",
+          "action": {
+            "open": "hub:overview"
+          }
+        },
+        {
+          "title": "Colecciones editables",
+          "text": "Muchas pestañas usan tarjetas con campos: **Añadir**, editar en el sitio, **Duplicar** y **Borrar**. Los cambios se guardan solos."
+        },
+        {
+          "title": "Resolver días",
+          "text": "El botón **Resolver días** hace avanzar el mundo: relojes, mercados, obras, recursos, territorios, ejércitos y amenazas. Al terminar llega un resumen «Mientras tanto…»."
+        },
+        {
+          "title": "Comandos de chat",
+          "text": "Escribe `/af ayuda` en el chat para ver los comandos: recursos, tiempo, misiones…"
+        }
+      ],
+      "example": null,
+      "tips": []
     },
     {
-     "title": "Resolver días",
-     "text": "El botón **Resolver días** hace avanzar el mundo: relojes, mercados, obras, recursos, territorios, ejércitos y amenazas. Al terminar llega un resumen «Mientras tanto…»."
+      "id": "create",
+      "group": "basics",
+      "icon": "fa-wand-magic-sparkles",
+      "feature": null,
+      "title": "Asistentes y generadores",
+      "intro": "Crea contenido en segundos: mundos, reinos, asentamientos, PNJ, misiones y tiendas paso a paso, o resultados sueltos con un clic.",
+      "steps": [
+        {
+          "title": "Abre la pestaña Crear",
+          "text": "*Panel → Crear* reúne los **asistentes** (arriba) y los **generadores** (abajo). También están en el buscador rápido (`Mayús+K`).",
+          "action": {
+            "open": "hub:create"
+          }
+        },
+        {
+          "title": "Usa un asistente",
+          "text": "Cada paso tiene campos con su dado {fa-dice-d20} y un botón **Tirar todo**. La vista previa se actualiza al cambiar cualquier valor. **Crear** está disponible desde el primer paso.",
+          "action": {
+            "open": "wizard:npc"
+          }
+        },
+        {
+          "title": "Genera un mundo entero",
+          "text": "El asistente **Nuevo mundo** crea un mapa de hexágonos con terrenos, reinos, amenazas y lugares de interés. Apunta la **semilla** para repetir un mapa que te guste.",
+          "action": {
+            "open": "wizard:world"
+          }
+        },
+        {
+          "title": "Tira en un generador",
+          "text": "Elige un generador a la izquierda y pulsa **Tirar**. Con el resultado puedes **Enviar al chat** o crear el actor, la misión, el rumor o la facción. Los últimos resultados quedan debajo."
+        },
+        {
+          "title": "Personaliza las listas",
+          "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista y `{d:2d6}` para tirar dados. **Restaurar la original** deshace los cambios."
+        }
+      ],
+      "example": null,
+      "tips": [
+        "Los sucesos de reino admiten efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`."
+      ]
     },
     {
-     "title": "Comandos de chat",
-     "text": "Escribe `/af ayuda` en el chat para ver los comandos: recursos, tiempo, misiones…"
+      "id": "quests",
+      "group": "adventure",
+      "icon": "fa-scroll",
+      "feature": "quests",
+      "title": "Misiones",
+      "intro": "Misiones con objetivos, plazos, ramas y recompensas, y el diario donde las siguen los jugadores.",
+      "steps": [
+        {
+          "title": "Crea una misión",
+          "text": "*Panel → Misiones → Nueva misión*. En **General** pon título, estado, categoría, ubicación y arrastra quién la encarga.",
+          "action": {
+            "open": "hub:quests"
+          }
+        },
+        {
+          "title": "Objetivos",
+          "text": "Añade objetivos normales, con **contador** («5 escamas») u **ocultos**. Los **disparadores** los avanzan solos al conseguir un objeto, derrotar a un enemigo o entrar en una región."
+        },
+        {
+          "title": "Recompensas",
+          "text": "Arrastra objetos, pon dinero, XP, reputación y recursos. Puedes dejar que el jugador elija **uno** de los objetos."
+        },
+        {
+          "title": "Plazos y ramas",
+          "text": "Un **plazo** en días hace fallar la misión si vence. Los **requisitos** encadenan misiones y los **desenlaces** dan recompensas distintas."
+        },
+        {
+          "title": "En la mesa",
+          "text": "Los jugadores la ven en su diario. Al completarla, **Repartir recompensas** pregunta quién recibe qué. El rastreador ⌖ la deja flotando en pantalla.",
+          "action": {
+            "open": "diary"
+          }
+        }
+      ],
+      "example": "quests",
+      "tips": []
+    },
+    {
+      "id": "shops",
+      "group": "adventure",
+      "icon": "fa-store",
+      "feature": "shops",
+      "title": "Tiendas",
+      "intro": "Tiendas con carrito, existencias, regateo, horario, trueque y precios según la reputación.",
+      "steps": [
+        {
+          "title": "Crea la tienda",
+          "text": "*Panel → Tiendas → Nueva* o **Desde plantilla** (herrería, botica, taberna, mercado negro, templo).",
+          "action": {
+            "open": "hub:shops"
+          }
+        },
+        {
+          "title": "Llénala",
+          "text": "Arrastra objetos, carpetas o tablas enteras a la ficha. En *Inventario* ajusta precio, existencias (`-1` = infinitas), rareza y encargos."
+        },
+        {
+          "title": "Ajusta las reglas",
+          "text": "En *Ajustes*: tendero, multiplicador de precios, cuánto paga por lo que vende el grupo, horario, regateo, descuentos por facción y reabastecimiento."
+        },
+        {
+          "title": "Llévala a la escena",
+          "text": "{fa-location-dot} coloca su token; {fa-eye} la muestra a todos. {fa-user-secret} *Ver como jugador* enseña exactamente lo que verán."
+        }
+      ],
+      "example": "shops",
+      "tips": []
+    },
+    {
+      "id": "containers",
+      "group": "adventure",
+      "icon": "fa-box-open",
+      "feature": "containers",
+      "title": "Cofres, cerraduras y trampas",
+      "intro": "Contenedores con cerradura, trampa, mímico, escondites, capacidad y reparto de botín.",
+      "steps": [
+        {
+          "title": "Crea un cofre",
+          "text": "*Panel → Contenedores → Desde plantilla* (cofre, con cerradura, con trampa, escondido, mímico…).",
+          "action": {
+            "open": "hub:containers"
+          }
+        },
+        {
+          "title": "Botín",
+          "text": "Arrastra objetos y añade monedas. También puedes generarlo desde una tabla."
+        },
+        {
+          "title": "Cerradura y trampa",
+          "text": "Elige pruebas y dificultades con las tiradas del sistema: detectar, desactivar, salvación y abrir."
+        },
+        {
+          "title": "Reparto",
+          "text": "Al vaciarlo, **Repartir botín**: equitativo, al azar o por necesidad/codicia."
+        }
+      ],
+      "example": "shops",
+      "tips": [
+        "Con «Cadáveres saqueables» cada enemigo derrotado deja un contenedor con su inventario."
+      ]
+    },
+    {
+      "id": "tables",
+      "group": "adventure",
+      "icon": "fa-table-list",
+      "feature": "tables",
+      "title": "Tablas aleatorias",
+      "intro": "Constructor visual de tablas con pesos, resultados anidados y tiradas desde el panel.",
+      "steps": [
+        {
+          "title": "Abre el constructor",
+          "text": "*Panel → Tablas → Nueva tabla*. Escribe resultados uno por línea o arrastra objetos y actores.",
+          "action": {
+            "open": "hub:tables"
+          }
+        },
+        {
+          "title": "Pesos y rangos",
+          "text": "Cambia el peso de cada resultado; los rangos y la fórmula se recalculan solos."
+        },
+        {
+          "title": "Úsala",
+          "text": "Tira desde el panel, úsala para reabastecer tiendas, llenar cofres o como tabla de encuentros de un terreno."
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "travel",
+      "group": "adventure",
+      "icon": "fa-route",
+      "feature": "travel",
+      "title": "Viajes",
+      "intro": "Viajes por terrenos con velocidad, encuentros y consumo de recursos.",
+      "steps": [
+        {
+          "title": "Terrenos",
+          "text": "*Panel → Viajes*: cada terreno tiene velocidad, probabilidad de encuentro y tabla. Son los mismos terrenos del mapa del reino.",
+          "action": {
+            "open": "hub:travel"
+          }
+        },
+        {
+          "title": "Planifica",
+          "text": "Elige tramos con su distancia y terreno; el módulo calcula los días."
+        },
+        {
+          "title": "Viaja",
+          "text": "Al confirmar, avanza el tiempo, tira encuentros y gasta suministros si usas recursos de supervivencia."
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "downtime",
+      "group": "adventure",
+      "icon": "fa-mug-hot",
+      "feature": "downtime",
+      "title": "Entre aventuras y fabricación",
+      "intro": "Actividades entre aventuras y recetas de fabricación con pruebas, costes y resultados.",
+      "steps": [
+        {
+          "title": "Actividades",
+          "text": "*Panel → Actividades*: define días, prueba, coste y ganancias (dinero, objetos, recursos, reputación).",
+          "action": {
+            "open": "hub:downtime"
+          }
+        },
+        {
+          "title": "Recetas",
+          "text": "*Panel → Fabricación*: ingredientes (objetos o recursos), herramienta, prueba y resultado.",
+          "action": {
+            "open": "hub:recipes"
+          }
+        },
+        {
+          "title": "Los jugadores",
+          "text": "Las realizan desde su diario; el GM recibe el resultado en el chat."
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "trade",
+      "group": "adventure",
+      "icon": "fa-handshake",
+      "feature": "trade",
+      "title": "Comercio, banco y monederos",
+      "intro": "Intercambio seguro entre jugadores, banco con intereses y monederos compartidos.",
+      "steps": [
+        {
+          "title": "Comerciar",
+          "text": "Selecciona el token de otro personaje y pulsa {fa-handshake}: ambos ponen objetos y dinero y confirman."
+        },
+        {
+          "title": "Banco",
+          "text": "*Panel → Banco*: cuentas, depósitos, préstamos e intereses por periodo.",
+          "action": {
+            "open": "hub:bank"
+          }
+        },
+        {
+          "title": "Monederos",
+          "text": "*Panel → Monederos*: un fondo común del grupo con historial.",
+          "action": {
+            "open": "hub:wallets"
+          }
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "rumors",
+      "group": "adventure",
+      "icon": "fa-ear-listen",
+      "feature": "rumors",
+      "title": "Rumores y logros",
+      "intro": "Rumores que se compran o se descubren con pruebas, y logros para premiar a los jugadores.",
+      "steps": [
+        {
+          "title": "Rumores",
+          "text": "*Panel → Rumores*: texto, veracidad, precio y prueba. Asígnalos a una tienda para venderlos.",
+          "action": {
+            "open": "hub:rumors"
+          }
+        },
+        {
+          "title": "Logros",
+          "text": "*Panel → Logros*: crea logros (también secretos) y otórgalos a personajes con un clic.",
+          "action": {
+            "open": "hub:achievements"
+          }
+        }
+      ],
+      "example": "social",
+      "tips": []
+    },
+    {
+      "id": "companions",
+      "group": "adventure",
+      "icon": "fa-paw",
+      "feature": "companions",
+      "title": "Compañeros animales",
+      "intro": "Animales ligados a un personaje con órdenes, dones, vínculo y niveles, pensados para no romper el equilibrio de ningún sistema.",
+      "steps": [
+        {
+          "title": "Crea un compañero",
+          "text": "En **Panel → Compañeros**, elige una especie o pulsa *Compañero al azar*. Asigna un dueño (el personaje) y, si quieres, el actor de la criatura.",
+          "action": {
+            "open": "hub:companions"
+          }
+        },
+        {
+          "title": "Órdenes",
+          "text": "El jugador abre el **Taller → Compañeros** y activa una orden cada vez: rastreo, guardia, flanquear, sigilo... Cada una da una ventaja pequeña que se anuncia en el chat.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Interponerse",
+          "text": "Una vez por turno, el compañero puede recibir un golpe dirigido a su dueño: el daño se queda en la mitad y el animal queda herido hasta que lo curen."
+        },
+        {
+          "title": "Adiestrar",
+          "text": "*Adiestrar* hace una tirada contra 10 + nivel del compañero (la tirada se configura en Ajustes o en cada compañero). Con éxito gana experiencia y vínculo, y puede aprender una orden nueva si tiene hueco. Pasa una semana de juego (ajustable)."
+        },
+        {
+          "title": "Dones y niveles",
+          "text": "Con la experiencia sube de nivel: más órdenes en los niveles 5 y 9 y un don nuevo en los niveles 4, 7 y 10. Los dones se usan desde el Taller."
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "tavern",
+      "group": "adventure",
+      "icon": "fa-beer-mug-empty",
+      "feature": "tavern",
+      "title": "Taberna",
+      "intro": "Juegos de dados, desafíos y actuaciones para las noches en la posada.",
+      "steps": [
+        {
+          "title": "Abrir la taberna",
+          "text": "Desde los controles de escena, el buscador rápido o el botón *Juegos de taberna* de cualquier tienda etiquetada como taberna o posada.",
+          "action": {
+            "open": "tavern"
+          }
+        },
+        {
+          "title": "Apuestas",
+          "text": "**Huesos**: tres dados contra la casa. **Tres coronas**: suma dados y plántate antes de sacar un 1. La apuesta máxima se fija en Ajustes."
+        },
+        {
+          "title": "Desafíos y actuaciones",
+          "text": "**Pulso**, **concurso de bebida** y **faroles** usan las tiradas de tu sistema contra un rival de la dificultad que elijas. **Actuar** da propinas según el local y el resultado."
+        }
+      ],
+      "tips": [
+        "Cada juego se puede apagar por separado en la configuración."
+      ]
+    },
+    {
+      "id": "factions",
+      "group": "world",
+      "icon": "fa-people-group",
+      "feature": "factions",
+      "title": "Facciones y relaciones",
+      "intro": "Reputación con facciones y relaciones personales con los PNJ.",
+      "steps": [
+        {
+          "title": "Facciones",
+          "text": "*Panel → Facciones*: reputación de cada personaje de −100 a +100. Las tiendas, misiones y edificios pueden cambiarla.",
+          "action": {
+            "open": "hub:factions"
+          }
+        },
+        {
+          "title": "Relaciones",
+          "text": "*Panel → Relaciones*: arrastra PNJ y ajusta su actitud hacia cada personaje.",
+          "action": {
+            "open": "hub:relations"
+          }
+        },
+        {
+          "title": "Tesoro de reino",
+          "text": "Una facción también sirve de **tesoro** para un reino: sus recursos de ámbito facción pagan edificios y ejércitos."
+        }
+      ],
+      "example": "social",
+      "tips": []
+    },
+    {
+      "id": "networks",
+      "group": "world",
+      "icon": "fa-diagram-project",
+      "feature": "networks",
+      "title": "Redes de influencia y árboles",
+      "intro": "Árboles genealógicos y redes políticas vinculadas a actores.",
+      "steps": [
+        {
+          "title": "Crea una red",
+          "text": "*Panel → Redes → Nueva*: política o familiar.",
+          "action": {
+            "open": "hub:networks"
+          }
+        },
+        {
+          "title": "Nodos y enlaces",
+          "text": "Arrastra actores (o crea nodos sueltos) y conéctalos: padres, cónyuges, aliados, rivales, vasallos, mecenas…"
+        },
+        {
+          "title": "Ordena y calcula",
+          "text": "**Ordenar** coloca los nodos solos; **Influencia** calcula quién mueve los hilos."
+        }
+      ],
+      "example": "network",
+      "tips": []
+    },
+    {
+      "id": "clocks",
+      "group": "world",
+      "icon": "fa-clock",
+      "feature": "clocks",
+      "title": "Relojes de facción",
+      "intro": "Relojes que avanzan solos entre sesiones y se empujan unos a otros.",
+      "steps": [
+        {
+          "title": "Crea un reloj",
+          "text": "*Panel → Relojes → Nuevo*: segmentos, color, facción y si lo ven los jugadores.",
+          "action": {
+            "open": "hub:clocks"
+          }
+        },
+        {
+          "title": "Avance automático",
+          "text": "En **Configurar**, cada cuántos días avanza: cantidad fija, tirada o tirada contra un umbral."
+        },
+        {
+          "title": "Enlaces y efectos",
+          "text": "Con **Enlaces** un reloj avanza, retrasa o reinicia a otros. **Al completarse** puede avisar, cambiar una misión, dar reputación o lanzar una macro."
+        }
+      ],
+      "example": "clocks",
+      "tips": []
+    },
+    {
+      "id": "calendar",
+      "group": "world",
+      "icon": "fa-calendar-days",
+      "feature": "calendar",
+      "title": "Calendarios",
+      "intro": "Calendarios propios con meses, semanas, estaciones, lunas y eventos.",
+      "steps": [
+        {
+          "title": "Gestiona calendarios",
+          "text": "*Panel → Calendario → Gestionar*: parte de una plantilla o del calendario de tu sistema.",
+          "action": {
+            "open": "hub:calendar"
+          }
+        },
+        {
+          "title": "Edita y activa",
+          "text": "Meses, días intercalares, semanas, estaciones, lunas y formato de fecha. Pulsa **Activar** y fija la fecha."
+        },
+        {
+          "title": "Vista mensual",
+          "text": "`Mayús+C`: eventos, plazos de misiones y fin de obras aparecen solos.",
+          "action": {
+            "open": "calendar"
+          }
+        }
+      ],
+      "example": "calendar",
+      "tips": []
+    },
+    {
+      "id": "market",
+      "group": "world",
+      "icon": "fa-chart-line",
+      "feature": "market",
+      "title": "Economía viva",
+      "intro": "Oferta y demanda por región, inflación y rutas comerciales que cambian los precios de las tiendas.",
+      "steps": [
+        {
+          "title": "Categorías y regiones",
+          "text": "*Panel → Mercados*: crea categorías de mercancía y regiones; asigna cada tienda a una región.",
+          "action": {
+            "open": "hub:market"
+          }
+        },
+        {
+          "title": "Rutas",
+          "text": "Las rutas mueven mercancía de una región a otra cada N días, con riesgo de pérdida."
+        },
+        {
+          "title": "Eventos",
+          "text": "*Panel → Eventos económicos*: escaseces o booms que multiplican precios.",
+          "action": {
+            "open": "hub:economyEvents"
+          }
+        }
+      ],
+      "example": "market",
+      "tips": []
+    },
+    {
+      "id": "resources",
+      "group": "world",
+      "icon": "fa-cubes",
+      "feature": "resources",
+      "title": "Recursos personalizados",
+      "intro": "Recursos por personaje, grupo, facción o mundo, usados en recetas, obras, ejércitos y recompensas.",
+      "steps": [
+        {
+          "title": "Define recursos",
+          "text": "*Panel → Recursos*: añade un **paquete** o crea los tuyos con ámbito, límites y cambio automático.",
+          "action": {
+            "open": "hub:resources"
+          }
+        },
+        {
+          "title": "Úsalos",
+          "text": "Recetas, actividades, planos, unidades, recompensas de misión y monedas de tienda aceptan recursos."
+        },
+        {
+          "title": "Ajusta y deshaz",
+          "text": "− / + (Mayús: de 10 en 10), escribiendo o con `/af recurso`. Todo cambio se puede deshacer desde el historial."
+        }
+      ],
+      "example": "resources",
+      "tips": []
+    },
+    {
+      "id": "buildings",
+      "group": "world",
+      "icon": "fa-building",
+      "feature": "buildings",
+      "title": "Construcción",
+      "intro": "Planos con coste, días de obra, mantenimiento, producción, niveles y mejoras.",
+      "steps": [
+        {
+          "title": "Define planos",
+          "text": "*Panel → Construcción → Planos*: coste, días, mantenimiento, producción y nivel máximo.",
+          "action": {
+            "open": "hub:buildings"
+          }
+        },
+        {
+          "title": "Campos de ciudad",
+          "text": "Con *Territorios y reinos* activo, cada plano tiene **categoría**, **efectos** (defensa, estabilidad, crecimiento, influencia, huecos), **requisitos**, **mejora a** otro plano, **adyacencia** y **beneficio para el grupo**."
+        },
+        {
+          "title": "Construye",
+          "text": "Desde el panel (para personajes o el grupo) o arrastrando planos en la **vista de ciudad** de un territorio.",
+          "action": {
+            "open": "realmMap"
+          }
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "festivals",
+      "group": "world",
+      "icon": "fa-champagne-glasses",
+      "feature": "calendar",
+      "title": "Fiestas, catástrofes y reloj de exploración",
+      "intro": "El calendario trae fiestas con efectos, los reinos sufren catástrofes y la exploración se mide en tramos de diez minutos.",
+      "steps": [
+        {
+          "title": "Fiestas",
+          "text": "En el **calendario**, *Cargar fiestas* añade doce fiestas. Cualquier evento puede ser fiesta: al llegar el día cambia los precios de las tiendas, la estabilidad, el malestar y puede traer un rumor.",
+          "action": {
+            "open": "calendar"
+          }
+        },
+        {
+          "title": "Catástrofes",
+          "text": "Con la probabilidad de *Ajustes*, un reino puede sufrir una riada, una plaga o un dragón: bajan la estabilidad o la población y pueden crear amenazas en el mapa."
+        },
+        {
+          "title": "Reloj de exploración",
+          "text": "En **Panel → Exploración**, cada acción (registrar, forzar una cerradura, descansar) gasta tramos de tiempo. Cada pocos tramos se comprueba si hay un encuentro o una escena; los temporizadores avisan cuando se acaba una antorcha o un conjuro.",
+          "action": {
+            "open": "hub:exploration"
+          }
+        },
+        {
+          "title": "Escenas y clima",
+          "text": "Los viajes muestran escenas de camino, de ciudad o del terreno. El clima sube la dificultad de recolectar y el forrajeador del grupo la baja."
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "ships",
+      "group": "world",
+      "icon": "fa-sailboat",
+      "feature": "ships",
+      "title": "Barcos",
+      "intro": "El barco del grupo: casco, tripulación, mejoras y viajes más rápidos por agua.",
+      "steps": [
+        {
+          "title": "Crear un barco",
+          "text": "En *Panel → Barcos* elige un tipo (barca, balandro, carabela, goleta, bergantín, fragata o galeón) y pulsa **Barco nuevo**. Asigna un propietario: pagará la tripulación y las mejoras.",
+          "action": {
+            "open": "hub:ships"
+          }
+        },
+        {
+          "title": "Embarcar",
+          "text": "Pulsa **Embarcar** en el barco que usa el grupo. Mientras esté a bordo, los hexágonos de costa, lago o río se recorren según su velocidad."
+        },
+        {
+          "title": "Casco y reparaciones",
+          "text": "**Dañar** resta casco solo si el golpe supera el umbral. **Reparar** cuesta dinero, salvo que algún edificio tenga la estancia *Muelles*."
+        },
+        {
+          "title": "Tripulación y mejoras",
+          "text": "Cada periodo de edificios la tripulación cobra su sueldo; si no cobra, baja la moral y el barco va más lento. Las mejoras ocupan los puntos del casco."
+        }
+      ],
+      "tips": [
+        "Los sueldos y las mejoras se apagan por separado en la configuración.",
+        "La API `ships` permite dañar el barco desde una macro de combate naval."
+      ]
+    },
+    {
+      "id": "realmMap",
+      "group": "domains",
+      "icon": "fa-map",
+      "feature": "realms",
+      "title": "El mapa del reino",
+      "intro": "El mapa hexagonal: pintar terrenos, crear territorios y moverse entre escalas.",
+      "steps": [
+        {
+          "title": "Ábrelo",
+          "text": "`Mayús+M`, el botón {fa-map} de los controles o *Panel → Reinos → Abrir mapa*. Si no hay terrenos, pulsa **Terrenos de ejemplo** (14 terrenos con su dibujo, coste de marcha, defensa y huecos).",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Pinta",
+          "text": "Herramienta {fa-paintbrush}: elige un terreno y arrastra; las casillas vacías se convierten en territorios. {fa-flag} asigna reinos y la goma borra."
+        },
+        {
+          "title": "Tres escalas",
+          "text": "**Mundo** (todo el mapa) → **Reino** (pulsa el nombre grande de un reino o doble clic en su territorio) → **Ciudad** (doble clic en un territorio o *Ver ciudad*). La barra de migas y `Esc` te devuelven arriba."
+        },
+        {
+          "title": "Capas",
+          "text": "Los botones de la derecha muestran u ocultan nombres, decoración, **influencia**, **amenazas**, ejércitos, edificios y la rejilla."
+        },
+        {
+          "title": "Estilo de cada terreno",
+          "text": "En *Panel → Reinos → Terrenos*, el campo **Dibujo** elige la decoración (bosque, montaña, ciudad, lago…). El color es libre.",
+          "action": {
+            "open": "hub:realms"
+          }
+        }
+      ],
+      "example": "realms",
+      "tips": [
+        "La rueda hace zoom; arrastra el fondo para moverte.",
+        "Los jugadores sólo ven los territorios y reinos marcados como visibles."
+      ]
+    },
+    {
+      "id": "realms",
+      "group": "domains",
+      "icon": "fa-chess-rook",
+      "feature": "realms",
+      "title": "Reinos, territorios e influencia",
+      "intro": "Cómo crece un reino: producción, estabilidad, población, influencia y expansión.",
+      "steps": [
+        {
+          "title": "Crea reinos",
+          "text": "*Panel → Reinos → Reinos*: color, escudo, **facción** (su tesoro), gobernante y capital.",
+          "action": {
+            "open": "hub:realms"
+          }
+        },
+        {
+          "title": "Territorios",
+          "text": "Selecciona un territorio en el mapa: población, estabilidad, desarrollo, fortificación, huecos y **características** (fértil, minas, frontera…).",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Cada periodo",
+          "text": "Al resolver días, cada territorio produce para su reino (×0,5 a ×1,5 según la estabilidad), cambia su estabilidad y su población."
+        },
+        {
+          "title": "Influencia",
+          "text": "Cada territorio irradia influencia según desarrollo, fortificación, capital, edificios y estabilidad, y baja con la distancia. Actívala con el botón {fa-bullseye}."
+        },
+        {
+          "title": "Expansión cultural",
+          "text": "Un territorio libre con influencia dominante ≥ el umbral (*ajuste «Anexión por influencia»*) durante tres periodos se une al reino. Si otro reino tiene mucha más influencia que el dueño, baja la estabilidad."
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "cities",
+      "group": "domains",
+      "icon": "fa-city",
+      "feature": "realms",
+      "title": "Ciudades y edificios",
+      "intro": "La vista de ciudad: construir arrastrando, mejorar, adyacencias y beneficios para el grupo.",
+      "steps": [
+        {
+          "title": "Entra en una ciudad",
+          "text": "Doble clic en un territorio (o *Ver ciudad*). La cuadrícula tiene tantas casillas desbloqueadas como **huecos**; el resto aparece con candado.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Construye",
+          "text": "Arrastra un plano de la **paleta** a una casilla libre (o pulsa {fa-trowel-bricks}). Paga el **tesoro del reino**; con `Mayús` es gratis. Los planos que no cumplen requisitos salen bloqueados con el motivo."
+        },
+        {
+          "title": "Mejora",
+          "text": "Selecciona un edificio: **Subir de nivel** o **Mejorar a** el siguiente plano de su cadena (Granja → Granja grande). Verás coste, producción, mantenimiento y efectos."
+        },
+        {
+          "title": "Adyacencia",
+          "text": "Un plano con «food:+10, water:+15» produce más por cada vecino de esa categoría o casilla. Al seleccionar el edificio se dibujan las bonificaciones."
+        },
+        {
+          "title": "Diseña la ciudad",
+          "text": "Herramienta {fa-road}: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño."
+        },
+        {
+          "title": "Beneficios",
+          "text": "Cada plano puede describir un **beneficio para el grupo** (descuentos, curación, alojamiento…). Los jugadores lo ven en la ciudad y en su diario."
+        }
+      ],
+      "example": "realms",
+      "tips": [
+        "Arrastra un edificio a otra casilla para moverlo (se intercambia si está ocupada)."
+      ]
+    },
+    {
+      "id": "armies",
+      "group": "domains",
+      "icon": "fa-chess-knight",
+      "feature": "armies",
+      "title": "Ejércitos y movimiento",
+      "intro": "Reclutar, mantener y mover tropas por el mapa, con alcance, tiempos de llegada y zonas de control.",
+      "steps": [
+        {
+          "title": "Unidades",
+          "text": "*Panel → Ejércitos → Unidades de ejemplo*; edita ataque, defensa, salud, velocidad, ventajas, coste y mantenimiento.",
+          "action": {
+            "open": "hub:armies"
+          }
+        },
+        {
+          "title": "Recluta",
+          "text": "Elige unidad y cantidad: paga el tesoro del reino. Si un edificio **desbloquea** esa unidad (p. ej. el Cuartel para los caballeros), el ejército debe estar en un territorio que lo tenga."
+        },
+        {
+          "title": "Alcance",
+          "text": "Selecciona un ejército en el mapa: los territorios alcanzables en una semana se marcan con los días de marcha (verde: 3 días o menos).",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Marcha",
+          "text": "Arrastra el ejército: verás la ruta y los días antes de soltarlo. Avanza al resolver días; `Mayús` llega al instante."
+        },
+        {
+          "title": "Zona de control",
+          "text": "Un ejército enemigo o una amenaza detiene la marcha al entrar en su territorio; entonces aparece una batalla pendiente."
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "battles",
+      "group": "domains",
+      "icon": "fa-khanda",
+      "feature": "armies",
+      "title": "Simulador de batallas",
+      "intro": "Resolver batallas por rondas, calcular probabilidades y aplicar el resultado.",
+      "steps": [
+        {
+          "title": "Abre el simulador",
+          "text": "Desde una batalla pendiente (**Resolver batalla**), el panel lateral del mapa o *Panel → Ejércitos*.",
+          "action": {
+            "open": "battleSim"
+          }
+        },
+        {
+          "title": "Bandos",
+          "text": "Marca ejércitos (también **amenazas**) en cada lado y añade unidades sueltas para probar «¿y si…?»."
+        },
+        {
+          "title": "Campo",
+          "text": "El territorio aporta terreno, defensa y fortificación; elige quién defiende."
+        },
+        {
+          "title": "Simula y aplica",
+          "text": "**Probabilidad** repite la batalla 400 veces. **Aplicar resultado** cambia tropas y moral, retira al perdedor y puede conquistar el territorio. Si una amenaza pierde, desaparece y da su recompensa."
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "threats",
+      "group": "domains",
+      "icon": "fa-skull",
+      "feature": "realms",
+      "title": "Amenazas",
+      "intro": "Bandidos, monstruos, rebeldes, plagas, cultos o invasiones que crecen, se extienden y se combaten.",
+      "steps": [
+        {
+          "title": "Crea una amenaza",
+          "text": "Selecciona un territorio en el mapa → **Amenaza**, o *Panel → Reinos → Amenazas*. Cada tipo trae valores y tropas por defecto.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Crece",
+          "text": "Cada periodo suma su **crecimiento** al progreso; al llegar a 100 sube de nivel. A nivel máximo, si se **extiende**, aparece otra en un territorio vecino."
+        },
+        {
+          "title": "Daña",
+          "text": "Por nivel, resta estabilidad y un % de producción al territorio, y bloquea el paso de los ejércitos."
+        },
+        {
+          "title": "Combátela",
+          "text": "Lleva un ejército a su territorio y pulsa **Combatir**: se abre el simulador con la amenaza como enemigo (sus tropas crecen un 25 % por nivel)."
+        },
+        {
+          "title": "Úsalas en la historia",
+          "text": "Enlaza una amenaza con una misión (por ejemplo, los jugadores encuentran el campamento) y dale una **recompensa** en recursos."
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "exploration",
+      "group": "domains",
+      "icon": "fa-person-hiking",
+      "feature": "realms",
+      "title": "Exploración y viajes",
+      "intro": "Niebla de guerra, viajes hexágono a hexágono con clima y cargos, encuentros y lugares que descubrir.",
+      "steps": [
+        {
+          "title": "Activa la niebla",
+          "text": "*Panel → Exploración* → **Niebla de guerra**. Los jugadores sólo ven lo avistado o explorado; tú ves la niebla atenuada. Con la herramienta {fa-cloud} del mapa pintas el estado a mano.",
+          "action": {
+            "open": "hub:exploration"
+          }
+        },
+        {
+          "title": "Coloca al grupo",
+          "text": "Selecciona un territorio en el mapa → **Poner al grupo aquí**. Aparece la ficha del grupo y se revelan los hexágonos vecinos.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Reparte los cargos",
+          "text": "**Guía** (descubre más), **Vigía** (sin sorpresas), **Forrajeador** y **Cazador** (comida) y **Explorador** (ve dos hexágonos). Pulsa la ficha del grupo o el clima de la barra para verlos."
+        },
+        {
+          "title": "Viaja",
+          "text": "Arrastra la ficha del grupo a otro territorio: verás la ruta y los días. Al soltar, cada hexágono se explora, puede haber encuentros y lugares descubiertos, el clima cambia cada día y el reloj avanza. El diario de viaje llega al chat."
+        },
+        {
+          "title": "Lugares de interés",
+          "text": "Cada territorio puede tener ruinas, cuevas, santuarios… Añade uno al azar con **Lugar al azar** y decide si los jugadores lo ven {fa-eye}."
+        }
+      ],
+      "example": null,
+      "tips": [
+        "Elige un recurso de comida en *Exploración → Reglas del viaje* para descontar raciones por día y sumar lo forrajeado."
+      ]
+    },
+    {
+      "id": "kingdom",
+      "group": "domains",
+      "icon": "fa-crown",
+      "feature": "realms",
+      "title": "Corte, malestar y sucesos",
+      "intro": "Cada reino tiene cargos, un nivel de malestar y sucesos que llegan con los turnos.",
+      "steps": [
+        {
+          "title": "Asigna la corte",
+          "text": "Entra en un reino del mapa: el panel muestra la **Corte** con nueve cargos. Cada cargo ocupado da una ventaja (pasa el ratón para verla); sin gobernante, el malestar sube cada turno.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Vigila el malestar",
+          "text": "Sube con territorios inestables y cargos vacantes y baja con el consejero. Resta estabilidad y producción; a partir de 15 estalla una **revuelta**."
+        },
+        {
+          "title": "Sucesos",
+          "text": "Cada turno, cada reino puede tener un suceso (ajuste *Probabilidad de suceso de reino*). Se aplica solo y queda en el registro del reino. **Suceso al azar** lanza uno a mano."
+        },
+        {
+          "title": "Pilares",
+          "text": "Economía, Lealtad, Defensa y Cultura resumen el estado del reino según sus edificios, estabilidad y defensa."
+        }
+      ],
+      "example": "realms",
+      "tips": []
+    },
+    {
+      "id": "warfare",
+      "group": "domains",
+      "icon": "fa-tower-observation",
+      "feature": "armies",
+      "title": "Estratagemas, asedios y edictos",
+      "intro": "Antes de cada batalla, cada bando elige una estratagema. Las plazas fuertes se toman con un asedio, y los edictos del reino cambian su economía y su ánimo.",
+      "steps": [
+        {
+          "title": "Elige estratagema",
+          "text": "En el **simulador de batallas**, cada bando tiene una *Estratagema*: emboscada, carga, muro de escudos, defensa en profundidad... Algunas piden ser atacante o defensor o tener caballería o tropas a distancia, y unas anulan a otras. Debajo del selector se explica el efecto y si está anulada.",
+          "action": {
+            "open": "battleSim"
+          }
+        },
+        {
+          "title": "Empieza un asedio",
+          "text": "En **Panel → Asedios**, elige un territorio fortificado y el material de sus murallas. Los puntos de muralla y puerta dependen del material y del nivel de fortificación.",
+          "action": {
+            "open": "hub:sieges"
+          }
+        },
+        {
+          "title": "Máquinas y táctica",
+          "text": "Añade arietes, trebuchets, cañones, torres o zapadores. Un golpe que no supera el *umbral* de la muralla no hace nada. Elige táctica: **Bombardeo**, **Hambre** (las provisiones se gastan el doble y la guarnición acaba rindiéndose), **Subterfugio** (espías que pueden abrir la puerta) o **Zapa** (derrumba media muralla)."
+        },
+        {
+          "title": "Deja pasar los días",
+          "text": "Los asedios avanzan solos con la simulación por días, o a mano con *Avanzar un día* o *Avanzar una semana*. Todo queda en el registro del asedio."
+        },
+        {
+          "title": "Asalta",
+          "text": "**Asaltar** abre el simulador con los sitiadores contra la guarnición y la fortificación reducida según el estado de las murallas (y una menos por cada torre). Si ganan los sitiadores, la plaza cae."
+        },
+        {
+          "title": "Edictos",
+          "text": "En el mapa del reino, junto a la corte, fija los **Impuestos**, las **Fiestas** y las **Levas**. Cada nivel cambia la producción, la estabilidad, la defensa, el crecimiento o el malestar.",
+          "action": {
+            "open": "realmMap"
+          }
+        }
+      ],
+      "tips": [
+        "Una balista apenas hace nada contra piedra reforzada: el panel la atenúa cuando no supera el umbral."
+      ]
+    },
+    {
+      "id": "vassals",
+      "group": "domains",
+      "icon": "fa-chess-king",
+      "feature": "realms",
+      "title": "Vasallos, veteranos y héroes",
+      "intro": "Los reinos se ordenan en vasallaje, las tropas ganan experiencia y los héroes al mando arriesgan su salud.",
+      "steps": [
+        {
+          "title": "Vasallaje y títulos",
+          "text": "En el panel de un reino, elige su **señor** y el **tributo**: esa parte de la producción va al señor cada turno. El título (señorío, baronía, condado…) depende de los territorios.",
+          "action": {
+            "open": "realmMap"
+          }
+        },
+        {
+          "title": "Experiencia de las tropas",
+          "text": "Cada batalla superada da experiencia al ejército (más si gana): de bisoños a élite, con más ataque y moral. Los reemplazos diluyen la experiencia."
+        },
+        {
+          "title": "Héroes y lesiones",
+          "text": "El actor al mando de un ejército aporta mando según su nivel. Si su ejército pierde, puede salir herido con una lesión que se cura con los días y aparece en el Taller."
+        },
+        {
+          "title": "Personal de los edificios",
+          "text": "Los planos pueden pedir trabajadores con sueldo; sin ellos, el edificio produce menos."
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "rooms",
+      "group": "domains",
+      "icon": "fa-door-open",
+      "feature": "buildings",
+      "title": "Estancias",
+      "intro": "Ampliaciones dentro de los edificios que rinden y desbloquean ventajas en el resto del módulo.",
+      "steps": [
+        {
+          "title": "Dar espacio al plano",
+          "text": "En el plano del edificio, rellena **Puntos de estancia** (por nivel). Una fortaleza de nivel 2 con 3 puntos admite 6.",
+          "action": {
+            "open": "hub:buildings"
+          }
+        },
+        {
+          "title": "Cargar el catálogo",
+          "text": "Pulsa **Cargar estancias de ejemplo**: laboratorio, herrería, cocinas, curtiduría, establos, biblioteca, enfermería, cuarteles, muelles… Edita coste, días, ingresos y personal a tu gusto."
+        },
+        {
+          "title": "Construir una estancia",
+          "text": "En la fila del edificio elige la estancia y pulsa {fa-plus}. La paga el propietario y se termina con los días."
+        },
+        {
+          "title": "Ventajas conectadas",
+          "text": "Herrería y laboratorio dan **taller de maestro** (−2 a la dificultad en el Taller), los establos aceleran los viajes, la enfermería cura lesiones el doble de rápido, los cuarteles instruyen reclutas, la biblioteca conserva los esquemas y los muelles reparan barcos gratis."
+        }
+      ],
+      "tips": [
+        "Las estancias cuentan para el personal necesario del edificio.",
+        "Se apagan con la característica *Estancias* de Construcción."
+      ]
+    },
+    {
+      "id": "professions",
+      "group": "crafts",
+      "icon": "fa-screwdriver-wrench",
+      "feature": "professions",
+      "title": "Oficios y recolección",
+      "intro": "Cada personaje sube de nivel en oficios de recolección y de producción. La recolección depende del terreno donde está el grupo.",
+      "steps": [
+        {
+          "title": "Carga los oficios",
+          "text": "En **Panel → Oficios**, pulsa *Cargar oficios y fuentes*: trece oficios y una treintena de fuentes de recolección por terreno. Todo se puede editar o borrar.",
+          "action": {
+            "open": "hub:professions"
+          }
+        },
+        {
+          "title": "Ajusta al sistema",
+          "text": "Cada oficio tiene su propia tirada (habilidad, característica o fórmula) y sus niveles por XP. En **Ajustes** cambia la *Escala de CD* y el *Ajuste de CD* si tu sistema no usa d20: por ejemplo, escala 5 para d100."
+        },
+        {
+          "title": "Recolecta",
+          "text": "Los jugadores abren el **Taller** {fa-screwdriver-wrench} desde los controles de escena. En *Oficios* ven sus niveles y las fuentes del lugar donde está el grupo en el mapa. Cada 5 puntos de margen dan una unidad más y puede salir un hallazgo raro.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Usos por día",
+          "text": "Un oficio puede limitarse a unos usos por día de juego. Con herramientas (objetos con el nombre indicado) la CD baja."
+        }
+      ],
+      "tips": [
+        "La tabla del panel deja cambiar la XP de cada personaje a mano."
+      ]
+    },
+    {
+      "id": "harvest",
+      "group": "crafts",
+      "icon": "fa-drumstick-bite",
+      "feature": "harvest",
+      "title": "Despiece de criaturas",
+      "intro": "Las criaturas derrotadas dan componentes según su tipo: carne, piel, colmillos, esencias...",
+      "steps": [
+        {
+          "title": "Carga las tablas",
+          "text": "En **Panel → Despiece**, *Cargar tablas por tipo* crea una tabla para cada tipo de criatura. Una tabla también puede aplicarse a nombres concretos (por ejemplo, *dragón rojo*).",
+          "action": {
+            "open": "hub:harvest"
+          }
+        },
+        {
+          "title": "Tasar",
+          "text": "En el Taller, pestaña *Despiece*, elige una criatura derrotada de la escena. **Tasar** revela las CD y baja 2 la dificultad."
+        },
+        {
+          "title": "Cómo murió",
+          "text": "Una muerte violenta sube 5 la CD; una limpia la baja 5. Con el paso de las horas, las partes blandas se estropean."
+        },
+        {
+          "title": "Despiezar",
+          "text": "Una sola tirada consigue todos los componentes con CD igual o menor que el resultado. Desmarca los que no quieras. Cada criatura se despieza una vez."
+        }
+      ],
+      "tips": [
+        "Si tu sistema guarda el tipo de criatura en otro sitio, indica la ruta en el ajuste *Ruta del tipo de criatura*."
+      ]
+    },
+    {
+      "id": "projects",
+      "group": "crafts",
+      "icon": "fa-hammer",
+      "feature": "crafting",
+      "title": "Proyectos, materiales y calidad",
+      "intro": "Las recetas en modo proyecto se fabrican en varias sesiones, con contratiempos, inspiraciones y materiales especiales.",
+      "steps": [
+        {
+          "title": "Receta en modo proyecto",
+          "text": "En **Panel → Recetas**, cambia el *Modo* a Proyecto, indica el progreso necesario, los contratiempos que aguanta y si admite material especial.",
+          "action": {
+            "open": "hub:recipes"
+          }
+        },
+        {
+          "title": "Materiales",
+          "text": "En **Panel → Materiales**, *Cargar materiales*. Cada uno cambia precio, peso y CD y añade su efecto a la descripción del objeto.",
+          "action": {
+            "open": "hub:materials"
+          }
+        },
+        {
+          "title": "Trabajar",
+          "text": "Cada tirada de éxito suma 1 más 1 por cada 5 de margen. Fallar por 5 o más es un contratiempo; superar por 10 o más, una inspiración. Varios personajes pueden trabajar en el mismo proyecto."
+        },
+        {
+          "title": "Calidad",
+          "text": "Al terminar, inspiraciones y contratiempos deciden la calidad: tosco, normal, fino, obra maestra o legendario. La calidad cambia el precio y la durabilidad."
+        },
+        {
+          "title": "Desguazar",
+          "text": "Un proyecto abandonado devuelve la mitad de los ingredientes. En la pestaña *Equipo* del Taller también se pueden desguazar objetos."
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "guilds",
+      "group": "crafts",
+      "icon": "fa-chess-rook",
+      "feature": "guilds",
+      "title": "Gremios y desgaste",
+      "intro": "Un gremio envía a sus miembros a encargos que se resuelven con los días. El desgaste lleva la cuenta del estado del equipo.",
+      "steps": [
+        {
+          "title": "Funda un gremio",
+          "text": "En **Panel → Gremios**, *Nuevo gremio*. Añade miembros (personajes o PNJ). El nivel sube con la XP de los encargos y cada nivel admite un miembro más.",
+          "action": {
+            "open": "hub:guilds"
+          }
+        },
+        {
+          "title": "Encargos",
+          "text": "*Nuevos encargos* llena el tablón. Asigna hasta cuatro miembros (cada uno más sube la probabilidad) y pulsa *Enviar*. Al pasar los días se resuelve: fracaso, éxito o éxito con hallazgo."
+        },
+        {
+          "title": "Desgaste",
+          "text": "En **Panel → Desgaste**, pulsa *Desgaste* tras un combate. Los objetos equipados pierden durabilidad y pasan por dañado, muy dañado y destrozado. *Reparar* cuesta un porcentaje del precio.",
+          "action": {
+            "open": "hub:durability"
+          }
+        }
+      ],
+      "tips": [
+        "Los tipos de objeto con desgaste y la durabilidad base se cambian en Ajustes."
+      ]
+    },
+    {
+      "id": "upgrades",
+      "group": "crafts",
+      "icon": "fa-arrow-up-right-dots",
+      "feature": "upgrades",
+      "title": "Mejoras de equipo y alquimia",
+      "intro": "Un maestro artesano mejora armas, armaduras y escudos por rangos, y el oficio de alquimia fabrica pociones y venenos.",
+      "steps": [
+        {
+          "title": "Carga el catálogo",
+          "text": "En **Panel → Mejoras**, *Cargar mejoras*: dieciséis mejoras físicas, elementales y de utilidad. Escribe el efecto con las reglas de tu sistema.",
+          "action": {
+            "open": "hub:upgrades"
+          }
+        },
+        {
+          "title": "Compra una mejora",
+          "text": "En el Taller, pestaña *Equipo*, elige la mejora y pulsa el botón con el precio. El primer rango cuesta la base y cada rango después, el doble. El objeto lleva «+N» en el nombre y las mejoras en la descripción.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Alquimia",
+          "text": "En **Panel → Recetas**, *Cargar recetas de alquimia* añade catorce pociones y venenos (de contacto, ingeridos, inhalados y de herida) con ingredientes de las fuentes de recolección.",
+          "action": {
+            "open": "hub:recipes"
+          }
+        },
+        {
+          "title": "Veneno al despiezar",
+          "text": "Arañas, serpientes, guivernos y necrófagos tienen glándulas de veneno. Quien falla por 5 o más al despiezarlos se expone al veneno."
+        }
+      ],
+      "tips": [
+        "El coste base y los tipos de objeto mejorables se cambian en Ajustes."
+      ]
+    },
+    {
+      "id": "smithing",
+      "group": "crafts",
+      "icon": "fa-fire-burner",
+      "feature": "crafting",
+      "title": "Herrería, cocina y esquemas",
+      "intro": "Fundir menas, forjar piezas, cocinar platos con efecto y recetas que hay que aprender.",
+      "steps": [
+        {
+          "title": "Cargar el paquete",
+          "text": "En *Panel → Recetas* pulsa **Cargar herrería y cocina**. Las recetas usan lo que se recolecta: menas, madera, caza y pesca.",
+          "action": {
+            "open": "hub:recipes"
+          }
+        },
+        {
+          "title": "Categorías de material",
+          "text": "Un ingrediente «@madera» o «@metal» acepta cualquier objeto de esa categoría. Lo recolectado y lo despiezado ya lleva su categoría."
+        },
+        {
+          "title": "Lugar de trabajo",
+          "text": "En *Taller → Proyectos* elige dónde trabajas: a la intemperie +4, campamento +2, taller 0 o taller de maestro −2.",
+          "action": {
+            "open": "workshop"
+          }
+        },
+        {
+          "title": "Comidas",
+          "text": "Los platos cocinados se comen desde *Taller → Oficios*: su efecto dura hasta el día siguiente."
+        },
+        {
+          "title": "Esquemas",
+          "text": "Marca **Necesita esquema** en una receta y pulsa **Crear esquemas**. Quien lea el esquema desde el Taller aprende la receta."
+        }
+      ],
+      "tips": [
+        "Recolectar mucho en el mismo territorio sube la dificultad unos días (sobreexplotación).",
+        "Los materiales especiales con terrenos aparecen como hallazgos raros al recolectar allí."
+      ]
+    },
+    {
+      "id": "data",
+      "group": "system",
+      "icon": "fa-database",
+      "feature": null,
+      "title": "Datos, copias e importación",
+      "intro": "Exportar, importar, copias de seguridad y quitar ejemplos.",
+      "steps": [
+        {
+          "title": "Exporta",
+          "text": "*Panel → Datos → Exportar*: un JSON con toda la configuración del módulo (misiones, reinos, ejércitos…).",
+          "action": {
+            "open": "hub:data"
+          }
+        },
+        {
+          "title": "Copias automáticas",
+          "text": "El módulo guarda copias antes de cambios grandes; puedes restaurarlas desde la misma pestaña."
+        },
+        {
+          "title": "Quita los ejemplos",
+          "text": "**Quitar ejemplos** (al pie de los tutoriales) borra los datos marcados como ejemplo. Las misiones de ejemplo se borran a mano."
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "api",
+      "group": "system",
+      "icon": "fa-code",
+      "feature": null,
+      "title": "API, macros y hooks",
+      "intro": "Automatiza con macros: todo el módulo está en `game.modules.get('adventure-forge').api`.",
+      "steps": [
+        {
+          "title": "Reinos",
+          "text": "`af.realms.openMap({ realmId })`, `af.realms.stats(id)`, `af.realms.influence()`."
+        },
+        {
+          "title": "Ejércitos y amenazas",
+          "text": "`af.armies.march(id, terId)`, `af.armies.reachable(id, 7)`, `af.threats.spawn(terId, 'bandits')`."
+        },
+        {
+          "title": "Ciudades",
+          "text": "`af.cities.grid(terId)`, `af.cities.build(terId, blueprintId, '2,3')`."
+        },
+        {
+          "title": "Hooks",
+          "text": "`adventure-forge.battle`, `adventure-forge.realmsTick`, `adventure-forge.threatsTick`, `adventure-forge.build`…"
+        }
+      ],
+      "example": null,
+      "tips": []
+    },
+    {
+      "id": "modular",
+      "group": "system",
+      "icon": "fa-toggle-on",
+      "title": "Funciones y características",
+      "intro": "Todo el módulo se puede encender y apagar por partes, y cada parte se ajusta a tu sistema.",
+      "steps": [
+        {
+          "title": "Funciones",
+          "text": "En **Configuración del módulo** cada función (tiendas, reinos, oficios, taberna…) se activa o desactiva. Las que dependen de otra se apagan con ella.",
+          "action": {
+            "open": "config"
+          }
+        },
+        {
+          "title": "Características",
+          "text": "Debajo de cada función están sus **características**: por ejemplo, en Ejércitos puedes quitar las estratagemas o los sucesos de batalla y dejar el resto. Se guardan sin recargar."
+        },
+        {
+          "title": "Tiradas y escalas",
+          "text": "Las tiradas (regatear, buscar, actuar, pulso…) se eligen para tu sistema, y la *Escala de CD* adapta todas las dificultades a d20, d100 o lo que uses."
+        }
+      ],
+      "tips": []
     }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "create",
-   "group": "basics",
-   "icon": "fa-wand-magic-sparkles",
-   "feature": null,
-   "title": "Asistentes y generadores",
-   "intro": "Crea contenido en segundos: mundos, reinos, asentamientos, PNJ, misiones y tiendas paso a paso, o resultados sueltos con un clic.",
-   "steps": [
-    {
-     "title": "Abre la pestaña Crear",
-     "text": "*Panel → Crear* reúne los **asistentes** (arriba) y los **generadores** (abajo). También están en el buscador rápido (`Mayús+K`).",
-     "action": {
-      "open": "hub:create"
-     }
-    },
-    {
-     "title": "Usa un asistente",
-     "text": "Cada paso tiene campos con su dado {fa-dice-d20} y un botón **Tirar todo**. La vista previa se actualiza al cambiar cualquier valor. **Crear** está disponible desde el primer paso.",
-     "action": {
-      "open": "wizard:npc"
-     }
-    },
-    {
-     "title": "Genera un mundo entero",
-     "text": "El asistente **Nuevo mundo** crea un mapa de hexágonos con terrenos, reinos, amenazas y lugares de interés. Apunta la **semilla** para repetir un mapa que te guste.",
-     "action": {
-      "open": "wizard:world"
-     }
-    },
-    {
-     "title": "Tira en un generador",
-     "text": "Elige un generador a la izquierda y pulsa **Tirar**. Con el resultado puedes **Enviar al chat** o crear el actor, la misión, el rumor o la facción. Los últimos resultados quedan debajo."
-    },
-    {
-     "title": "Personaliza las listas",
-     "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista y `{d:2d6}` para tirar dados. **Restaurar la original** deshace los cambios."
-    }
-   ],
-   "example": null,
-   "tips": [
-    "Los sucesos de reino admiten efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`."
-   ]
-  },
-  {
-   "id": "quests",
-   "group": "adventure",
-   "icon": "fa-scroll",
-   "feature": "quests",
-   "title": "Misiones",
-   "intro": "Misiones con objetivos, plazos, ramas y recompensas, y el diario donde las siguen los jugadores.",
-   "steps": [
-    {
-     "title": "Crea una misión",
-     "text": "*Panel → Misiones → Nueva misión*. En **General** pon título, estado, categoría, ubicación y arrastra quién la encarga.",
-     "action": {
-      "open": "hub:quests"
-     }
-    },
-    {
-     "title": "Objetivos",
-     "text": "Añade objetivos normales, con **contador** («5 escamas») u **ocultos**. Los **disparadores** los avanzan solos al conseguir un objeto, derrotar a un enemigo o entrar en una región."
-    },
-    {
-     "title": "Recompensas",
-     "text": "Arrastra objetos, pon dinero, XP, reputación y recursos. Puedes dejar que el jugador elija **uno** de los objetos."
-    },
-    {
-     "title": "Plazos y ramas",
-     "text": "Un **plazo** en días hace fallar la misión si vence. Los **requisitos** encadenan misiones y los **desenlaces** dan recompensas distintas."
-    },
-    {
-     "title": "En la mesa",
-     "text": "Los jugadores la ven en su diario. Al completarla, **Repartir recompensas** pregunta quién recibe qué. El rastreador ⌖ la deja flotando en pantalla.",
-     "action": {
-      "open": "diary"
-     }
-    }
-   ],
-   "example": "quests",
-   "tips": []
-  },
-  {
-   "id": "shops",
-   "group": "adventure",
-   "icon": "fa-store",
-   "feature": "shops",
-   "title": "Tiendas",
-   "intro": "Tiendas con carrito, existencias, regateo, horario, trueque y precios según la reputación.",
-   "steps": [
-    {
-     "title": "Crea la tienda",
-     "text": "*Panel → Tiendas → Nueva* o **Desde plantilla** (herrería, botica, taberna, mercado negro, templo).",
-     "action": {
-      "open": "hub:shops"
-     }
-    },
-    {
-     "title": "Llénala",
-     "text": "Arrastra objetos, carpetas o tablas enteras a la ficha. En *Inventario* ajusta precio, existencias (`-1` = infinitas), rareza y encargos."
-    },
-    {
-     "title": "Ajusta las reglas",
-     "text": "En *Ajustes*: tendero, multiplicador de precios, cuánto paga por lo que vende el grupo, horario, regateo, descuentos por facción y reabastecimiento."
-    },
-    {
-     "title": "Llévala a la escena",
-     "text": "{fa-location-dot} coloca su token; {fa-eye} la muestra a todos. {fa-user-secret} *Ver como jugador* enseña exactamente lo que verán."
-    }
-   ],
-   "example": "shops",
-   "tips": []
-  },
-  {
-   "id": "containers",
-   "group": "adventure",
-   "icon": "fa-box-open",
-   "feature": "containers",
-   "title": "Cofres, cerraduras y trampas",
-   "intro": "Contenedores con cerradura, trampa, mímico, escondites, capacidad y reparto de botín.",
-   "steps": [
-    {
-     "title": "Crea un cofre",
-     "text": "*Panel → Contenedores → Desde plantilla* (cofre, con cerradura, con trampa, escondido, mímico…).",
-     "action": {
-      "open": "hub:containers"
-     }
-    },
-    {
-     "title": "Botín",
-     "text": "Arrastra objetos y añade monedas. También puedes generarlo desde una tabla."
-    },
-    {
-     "title": "Cerradura y trampa",
-     "text": "Elige pruebas y dificultades con las tiradas del sistema: detectar, desactivar, salvación y abrir."
-    },
-    {
-     "title": "Reparto",
-     "text": "Al vaciarlo, **Repartir botín**: equitativo, al azar o por necesidad/codicia."
-    }
-   ],
-   "example": "shops",
-   "tips": [
-    "Con «Cadáveres saqueables» cada enemigo derrotado deja un contenedor con su inventario."
-   ]
-  },
-  {
-   "id": "tables",
-   "group": "adventure",
-   "icon": "fa-table-list",
-   "feature": "tables",
-   "title": "Tablas aleatorias",
-   "intro": "Constructor visual de tablas con pesos, resultados anidados y tiradas desde el panel.",
-   "steps": [
-    {
-     "title": "Abre el constructor",
-     "text": "*Panel → Tablas → Nueva tabla*. Escribe resultados uno por línea o arrastra objetos y actores.",
-     "action": {
-      "open": "hub:tables"
-     }
-    },
-    {
-     "title": "Pesos y rangos",
-     "text": "Cambia el peso de cada resultado; los rangos y la fórmula se recalculan solos."
-    },
-    {
-     "title": "Úsala",
-     "text": "Tira desde el panel, úsala para reabastecer tiendas, llenar cofres o como tabla de encuentros de un terreno."
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "travel",
-   "group": "adventure",
-   "icon": "fa-route",
-   "feature": "travel",
-   "title": "Viajes",
-   "intro": "Viajes por terrenos con velocidad, encuentros y consumo de recursos.",
-   "steps": [
-    {
-     "title": "Terrenos",
-     "text": "*Panel → Viajes*: cada terreno tiene velocidad, probabilidad de encuentro y tabla. Son los mismos terrenos del mapa del reino.",
-     "action": {
-      "open": "hub:travel"
-     }
-    },
-    {
-     "title": "Planifica",
-     "text": "Elige tramos con su distancia y terreno; el módulo calcula los días."
-    },
-    {
-     "title": "Viaja",
-     "text": "Al confirmar, avanza el tiempo, tira encuentros y gasta suministros si usas recursos de supervivencia."
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "downtime",
-   "group": "adventure",
-   "icon": "fa-mug-hot",
-   "feature": "downtime",
-   "title": "Entre aventuras y fabricación",
-   "intro": "Actividades entre aventuras y recetas de fabricación con pruebas, costes y resultados.",
-   "steps": [
-    {
-     "title": "Actividades",
-     "text": "*Panel → Actividades*: define días, prueba, coste y ganancias (dinero, objetos, recursos, reputación).",
-     "action": {
-      "open": "hub:downtime"
-     }
-    },
-    {
-     "title": "Recetas",
-     "text": "*Panel → Fabricación*: ingredientes (objetos o recursos), herramienta, prueba y resultado.",
-     "action": {
-      "open": "hub:recipes"
-     }
-    },
-    {
-     "title": "Los jugadores",
-     "text": "Las realizan desde su diario; el GM recibe el resultado en el chat."
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "trade",
-   "group": "adventure",
-   "icon": "fa-handshake",
-   "feature": "trade",
-   "title": "Comercio, banco y monederos",
-   "intro": "Intercambio seguro entre jugadores, banco con intereses y monederos compartidos.",
-   "steps": [
-    {
-     "title": "Comerciar",
-     "text": "Selecciona el token de otro personaje y pulsa {fa-handshake}: ambos ponen objetos y dinero y confirman."
-    },
-    {
-     "title": "Banco",
-     "text": "*Panel → Banco*: cuentas, depósitos, préstamos e intereses por periodo.",
-     "action": {
-      "open": "hub:bank"
-     }
-    },
-    {
-     "title": "Monederos",
-     "text": "*Panel → Monederos*: un fondo común del grupo con historial.",
-     "action": {
-      "open": "hub:wallets"
-     }
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "rumors",
-   "group": "adventure",
-   "icon": "fa-ear-listen",
-   "feature": "rumors",
-   "title": "Rumores y logros",
-   "intro": "Rumores que se compran o se descubren con pruebas, y logros para premiar a los jugadores.",
-   "steps": [
-    {
-     "title": "Rumores",
-     "text": "*Panel → Rumores*: texto, veracidad, precio y prueba. Asígnalos a una tienda para venderlos.",
-     "action": {
-      "open": "hub:rumors"
-     }
-    },
-    {
-     "title": "Logros",
-     "text": "*Panel → Logros*: crea logros (también secretos) y otórgalos a personajes con un clic.",
-     "action": {
-      "open": "hub:achievements"
-     }
-    }
-   ],
-   "example": "social",
-   "tips": []
-  },
-  {
-   "id": "companions",
-   "group": "adventure",
-   "icon": "fa-paw",
-   "feature": "companions",
-   "title": "Compañeros animales",
-   "intro": "Animales ligados a un personaje con órdenes, dones, vínculo y niveles, pensados para no romper el equilibrio de ningún sistema.",
-   "steps": [
-    {
-     "title": "Crea un compañero",
-     "text": "En **Panel → Compañeros**, elige una especie o pulsa *Compañero al azar*. Asigna un dueño (el personaje) y, si quieres, el actor de la criatura.",
-     "action": {
-      "open": "hub:companions"
-     }
-    },
-    {
-     "title": "Órdenes",
-     "text": "El jugador abre el **Taller → Compañeros** y activa una orden cada vez: rastreo, guardia, flanquear, sigilo... Cada una da una ventaja pequeña que se anuncia en el chat.",
-     "action": {
-      "open": "workshop"
-     }
-    },
-    {
-     "title": "Interponerse",
-     "text": "Una vez por turno, el compañero puede recibir un golpe dirigido a su dueño: el daño se queda en la mitad y el animal queda herido hasta que lo curen."
-    },
-    {
-     "title": "Adiestrar",
-     "text": "*Adiestrar* hace una tirada contra 10 + nivel del compañero (la tirada se configura en Ajustes o en cada compañero). Con éxito gana experiencia y vínculo, y puede aprender una orden nueva si tiene hueco. Pasa una semana de juego (ajustable)."
-    },
-    {
-     "title": "Dones y niveles",
-     "text": "Con la experiencia sube de nivel: más órdenes en los niveles 5 y 9 y un don nuevo en los niveles 4, 7 y 10. Los dones se usan desde el Taller."
-    }
-   ],
-   "tips": []
-  },
-  {
-   "id": "tavern",
-   "group": "adventure",
-   "icon": "fa-beer-mug-empty",
-   "feature": "tavern",
-   "title": "Taberna",
-   "intro": "Juegos de dados, desafíos y actuaciones para las noches en la posada.",
-   "steps": [
-    {
-     "title": "Abrir la taberna",
-     "text": "Desde los controles de escena, el buscador rápido o el botón *Juegos de taberna* de cualquier tienda etiquetada como taberna o posada.",
-     "action": {
-      "open": "tavern"
-     }
-    },
-    {
-     "title": "Apuestas",
-     "text": "**Huesos**: tres dados contra la casa. **Tres coronas**: suma dados y plántate antes de sacar un 1. La apuesta máxima se fija en Ajustes."
-    },
-    {
-     "title": "Desafíos y actuaciones",
-     "text": "**Pulso**, **concurso de bebida** y **faroles** usan las tiradas de tu sistema contra un rival de la dificultad que elijas. **Actuar** da propinas según el local y el resultado."
-    }
-   ],
-   "tips": [
-    "Cada juego se puede apagar por separado en la configuración."
-   ]
-  },
-  {
-   "id": "factions",
-   "group": "world",
-   "icon": "fa-people-group",
-   "feature": "factions",
-   "title": "Facciones y relaciones",
-   "intro": "Reputación con facciones y relaciones personales con los PNJ.",
-   "steps": [
-    {
-     "title": "Facciones",
-     "text": "*Panel → Facciones*: reputación de cada personaje de −100 a +100. Las tiendas, misiones y edificios pueden cambiarla.",
-     "action": {
-      "open": "hub:factions"
-     }
-    },
-    {
-     "title": "Relaciones",
-     "text": "*Panel → Relaciones*: arrastra PNJ y ajusta su actitud hacia cada personaje.",
-     "action": {
-      "open": "hub:relations"
-     }
-    },
-    {
-     "title": "Tesoro de reino",
-     "text": "Una facción también sirve de **tesoro** para un reino: sus recursos de ámbito facción pagan edificios y ejércitos."
-    }
-   ],
-   "example": "social",
-   "tips": []
-  },
-  {
-   "id": "networks",
-   "group": "world",
-   "icon": "fa-diagram-project",
-   "feature": "networks",
-   "title": "Redes de influencia y árboles",
-   "intro": "Árboles genealógicos y redes políticas vinculadas a actores.",
-   "steps": [
-    {
-     "title": "Crea una red",
-     "text": "*Panel → Redes → Nueva*: política o familiar.",
-     "action": {
-      "open": "hub:networks"
-     }
-    },
-    {
-     "title": "Nodos y enlaces",
-     "text": "Arrastra actores (o crea nodos sueltos) y conéctalos: padres, cónyuges, aliados, rivales, vasallos, mecenas…"
-    },
-    {
-     "title": "Ordena y calcula",
-     "text": "**Ordenar** coloca los nodos solos; **Influencia** calcula quién mueve los hilos."
-    }
-   ],
-   "example": "network",
-   "tips": []
-  },
-  {
-   "id": "clocks",
-   "group": "world",
-   "icon": "fa-clock",
-   "feature": "clocks",
-   "title": "Relojes de facción",
-   "intro": "Relojes que avanzan solos entre sesiones y se empujan unos a otros.",
-   "steps": [
-    {
-     "title": "Crea un reloj",
-     "text": "*Panel → Relojes → Nuevo*: segmentos, color, facción y si lo ven los jugadores.",
-     "action": {
-      "open": "hub:clocks"
-     }
-    },
-    {
-     "title": "Avance automático",
-     "text": "En **Configurar**, cada cuántos días avanza: cantidad fija, tirada o tirada contra un umbral."
-    },
-    {
-     "title": "Enlaces y efectos",
-     "text": "Con **Enlaces** un reloj avanza, retrasa o reinicia a otros. **Al completarse** puede avisar, cambiar una misión, dar reputación o lanzar una macro."
-    }
-   ],
-   "example": "clocks",
-   "tips": []
-  },
-  {
-   "id": "calendar",
-   "group": "world",
-   "icon": "fa-calendar-days",
-   "feature": "calendar",
-   "title": "Calendarios",
-   "intro": "Calendarios propios con meses, semanas, estaciones, lunas y eventos.",
-   "steps": [
-    {
-     "title": "Gestiona calendarios",
-     "text": "*Panel → Calendario → Gestionar*: parte de una plantilla o del calendario de tu sistema.",
-     "action": {
-      "open": "hub:calendar"
-     }
-    },
-    {
-     "title": "Edita y activa",
-     "text": "Meses, días intercalares, semanas, estaciones, lunas y formato de fecha. Pulsa **Activar** y fija la fecha."
-    },
-    {
-     "title": "Vista mensual",
-     "text": "`Mayús+C`: eventos, plazos de misiones y fin de obras aparecen solos.",
-     "action": {
-      "open": "calendar"
-     }
-    }
-   ],
-   "example": "calendar",
-   "tips": []
-  },
-  {
-   "id": "market",
-   "group": "world",
-   "icon": "fa-chart-line",
-   "feature": "market",
-   "title": "Economía viva",
-   "intro": "Oferta y demanda por región, inflación y rutas comerciales que cambian los precios de las tiendas.",
-   "steps": [
-    {
-     "title": "Categorías y regiones",
-     "text": "*Panel → Mercados*: crea categorías de mercancía y regiones; asigna cada tienda a una región.",
-     "action": {
-      "open": "hub:market"
-     }
-    },
-    {
-     "title": "Rutas",
-     "text": "Las rutas mueven mercancía de una región a otra cada N días, con riesgo de pérdida."
-    },
-    {
-     "title": "Eventos",
-     "text": "*Panel → Eventos económicos*: escaseces o booms que multiplican precios.",
-     "action": {
-      "open": "hub:economyEvents"
-     }
-    }
-   ],
-   "example": "market",
-   "tips": []
-  },
-  {
-   "id": "resources",
-   "group": "world",
-   "icon": "fa-cubes",
-   "feature": "resources",
-   "title": "Recursos personalizados",
-   "intro": "Recursos por personaje, grupo, facción o mundo, usados en recetas, obras, ejércitos y recompensas.",
-   "steps": [
-    {
-     "title": "Define recursos",
-     "text": "*Panel → Recursos*: añade un **paquete** o crea los tuyos con ámbito, límites y cambio automático.",
-     "action": {
-      "open": "hub:resources"
-     }
-    },
-    {
-     "title": "Úsalos",
-     "text": "Recetas, actividades, planos, unidades, recompensas de misión y monedas de tienda aceptan recursos."
-    },
-    {
-     "title": "Ajusta y deshaz",
-     "text": "− / + (Mayús: de 10 en 10), escribiendo o con `/af recurso`. Todo cambio se puede deshacer desde el historial."
-    }
-   ],
-   "example": "resources",
-   "tips": []
-  },
-  {
-   "id": "buildings",
-   "group": "world",
-   "icon": "fa-building",
-   "feature": "buildings",
-   "title": "Construcción",
-   "intro": "Planos con coste, días de obra, mantenimiento, producción, niveles y mejoras.",
-   "steps": [
-    {
-     "title": "Define planos",
-     "text": "*Panel → Construcción → Planos*: coste, días, mantenimiento, producción y nivel máximo.",
-     "action": {
-      "open": "hub:buildings"
-     }
-    },
-    {
-     "title": "Campos de ciudad",
-     "text": "Con *Territorios y reinos* activo, cada plano tiene **categoría**, **efectos** (defensa, estabilidad, crecimiento, influencia, huecos), **requisitos**, **mejora a** otro plano, **adyacencia** y **beneficio para el grupo**."
-    },
-    {
-     "title": "Construye",
-     "text": "Desde el panel (para personajes o el grupo) o arrastrando planos en la **vista de ciudad** de un territorio.",
-     "action": {
-      "open": "realmMap"
-     }
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "festivals",
-   "group": "world",
-   "icon": "fa-champagne-glasses",
-   "feature": "calendar",
-   "title": "Fiestas, catástrofes y reloj de exploración",
-   "intro": "El calendario trae fiestas con efectos, los reinos sufren catástrofes y la exploración se mide en tramos de diez minutos.",
-   "steps": [
-    {
-     "title": "Fiestas",
-     "text": "En el **calendario**, *Cargar fiestas* añade doce fiestas. Cualquier evento puede ser fiesta: al llegar el día cambia los precios de las tiendas, la estabilidad, el malestar y puede traer un rumor.",
-     "action": {
-      "open": "calendar"
-     }
-    },
-    {
-     "title": "Catástrofes",
-     "text": "Con la probabilidad de *Ajustes*, un reino puede sufrir una riada, una plaga o un dragón: bajan la estabilidad o la población y pueden crear amenazas en el mapa."
-    },
-    {
-     "title": "Reloj de exploración",
-     "text": "En **Panel → Exploración**, cada acción (registrar, forzar una cerradura, descansar) gasta tramos de tiempo. Cada pocos tramos se comprueba si hay un encuentro o una escena; los temporizadores avisan cuando se acaba una antorcha o un conjuro.",
-     "action": {
-      "open": "hub:exploration"
-     }
-    },
-    {
-     "title": "Escenas y clima",
-     "text": "Los viajes muestran escenas de camino, de ciudad o del terreno. El clima sube la dificultad de recolectar y el forrajeador del grupo la baja."
-    }
-   ],
-   "tips": []
-  },
-  {
-   "id": "realmMap",
-   "group": "domains",
-   "icon": "fa-map",
-   "feature": "realms",
-   "title": "El mapa del reino",
-   "intro": "El mapa hexagonal: pintar terrenos, crear territorios y moverse entre escalas.",
-   "steps": [
-    {
-     "title": "Ábrelo",
-     "text": "`Mayús+M`, el botón {fa-map} de los controles o *Panel → Reinos → Abrir mapa*. Si no hay terrenos, pulsa **Terrenos de ejemplo** (14 terrenos con su dibujo, coste de marcha, defensa y huecos).",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Pinta",
-     "text": "Herramienta {fa-paintbrush}: elige un terreno y arrastra; las casillas vacías se convierten en territorios. {fa-flag} asigna reinos y la goma borra."
-    },
-    {
-     "title": "Tres escalas",
-     "text": "**Mundo** (todo el mapa) → **Reino** (pulsa el nombre grande de un reino o doble clic en su territorio) → **Ciudad** (doble clic en un territorio o *Ver ciudad*). La barra de migas y `Esc` te devuelven arriba."
-    },
-    {
-     "title": "Capas",
-     "text": "Los botones de la derecha muestran u ocultan nombres, decoración, **influencia**, **amenazas**, ejércitos, edificios y la rejilla."
-    },
-    {
-     "title": "Estilo de cada terreno",
-     "text": "En *Panel → Reinos → Terrenos*, el campo **Dibujo** elige la decoración (bosque, montaña, ciudad, lago…). El color es libre.",
-     "action": {
-      "open": "hub:realms"
-     }
-    }
-   ],
-   "example": "realms",
-   "tips": [
-    "La rueda hace zoom; arrastra el fondo para moverte.",
-    "Los jugadores sólo ven los territorios y reinos marcados como visibles."
-   ]
-  },
-  {
-   "id": "realms",
-   "group": "domains",
-   "icon": "fa-chess-rook",
-   "feature": "realms",
-   "title": "Reinos, territorios e influencia",
-   "intro": "Cómo crece un reino: producción, estabilidad, población, influencia y expansión.",
-   "steps": [
-    {
-     "title": "Crea reinos",
-     "text": "*Panel → Reinos → Reinos*: color, escudo, **facción** (su tesoro), gobernante y capital.",
-     "action": {
-      "open": "hub:realms"
-     }
-    },
-    {
-     "title": "Territorios",
-     "text": "Selecciona un territorio en el mapa: población, estabilidad, desarrollo, fortificación, huecos y **características** (fértil, minas, frontera…).",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Cada periodo",
-     "text": "Al resolver días, cada territorio produce para su reino (×0,5 a ×1,5 según la estabilidad), cambia su estabilidad y su población."
-    },
-    {
-     "title": "Influencia",
-     "text": "Cada territorio irradia influencia según desarrollo, fortificación, capital, edificios y estabilidad, y baja con la distancia. Actívala con el botón {fa-bullseye}."
-    },
-    {
-     "title": "Expansión cultural",
-     "text": "Un territorio libre con influencia dominante ≥ el umbral (*ajuste «Anexión por influencia»*) durante tres periodos se une al reino. Si otro reino tiene mucha más influencia que el dueño, baja la estabilidad."
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "cities",
-   "group": "domains",
-   "icon": "fa-city",
-   "feature": "realms",
-   "title": "Ciudades y edificios",
-   "intro": "La vista de ciudad: construir arrastrando, mejorar, adyacencias y beneficios para el grupo.",
-   "steps": [
-    {
-     "title": "Entra en una ciudad",
-     "text": "Doble clic en un territorio (o *Ver ciudad*). La cuadrícula tiene tantas casillas desbloqueadas como **huecos**; el resto aparece con candado.",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Construye",
-     "text": "Arrastra un plano de la **paleta** a una casilla libre (o pulsa {fa-trowel-bricks}). Paga el **tesoro del reino**; con `Mayús` es gratis. Los planos que no cumplen requisitos salen bloqueados con el motivo."
-    },
-    {
-     "title": "Mejora",
-     "text": "Selecciona un edificio: **Subir de nivel** o **Mejorar a** el siguiente plano de su cadena (Granja → Granja grande). Verás coste, producción, mantenimiento y efectos."
-    },
-    {
-     "title": "Adyacencia",
-     "text": "Un plano con «food:+10, water:+15» produce más por cada vecino de esa categoría o casilla. Al seleccionar el edificio se dibujan las bonificaciones."
-    },
-    {
-     "title": "Diseña la ciudad",
-     "text": "Herramienta {fa-road}: pinta calles, plazas, agua, murallas, jardines o casillas bloqueadas. En *Distribución* cambias el tamaño."
-    },
-    {
-     "title": "Beneficios",
-     "text": "Cada plano puede describir un **beneficio para el grupo** (descuentos, curación, alojamiento…). Los jugadores lo ven en la ciudad y en su diario."
-    }
-   ],
-   "example": "realms",
-   "tips": [
-    "Arrastra un edificio a otra casilla para moverlo (se intercambia si está ocupada)."
-   ]
-  },
-  {
-   "id": "armies",
-   "group": "domains",
-   "icon": "fa-chess-knight",
-   "feature": "armies",
-   "title": "Ejércitos y movimiento",
-   "intro": "Reclutar, mantener y mover tropas por el mapa, con alcance, tiempos de llegada y zonas de control.",
-   "steps": [
-    {
-     "title": "Unidades",
-     "text": "*Panel → Ejércitos → Unidades de ejemplo*; edita ataque, defensa, salud, velocidad, ventajas, coste y mantenimiento.",
-     "action": {
-      "open": "hub:armies"
-     }
-    },
-    {
-     "title": "Recluta",
-     "text": "Elige unidad y cantidad: paga el tesoro del reino. Si un edificio **desbloquea** esa unidad (p. ej. el Cuartel para los caballeros), el ejército debe estar en un territorio que lo tenga."
-    },
-    {
-     "title": "Alcance",
-     "text": "Selecciona un ejército en el mapa: los territorios alcanzables en una semana se marcan con los días de marcha (verde: 3 días o menos).",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Marcha",
-     "text": "Arrastra el ejército: verás la ruta y los días antes de soltarlo. Avanza al resolver días; `Mayús` llega al instante."
-    },
-    {
-     "title": "Zona de control",
-     "text": "Un ejército enemigo o una amenaza detiene la marcha al entrar en su territorio; entonces aparece una batalla pendiente."
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "battles",
-   "group": "domains",
-   "icon": "fa-khanda",
-   "feature": "armies",
-   "title": "Simulador de batallas",
-   "intro": "Resolver batallas por rondas, calcular probabilidades y aplicar el resultado.",
-   "steps": [
-    {
-     "title": "Abre el simulador",
-     "text": "Desde una batalla pendiente (**Resolver batalla**), el panel lateral del mapa o *Panel → Ejércitos*.",
-     "action": {
-      "open": "battleSim"
-     }
-    },
-    {
-     "title": "Bandos",
-     "text": "Marca ejércitos (también **amenazas**) en cada lado y añade unidades sueltas para probar «¿y si…?»."
-    },
-    {
-     "title": "Campo",
-     "text": "El territorio aporta terreno, defensa y fortificación; elige quién defiende."
-    },
-    {
-     "title": "Simula y aplica",
-     "text": "**Probabilidad** repite la batalla 400 veces. **Aplicar resultado** cambia tropas y moral, retira al perdedor y puede conquistar el territorio. Si una amenaza pierde, desaparece y da su recompensa."
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "threats",
-   "group": "domains",
-   "icon": "fa-skull",
-   "feature": "realms",
-   "title": "Amenazas",
-   "intro": "Bandidos, monstruos, rebeldes, plagas, cultos o invasiones que crecen, se extienden y se combaten.",
-   "steps": [
-    {
-     "title": "Crea una amenaza",
-     "text": "Selecciona un territorio en el mapa → **Amenaza**, o *Panel → Reinos → Amenazas*. Cada tipo trae valores y tropas por defecto.",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Crece",
-     "text": "Cada periodo suma su **crecimiento** al progreso; al llegar a 100 sube de nivel. A nivel máximo, si se **extiende**, aparece otra en un territorio vecino."
-    },
-    {
-     "title": "Daña",
-     "text": "Por nivel, resta estabilidad y un % de producción al territorio, y bloquea el paso de los ejércitos."
-    },
-    {
-     "title": "Combátela",
-     "text": "Lleva un ejército a su territorio y pulsa **Combatir**: se abre el simulador con la amenaza como enemigo (sus tropas crecen un 25 % por nivel)."
-    },
-    {
-     "title": "Úsalas en la historia",
-     "text": "Enlaza una amenaza con una misión (por ejemplo, los jugadores encuentran el campamento) y dale una **recompensa** en recursos."
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "exploration",
-   "group": "domains",
-   "icon": "fa-person-hiking",
-   "feature": "realms",
-   "title": "Exploración y viajes",
-   "intro": "Niebla de guerra, viajes hexágono a hexágono con clima y cargos, encuentros y lugares que descubrir.",
-   "steps": [
-    {
-     "title": "Activa la niebla",
-     "text": "*Panel → Exploración* → **Niebla de guerra**. Los jugadores sólo ven lo avistado o explorado; tú ves la niebla atenuada. Con la herramienta {fa-cloud} del mapa pintas el estado a mano.",
-     "action": {
-      "open": "hub:exploration"
-     }
-    },
-    {
-     "title": "Coloca al grupo",
-     "text": "Selecciona un territorio en el mapa → **Poner al grupo aquí**. Aparece la ficha del grupo y se revelan los hexágonos vecinos.",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Reparte los cargos",
-     "text": "**Guía** (descubre más), **Vigía** (sin sorpresas), **Forrajeador** y **Cazador** (comida) y **Explorador** (ve dos hexágonos). Pulsa la ficha del grupo o el clima de la barra para verlos."
-    },
-    {
-     "title": "Viaja",
-     "text": "Arrastra la ficha del grupo a otro territorio: verás la ruta y los días. Al soltar, cada hexágono se explora, puede haber encuentros y lugares descubiertos, el clima cambia cada día y el reloj avanza. El diario de viaje llega al chat."
-    },
-    {
-     "title": "Lugares de interés",
-     "text": "Cada territorio puede tener ruinas, cuevas, santuarios… Añade uno al azar con **Lugar al azar** y decide si los jugadores lo ven {fa-eye}."
-    }
-   ],
-   "example": null,
-   "tips": [
-    "Elige un recurso de comida en *Exploración → Reglas del viaje* para descontar raciones por día y sumar lo forrajeado."
-   ]
-  },
-  {
-   "id": "kingdom",
-   "group": "domains",
-   "icon": "fa-crown",
-   "feature": "realms",
-   "title": "Corte, malestar y sucesos",
-   "intro": "Cada reino tiene cargos, un nivel de malestar y sucesos que llegan con los turnos.",
-   "steps": [
-    {
-     "title": "Asigna la corte",
-     "text": "Entra en un reino del mapa: el panel muestra la **Corte** con nueve cargos. Cada cargo ocupado da una ventaja (pasa el ratón para verla); sin gobernante, el malestar sube cada turno.",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Vigila el malestar",
-     "text": "Sube con territorios inestables y cargos vacantes y baja con el consejero. Resta estabilidad y producción; a partir de 15 estalla una **revuelta**."
-    },
-    {
-     "title": "Sucesos",
-     "text": "Cada turno, cada reino puede tener un suceso (ajuste *Probabilidad de suceso de reino*). Se aplica solo y queda en el registro del reino. **Suceso al azar** lanza uno a mano."
-    },
-    {
-     "title": "Pilares",
-     "text": "Economía, Lealtad, Defensa y Cultura resumen el estado del reino según sus edificios, estabilidad y defensa."
-    }
-   ],
-   "example": "realms",
-   "tips": []
-  },
-  {
-   "id": "warfare",
-   "group": "domains",
-   "icon": "fa-tower-observation",
-   "feature": "armies",
-   "title": "Estratagemas, asedios y edictos",
-   "intro": "Antes de cada batalla, cada bando elige una estratagema. Las plazas fuertes se toman con un asedio, y los edictos del reino cambian su economía y su ánimo.",
-   "steps": [
-    {
-     "title": "Elige estratagema",
-     "text": "En el **simulador de batallas**, cada bando tiene una *Estratagema*: emboscada, carga, muro de escudos, defensa en profundidad... Algunas piden ser atacante o defensor o tener caballería o tropas a distancia, y unas anulan a otras. Debajo del selector se explica el efecto y si está anulada.",
-     "action": {
-      "open": "battleSim"
-     }
-    },
-    {
-     "title": "Empieza un asedio",
-     "text": "En **Panel → Asedios**, elige un territorio fortificado y el material de sus murallas. Los puntos de muralla y puerta dependen del material y del nivel de fortificación.",
-     "action": {
-      "open": "hub:sieges"
-     }
-    },
-    {
-     "title": "Máquinas y táctica",
-     "text": "Añade arietes, trebuchets, cañones, torres o zapadores. Un golpe que no supera el *umbral* de la muralla no hace nada. Elige táctica: **Bombardeo**, **Hambre** (las provisiones se gastan el doble y la guarnición acaba rindiéndose), **Subterfugio** (espías que pueden abrir la puerta) o **Zapa** (derrumba media muralla)."
-    },
-    {
-     "title": "Deja pasar los días",
-     "text": "Los asedios avanzan solos con la simulación por días, o a mano con *Avanzar un día* o *Avanzar una semana*. Todo queda en el registro del asedio."
-    },
-    {
-     "title": "Asalta",
-     "text": "**Asaltar** abre el simulador con los sitiadores contra la guarnición y la fortificación reducida según el estado de las murallas (y una menos por cada torre). Si ganan los sitiadores, la plaza cae."
-    },
-    {
-     "title": "Edictos",
-     "text": "En el mapa del reino, junto a la corte, fija los **Impuestos**, las **Fiestas** y las **Levas**. Cada nivel cambia la producción, la estabilidad, la defensa, el crecimiento o el malestar.",
-     "action": {
-      "open": "realmMap"
-     }
-    }
-   ],
-   "tips": [
-    "Una balista apenas hace nada contra piedra reforzada: el panel la atenúa cuando no supera el umbral."
-   ]
-  },
-  {
-   "id": "vassals",
-   "group": "domains",
-   "icon": "fa-chess-king",
-   "feature": "realms",
-   "title": "Vasallos, veteranos y héroes",
-   "intro": "Los reinos se ordenan en vasallaje, las tropas ganan experiencia y los héroes al mando arriesgan su salud.",
-   "steps": [
-    {
-     "title": "Vasallaje y títulos",
-     "text": "En el panel de un reino, elige su **señor** y el **tributo**: esa parte de la producción va al señor cada turno. El título (señorío, baronía, condado…) depende de los territorios.",
-     "action": {
-      "open": "realmMap"
-     }
-    },
-    {
-     "title": "Experiencia de las tropas",
-     "text": "Cada batalla superada da experiencia al ejército (más si gana): de bisoños a élite, con más ataque y moral. Los reemplazos diluyen la experiencia."
-    },
-    {
-     "title": "Héroes y lesiones",
-     "text": "El actor al mando de un ejército aporta mando según su nivel. Si su ejército pierde, puede salir herido con una lesión que se cura con los días y aparece en el Taller."
-    },
-    {
-     "title": "Personal de los edificios",
-     "text": "Los planos pueden pedir trabajadores con sueldo; sin ellos, el edificio produce menos."
-    }
-   ],
-   "tips": []
-  },
-  {
-   "id": "professions",
-   "group": "crafts",
-   "icon": "fa-screwdriver-wrench",
-   "feature": "professions",
-   "title": "Oficios y recolección",
-   "intro": "Cada personaje sube de nivel en oficios de recolección y de producción. La recolección depende del terreno donde está el grupo.",
-   "steps": [
-    {
-     "title": "Carga los oficios",
-     "text": "En **Panel → Oficios**, pulsa *Cargar oficios y fuentes*: trece oficios y una treintena de fuentes de recolección por terreno. Todo se puede editar o borrar.",
-     "action": {
-      "open": "hub:professions"
-     }
-    },
-    {
-     "title": "Ajusta al sistema",
-     "text": "Cada oficio tiene su propia tirada (habilidad, característica o fórmula) y sus niveles por XP. En **Ajustes** cambia la *Escala de CD* y el *Ajuste de CD* si tu sistema no usa d20: por ejemplo, escala 5 para d100."
-    },
-    {
-     "title": "Recolecta",
-     "text": "Los jugadores abren el **Taller** {fa-screwdriver-wrench} desde los controles de escena. En *Oficios* ven sus niveles y las fuentes del lugar donde está el grupo en el mapa. Cada 5 puntos de margen dan una unidad más y puede salir un hallazgo raro.",
-     "action": {
-      "open": "workshop"
-     }
-    },
-    {
-     "title": "Usos por día",
-     "text": "Un oficio puede limitarse a unos usos por día de juego. Con herramientas (objetos con el nombre indicado) la CD baja."
-    }
-   ],
-   "tips": [
-    "La tabla del panel deja cambiar la XP de cada personaje a mano."
-   ]
-  },
-  {
-   "id": "harvest",
-   "group": "crafts",
-   "icon": "fa-drumstick-bite",
-   "feature": "harvest",
-   "title": "Despiece de criaturas",
-   "intro": "Las criaturas derrotadas dan componentes según su tipo: carne, piel, colmillos, esencias...",
-   "steps": [
-    {
-     "title": "Carga las tablas",
-     "text": "En **Panel → Despiece**, *Cargar tablas por tipo* crea una tabla para cada tipo de criatura. Una tabla también puede aplicarse a nombres concretos (por ejemplo, *dragón rojo*).",
-     "action": {
-      "open": "hub:harvest"
-     }
-    },
-    {
-     "title": "Tasar",
-     "text": "En el Taller, pestaña *Despiece*, elige una criatura derrotada de la escena. **Tasar** revela las CD y baja 2 la dificultad."
-    },
-    {
-     "title": "Cómo murió",
-     "text": "Una muerte violenta sube 5 la CD; una limpia la baja 5. Con el paso de las horas, las partes blandas se estropean."
-    },
-    {
-     "title": "Despiezar",
-     "text": "Una sola tirada consigue todos los componentes con CD igual o menor que el resultado. Desmarca los que no quieras. Cada criatura se despieza una vez."
-    }
-   ],
-   "tips": [
-    "Si tu sistema guarda el tipo de criatura en otro sitio, indica la ruta en el ajuste *Ruta del tipo de criatura*."
-   ]
-  },
-  {
-   "id": "projects",
-   "group": "crafts",
-   "icon": "fa-hammer",
-   "feature": "crafting",
-   "title": "Proyectos, materiales y calidad",
-   "intro": "Las recetas en modo proyecto se fabrican en varias sesiones, con contratiempos, inspiraciones y materiales especiales.",
-   "steps": [
-    {
-     "title": "Receta en modo proyecto",
-     "text": "En **Panel → Recetas**, cambia el *Modo* a Proyecto, indica el progreso necesario, los contratiempos que aguanta y si admite material especial.",
-     "action": {
-      "open": "hub:recipes"
-     }
-    },
-    {
-     "title": "Materiales",
-     "text": "En **Panel → Materiales**, *Cargar materiales*. Cada uno cambia precio, peso y CD y añade su efecto a la descripción del objeto.",
-     "action": {
-      "open": "hub:materials"
-     }
-    },
-    {
-     "title": "Trabajar",
-     "text": "Cada tirada de éxito suma 1 más 1 por cada 5 de margen. Fallar por 5 o más es un contratiempo; superar por 10 o más, una inspiración. Varios personajes pueden trabajar en el mismo proyecto."
-    },
-    {
-     "title": "Calidad",
-     "text": "Al terminar, inspiraciones y contratiempos deciden la calidad: tosco, normal, fino, obra maestra o legendario. La calidad cambia el precio y la durabilidad."
-    },
-    {
-     "title": "Desguazar",
-     "text": "Un proyecto abandonado devuelve la mitad de los ingredientes. En la pestaña *Equipo* del Taller también se pueden desguazar objetos."
-    }
-   ],
-   "tips": []
-  },
-  {
-   "id": "guilds",
-   "group": "crafts",
-   "icon": "fa-chess-rook",
-   "feature": "guilds",
-   "title": "Gremios y desgaste",
-   "intro": "Un gremio envía a sus miembros a encargos que se resuelven con los días. El desgaste lleva la cuenta del estado del equipo.",
-   "steps": [
-    {
-     "title": "Funda un gremio",
-     "text": "En **Panel → Gremios**, *Nuevo gremio*. Añade miembros (personajes o PNJ). El nivel sube con la XP de los encargos y cada nivel admite un miembro más.",
-     "action": {
-      "open": "hub:guilds"
-     }
-    },
-    {
-     "title": "Encargos",
-     "text": "*Nuevos encargos* llena el tablón. Asigna hasta cuatro miembros (cada uno más sube la probabilidad) y pulsa *Enviar*. Al pasar los días se resuelve: fracaso, éxito o éxito con hallazgo."
-    },
-    {
-     "title": "Desgaste",
-     "text": "En **Panel → Desgaste**, pulsa *Desgaste* tras un combate. Los objetos equipados pierden durabilidad y pasan por dañado, muy dañado y destrozado. *Reparar* cuesta un porcentaje del precio.",
-     "action": {
-      "open": "hub:durability"
-     }
-    }
-   ],
-   "tips": [
-    "Los tipos de objeto con desgaste y la durabilidad base se cambian en Ajustes."
-   ]
-  },
-  {
-   "id": "upgrades",
-   "group": "crafts",
-   "icon": "fa-arrow-up-right-dots",
-   "feature": "upgrades",
-   "title": "Mejoras de equipo y alquimia",
-   "intro": "Un maestro artesano mejora armas, armaduras y escudos por rangos, y el oficio de alquimia fabrica pociones y venenos.",
-   "steps": [
-    {
-     "title": "Carga el catálogo",
-     "text": "En **Panel → Mejoras**, *Cargar mejoras*: dieciséis mejoras físicas, elementales y de utilidad. Escribe el efecto con las reglas de tu sistema.",
-     "action": {
-      "open": "hub:upgrades"
-     }
-    },
-    {
-     "title": "Compra una mejora",
-     "text": "En el Taller, pestaña *Equipo*, elige la mejora y pulsa el botón con el precio. El primer rango cuesta la base y cada rango después, el doble. El objeto lleva «+N» en el nombre y las mejoras en la descripción.",
-     "action": {
-      "open": "workshop"
-     }
-    },
-    {
-     "title": "Alquimia",
-     "text": "En **Panel → Recetas**, *Cargar recetas de alquimia* añade catorce pociones y venenos (de contacto, ingeridos, inhalados y de herida) con ingredientes de las fuentes de recolección.",
-     "action": {
-      "open": "hub:recipes"
-     }
-    },
-    {
-     "title": "Veneno al despiezar",
-     "text": "Arañas, serpientes, guivernos y necrófagos tienen glándulas de veneno. Quien falla por 5 o más al despiezarlos se expone al veneno."
-    }
-   ],
-   "tips": [
-    "El coste base y los tipos de objeto mejorables se cambian en Ajustes."
-   ]
-  },
-  {
-   "id": "data",
-   "group": "system",
-   "icon": "fa-database",
-   "feature": null,
-   "title": "Datos, copias e importación",
-   "intro": "Exportar, importar, copias de seguridad y quitar ejemplos.",
-   "steps": [
-    {
-     "title": "Exporta",
-     "text": "*Panel → Datos → Exportar*: un JSON con toda la configuración del módulo (misiones, reinos, ejércitos…).",
-     "action": {
-      "open": "hub:data"
-     }
-    },
-    {
-     "title": "Copias automáticas",
-     "text": "El módulo guarda copias antes de cambios grandes; puedes restaurarlas desde la misma pestaña."
-    },
-    {
-     "title": "Quita los ejemplos",
-     "text": "**Quitar ejemplos** (al pie de los tutoriales) borra los datos marcados como ejemplo. Las misiones de ejemplo se borran a mano."
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "api",
-   "group": "system",
-   "icon": "fa-code",
-   "feature": null,
-   "title": "API, macros y hooks",
-   "intro": "Automatiza con macros: todo el módulo está en `game.modules.get('adventure-forge').api`.",
-   "steps": [
-    {
-     "title": "Reinos",
-     "text": "`af.realms.openMap({ realmId })`, `af.realms.stats(id)`, `af.realms.influence()`."
-    },
-    {
-     "title": "Ejércitos y amenazas",
-     "text": "`af.armies.march(id, terId)`, `af.armies.reachable(id, 7)`, `af.threats.spawn(terId, 'bandits')`."
-    },
-    {
-     "title": "Ciudades",
-     "text": "`af.cities.grid(terId)`, `af.cities.build(terId, blueprintId, '2,3')`."
-    },
-    {
-     "title": "Hooks",
-     "text": "`adventure-forge.battle`, `adventure-forge.realmsTick`, `adventure-forge.threatsTick`, `adventure-forge.build`…"
-    }
-   ],
-   "example": null,
-   "tips": []
-  },
-  {
-   "id": "modular",
-   "group": "system",
-   "icon": "fa-toggle-on",
-   "title": "Funciones y características",
-   "intro": "Todo el módulo se puede encender y apagar por partes, y cada parte se ajusta a tu sistema.",
-   "steps": [
-    {
-     "title": "Funciones",
-     "text": "En **Configuración del módulo** cada función (tiendas, reinos, oficios, taberna…) se activa o desactiva. Las que dependen de otra se apagan con ella.",
-     "action": {
-      "open": "config"
-     }
-    },
-    {
-     "title": "Características",
-     "text": "Debajo de cada función están sus **características**: por ejemplo, en Ejércitos puedes quitar las estratagemas o los sucesos de batalla y dejar el resto. Se guardan sin recargar."
-    },
-    {
-     "title": "Tiradas y escalas",
-     "text": "Las tiradas (regatear, buscar, actuar, pulso…) se eligen para tu sistema, y la *Escala de CD* adapta todas las dificultades a d20, d100 o lo que uses."
-    }
-   ],
-   "tips": []
-  }
- ]
+  ]
 }

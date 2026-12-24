@@ -614,6 +614,11 @@
             <input type="text" value="{{name}}" data-holding-field="name" aria-label="{{localize 'AF.Common.Name'}}">
             <small>{{blueprintName}} · {{localize "AF.Building.Level"}} {{level}} · {{statusLabel}}{{#if territoryName}} · <i class="fa-solid fa-location-dot"></i> {{territoryName}}{{/if}}{{#if income}} · +{{income}}{{/if}}{{#if upkeep}} · −{{upkeep}}{{/if}}{{#if produceText}} · +{{produceText}}{{/if}}{{#if resUpkeepText}} · −{{resUpkeepText}}{{/if}}</small>
             {{#if (eq status "building")}}<span class="af-progress"><span style="width: {{progress}}%"></span></span> <small>{{remaining}} {{localize "AF.Time.Days"}}</small>{{/if}}
+            {{#if rooms}}<div class="af-rooms">
+              <span class="af-rooms-cap" data-tooltip="AF.Room.CapHint">{{localize "AF.Room.Points" used=rooms.used cap=rooms.cap}}</span>
+              {{#each rooms.list}}<span class="af-room-chip {{#if building}}building{{/if}}" data-room-entry="{{id}}" data-tooltip="{{#if perk}}{{perk}}{{else}}{{description}}{{/if}}"><img src="{{img}}" alt="">{{name}}{{#if building}} <small>{{remaining}} d</small>{{/if}}<a data-action="roomRemove" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a></span>{{/each}}
+              {{#if rooms.options.length}}<select name="roomPick" aria-label="{{localize 'AF.Room.Add'}}">{{#each rooms.options}}<option value="{{value}}">{{label}}</option>{{/each}}</select><button type="button" data-action="roomAdd" data-tooltip="AF.Room.Add"><i class="fa-solid fa-plus"></i></button>{{else}}{{#unless rooms.cap}}<small class="af-muted">{{localize "AF.Room.NoCap"}}</small>{{/unless}}{{/if}}
+            </div>{{/if}}
           </div>
           <select data-holding-field="ownerId" aria-label="{{localize 'AF.Building.Owner'}}">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           <select data-holding-field="regionId" aria-label="{{localize 'AF.Building.Region'}}">{{#each regionOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
@@ -629,6 +634,12 @@
 
       <h3><i class="fa-solid fa-compass-drafting"></i> {{localize "AF.Building.Blueprints"}}</h3>
       {{> af-collection collection}}
+      {{#if roomsOn}}
+      <div class="af-hub-head"><h3><i class="fa-solid fa-door-open"></i> {{localize "AF.Room.Catalog"}}</h3>
+        <div class="af-hub-actions"><button type="button" data-action="loadRoomsPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Room.LoadPack"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Room.Hint"}}</p>
+      {{> af-collection collRooms}}
+      {{/if}}
     {{/if}}
 
     {{#if (eq tab "overview")}}
@@ -905,7 +916,7 @@
 
     {{#if (or (eq tab "rumors") (eq tab "recipes") (eq tab "downtime") (eq tab "achievements") (eq tab "economyEvents") (eq tab "customFields"))}}
       <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2>
-        {{#if (eq tab "recipes")}}<div class="af-hub-actions"><button type="button" data-action="loadAlchemyPack"><i class="fa-solid fa-flask"></i> {{localize "AF.Alchemy.LoadPack"}}</button></div>{{/if}}</div>
+        {{#if (eq tab "recipes")}}<div class="af-hub-actions"><button type="button" data-action="loadAlchemyPack"><i class="fa-solid fa-flask"></i> {{localize "AF.Alchemy.LoadPack"}}</button><button type="button" data-action="makeSchematics" data-tooltip="AF.Schematic.MakeHint"><i class="fa-solid fa-scroll"></i> {{localize "AF.Schematic.Make"}}</button><button type="button" data-action="loadSmithCookPack"><i class="fa-solid fa-fire-burner"></i> {{localize "AF.Smith.LoadPack"}}</button></div>{{/if}}</div>
       <p class="af-hint">{{localize (concat "AF.Hub.Hint." tab)}}</p>
       {{> af-collection collection}}
     {{/if}}
@@ -915,6 +926,56 @@
         <div class="af-hub-actions"><button type="button" data-action="loadUpgradesPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Upgrade.LoadPack"}}</button></div></div>
       <p class="af-hint">{{localize "AF.Hub.Hint.upgrades"}}</p>
       {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "ships")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.ships"}}</h2>
+        <div class="af-hub-actions"><select name="shipType" aria-label="{{localize 'AF.Ship.Type'}}">{{#each shipTypes}}<option value="{{value}}">{{label}}</option>{{/each}}</select><button type="button" class="af-primary" data-action="shipAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Ship.New"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.ships"}}</p>
+      <div class="af-comp-grid">
+      {{#each ships}}
+      <section class="af-comp af-ship {{#if active}}active{{/if}}" data-ship="{{id}}">
+        <header class="af-comp-head">
+          <img src="{{img}}" alt="">
+          <div class="af-grow">
+            <input type="text" value="{{name}}" data-ship-field="name" class="af-title-input" aria-label="{{localize 'AF.Common.Name'}}">
+            <div class="af-comp-level"><strong>{{typeName}}</strong><span class="af-bar af-bar-thin {{#if (lt hpPct 50)}}bad{{/if}}"><span style="width: {{hpPct}}%"></span></span><small>{{hp}} / {{maxHp}}</small></div>
+          </div>
+          {{#if active}}<span class="af-badge good">{{localize "AF.Ship.Active"}}</span>{{/if}}
+          {{#if lowMorale}}<span class="af-badge bad">{{localize "AF.Ship.LowMorale"}}</span>{{/if}}
+          <a data-action="shipOp" data-op="delete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <dl class="af-ship-stats">
+          <div><dt>{{localize "AF.Ship.Speed"}}</dt><dd>×{{speed}}</dd></div>
+          <div><dt>{{localize "AF.Ship.Cargo"}}</dt><dd>{{cargo}}</dd></div>
+          <div><dt>{{localize "AF.Ship.Threshold"}}</dt><dd>{{threshold}}</dd></div>
+          {{#if guns}}<div><dt>{{localize "AF.Ship.Guns"}}</dt><dd>{{guns}}</dd></div>{{/if}}
+          {{#if passengers}}<div><dt>{{localize "AF.Ship.Passengers"}}</dt><dd>{{passengers}}</dd></div>{{/if}}
+        </dl>
+        <div class="af-comp-fields">
+          <label>{{localize "AF.Ship.Type"}} <select data-ship-field="type">{{#each typeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Building.Owner"}} <select data-ship-field="ownerId">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Ship.Hull"}} <input type="number" min="0" value="{{hp}}" data-ship-field="hp" class="af-num"></label>
+          <label>{{localize "AF.Ship.Crew"}} <input type="number" min="0" value="{{crew}}" data-ship-field="crew" class="af-num"></label>
+          {{#if ../shipWagesOn}}<label data-tooltip="AF.Ship.WageHint">{{localize "AF.Ship.Wage"}} <input type="number" min="0" step="0.1" value="{{wage}}" data-ship-field="wage" class="af-num"></label>
+          <label>{{localize "AF.Ship.Morale"}} <input type="number" min="0" max="3" value="{{morale}}" data-ship-field="morale" class="af-num"></label>{{/if}}
+        </div>
+        {{#if ../shipUpgradesOn}}
+        <h4>{{localize "AF.Ship.Upgrades"}} <small>{{used}}/{{points}}</small></h4>
+        <ul class="af-comp-tags">{{#each upgradeList}}<li>{{name}} <a data-action="shipOp" data-op="removeUp" data-index="{{i}}" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a></li>{{else}}<li class="af-muted">{{localize "AF.Ship.NoUpgrades"}}</li>{{/each}}</ul>
+        {{#if upgradeOptions.length}}<div class="af-row"><select name="shipUp">{{#each upgradeOptions}}<option value="{{value}}">{{label}}</option>{{/each}}</select><button type="button" data-action="shipOp" data-op="upgrade"><i class="fa-solid fa-plus"></i></button></div>{{/if}}
+        {{/if}}
+        <div class="af-row af-row-end">
+          <input type="number" name="shipDmg" min="0" value="0" class="af-num" aria-label="{{localize 'AF.Ship.Damage'}}"><button type="button" data-action="shipOp" data-op="damage"><i class="fa-solid fa-burst"></i> {{localize "AF.Ship.Damage"}}</button>
+          {{#if repair}}<button type="button" data-action="shipOp" data-op="repair"><i class="fa-solid fa-hammer"></i> {{localize "AF.Ship.Repair"}} · {{repair}}</button>{{/if}}
+          <button type="button" {{#unless active}}class="af-primary"{{/unless}} data-action="shipOp" data-op="active"><i class="fa-solid fa-anchor"></i> {{#if active}}{{localize "AF.Ship.Dock"}}{{else}}{{localize "AF.Ship.Board"}}{{/if}}</button>
+        </div>
+      </section>
+      {{else}}
+      <div class="af-coll-empty"><p>{{localize "AF.Ship.None"}}</p>
+        <div class="af-comp-kinds">{{#each shipTypes}}<button type="button" data-action="shipAdd" data-type="{{value}}">{{label}}</button>{{/each}}</div></div>
+      {{/each}}
+      </div>
     {{/if}}
 
     {{#if (eq tab "companions")}}

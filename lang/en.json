@@ -190,6 +190,10 @@
       "curses": {
         "Name": "Curses",
         "Hint": "Cursed items the GM reveals or lifts."
+      },
+      "ships": {
+        "Name": "Ships",
+        "Hint": "Ships with hull, crew and upgrades that speed up water travel."
       }
     },
     "Checks": {
@@ -606,7 +610,8 @@
         "guilds": "Guilds",
         "companions": "Companions",
         "upgrades": "Upgrades",
-        "sieges": "Sieges"
+        "sieges": "Sieges",
+        "ships": "Ships"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -623,7 +628,8 @@
         "guilds": "A guildhall with members, level and a mission board resolved as days pass.",
         "companions": "Animals bound to a character, with orders, gifts, bond and levels. Players handle them from the Workshop.",
         "upgrades": "Catalogue of upgrades a master crafter makes. Players buy them from the Workshop, Gear tab.",
-        "sieges": "Surround a fortified territory, place engines, pick a tactic and let the days pass. Once there is a breach, assault from the simulator."
+        "sieges": "Surround a fortified territory, place engines, pick a tactic and let the days pass. Once there is a breach, assault from the simulator.",
+        "ships": "The party's ships. The ship aboard speeds up water travel; the crew is paid and upgrades take hull space."
       },
       "Collapse": "Collapse menu",
       "Expand": "Expand menu",
@@ -1374,6 +1380,14 @@
       "curseChance": {
         "Name": "Cursed loot chance (%)",
         "Hint": "For each magic item in generated loot."
+      },
+      "schematicConsumed": {
+        "Name": "Schematics are used up",
+        "Hint": "When a schematic is learned, the item disappears (unless there's a library)."
+      },
+      "climateWearChance": {
+        "Name": "Climate wear chance (%)",
+        "Hint": "Per trip that crosses damp terrain."
       }
     },
     "Sim": {
@@ -2514,7 +2528,11 @@
         "curse": "Curse",
         "plot": "Dramatic situation",
         "merchant": "Merchant",
-        "hoard": "Treasure"
+        "hoard": "Treasure",
+        "bounty": "Hunting bounty",
+        "castle": "Castle",
+        "monster": "Monster",
+        "artifact": "Artifact"
       },
       "Field": {
         "role": "Trade",
@@ -2575,7 +2593,22 @@
         "coins": "Coins",
         "gems": "Gems",
         "art": "Art objects",
-        "items": "Items"
+        "items": "Items",
+        "fame": "Famous for",
+        "institution": "Institution",
+        "creature": "Creature",
+        "part": "Part",
+        "condition": "Condition",
+        "type": "Type",
+        "defense": "Defence",
+        "state": "State",
+        "ability": "Ability",
+        "attack": "Attack",
+        "weakness": "Weakness",
+        "motive": "Motive",
+        "power": "Power",
+        "drawback": "Price",
+        "origin": "Origin"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2599,7 +2632,8 @@
         "companion": "Create companion",
         "injury": "Apply to token",
         "shop": "Create shop",
-        "container": "Create chest"
+        "container": "Create chest",
+        "bounty": "Create bounty"
       },
       "LakeName": "Lake {name}",
       "CoastName": "{name} Coast",
@@ -2612,7 +2646,10 @@
       "PriceMult": "×{n} the normal price",
       "Days": "{n} days",
       "HoardTitle": "Tier {tier} treasure",
-      "HoardItemHint": "Replace it with an item from your system."
+      "HoardItemHint": "Replace it with an item from your system.",
+      "BountyTitle": "Wanted: {creature} {part}",
+      "BountyText": "{patron} pays for {qty} × {part} of a {creature}, {why}.",
+      "BountyObjective": "Deliver {qty} × {part} ({creature})"
     },
     "Poi": {
       "Kind": {
@@ -2716,7 +2753,8 @@
       "ShowPois": "Points of interest",
       "ShowParty": "Party",
       "ShowFog": "Fog (GM view)",
-      "Scene": "Scene: {what}"
+      "Scene": "Scene: {what}",
+      "ClimateWear": "Damp rusts and rots part of the gear."
     },
     "Kingdom": {
       "Unrest": "Unrest",
@@ -2810,7 +2848,10 @@
       "NodesHint": "What can be gathered on each terrain: DC, quantity, level and rare find. Every 5 points of margin give one more unit.",
       "NoPlace": "The party is not on the map: all sources are shown.",
       "Gather": "Gather",
-      "Nothing": "Nothing to gather here."
+      "Nothing": "Nothing to gather here.",
+      "Special": "{actor} also finds {item}, a special material of this area.",
+      "Depletion": "Area depleted +{mod}",
+      "DepletionHint": "Gathering a lot in one territory raises the DC. It recovers over the days."
     },
     "Harvest": {
       "NewName": "New harvest table",
@@ -2897,7 +2938,8 @@
       "DcMod": "DC modifier",
       "LoadPack": "Load materials",
       "PackLoaded": "{n} materials.",
-      "None": "No special material"
+      "None": "No special material",
+      "TerrainsHint": "Terrains where it may show up as a rare find when gathering with the trade of its category."
     },
     "Quality": {
       "Label": "Quality",
@@ -3365,7 +3407,11 @@
         "usesPerDayHint": "Limits how many times a day each profession can be used.",
         "toolsHint": "Profession tools lower the difficulty.",
         "rareFindsHint": "Gathering can turn up a rare item.",
-        "weatherModsHint": "Weather raises the gathering difficulty; the party's forager lowers it."
+        "weatherModsHint": "Weather raises the gathering difficulty; the party's forager lowers it.",
+        "depletion": "Overharvesting",
+        "depletionHint": "Gathering a lot in one territory raises the DC for a few days.",
+        "meals": "Meals",
+        "mealsHint": "Cooked dishes give an effect until the next day."
       },
       "harvest": {
         "appraise": "Appraisal",
@@ -3383,11 +3429,19 @@
         "setbacks": "Setbacks",
         "qualityHint": "Inspirations and setbacks decide quality.",
         "materialsHint": "Projects accept special materials.",
-        "setbacksHint": "Bad failures add setbacks and can ruin the project."
+        "setbacksHint": "Bad failures add setbacks and can ruin the project.",
+        "categories": "Material categories",
+        "categoriesHint": "Recipes can ask for “@metal”, “@wood”… instead of a specific item.",
+        "schematics": "Schematics",
+        "schematicsHint": "Some recipes can only be made after reading their schematic.",
+        "workplace": "Workplace",
+        "workplaceHint": "Outdoors, camp or a master's workshop change the DC."
       },
       "durability": {
         "renameItems": "State in the name",
-        "renameItemsHint": "Adds \"[damaged]\" and similar to the item name."
+        "renameItemsHint": "Adds \"[damaged]\" and similar to the item name.",
+        "climateWear": "Climate wear",
+        "climateWearHint": "Travelling through jungle, swamp or coast can wear gear down."
       },
       "armies": {
         "stratagems": "Stratagems",
@@ -3433,7 +3487,9 @@
       },
       "buildings": {
         "staff": "Staff",
-        "staffHint": "Buildings need paid workers to produce at full capacity."
+        "staffHint": "Buildings need paid workers to produce at full capacity.",
+        "rooms": "Rooms",
+        "roomsHint": "Expansions inside buildings with income and perks."
       },
       "companions": {
         "sacrifice": "Take the blow",
@@ -3452,6 +3508,12 @@
       "curses": {
         "lootCurses": "Cursed loot",
         "lootCursesHint": "Generated magic loot may be cursed."
+      },
+      "ships": {
+        "crewWages": "Crew wages",
+        "crewWagesHint": "The crew is paid per period; unpaid, morale and speed drop.",
+        "upgrades": "Ship upgrades",
+        "upgradesHint": "Upgrades take hull points."
       }
     },
     "Injury": {
@@ -3564,6 +3626,135 @@
       "Reveal": "Reveal",
       "Lift": "Lift",
       "Apply": "Curse"
+    },
+    "Tag": {
+      "metal": "metal",
+      "wood": "wood",
+      "stone": "stone",
+      "leather": "leather",
+      "bone": "bone",
+      "fabric": "fabric",
+      "plant": "plant",
+      "meat": "meat",
+      "fish": "fish",
+      "gem": "gem",
+      "essence": "essence",
+      "Label": "Category",
+      "Hint": "Material category this yields. A recipe can ask for “@metal” and any item of that category will do.",
+      "AnyOf": "any {tag}"
+    },
+    "Meal": {
+      "Eaten": "{actor} eats {meal}: {effect}",
+      "Title": "Meals",
+      "WellFed": "Well fed",
+      "Eat": "Eat",
+      "None": "You carry no cooked food. Cook it with a cooking recipe."
+    },
+    "Schematic": {
+      "Name": "Schematic: {name}",
+      "Learned": "{actor} learns to make {recipe}.",
+      "Needs": "Needs a schematic",
+      "NeedsHint": "Only those who have read its schematic (an item the GM creates) can make it.",
+      "Title": "Schematics",
+      "Known": "Learned",
+      "Learn": "Learn",
+      "NoneMarked": "No recipe needs a schematic. Tick “Needs a schematic” on the ones you want.",
+      "Folder": "Schematics",
+      "Made": "Schematics created: {n}. They are in the Schematics item folder.",
+      "Make": "Create schematics",
+      "MakeHint": "Creates one schematic item per recipe that needs it, to hand out as loot."
+    },
+    "Workplace": {
+      "field": "Outdoors",
+      "camp": "Camp",
+      "workshop": "Workshop",
+      "master": "Master's workshop",
+      "Label": "Workplace",
+      "Hint": "Where you craft changes the DC. The master's workshop appears if a building has that trade's room."
+    },
+    "Room": {
+      "Finished": "Room {room} finished in {name}.",
+      "Income": "{name}: rooms yield {amount}.",
+      "NewName": "New room",
+      "NoSpace": "No space left in this building.",
+      "PackLoaded": "Room catalog: {n}.",
+      "Points": "Rooms {used}/{cap}",
+      "CapHint": "Room points used and available. They depend on the blueprint and level.",
+      "Add": "Add room",
+      "NoCap": "This blueprint takes no rooms.",
+      "Catalog": "Rooms",
+      "LoadPack": "Load sample rooms",
+      "Hint": "Expansions built inside a building. Each takes points, costs money, takes some days and may yield income and a perk.",
+      "PointsField": "Room points",
+      "PointsHint": "Room points allowed per level. 0 = none.",
+      "Size": "Size",
+      "SizeHint": "Points it takes in the building.",
+      "PerkLabel": "Perk",
+      "PerkHint": "What it gives while finished and the building is active.",
+      "Perk": {
+        "workshop": "Master's {what} workshop",
+        "venue": "Fine venue: bigger tips when performing",
+        "travel": "Stables: travel 10% faster",
+        "library": "Library: schematics aren't used up when learned",
+        "healing": "Infirmary: injuries heal twice as fast",
+        "training": "Barracks: recruits arrive trained",
+        "storage": "Storage",
+        "market": "Market",
+        "docks": "Docks: free ship repairs",
+        "chapel": "Chapel"
+      },
+      "Prof": {
+        "smithing": "smithing",
+        "alchemy": "alchemy",
+        "cooking": "cooking",
+        "leatherworking": "leatherworking",
+        "carpentry": "carpentry",
+        "jewelcrafting": "jewelcrafting",
+        "tailoring": "tailoring"
+      }
+    },
+    "Smith": {
+      "LoadPack": "Load smithing and cooking"
+    },
+    "Ship": {
+      "Title": "Ships",
+      "New": "New ship",
+      "None": "The party has no ship yet. Pick a type to start.",
+      "Type": "Type",
+      "Active": "Aboard",
+      "LowMorale": "Unhappy crew",
+      "Speed": "Speed",
+      "Cargo": "Cargo",
+      "Threshold": "Threshold",
+      "Guns": "Guns",
+      "Passengers": "Passengers",
+      "Hull": "Hull",
+      "Crew": "Crew",
+      "Wage": "Wage",
+      "WageHint": "What each sailor earns per building period. The owner pays.",
+      "Morale": "Morale",
+      "Upgrades": "Upgrades",
+      "NoUpgrades": "No upgrades",
+      "Damage": "Damage",
+      "Repair": "Repair",
+      "Dock": "Go ashore",
+      "Board": "Board",
+      "Repaired": "Hull repaired ({cost}).",
+      "Free": "free",
+      "BelowThreshold": "The hit doesn't beat the hull threshold.",
+      "NoPoints": "The hull takes no more upgrades.",
+      "Paid": "{name}: crew paid ({amount}).",
+      "Unpaid": "{name}: the crew goes unpaid and morale drops.",
+      "Up": {
+        "cargo": "Larger hold",
+        "sails": "New sails",
+        "hull": "Reinforced hull",
+        "guns": "Gun battery",
+        "cabins": "Cabins",
+        "ram": "Ram",
+        "glass": "Fine spyglass",
+        "ward": "Warding runes"
+      }
     }
   }
 }

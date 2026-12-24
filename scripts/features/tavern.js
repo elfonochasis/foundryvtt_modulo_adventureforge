@@ -117,7 +117,8 @@ export async function perform(actor, venue = "common") {
   const r = await adapter().rollCheck(actor, setting("tavernPerformCheck") || "", { dc, flavor: t("Tavern.Perform"), purpose: "downtime" });
   if (!r) return null;
   const margin = r.total !== null && r.total !== undefined ? n0(r.total) - dc : (r.success ? 0 : -1);
-  const tips = r.success ? Math.round(base * (1 + Math.floor(Math.max(0, margin) / 5))) : (margin > -5 ? 0 : 0);
+  let tips = r.success ? Math.round(base * (1 + Math.floor(Math.max(0, margin) / 5))) : 0;
+  try { const { partyPerks } = await import("./workplace.js"); if (tips && [...partyPerks()].some(p => p.startsWith("venue:"))) tips = Math.round(tips * 1.5); } catch { /* sin estancias */ }
   const text = t(r.success ? "Tavern.PerformOk" : "Tavern.PerformBad", { actor: escapeHTML(actor.name), venue: t(`Tavern.Venue.${venue}`), money: money(tips) });
   await settle(actor, 0, tips, text);
   return { tips, success: r.success };

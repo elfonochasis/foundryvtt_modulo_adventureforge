@@ -23,7 +23,11 @@ import { newProfession, newNode } from "../features/professions.js";
 import { newHarvestTable } from "../features/harvest.js";
 import { newMaterial, MATERIAL_CATEGORIES } from "../features/projects.js";
 import { newUpgrade } from "../features/upgrades.js";
-import { UPGRADE_CATEGORIES } from "../data/crafts.js";
+import { UPGRADE_CATEGORIES, MATERIAL_TAGS } from "../data/crafts.js";
+import { newRoom } from "../features/buildings.js";
+
+const tagOptions = () => ({ "": "—", ...Object.fromEntries(MATERIAL_TAGS.map(k => [k, t(`Tag.${k}`)])) });
+const PERKS = ["", "workshop:smithing", "workshop:alchemy", "workshop:cooking", "workshop:leatherworking", "workshop:carpentry", "workshop:jewelcrafting", "workshop:tailoring", "venue:fine", "travel:speed", "library", "healing", "training", "storage", "market", "docks", "chapel"];
 
 export const COLLECTIONS = {
   resourceDefs: {
@@ -90,6 +94,7 @@ export const COLLECTIONS = {
       { name: "progressTarget", type: "number", label: "Project.Target", hint: "Project.TargetHint" },
       { name: "maxSetbacks", type: "number", label: "Project.MaxSetbacks" },
       { name: "materialUnits", type: "number", label: "Project.MaterialUnits", hint: "Project.MaterialUnitsHint" },
+      { name: "needsSchematic", type: "checkbox", label: "Schematic.Needs", hint: "Schematic.NeedsHint" },
       { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" },
       { name: "known", type: "actors", label: "Craft.Known", hint: "Craft.KnownHint", wide: true },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
@@ -243,6 +248,7 @@ export const COLLECTIONS = {
       { name: "unlockUnits", type: "multi", label: "City.UnlockUnits", hint: "City.UnlockUnitsHint", wide: true, feature: "armies", options: () => Object.fromEntries(getList("unitTypes").map(x => [x.id, x.name])) },
       { name: "staff", type: "number", label: "Building.StaffNeed", hint: "Building.StaffNeedHint" },
       { name: "wage", type: "number", step: "0.1", label: "Building.Wage", hint: "Building.WageHint" },
+      { name: "roomPoints", type: "number", label: "Room.PointsField", hint: "Room.PointsHint" },
       { name: "partyBenefit", type: "textarea", label: "City.PartyBenefit", hint: "City.PartyBenefitHint", wide: true, feature: "realms" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
@@ -305,6 +311,7 @@ export const COLLECTIONS = {
       { name: "rare", type: "text", label: "Gather.RareName" },
       { name: "rareChance", type: "number", label: "Gather.RareChance" },
       { name: "item", type: "item", label: "Gather.Item", hint: "Gather.ItemHint" },
+      { name: "tag", type: "select", label: "Tag.Label", hint: "Tag.Hint", options: tagOptions },
       { name: "terrains", type: "multi", label: "City.Terrains", hint: "Gather.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
       { name: "resourceGains", type: "rescosts", label: "Craft.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
       { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" }
@@ -353,9 +360,28 @@ export const COLLECTIONS = {
       { name: "priceMult", type: "number", step: "0.05", label: "Material.PriceMult" },
       { name: "weightMult", type: "number", step: "0.05", label: "Material.WeightMult" },
       { name: "dcMod", type: "number", label: "Material.DcMod" },
+      { name: "tag", type: "select", label: "Tag.Label", hint: "Tag.Hint", options: tagOptions },
+      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Material.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
       { name: "weaponEffect", type: "textarea", label: "Material.Weapon", wide: true },
       { name: "armorEffect", type: "textarea", label: "Material.Armor", wide: true },
       { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  rooms: {
+    feature: "buildings",
+    icon: "fa-door-open",
+    create: newRoom,
+    title: r => `${r.name} · ${r.points} · ${r.days} d`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "points", type: "number", label: "Room.Size", hint: "Room.SizeHint" },
+      { name: "cost", type: "number", label: "Building.Cost", step: 0.01 },
+      { name: "days", type: "number", label: "Building.Days" },
+      { name: "income", type: "number", label: "Building.IncomeField", step: 0.01 },
+      { name: "staff", type: "number", label: "Building.StaffNeed" },
+      { name: "perk", type: "select", label: "Room.PerkLabel", hint: "Room.PerkHint", options: () => Object.fromEntries(PERKS.map(k => [k, k ? t(`Room.Perk.${k.split(":")[0]}`, { what: k.split(":")[1] ? t(`Room.Prof.${k.split(":")[1]}`) : "" }) : "—"])) },
+      { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
   },
   economyEvents: {

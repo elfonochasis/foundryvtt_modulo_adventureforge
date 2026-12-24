@@ -2,7 +2,7 @@
 import {
   MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId
 } from "../core/utils.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
 import { activitySince } from "../core/events.js";
 import { adapter } from "../adapters/index.js";
@@ -50,7 +50,9 @@ import { durabilityView, wearParty, repairItem } from "../features/durability.js
 import { getCompanions, companionView, companionKinds, addCompanion, deleteCompanion, updateCompanion, companionAction } from "../features/companions.js";
 import { addUpgradesPack } from "../features/upgrades.js";
 import { getSieges, siegeView, addSiege, deleteSiege, updateSiege, setEngines, advanceSiege, effectiveFort, WALL_MATERIALS } from "../features/sieges.js";
-import { addAlchemyPack } from "../features/professions.js";
+import { addAlchemyPack, addSmithingCookingPack } from "../features/professions.js";
+import { shipsView, shipTypeOptions, newShip, setActiveShip, addUpgrade, removeUpgrade, repairShip, damageShip } from "../features/ships.js";
+import { addRoom, removeRoom, addRoomsPack } from "../features/buildings.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -146,13 +148,14 @@ const TABS = [
   { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
   { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
   { id: "sieges", group: "domain", icon: "fa-tower-observation", feature: "sieges" },
+  { id: "ships", group: "domain", icon: "fa-sailboat", feature: "ships" },
   { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades"];
+  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -243,6 +246,41 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       loadMaterialsPack: async () => { const n = await addMaterialsPack(); ui.notifications.info(t("Material.PackLoaded", { n })); },
       loadUpgradesPack: async () => { const n = await addUpgradesPack(); ui.notifications.info(t("Upgrade.PackLoaded", { n })); },
       loadAlchemyPack: async () => { const n = await addAlchemyPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
+      loadSmithCookPack: async () => { const n = await addSmithingCookingPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
+      makeSchematics: async () => {
+        const { schematicItemData } = await import("../features/crafting.js");
+        const list = getList("recipes").filter(r => r.needsSchematic);
+        if (!list.length) return ui.notifications.warn(t("Schematic.NoneMarked"));
+        const folder = game.folders.find(f => f.type === "Item" && f.name === t("Schematic.Folder")) ?? await Folder.create({ name: t("Schematic.Folder"), type: "Item" });
+        const have = new Set(game.items.filter(i => i.getFlag(MODULE_ID, "schematic")).map(i => i.getFlag(MODULE_ID, "schematic")));
+        const docs = list.filter(r => !have.has(r.id)).map(r => ({ ...schematicItemData(r), folder: folder?.id }));
+        if (docs.length) await Item.createDocuments(docs);
+        ui.notifications.info(t("Schematic.Made", { n: docs.length }));
+      },
+      loadRoomsPack: async () => { const n = await addRoomsPack(); ui.notifications.info(t("Room.PackLoaded", { n })); },
+      roomAdd: async (event, target) => {
+        const li = target.closest("[data-holding-id]");
+        const roomId = li.querySelector("[name=roomPick]")?.value;
+        if (!roomId) return;
+        try { await addRoom(li.dataset.holdingId, roomId); } catch (err) { ui.notifications.warn(err.message); }
+      },
+      roomRemove: async (event, target) => removeRoom(target.closest("[data-holding-id]").dataset.holdingId, target.closest("[data-room-entry]").dataset.roomEntry),
+      shipAdd: async (event, target) => {
+        const type = target.dataset.type ?? target.parentElement.querySelector("[name=shipType]")?.value ?? "sloop";
+        await saveList("ships", [...getList("ships"), newShip(type)]);
+      },
+      shipOp: async (event, target) => {
+        const id = target.closest("[data-ship]").dataset.ship;
+        const op = target.dataset.op;
+        try {
+          if (op === "active") await setActiveShip(setting("activeShip") === id ? "" : id);
+          else if (op === "repair") { const c = await repairShip(id); ui.notifications.info(t("Ship.Repaired", { cost: c ? adapter().formatMoney(c) : t("Ship.Free") })); }
+          else if (op === "upgrade") { const k = target.closest("[data-ship]").querySelector("[name=shipUp]")?.value; if (k) await addUpgrade(id, k); }
+          else if (op === "removeUp") await removeUpgrade(id, Number(target.dataset.index));
+          else if (op === "damage") { const v = Number(target.closest("[data-ship]").querySelector("[name=shipDmg]")?.value) || 0; const r = await damageShip(id, v); if (r && !r.dmg) ui.notifications.info(t("Ship.BelowThreshold")); }
+          else if (op === "delete") { if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Ship.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("ships", getList("ships").filter(s => s.id !== id)); }
+        } catch (err) { ui.notifications.warn(err.message); }
+      },
       companionAdd: async (event, target) => addCompanion({ kind: target.dataset.kind || "dog" }),
       companionGen: async () => { const r = await generate("companion"); await createFromResult(r); },
       companionDelete: async (event, target) => { const id = target.closest("[data-companion]").dataset.companion; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Companion.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteCompanion(id); },
@@ -409,6 +447,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.party = party.map(a => ({ id: a.id, name: a.name }));
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
+        ctx.roomsOn = opt("buildings.rooms");
+        if (ctx.roomsOn) ctx.collRooms = this.#collectionContext("rooms");
         break;
       case "professions": {
         const profs = getProfessions();
@@ -428,6 +468,14 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       }
       case "materials": ctx.collection = this.#collectionContext("materials"); break;
       case "upgrades": ctx.collection = this.#collectionContext("upgrades"); break;
+      case "ships": {
+        ctx.ships = shipsView().map(s => ({ ...s, ownerOptions: [{ value: "", label: t("Building.Party") }, ...game.actors.filter(a => a.hasPlayerOwner).map(a => ({ value: a.id, label: a.name, selected: a.id === s.ownerId }))],
+          typeOptions: shipTypeOptions().map(o => ({ ...o, selected: o.value === s.type })) }));
+        ctx.shipTypes = shipTypeOptions();
+        ctx.shipUpgradesOn = opt("ships.upgrades");
+        ctx.shipWagesOn = opt("ships.crewWages");
+        break;
+      }
       case "companions": {
         ctx.companions = getCompanions().map(c => {
           const v = companionView(c, { isGM: true });
@@ -605,6 +653,10 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     await super._onRender(context, options);
     for (const el of this.element.querySelectorAll("[data-prof-xp]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const a = game.actors.get(i.dataset.actor); if (a) setProfXP(a, i.dataset.profXp, Number(i.value)).then(() => this.render()); });
     for (const el of this.element.querySelectorAll("[data-guild-field]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const id = i.closest("[data-guild]").dataset.guild; const list = getGuilds(); const g = list.find(x => x.id === id); if (!g) return; g[i.dataset.guildField] = i.type === "number" ? Number(i.value) || 0 : i.value; saveList("guilds", list); });
+    for (const el of this.element.querySelectorAll("[data-ship-field]")) el.addEventListener("change", async ev => {
+      const i = ev.currentTarget; const id = i.closest("[data-ship]").dataset.ship; const f = i.dataset.shipField;
+      await patchList("ships", id, s => { s[f] = i.type === "number" ? Number(i.value) || 0 : i.value; });
+    });
     for (const el of this.element.querySelectorAll("[data-companion-field]")) el.addEventListener("change", ev => {
       const i = ev.currentTarget; const id = i.closest("[data-companion]").dataset.companion; const f = i.dataset.companionField;
       const v = i.type === "number" ? Number(i.value) || 0 : i.value;

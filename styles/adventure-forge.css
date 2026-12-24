@@ -1732,3 +1732,24 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 .af-tv-last.loss { color: var(--af-bad); }
 .af-shop .af-tv-open { width: auto; margin-top: 0.4rem; }
 .af-cal-ev.festival { font-weight: 600; }
+
+/* ---- v2.14: estancias, barcos, comidas, esquemas, lugar de trabajo ---- */
+.adventure-forge .af-rooms { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-top: 0.3rem; }
+.adventure-forge .af-rooms-cap { font-size: 0.8em; font-variant-numeric: tabular-nums; opacity: 0.8; margin-right: 0.2rem; }
+.adventure-forge .af-room-chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.05rem 0.35rem 0.05rem 0.15rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); font-size: 0.82em; }
+.adventure-forge .af-room-chip img { width: 18px; height: 18px; border: 0; }
+.adventure-forge .af-room-chip.building { border-style: dashed; opacity: 0.8; }
+.adventure-forge .af-room-chip a { opacity: 0.6; }
+.adventure-forge .af-room-chip a:hover { opacity: 1; }
+.adventure-forge .af-rooms select { height: 1.6rem; max-width: 16rem; font-size: 0.85em; }
+.adventure-forge .af-rooms button { height: 1.6rem; width: 1.8rem; padding: 0; flex: 0 0 auto; }
+.af-ship.active { border-color: var(--af-accent); }
+.af-ship-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.3rem; margin: 0.35rem 0; }
+.af-ship-stats div { border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.15rem 0.4rem; }
+.af-ship-stats dt { font-size: 0.75em; opacity: 0.75; }
+.af-ship-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.af-ship .af-row-end input[type=number] { width: 3.4rem; }
+.adventure-forge .af-bar.bad > span { background: var(--af-bad); }
+.adventure-forge .af-wellfed { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 0.4rem; }
+.adventure-forge .af-workplace { gap: 0.4rem; margin: 0 0 0.6rem; align-items: center; }
+.adventure-forge .af-workplace select { flex: 0 1 18rem; }

@@ -260,7 +260,15 @@
   "siege",
   "fortress",
   "upgrade",
-  "poison"
+  "poison",
+  "ship",
+  "schematic",
+  "room",
+  "meal",
+  "bounty",
+  "castle",
+  "monster",
+  "artifact"
  ],
  "roles": [
   "guide",

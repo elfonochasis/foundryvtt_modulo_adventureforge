@@ -25,7 +25,15 @@
       </article>
       {{else}}<div class="af-coll-empty"><p>{{localize "AF.Prof.None"}}</p></div>{{/each}}
     </div>
-    <h3 class="af-section-title"><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Title"}} {{#if place}}<small>· {{place}}</small>{{/if}}</h3>
+    {{#if mealsOn}}
+    <h3 class="af-section-title"><i class="fa-solid fa-utensils"></i> {{localize "AF.Meal.Title"}}</h3>
+    {{#if wellFed}}<p class="af-wellfed"><span class="af-badge good">{{localize "AF.Meal.WellFed"}}</span> <strong>{{wellFed.name}}</strong> · {{wellFed.effect}}</p>{{/if}}
+    <ul class="af-nodes">
+      {{#each meals}}<li data-item="{{id}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong> <small>× {{qty}}</small><small>{{effect}}</small></div><button type="button" data-action="eat"><i class="fa-solid fa-utensils"></i> {{localize "AF.Meal.Eat"}}</button></li>
+      {{else}}<li class="af-hint">{{localize "AF.Meal.None"}}</li>{{/each}}
+    </ul>
+    {{/if}}
+    <h3 class="af-section-title"><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Title"}} {{#if place}}<small>· {{place}}</small>{{/if}}{{#if depletion.load}} <span class="af-badge {{#if depletion.mod}}warn{{/if}}" data-tooltip="AF.Gather.DepletionHint">{{localize "AF.Gather.Depletion" mod=depletion.mod}}</span>{{/if}}</h3>
     {{#unless place}}<p class="af-hint">{{localize "AF.Gather.NoPlace"}}</p>{{/unless}}
     <ul class="af-nodes">
       {{#each nodes}}
@@ -45,6 +53,11 @@
   <section class="af-ws-section">
     <h3 class="af-section-title"><i class="fa-solid fa-toolbox"></i> {{localize "AF.Project.Active"}}</h3>
     {{#each projects}}{{> af-project this canWork=true canScrap=true isGM=../isGM}}{{else}}<p class="af-hint">{{localize "AF.Project.None"}}</p>{{/each}}
+    {{#if workplaces}}<label class="af-row af-workplace" data-tooltip="AF.Workplace.Hint"><i class="fa-solid fa-house-chimney"></i> {{localize "AF.Workplace.Label"}} <select data-workplace>{{#each workplaces}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+    {{#if schematics.length}}
+    <h3 class="af-section-title"><i class="fa-solid fa-scroll"></i> {{localize "AF.Schematic.Title"}}</h3>
+    <ul class="af-nodes">{{#each schematics}}<li data-item="{{id}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong><small>{{recipe}}</small></div>{{#if known}}<span class="af-badge good">{{localize "AF.Schematic.Known"}}</span>{{else}}<button type="button" data-action="learn"><i class="fa-solid fa-book-open"></i> {{localize "AF.Schematic.Learn"}}</button>{{/if}}</li>{{/each}}</ul>
+    {{/if}}
     <h3 class="af-section-title"><i class="fa-solid fa-scroll"></i> {{localize "AF.Project.Start"}}</h3>
     <ul class="af-ws-recipes">
       {{#each recipes}}

@@ -203,6 +203,8 @@ export async function recruit(armyId, unitTypeId, count, { free = false } = {}) 
     // Los reemplazos diluyen la experiencia del ejército
     const before = armySize(a);
     if (n0(a.xp) > 0) a.xp = Math.round(n0(a.xp) * before / (before + count) * 10) / 10;
+    // Cuarteles en el territorio: los reclutas llegan instruidos
+    try { const { roomPerks } = await import("./workplace.js"); if (roomPerks({ territoryId: a.territoryId }).has("training")) a.xp = Math.max(n0(a.xp), 1); } catch { /* sin estancias */ }
     const row = a.units.find(u => u.unitTypeId === unitTypeId);
     if (row) row.count = n0(row.count) + count;
     else a.units.push({ id: randomId(), unitTypeId, count });

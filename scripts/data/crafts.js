@@ -258,3 +258,87 @@ export function alchemyPack(lang) {
     ingredients: ingredients.map(([n, qty]) => ({ name: L(lang, n), qty }))
   }));
 }
+
+/* ---------------- v2.14: categorías, fundición, cocina, estancias y barcos ---------------- */
+
+/** Categoría de material de lo que se recolecta o se despieza (para recetas por categoría). */
+export const MATERIAL_TAGS = ["metal", "wood", "stone", "leather", "bone", "fabric", "plant", "meat", "fish", "gem", "essence"];
+export const PROFESSION_TAG = { mining: "metal", woodcutting: "wood", foraging: "plant", hunting: "meat", fishing: "fish" };
+export const KEEP_TAG = { soft: "leather", blood: "essence", organ: "essence", hard: "bone", essence: "essence", venom: "essence" };
+
+/** Fundición y forja: de la mena al lingote y del lingote a piezas sencillas. [clave, [es,en], ingredientes, cd, nivel, valor, modo, categoría resultado] */
+const SMITHING = [
+  ["copperBar", ["Lingote de cobre", "Copper ingot"], [[["Mena de cobre", "Copper ore"], 2]], 9, 1, 2, "simple", "metal"],
+  ["ironBar", ["Lingote de hierro", "Iron ingot"], [[["Mena de hierro", "Iron ore"], 2]], 11, 1, 3, "simple", "metal"],
+  ["silverBar", ["Lingote de plata", "Silver ingot"], [[["Mena de plata", "Silver ore"], 2]], 14, 3, 12, "simple", "metal"],
+  ["goldBar", ["Lingote de oro", "Gold ingot"], [[["Mena de oro", "Gold ore"], 2]], 16, 4, 25, "simple", "metal"],
+  ["steelBar", ["Lingote de acero", "Steel ingot"], [[["Lingote de hierro", "Iron ingot"], 2], [["@wood|Pino", "@wood|Pine"], 1]], 14, 2, 8, "simple", "metal"],
+  ["nails", ["Clavos y remaches", "Nails and rivets"], [[["Lingote de hierro", "Iron ingot"], 1]], 8, 1, 1, "simple", "metal"],
+  ["blade", ["Hoja forjada", "Forged blade"], [[["Lingote de acero", "Steel ingot"], 2]], 15, 2, 15, "project", "metal"],
+  ["plates", ["Placas de armadura", "Armour plates"], [[["Lingote de acero", "Steel ingot"], 4], [["Clavos y remaches", "Nails and rivets"], 1]], 16, 3, 40, "project", "metal"]
+];
+/** Cocina: comidas que dan un efecto hasta el día siguiente. [clave, [es,en], ingredientes, cd, nivel, valor, [efecto es,en]] */
+const COOKING = [
+  ["stew", ["Guiso de caza", "Hunter's stew"], [[["@meat|Conejo", "@meat|Rabbit"], 1], [["Raíz amarga", "Bitterroot"], 1]], 10, 1, 1, ["Recupera un poco de vigor al comer.", "Restores a little vigour when eaten."]],
+  ["roast", ["Asado de venado", "Venison roast"], [[["Ciervo", "Deer"], 1]], 12, 2, 3, ["Vigor extra hasta el próximo descanso largo.", "Extra vigour until the next long rest."]],
+  ["fishPlate", ["Trucha a las brasas", "Grilled trout"], [[["Trucha", "Trout"], 2]], 10, 1, 1, ["Ventaja en una tirada de aguante hoy.", "Advantage on one endurance roll today."]],
+  ["broth", ["Caldo de pescado", "Fish broth"], [[["Bacalao", "Cod"], 1], [["Alga salobre", "Brine kelp"], 1]], 11, 1, 1, ["Resiste el frío durante el día.", "Resists cold for the day."]],
+  ["feast", ["Banquete de jabalí", "Boar feast"], [[["Jabalí", "Boar"], 1], [["Hoja de plata", "Silverleaf"], 2]], 15, 3, 8, ["Todo el grupo gana vigor extra; la moral sube.", "The whole party gains extra vigour; morale rises."]],
+  ["trailBread", ["Pan de marcha", "Trail bread"], [[["Raíz amarga", "Bitterroot"], 1]], 8, 1, 0.5, ["Cuenta como una ración de viaje.", "Counts as a travel ration."]]
+];
+function packOf(list, lang, extra) {
+  return list.map(([key, name, ing, dc, level, value, mode, x]) => ({
+    key, name: L(lang, name), dc, minLevel: level, value, mode: typeof mode === "string" ? mode : "simple",
+    ingredients: ing.map(([n, qty]) => ({ name: L(lang, n), qty })), ...extra(x ?? mode, lang)
+  }));
+}
+export const smithingPack = lang => packOf(SMITHING, lang, tag => ({ tag }));
+export const cookingPack = lang => COOKING.map(([key, name, ing, dc, level, value, effect]) => ({ key, name: L(lang, name), dc, minLevel: level, value, mode: "simple", effect: L(lang, effect), ingredients: ing.map(([n, qty]) => ({ name: L(lang, n), qty })) }));
+
+/**
+ * Estancias de una fortaleza o edificio: ocupan puntos de estancia, cuestan dinero y días,
+ * pueden dar ingresos por periodo, piden personal y desbloquean ventajas en otras partes del módulo.
+ * perk: workshop:<oficio> (taller de maestro), venue:<local> (taberna), travel:<x> (viajes), storage, library, healing, training, docks
+ */
+const ROOMS = [
+  ["lab", 1, 2500, 15, 0, 0, "workshop:alchemy", ["Laboratorio", "Laboratory"], ["Taller de maestro para la alquimia.", "Master workshop for alchemy."]],
+  ["smithy", 1, 2500, 15, 20, 1, "workshop:smithing", ["Herrería", "Smithy"], ["Taller de maestro para la herrería; algo de ingreso.", "Master workshop for smithing; some income."]],
+  ["kitchen", 1, 2500, 15, 0, 1, "workshop:cooking", ["Cocinas", "Kitchens"], ["Taller de maestro para la cocina.", "Master workshop for cooking."]],
+  ["tannery", 1, 2500, 15, 10, 1, "workshop:leatherworking", ["Curtiduría", "Tannery"], ["Taller de maestro para la peletería.", "Master workshop for leatherworking."]],
+  ["carpentry", 1, 2500, 15, 10, 1, "workshop:carpentry", ["Carpintería", "Carpentry"], ["Taller de maestro para la carpintería.", "Master workshop for carpentry."]],
+  ["study", 1, 2500, 15, 0, 0, "workshop:enchanting", ["Estudio arcano", "Arcane study"], ["Taller de maestro para el encantamiento.", "Master workshop for enchanting."]],
+  ["tavern", 1, 2500, 15, 25, 2, "venue:fine", ["Taberna", "Tavern"], ["Ingresos y un local elegante para actuar y jugar.", "Income and a fine venue to perform and gamble."]],
+  ["stables", 1, 2500, 15, 20, 1, "travel:speed", ["Establos", "Stables"], ["Monturas frescas: los viajes del grupo son algo más rápidos.", "Fresh mounts: party journeys are a bit faster."]],
+  ["library", 1, 2500, 15, 0, 1, "library", ["Biblioteca", "Library"], ["Aprender esquemas y rumores cuesta menos.", "Learning schematics and rumours costs less."]],
+  ["infirmary", 1, 2500, 15, 0, 1, "healing", ["Enfermería", "Infirmary"], ["Las lesiones se curan el doble de rápido.", "Injuries heal twice as fast."]],
+  ["barracks", 2, 5000, 30, 0, 3, "training", ["Cuarteles", "Barracks"], ["Los reclutas empiezan instruidos.", "Recruits start trained."]],
+  ["vault", 1, 2500, 15, 0, 0, "storage", ["Cámara acorazada", "Vault"], ["Un lugar seguro para guardar tesoros.", "A safe place for treasure."]],
+  ["market", 1, 2500, 15, 30, 1, "market", ["Puestos de mercado", "Market stalls"], ["Ingresos por alquiler de puestos.", "Income from renting stalls."]],
+  ["docks", 2, 10000, 30, 40, 3, "docks", ["Muelles", "Docks"], ["Ingresos portuarios; los barcos se reparan aquí.", "Harbour income; ships are repaired here."]],
+  ["chapel", 1, 2500, 15, 10, 1, "chapel", ["Capilla", "Chapel"], ["Algo de ingreso en ofrendas.", "Some income in offerings."]]
+];
+export const roomsPack = lang => ROOMS.map(([key, points, cost, days, income, staff, perk, name, desc]) => ({ key, points, cost, days, income, staff, perk, name: L(lang, name), description: L(lang, desc) }));
+
+/** Barcos: [clave, [es,en], coste, velocidad (× en agua), tripulación, carga, puntos, umbral, mejoras] */
+const SHIPS = [
+  ["boat", ["Barca", "Rowboat"], 50, 1.1, 2, 1, 1, 2, 0],
+  ["sloop", ["Balandro", "Sloop"], 10000, 1.6, 20, 50, 200, 10, 1],
+  ["caravel", ["Carabela", "Caravel"], 8000, 1.3, 25, 50, 250, 10, 2],
+  ["schooner", ["Goleta", "Schooner"], 12500, 1.7, 30, 50, 200, 10, 1],
+  ["brig", ["Bergantín", "Brig"], 15000, 1.5, 125, 200, 300, 15, 3],
+  ["frigate", ["Fragata", "Frigate"], 20000, 1.8, 225, 100, 300, 15, 4],
+  ["galleon", ["Galeón", "Galleon"], 45000, 1.2, 400, 500, 900, 25, 8]
+];
+export const SHIP_TYPES = Object.fromEntries(SHIPS.map(([key, name, cost, speed, crew, cargo, hp, threshold, upgrades]) => [key, { name, cost, speed, crew, cargo, hp, threshold, upgrades }]));
+export const shipName = (key, lang) => L(lang, SHIP_TYPES[key]?.name ?? ["Barco", "Ship"]);
+/** Mejoras de barco: [clave, puntos, coste, efecto] */
+export const SHIP_UPGRADES = {
+  cargo: { points: 1, cost: 1500, cargo: 0.5 },
+  sails: { points: 1, cost: 2000, speed: 0.15 },
+  hull: { points: 1, cost: 2500, hp: 0.25, threshold: 3 },
+  guns: { points: 1, cost: 3000, guns: 1 },
+  cabins: { points: 1, cost: 1500, passengers: 10 },
+  ram: { points: 1, cost: 2000, ram: 1 },
+  glass: { points: 1, cost: 3500 },
+  ward: { points: 2, cost: 6000, threshold: 5 }
+};

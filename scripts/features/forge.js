@@ -4,7 +4,7 @@ import {
   hourOfDay, worldTime, secondsPerDay
 } from "../core/utils.js";
 import { registerBroadcast, broadcast } from "../core/socket.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
 import { ShopModel, ContainerModel, BoardModel, cleanWith } from "../models/models.js";
 import { getList } from "../core/store.js";
@@ -102,18 +102,35 @@ export async function takeItem(item, qty = 1) {
   return item.delete();
 }
 
-/** Cantidad total de objetos con ese nombre que tiene un actor. */
+/**
+ * ¿El objeto sirve para el nombre pedido? Un nombre que empieza por «@» pide una categoría de material
+ * («@metal», «@madera»…): vale cualquier objeto marcado con esa categoría al recolectarlo, despiezarlo o fabricarlo.
+ */
+export const itemTag = i => String(i?.flags?.[MODULE_ID]?.tag ?? i?.getFlag?.(MODULE_ID, "tag") ?? "").toLowerCase();
+export function matchesName(i, name) {
+  const n = String(name ?? "").trim().toLowerCase();
+  if (n.startsWith("@")) return enabled("crafting") && opt("crafting.categories") && itemTag(i) === tagKey(n.slice(1));
+  return i.name.trim().toLowerCase() === n;
+}
+/** Acepta la clave («metal») o su nombre traducido («Metal»). */
+export function tagKey(label) {
+  const l = String(label).trim().toLowerCase();
+  for (const k of ["metal", "wood", "stone", "leather", "bone", "fabric", "plant", "meat", "fish", "gem", "essence"]) {
+    if (k === l || String(game.i18n?.localize?.(`AF.Tag.${k}`) ?? "").toLowerCase() === l) return k;
+  }
+  return l;
+}
+
+/** Cantidad total de objetos con ese nombre (o de esa categoría, con «@») que tiene un actor. */
 export function countByName(actor, name) {
   const A = adapter();
-  const n = name.trim().toLowerCase();
-  return actor.items.filter(i => i.name.trim().toLowerCase() === n).reduce((s, i) => s + A.getQuantity(i), 0);
+  return actor.items.filter(i => matchesName(i, name)).reduce((s, i) => s + A.getQuantity(i), 0);
 }
 
 /** Retira N unidades de objetos con ese nombre (de varios montones si hace falta). */
 export async function consumeByName(actor, name, qty) {
-  const n = name.trim().toLowerCase();
   let left = qty;
-  for (const item of actor.items.filter(i => i.name.trim().toLowerCase() === n)) {
+  for (const item of actor.items.filter(i => matchesName(i, name))) {
     if (left <= 0) break;
     const have = adapter().getQuantity(item);
     const use = Math.min(have, left);

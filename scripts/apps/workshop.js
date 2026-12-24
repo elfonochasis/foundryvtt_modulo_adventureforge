@@ -10,10 +10,11 @@ import { getList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
 import { AFMixin } from "./base.js";
-import { getProfessions, profView, nodesAt, clientGather, toolBonus } from "../features/professions.js";
+import { getProfessions, profView, nodesAt, clientGather, toolBonus, eatMeal, wellFedOf, depletionView } from "../features/professions.js";
+import { workplaceOptions, currentWorkplace } from "../features/workplace.js";
 import { harvestPlan, clientHarvest, clientAppraise, harvested, tableFor, creatureTypeKey } from "../features/harvest.js";
 import { getProjects, projectView, clientStartProject, clientWork, clientScrap, clientSalvage, getMaterials } from "../features/projects.js";
-import { recipesFor, recipeStatus } from "../features/crafting.js";
+import { recipesFor, recipeStatus, clientLearnSchematic } from "../features/crafting.js";
 import { durabilityView } from "../features/durability.js";
 import { getCompanions, companionView, companionAction, clientTrain } from "../features/companions.js";
 import { upgradeView, clientUpgrade, getUpgrades } from "../features/upgrades.js";
@@ -33,7 +34,9 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage,
       companion: Workshop.#companion, train: Workshop.#train, upgrade: Workshop.#upgrade,
       healInjury: async function (event, target) { await healInjury(this.actor, target.dataset.injury); this.render(); },
-      curse: Workshop.#curse
+      curse: Workshop.#curse,
+      eat: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { await eatMeal(this.actor, it); this.render(); } },
+      learn: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { try { await clientLearnSchematic(this.actor, it); } catch (err) { ui.notifications.warn(err.message); } this.render(); } }
     }
   };
   static PARTS = { main: { template: tpl("workshop") } };
@@ -79,6 +82,13 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const ter = getList("territories").find(x => x.id === terId);
       ctx.place = ter?.name ?? "";
       ctx.nodes = (await nodesAt(terId, { actor })).map(n => ({ ...n, disabled: n.locked || n.noUses }));
+      ctx.depletion = opt("professions.depletion") && terId ? depletionView(terId) : null;
+      if (opt("professions.meals")) {
+        const fed = wellFedOf(actor);
+        ctx.mealsOn = true;
+        ctx.wellFed = fed ? { name: fed.name, effect: fed.effect } : null;
+        ctx.meals = actor.items.filter(i => i.getFlag(MODULE_ID, "meal")).map(i => ({ id: i.id, name: i.name, img: i.img, effect: i.getFlag(MODULE_ID, "meal"), qty: adapter().getQuantity?.(i) ?? 1 }));
+      }
     }
     if (this._tab === "projects") {
       ctx.recipes = recipesFor(actor).filter(r => r.mode === "project").map(r => {
@@ -88,6 +98,15 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         return { id: r.id, name: r.name, img: r.result?.img || r.img || prof?.img || "icons/svg/item-bag.svg", ready: st.ready && (!prof || lvl >= Number(r.minLevel || 0)), ingredients: st.ingredients, prof: prof?.name ?? "", minLevel: r.minLevel, target: r.progressTarget || 3, materialSlot: Number(r.materialUnits) > 0, materialUnits: r.materialUnits };
       });
       ctx.materials = getMaterials().map(m => ({ id: m.id, name: m.name, category: t(`Material.Cat.${m.category}`) }));
+      for (const r of ctx.recipes) for (const i of r.ingredients ?? []) if (String(i.name).startsWith("@")) i.name = t("Tag.AnyOf", { tag: t(`Tag.${String(i.name).slice(1).toLowerCase()}`) });
+      if (opt("crafting.workplace")) ctx.workplaces = workplaceOptions(actor, "*", currentWorkplace()).map(o => ({ ...o, label: `${o.label} (${o.mod > 0 ? "+" : ""}${o.mod})` }));
+      if (opt("crafting.schematics")) {
+        const recipes = getList("recipes");
+        ctx.schematics = actor.items.filter(i => i.getFlag(MODULE_ID, "schematic")).map(i => {
+          const r = recipes.find(x => x.id === i.getFlag(MODULE_ID, "schematic"));
+          return { id: i.id, name: i.name, img: i.img, recipe: r?.name ?? "?", known: !!r && (r.known ?? []).includes(actor.id) };
+        });
+      }
       ctx.projects = getProjects().filter(p => p.status === "active").map(projectView);
     }
     if (this._tab === "harvest") {
@@ -128,6 +147,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   _onRender(context, options) {
     super._onRender(context, options);
     this.element.querySelector("[data-ws-actor]")?.addEventListener("change", ev => { this._actorId = ev.currentTarget.value; this.render(); });
+    this.element.querySelector("[data-workplace]")?.addEventListener("change", ev => game.settings.set(MODULE_ID, "workplace", ev.currentTarget.value));
   }
 
   static #tab(event, target) { this._tab = target.dataset.tab; this.render(); }

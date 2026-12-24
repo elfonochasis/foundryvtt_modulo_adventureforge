@@ -30,7 +30,9 @@ export function newBlueprint() {
     category: "economy", effDefense: 0, effStability: 0, effGrowth: 0, effInfluence: 0, effSlots: 0,
     adjacency: "", upgradeTo: "", requires: "", minDevelopment: 0, terrainIds: [], unlockUnits: [], partyBenefit: "",
     // Personal (v2.13): trabajadores necesarios por nivel y sueldo de cada uno por periodo
-    staff: 0, wage: 0
+    staff: 0, wage: 0,
+    // Estancias (v2.14): puntos de estancia por nivel
+    roomPoints: 0
   };
 }
 
@@ -39,7 +41,9 @@ const L = h => Math.max(1, Number(h.level) || 1);
 /** Personal: sin el necesario, el edificio produce en proporción; cada trabajador cobra su sueldo. */
 export function staffFactor(h, bp) {
   if (!opt("buildings.staff")) return { need: 0, have: 0, factor: 1, wages: 0 };
-  const need = Math.max(0, Number(bp?.staff) || 0) * L(h);
+  const rooms = opt("buildings.rooms") ? getList("rooms") : [];
+  const roomStaff = (h.rooms ?? []).filter(r => r.status !== "building").reduce((a, r) => a + (Number(rooms.find(d => d.id === r.roomId)?.staff) || 0), 0);
+  const need = Math.max(0, Number(bp?.staff) || 0) * L(h) + roomStaff;
   const have = Math.max(0, Number(h.staff ?? need) || 0);
   return { need, have, factor: need ? Math.min(1, have / need) : 1, wages: have * Math.max(0, Number(bp?.wage) || 0) };
 }
@@ -273,6 +277,20 @@ export async function buildingsTick(days) {
         }
         await payCosts(curBp.resourceUpkeep, upCtx, lvl, t("Building.UpkeepOf", { name: h.name }));
       }
+      // Estancias: obras en marcha e ingresos de las terminadas
+      if (opt("buildings.rooms")) {
+        const defs = getList("rooms");
+        let roomIncome = 0;
+        for (const r of h.rooms ?? []) {
+          if (r.status === "building") {
+            r.remaining = Math.max(0, (Number(r.remaining) || 0) - period);
+            if (r.remaining <= 0) { r.status = "active"; lines.push(t("Room.Finished", { room: escapeHTML(defs.find(d => d.id === r.roomId)?.name ?? "?"), name: escapeHTML(h.name) })); }
+            continue;
+          }
+          roomIncome += Number(defs.find(d => d.id === r.roomId)?.income) || 0;
+        }
+        if (roomIncome && (await payTo(h, roomIncome * sf.factor))) lines.push(t("Room.Income", { name: escapeHTML(h.name), amount: A.formatMoney(roomIncome * sf.factor) }));
+      }
       // Ingresos
       const income = (Number(curBp.income) || 0) * lvl;
       if (income && (await payTo(h, income))) lines.push(t("Building.Income", { name: escapeHTML(h.name), amount: A.formatMoney(income) }));
@@ -315,6 +333,65 @@ export async function buildingsTick(days) {
   return lines;
 }
 
+/* ---------------- Estancias ---------------- */
+
+export function roomPerkLabel(perk) {
+  const [k, w] = String(perk).split(":");
+  return t(`Room.Perk.${k}`, { what: w ? t(`Room.Prof.${w}`) : "" });
+}
+
+export function newRoom(data = {}) {
+  return { id: randomId(), key: "", name: t("Room.NewName"), img: "modules/adventure-forge/assets/icons/war/room.svg", points: 1, cost: 2500, days: 15, income: 0, staff: 0, perk: "", description: "", ...data };
+}
+export const roomCapacity = (h, bp) => Math.max(0, Number(bp?.roomPoints) || 0) * L(h);
+export const roomsUsed = h => (h.rooms ?? []).reduce((a, r) => a + (Number(getList("rooms").find(d => d.id === r.roomId)?.points) || 1), 0);
+
+export function roomsView(h, bp) {
+  const A = adapter();
+  const defs = getList("rooms");
+  const cap = roomCapacity(h, bp), used = roomsUsed(h);
+  return {
+    cap, used, free: Math.max(0, cap - used),
+    list: (h.rooms ?? []).map(r => { const d = defs.find(x => x.id === r.roomId) ?? {}; return { id: r.id, name: d.name ?? "?", img: d.img, building: r.status === "building", remaining: r.remaining, perk: d.perk ? roomPerkLabel(d.perk) : "", description: d.description ?? "" }; }),
+    options: defs.filter(d => (Number(d.points) || 1) <= cap - used).map(d => ({ value: d.id, label: `${d.name} · ${A.formatMoney(Number(d.cost) || 0)} · ${d.days} d` }))
+  };
+}
+
+/** Añade una estancia a un edificio: la paga el dueño (o nadie, si es del grupo) y se construye en sus días. */
+export async function addRoom(holdingId, roomId, { free = false } = {}) {
+  const list = getList("holdings");
+  const h = list.find(x => x.id === holdingId);
+  const def = getList("rooms").find(x => x.id === roomId);
+  const bp = getList("blueprints").find(b => b.id === h?.blueprintId);
+  if (!h || !def) throw new Error(t("Errors.NotFound"));
+  if ((Number(def.points) || 1) > roomCapacity(h, bp) - roomsUsed(h)) throw new Error(t("Room.NoSpace"));
+  const owner = game.actors.get(h.ownerId);
+  const cost = Number(def.cost) || 0;
+  if (!free && owner && cost) {
+    const A = adapter();
+    if (A.getFunds(owner) + 0.001 < cost) throw new Error(t("Errors.NotEnoughFunds"));
+    await A.adjustFunds(owner, -cost);
+  }
+  (h.rooms ??= []).push({ id: randomId(), roomId, status: Number(def.days) > 0 ? "building" : "active", remaining: Number(def.days) || 0 });
+  await saveList("holdings", list);
+  return h;
+}
+export async function removeRoom(holdingId, entryId) {
+  const list = getList("holdings");
+  const h = list.find(x => x.id === holdingId);
+  if (!h) return;
+  h.rooms = (h.rooms ?? []).filter(r => r.id !== entryId);
+  await saveList("holdings", list);
+}
+export async function addRoomsPack() {
+  const { roomsPack } = await import("../data/crafts.js");
+  const lang = (game.i18n?.lang ?? "en").startsWith("es") ? "es" : "en";
+  const list = getList("rooms");
+  for (const r of roomsPack(lang)) if (!list.some(x => x.key === r.key || x.name === r.name)) list.push(newRoom(r));
+  await saveList("rooms", list);
+  return list.length;
+}
+
 /* ---------------- Vista ---------------- */
 
 export function holdingsView({ actorIds = null } = {}) {
@@ -340,6 +417,7 @@ export function holdingsView({ actorIds = null } = {}) {
         upgradeCost: [A.formatMoney(costFor(bp, L(h) + 1).money), enabled("resources") ? describeEntries(bp.resourceCosts, L(h) + 1) : ""].filter(Boolean).join(" + "),
         produceText: enabled("resources") ? describeEntries(bp.resourceProduce, L(h)) : "",
         resUpkeepText: enabled("resources") ? describeEntries(bp.resourceUpkeep, L(h)) : "",
+        rooms: opt("buildings.rooms") ? roomsView(h, bp) : null,
         staff: (() => { const sf = staffFactor(h, bp); return sf.need ? { ...sf, short: sf.have < sf.need, tip: t("Building.StaffTip", { pct: Math.round(sf.factor * 100), wages: A.formatMoney(sf.wages) }) } : null; })()
       };
     });

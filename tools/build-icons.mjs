@@ -115,7 +115,8 @@ const CATALOG = {
     raven: ["raven", "#2a2a32"], snake: ["snake", "#3a5a2a"], boar: ["boar", "#5a3a2a"], ferret: ["seated-mouse", "#6a5a4a"], lizard: ["gecko", "#3a5a3a"]
   } },
   war: { style: "badge", items: {
-    siege: ["siege-tower", "#5a3a2a"], fortress: ["locked-fortress", STEEL], upgrade: ["armor-upgrade", STEEL], poison: ["poison-bottle", "#3a5a2a"]
+    siege: ["siege-tower", "#5a3a2a"], fortress: ["locked-fortress", STEEL], upgrade: ["armor-upgrade", STEEL], poison: ["poison-bottle", "#3a5a2a"],
+    ship: ["galleon", "#2a4a6a"], schematic: ["scroll-unfurled", "#6a5a3a"], room: ["castle", "#5a4a3a"], meal: ["meal", "#8a5a2a"], bounty: ["wanted-reward", "#6a3a2a"], castle: ["castle-ruins", STEEL], monster: ["spiked-dragon-head", "#5a2a2a"], artifact: ["crystal-ball", "#4a2a6a"]
   } },
   roles: { style: "badge", items: {
     guide: ["compass", "#2a5a6a"], watch: ["eye-target", "#5a3a2a"], forager: ["basket", "#5a6a2a"], hunter: ["bow-arrow", "#6a4a2a"], scout: ["binoculars", "#3a4a5a"],

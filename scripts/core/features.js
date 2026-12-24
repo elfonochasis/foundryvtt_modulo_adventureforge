@@ -40,7 +40,8 @@ export const FEATURES = {
   upgrades: [],
   sieges: ["armies"],
   tavern: [],
-  curses: []
+  curses: [],
+  ships: ["travel"]
 };
 
 /**
@@ -48,18 +49,19 @@ export const FEATURES = {
  * Clave «función.característica»; todas empiezan activas.
  */
 export const FEATURE_OPTIONS = {
-  professions: ["usesPerDay", "tools", "rareFinds", "weatherMods"],
+  professions: ["usesPerDay", "tools", "rareFinds", "weatherMods", "depletion", "meals"],
   harvest: ["appraise", "decay", "venom", "scaleByLevel"],
-  crafting: ["quality", "materials", "setbacks"],
-  durability: ["renameItems"],
+  crafting: ["quality", "materials", "setbacks", "categories", "schematics", "workplace"],
+  durability: ["renameItems", "climateWear"],
   armies: ["stratagems", "battleEvents", "veterancy", "heroes", "injuries"],
   sieges: ["starvation", "subterfuge", "undermining"],
   realms: ["court", "unrest", "edicts", "realmEvents", "catastrophes", "vassals", "exploreClock", "travelScenes"],
   calendar: ["festivals"],
-  buildings: ["staff"],
+  buildings: ["staff", "rooms"],
   companions: ["sacrifice", "trainCost"],
   tavern: ["gambling", "contests", "performance"],
-  curses: ["lootCurses"]
+  curses: ["lootCurses"],
+  ships: ["crewWages", "upgrades"]
 };
 
 export function registerFeatureSettings() {

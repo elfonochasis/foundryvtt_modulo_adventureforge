@@ -121,7 +121,24 @@ export async function placeParty(territoryId) {
 }
 
 /** Días que cuesta entrar en un territorio con el clima y el ritmo dados. */
+/** Terrenos húmedos que desgastan el equipo (opción «durability.climateWear»). */
+export const WET_TERRAINS = ["jungle", "swamp", "coast", "marsh"];
+
 export function hexDays(ter, { weather = currentWeather(), pace = "normal" } = {}) {
+  return hexDaysBase(ter, { weather, pace }) * travelSpeedFactor(ter);
+}
+
+/** Establos del grupo (×0,9) y barco activo en hexágonos de agua (según su velocidad). */
+export function travelSpeedFactor(ter) {
+  let f = 1;
+  try { if (_perks?.().has("travel:speed")) f *= 0.9; } catch { /* sin estancias */ }
+  try { const s = _ship?.(); const water = ["coast", "lake", "sea", "ocean", "river"].includes(patternOf(terrainOf(ter ?? {}))); if (s && water) f /= Math.max(0.5, s.speed || 1); } catch { /* sin barcos */ }
+  return f;
+}
+let _perks = null, _ship = null;
+export function setTravelProviders({ perks, ship } = {}) { if (perks) _perks = perks; if (ship) _ship = ship; }
+
+function hexDaysBase(ter, { weather = currentWeather(), pace = "normal" } = {}) {
   const perDay = Math.max(0.25, n0(setting("partyHexesPerDay")) || 2);
   const cost = n0(terrainOf(ter).moveCost) || 1;
   return cost / perDay / (WEATHER[weather]?.speed ?? 1) / (PACES[pace] ?? 1);
@@ -205,6 +222,12 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
   totalDays = Math.round(totalDays * 10) / 10;
   await saveParty({ territoryId: at, trail: trail.slice(-40) });
   await game.settings.set("adventure-forge", "weather", { kind: weather, at: game.time.worldTime });
+  // Desgaste por el clima: la humedad de la selva, el pantano o la costa oxida y pudre el equipo (una vez por viaje)
+  const wet = log.some(e => WET_TERRAINS.includes(patternOf(terrainOf(byId.get(e.id)))));
+  let worn = 0;
+  if (wet && opt("durability.climateWear") && rng() * 100 < Math.max(0, n0(setting("climateWearChance")))) {
+    try { const { wearParty } = await import("./durability.js"); const r = await wearParty(1); worn = n0(r?.items); if (worn) log.at(-1)?.events.push({ icon: "fa-droplet", text: t("Explore.ClimateWear") }); } catch { /* sin desgaste */ }
+  }
   // Comida: cada miembro consume una ración por día; el forrajeo suma
   const food = await applyFood(totalDays, forage);
   const html = journeyHTML(log, { totalDays, food, stopped, forage });

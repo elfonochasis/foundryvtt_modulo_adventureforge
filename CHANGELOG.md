@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.14.0
+### Herrería y cocina, esquemas, lugar de trabajo, estancias, barcos y generadores nuevos
+Revisión a fondo de los documentos adjuntos, incluidas las páginas escaneadas (manuales de artesanos y de artesanía por unidades, guías de despiece y tasación, materiales por terreno, profesiones de personaje, forrajeo por bioma, fortalezas, navegación ampliada, encuentros de selva y costa y guía de director de un juego de supervivencia). Solo se toman ideas de mecánica; textos y tablas son originales. Referencias en `docs/REFERENCES.md`.
+
+- **Nueve características nuevas** (45 en total) y la función **Barcos**, todo apagable por separado.
+- **Categorías de material:** ingredientes `@metal`, `@madera`… que aceptan cualquier objeto de la categoría; lo recolectado, despiezado y fabricado lleva la suya.
+- **Herrería y cocina:** paquete de 14 recetas enlazadas a las fuentes de recolección; **comidas** con efecto hasta el día siguiente.
+- **Esquemas:** recetas que se aprenden leyendo un objeto; botón para crear los esquemas como botín.
+- **Lugar de trabajo:** intemperie, campamento, taller o taller de maestro cambian la dificultad de fabricar.
+- **Sobreexplotación** de territorios y **materiales especiales por terreno** como hallazgo raro.
+- **Estancias** en los edificios (15 de ejemplo) con puntos, coste, días, ingresos, personal y ventajas conectadas con el Taller, los viajes, las lesiones, los ejércitos, la taberna y los barcos.
+- **Barcos:** siete tipos, casco con umbral, tripulación con sueldo y moral, ocho mejoras, reparación en muelles y velocidad en los hexágonos de agua.
+- **Desgaste por clima** al viajar por selva, pantano o costa.
+- **Generadores nuevos:** encargo de caza (crea una misión que avanza sola al recibir la pieza), castillo, monstruo y artefacto; los asentamientos añaden fama e institución.
+- 8 iconos nuevos, tres tutoriales, API (`ships`, `rooms`, `meals`, `schematics`, `workplace`, `depletion`) y pestaña *Barcos* en el panel.
+
 ## 2.13.0
 ### Modularidad, vasallos, veteranos, fiestas, reloj de exploración, taberna y maldiciones
 Segunda pasada por los documentos anteriores (capítulos de guerra, lesiones, duelos, sucesos de combate, fortalezas, influencia y propiedades) y veinte documentos nuevos (combate de masas, señoríos y títulos, fortalezas y mercaderes, fiestas, catástrofes, juegos de taberna, supervivencia, oficios, medición del tiempo, tesoros, maldiciones, ciudades, encuentros de camino y de ciudad, situaciones dramáticas). Todo reescrito desde cero para cualquier sistema.

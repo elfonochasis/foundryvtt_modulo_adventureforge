@@ -16,7 +16,7 @@ import { adapter } from "../adapters/index.js";
 import { enabled, opt } from "../core/features.js";
 import { getOwnedActor, giveItem } from "./forge.js";
 import { materialItemData, scaleDC, ICON, addProfXP, getProfessions } from "./professions.js";
-import { harvestPack, CREATURE_KEYWORDS, DECAY_HOURS } from "../data/crafts.js";
+import { harvestPack, CREATURE_KEYWORDS, DECAY_HOURS, KEEP_TAG } from "../data/crafts.js";
 
 const n0 = v => Number(v) || 0;
 const lang = () => (String(game.i18n?.lang ?? "es").startsWith("es") ? "es" : "en");
@@ -109,7 +109,7 @@ registerHandler("harvest", async ({ tokenActorUuid, actorUuid, total, success, d
     if (!ok) continue;
     const qty = Math.max(1, (await new Roll(String(e.qty || "1")).evaluate()).total);
     const name = `${e.name} (${corpse.name})`;
-    await giveItem(actor, materialItemData(name, { img: ICON("crafts/component"), value: e.value, description: e.notes ?? "", flags: { component: e.keep, use: e.use ?? "", creature: plan.table.creatureType } }), qty);
+    await giveItem(actor, materialItemData(name, { img: ICON("crafts/component"), value: e.value, description: e.notes ?? "", flags: { component: e.keep, use: e.use ?? "", creature: plan.table.creatureType, tag: e.tag || KEEP_TAG[e.keep] || "" } }), qty);
     got.push(`${qty} × ${escapeHTML(name)}`);
     minutes += e.minutes;
   }

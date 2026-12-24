@@ -540,13 +540,37 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 
 ![Lesiones y maldiciones en el Taller](docs/screenshots/workshop-injuries-curses.webp)
 
-### 31. Comerciar entre jugadores
+### 31. Herrería, cocina, esquemas y lugar de trabajo
+
+![Comidas en el Taller](docs/screenshots/workshop-meals.webp)
+
+1. En *Panel → Recetas* pulsa **Cargar herrería y cocina**: lingotes de cobre, hierro, plata, oro y acero, clavos, hojas y placas; guiso, asado, trucha, caldo, banquete y pan de marcha.
+2. **Categorías de material:** un ingrediente `@metal`, `@madera`, `@carne`… acepta cualquier objeto de esa categoría. Lo recolectado, lo despiezado y lo fabricado ya la lleva; en fuentes y materiales se elige.
+3. **Lugar de trabajo:** en *Taller → Proyectos* eliges dónde trabajas: a la intemperie (+4), campamento (+2), taller (0) o taller de maestro (−2, si un edificio tiene la estancia del oficio).
+4. **Comidas:** los platos se comen desde *Taller → Oficios* y su efecto dura hasta el día siguiente.
+5. **Esquemas:** marca *Necesita esquema* en una receta y pulsa **Crear esquemas**; quien lo lea en el Taller aprende la receta.
+6. **Sobreexplotación:** recolectar mucho en el mismo territorio sube la dificultad unos días. Los **materiales especiales** con terrenos aparecen como hallazgo raro al recolectar allí.
+
+![Esquemas y lugar de trabajo](docs/screenshots/workshop-schematics.webp)
+
+### 32. Estancias, barcos y generadores nuevos
+
+![Estancias de un edificio](docs/screenshots/holding-rooms.webp)
+
+- **Estancias:** los planos tienen *puntos de estancia* por nivel. Cada estancia ocupa puntos, cuesta, tarda días, puede rendir y pide personal. Sus ventajas conectan con el resto: taller de maestro, establos (viajes un 10 % más rápidos), enfermería (lesiones al doble de velocidad), cuarteles (reclutas instruidos), biblioteca (los esquemas no se gastan), escenario (más propinas en la taberna) y muelles (reparación de barcos gratis).
+- **Barcos:** siete tipos con velocidad, carga, casco, umbral, tripulación y puntos de mejora. El barco *a bordo* acelera los hexágonos de costa, lago o río; la tripulación cobra por periodo y, sin paga, pierde moral y velocidad.
+- **Desgaste por clima:** viajar por selva, pantano o costa puede desgastar el equipo del grupo.
+- **Generadores:** encargo de caza (crea una misión que avanza al recibir la pieza), castillo, monstruo por piezas y artefacto con su precio; los asentamientos añaden fama e institución.
+
+![Barcos](docs/screenshots/ships.webp)
+
+### 33. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 32. Guardar, migrar y resumir sesiones
+### 34. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -647,6 +671,8 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - **Proyectos** en varias sesiones con contratiempos, inspiraciones, trabajo en equipo, materiales especiales y cinco calidades; desguace de proyectos y objetos.
 - **Gremios** con nivel, miembros, encargos y hallazgos; **desgaste** del equipo con reparación.
 - **Mejoras de equipo** por rangos con coste creciente, **alquimia** con pociones y venenos y **compañeros animales** con órdenes, dones y adiestramiento.
+- **Herrería y cocina**, **categorías de material**, **esquemas**, **lugar de trabajo**, **comidas** y **sobreexplotación** de territorios.
+- **Estancias** en los edificios con ventajas conectadas y **barcos** con tripulación y mejoras.
 - Todo en el **Taller**, una ventana para los jugadores con cinco pestañas.
 
 ### Calendarios
@@ -847,6 +873,12 @@ await af.clock.spend(1, "Registrar"); await af.clock.timer("Antorcha", 6);
 await af.tavern.bones(actor, 10);
 await af.injuries.add(actor, { name: "Costilla rota", effect: "…", days: 21 });
 await af.curses.apply(item); await af.curses.reveal(item);
+// v2.14: barcos, estancias, comidas, esquemas y lugar de trabajo
+await af.ships.damage(shipId, 12); await af.ships.repair(shipId); const ship = await af.ships.active();
+await af.rooms.loadPack(); await af.rooms.add(holdingId, roomId); const perks = await af.rooms.perks({ territoryId });
+await af.meals.loadPack(); await af.meals.eat(actor, item);
+const data = await af.schematics.item(recipe); await af.workplace.set("camp");
+const { load, mod } = await af.depletion(territoryId);
 ```
 
 ### Hooks públicos
@@ -941,7 +973,8 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Sin publicar:** añade `[skip release]` al mensaje del commit.
 
 ### Créditos
-- **Iconos del módulo** (`assets/icons`, 185 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
+- **Iconos del módulo** (`assets/icons`, 261 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

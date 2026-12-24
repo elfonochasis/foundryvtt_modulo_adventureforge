@@ -1,12 +1,12 @@
 /* Fabricación (recetas) y actividades entre aventuras */
-import { t, escapeHTML, randomId, setting } from "../core/utils.js";
+import { t, escapeHTML, randomId, setting, MODULE_ID } from "../core/utils.js";
 import { registerHandler, call } from "../core/socket.js";
 import { chat, logActivity, callPre, callPost } from "../core/events.js";
-import { getList } from "../core/store.js";
+import { getList, saveList } from "../core/store.js";
 import { adapter } from "../adapters/index.js";
 import { getOwnedActor, giveItem, countByName, consumeByName } from "./forge.js";
 import { checkCosts, payCosts, grantGains, describeEntries } from "./resources.js";
-import { enabled } from "../core/features.js";
+import { enabled, opt } from "../core/features.js";
 
 /* ================= Recetas ================= */
 
@@ -21,8 +21,41 @@ export function newRecipe() {
 
 /** Recetas visibles para un actor. */
 export function recipesFor(actor) {
-  return getList("recipes").filter(r => game.user.isGM || (!r.hidden && (!r.known?.length || r.known.includes(actor?.id))));
+  return getList("recipes").filter(r => {
+    if (game.user.isGM) return true;
+    if (r.hidden) return false;
+    // Recetas con esquema: solo para quien lo ha aprendido
+    if (r.needsSchematic && opt("crafting.schematics")) return (r.known ?? []).includes(actor?.id);
+    return !r.known?.length || r.known.includes(actor?.id);
+  });
 }
+
+/** ¿Conoce el actor la receta? (las recetas sin esquema se conocen siempre). */
+export const knowsRecipe = (r, actor) => !(r.needsSchematic && opt("crafting.schematics")) || (r.known ?? []).includes(actor?.id);
+
+/** Objeto «esquema» que enseña una receta al leerlo. */
+export function schematicItemData(recipe) {
+  const types = game.documents?.Item?.TYPES ?? [];
+  const type = ["loot", "consumable", "equipment", "item", "gear", "treasure"].find(x => types.includes(x)) ?? types.find(x => x !== "base") ?? "base";
+  return { name: t("Schematic.Name", { name: recipe.name }), type, img: "modules/adventure-forge/assets/icons/war/schematic.svg", system: {}, flags: { [MODULE_ID]: { schematic: recipe.id } } };
+}
+
+registerHandler("learnSchematic", async ({ actorUuid, itemUuid }, user) => {
+  const actor = await getOwnedActor(actorUuid, user);
+  const item = await fromUuid(itemUuid);
+  const recipeId = item?.getFlag?.(MODULE_ID, "schematic");
+  const list = getList("recipes");
+  const r = list.find(x => x.id === recipeId);
+  if (!r || item.parent?.id !== actor.id) throw new Error(t("Errors.NotFound"));
+  r.known = [...new Set([...(r.known ?? []), actor.id])];
+  await saveList("recipes", list);
+  let keep = false;
+  try { const { partyPerks } = await import("./workplace.js"); keep = partyPerks().has("library"); } catch { /* sin estancias */ }
+  if (setting("schematicConsumed") && !keep) await item.delete();
+  await chat(t("Schematic.Learned", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, recipe: escapeHTML(r.name) }), { actor });
+  return true;
+});
+export const clientLearnSchematic = (actor, item) => call("learnSchematic", { actorUuid: actor.uuid, itemUuid: item.uuid });
 
 export function recipeStatus(recipe, actor) {
   const ing = (recipe.ingredients ?? []).map(i => ({ ...i, have: actor ? countByName(actor, i.name) : 0 }));
@@ -60,7 +93,9 @@ registerHandler("craft", async ({ recipeId, actorUuid, success }, user) => {
 export async function clientCraft(recipe, actor) {
   const st = recipeStatus(recipe, actor);
   if (!st.ready) return ui.notifications.warn(t("Errors.MissingIngredients"));
-  const r = await adapter().rollCheck(actor, recipe.check, { dc: recipe.dc, flavor: t("Craft.Flavor", { item: recipe.name }), purpose: "craft" });
+  const { workplaceMod, currentWorkplace } = await import("./workplace.js");
+  const prof = getList("professions").find(p => p.id === recipe.professionId);
+  const r = await adapter().rollCheck(actor, recipe.check, { dc: Math.max(1, (Number(recipe.dc) || 0) + workplaceMod(currentWorkplace(), actor, prof?.key)), flavor: t("Craft.Flavor", { item: recipe.name }), purpose: "craft" });
   if (!r) return null;
   return call("craft", { recipeId: recipe.id, actorUuid: actor.uuid, success: r.success });
 }

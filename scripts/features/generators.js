@@ -164,7 +164,11 @@ export const GENERATORS = {
   curse: { icon: "fa-skull", img: "gens/curse", create: null },
   plot: { icon: "fa-masks-theater", img: "gens/plot", create: "quest" },
   merchant: { icon: "fa-store", img: "gens/merchant", create: "shop" },
-  hoard: { icon: "fa-gem", img: "gens/hoard", create: "container" }
+  hoard: { icon: "fa-gem", img: "gens/hoard", create: "container" },
+  bounty: { icon: "fa-sack-dollar", img: "war/bounty", create: "bounty" },
+  castle: { icon: "fa-chess-rook", img: "war/castle", create: "journal" },
+  monster: { icon: "fa-dragon", img: "war/monster", create: "journal" },
+  artifact: { icon: "fa-ring", img: "war/artifact", create: "journal" }
 };
 
 /**
@@ -187,7 +191,7 @@ export async function generate(kind, opts = {}) {
     }
     case "settlement": {
       const name = roll("place", rng);
-      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng)))] };
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng)))] };
       break;
     }
     case "hook": {
@@ -314,6 +318,34 @@ export async function generate(kind, opts = {}) {
         fields: [F("coins", String(coins)), F("gems", gems.map(cap).join(", ") || "—"), F("art", art.map(cap).join(", ") || "—"), F("items", items.map(cap).join(", ") || "—")],
         data: { tier, coins, gems, art, items, gemValue, artValue }
       };
+      break;
+    }
+    case "bounty": {
+      // Tablón de encargos de componentes: un cliente quiere N piezas de una criatura; se completa al recibirlas
+      const tier = Math.max(1, Math.min(4, Number(opts.tier) || 1 + Math.floor(rng() * 4)));
+      const e = pickEntry(`bounty.t${tier}`, rng) ?? { text: "?", effects: {} };
+      const part = String(e.effects.part ?? e.text);
+      const qty = 1 + Math.floor(rng() * (tier <= 2 ? 3 : 2));
+      const pay = rollDice(["2d6", "3d6", "4d6", "5d6"][tier - 1], rng) * [5, 25, 100, 500][tier - 1] * qty;
+      out = {
+        title: t("Gen.BountyTitle", { part: cap(part), creature: e.text }),
+        text: t("Gen.BountyText", { patron: roll("bounty.patron", rng), qty, part, creature: e.text, why: roll("bounty.why", rng) }),
+        fields: [F("creature", cap(e.text)), F("part", `${qty} × ${part}`), F("condition", cap(roll("bounty.condition", rng))), F("reward", String(pay))],
+        data: { tier, part, creature: e.text, qty, pay }
+      };
+      break;
+    }
+    case "castle": {
+      out = { title: `${cap(roll("place", rng))}`, fields: [F("type", cap(roll("castle.type", rng))), F("defense", cap(roll("castle.defense", rng))), F("ruler", cap(roll("castle.ruler", rng))), F("state", cap(roll("castle.state", rng))), F("secret", cap(roll("castle.secret", rng)))] };
+      break;
+    }
+    case "monster": {
+      const form = roll("monster.form", rng), trait = roll("monster.trait", rng);
+      out = { title: cap(`${form} ${trait}`), fields: [F("ability", cap(roll("monster.ability", rng))), F("attack", cap(roll("monster.attack", rng))), F("weakness", cap(roll("monster.weakness", rng))), F("motive", cap(roll("monster.motive", rng)))] };
+      break;
+    }
+    case "artifact": {
+      out = { title: cap(roll("artifact.object", rng)), fields: [F("power", cap(roll("artifact.power", rng))), F("drawback", cap(roll("artifact.drawback", rng))), F("origin", cap(roll("artifact.origin", rng)))] };
       break;
     }
     case "companion": {
@@ -645,6 +677,17 @@ export async function createFromResult(res, { territoryId = null } = {}) {
       const inj = await addInjury(actor, { name: res.title, effect: res.fields.find(x => x.key === "effect")?.value ?? "", days: res.data?.days ?? 7, source: "generator" });
       await announceInjury(actor, inj);
       return inj;
+    }
+    case "bounty": {
+      const { newQuest, upsertQuest } = await import("./quests.js");
+      const d = res.data ?? {};
+      const f = k => res.fields.find(x => x.key === k)?.value ?? "";
+      return upsertQuest(newQuest({
+        title: res.title, status: "available",
+        description: `<p>${escapeHTML(res.text)}</p><p><strong>${escapeHTML(t("Gen.Field.condition"))}:</strong> ${escapeHTML(f("condition"))}</p>`,
+        objectives: [{ id: randomId(), text: t("Gen.BountyObjective", { qty: d.qty, part: d.part, creature: d.creature }), done: false, hidden: false, current: 0, target: Number(d.qty) || 1, trigger: { type: "item", value: d.part } }],
+        rewards: { items: [], currency: Number(d.pay) || 0, xp: 0, other: "" }
+      }));
     }
     case "shop": {
       const { createForgeActor } = await import("./forge.js");

@@ -16,7 +16,7 @@ import { getOwnedActor, giveItem, countByName } from "./forge.js";
 import { grantGains } from "./resources.js";
 import { gatherWeatherMod } from "./exploration.js";
 import { enabled, opt } from "../core/features.js";
-import { professionsPack, nodesPack, PROF_TIERS, alchemyPack } from "../data/crafts.js";
+import { professionsPack, nodesPack, PROF_TIERS, alchemyPack, PROFESSION_TAG, smithingPack, cookingPack } from "../data/crafts.js";
 
 const n0 = v => Number(v) || 0;
 const lang = () => (String(game.i18n?.lang ?? "es").startsWith("es") ? "es" : "en");
@@ -122,6 +122,7 @@ const terrainKeyOf = async ter => {
 
 /** Fuentes de recolección disponibles en un territorio (o todas si no hay territorio). */
 export async function nodesAt(territoryId, { actor = null, includeHidden = game.user.isGM } = {}) {
+  await refreshDepletionTerritory();
   const ter = territoryId ? getList("territories").find(x => x.id === territoryId) : null;
   const key = await terrainKeyOf(ter);
   return getList("gatherNodes").filter(n => {
@@ -133,7 +134,7 @@ export async function nodesAt(territoryId, { actor = null, includeHidden = game.
     const pv = prof && actor ? profView(prof, actor) : null;
     const tb = toolBonus(prof, actor);
     return {
-      ...n, professionName: prof?.name ?? "—", profImg: prof?.img, dcScaled: Math.max(1, scaleDC(n.dc) - tb.bonus + gatherWeatherMod(actor)), weatherMod: gatherWeatherMod(actor), toolBonus: tb.bonus,
+      ...n, professionName: prof?.name ?? "—", profImg: prof?.img, dcScaled: Math.max(1, scaleDC(n.dc) - tb.bonus + gatherWeatherMod(actor) + depletionMod()), weatherMod: gatherWeatherMod(actor), depletion: depletionMod(), toolBonus: tb.bonus,
       locked: !!(pv && pv.level < n0(n.level)), noUses: !!(pv && pv.usesLeft === 0), myLevel: pv?.level ?? 1
     };
   });
@@ -161,20 +162,30 @@ registerHandler("gather", async ({ nodeId, actorUuid, total, success }, user) =>
   if (!callPre("gather", ctx)) throw new Error(t("Errors.Cancelled"));
   const pv = prof ? profView(prof, actor) : null;
   if (pv && pv.usesLeft === 0) throw new Error(t("Prof.NoUses"));
-  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor));
+  await refreshDepletionTerritory();
+  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor) + depletionMod());
   const ok = ctx.success !== false && (ctx.total === null || ctx.total === undefined || n0(ctx.total) >= dc);
   let qty = 0, rare = false, lines = [];
   if (ok) {
     const roll = await new Roll(String(node.qty || "1")).evaluate();
     const margin = ctx.total === null || ctx.total === undefined ? 0 : Math.max(0, n0(ctx.total) - dc);
     qty = Math.max(1, roll.total) + Math.floor(margin / 5);
-    const data = node.item?.data ?? materialItemData(node.name, { img: node.img, value: node.value, flags: { gathered: node.professionId } });
+    const tag = node.tag || PROFESSION_TAG[prof?.key] || "";
+    const data = node.item?.data ?? materialItemData(node.name, { img: node.img, value: node.value, flags: { gathered: node.professionId, tag } });
     await giveItem(actor, data, qty);
     lines.push(`${qty} × ${escapeHTML(node.name)}`);
+    await addDepletion(1);
     if (node.rare && opt("professions.rareFinds") && Math.random() * 100 < n0(node.rareChance)) {
       rare = true;
       await giveItem(actor, materialItemData(node.rare, { img: ICON("crafts/gem"), value: n0(node.value) * 10, flags: { gathered: node.professionId, rare: true } }), 1);
       lines.push(`<strong>${escapeHTML(t("Gather.Rare", { name: node.rare }))}</strong>`);
+    }
+    // Materiales especiales del terreno (minería, tala y caza): pueden salir como hallazgo raro
+    const special = opt("professions.rareFinds") ? specialMaterialHere(prof) : null;
+    if (special && Math.random() * 100 < n0(node.rareChance) / 2) {
+      const stag = { wood: "wood", leather: "leather", bone: "bone", crystal: "gem", stone: "stone" }[special.category] ?? "metal";
+      await giveItem(actor, materialItemData(special.name, { img: special.img, value: n0(node.value) * 15, flags: { gathered: node.professionId, tag: stag, special: special.id } }), 1);
+      lines.push(`<strong>${escapeHTML(t("Gather.Special", { name: special.name }))}</strong>`);
     }
     if (enabled("resources") && node.resourceGains?.length) lines.push(...(await grantGains(node.resourceGains, { actor }, 1, node.name)));
   }
@@ -193,10 +204,52 @@ export async function clientGather(node, actor) {
   const pv = prof ? profView(prof, actor) : null;
   if (pv && pv.level < n0(node.level)) return ui.notifications.warn(t("Gather.NeedLevel", { level: node.level }));
   if (pv && pv.usesLeft === 0) return ui.notifications.warn(t("Prof.NoUses"));
-  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor));
+  await refreshDepletionTerritory();
+  const dc = Math.max(1, scaleDC(node.dc) - toolBonus(prof, actor).bonus + gatherWeatherMod(actor) + depletionMod());
   const r = await adapter().rollCheck(actor, prof?.check, { dc, flavor: `${prof?.name ?? t("Gather.Title")}: ${node.name}`, purpose: "craft" });
   if (!r) return null;
   return call("gather", { nodeId: node.id, actorUuid: actor.uuid, total: r.total, success: r.success });
+}
+
+/* ---------------- Sobreexplotación ---------------- */
+
+/**
+ * Cada recolección con éxito en un territorio deja la zona algo más esquilmada: cada 3 usos, +1 a la dificultad
+ * (máximo +6). La zona se recupera un punto por día de juego. Solo cuenta si el grupo está en el mapa.
+ */
+function loadState() { return setting("gatherLoad") ?? {}; }
+function currentLoad(terId, st = loadState()) {
+  const e = st[terId];
+  if (!e) return 0;
+  const days = Math.max(0, (game.time.worldTime - n0(e.at)) / secondsPerDay());
+  return Math.max(0, n0(e.load) - Math.floor(days));
+}
+async function partyTer() { try { const { getParty } = await import("./exploration.js"); return getParty().territoryId || ""; } catch { return ""; } }
+let lastTer = "";
+export function depletionMod(terId = lastTer) {
+  if (!opt("professions.depletion") || !terId) return 0;
+  return Math.min(6, Math.floor(currentLoad(terId) / 3));
+}
+export async function refreshDepletionTerritory() { lastTer = await partyTer(); return lastTer; }
+async function addDepletion(n) {
+  if (!opt("professions.depletion")) return;
+  const ter = await refreshDepletionTerritory();
+  if (!ter) return;
+  const st = { ...loadState() };
+  st[ter] = { load: currentLoad(ter, st) + n, at: game.time.worldTime };
+  await game.settings.set(MODULE_ID, "gatherLoad", st);
+}
+export const depletionView = terId => ({ load: currentLoad(terId), mod: depletionMod(terId) });
+
+/** Un material especial que se puede encontrar en el terreno donde está el grupo, según el oficio. */
+function specialMaterialHere(prof) {
+  const cats = { mining: ["metal", "crystal", "stone"], woodcutting: ["wood"], hunting: ["leather", "bone"] }[prof?.key];
+  if (!cats || !lastTer) return null;
+  const ter = getList("territories").find(x => x.id === lastTer);
+  const terrain = getList("terrains").find(x => x.id === ter?.terrainId);
+  const pattern = terrain?.pattern ?? "";
+  const list = getList("materials").filter(m => cats.includes(m.category) && (m.terrains ?? []).includes(pattern));
+  return list.length ? list[Math.floor(Math.random() * list.length)] : null;
 }
 
 /* ---------------- Paquete por defecto ---------------- */
@@ -216,6 +269,46 @@ export async function addCraftsPack() {
   }
   await saveList("gatherNodes", nodes);
   return { professions: profs.length, nodes: nodes.length };
+}
+
+/** Recetas de fundición y forja (herrería) y de cocina, enlazadas a sus oficios y a las fuentes de recolección. */
+export async function addSmithingCookingPack() {
+  if (!getList("professions").some(p => p.key === "smithing")) await addCraftsPack();
+  const profs = getList("professions");
+  const smith = profs.find(p => p.key === "smithing"), cook = profs.find(p => p.key === "cooking");
+  const recipes = getList("recipes");
+  const { newRecipe } = await import("./crafting.js");
+  // «@categoría|nombre»: con categorías activas vale cualquier material de la categoría; si no, el objeto concreto
+  const cats = opt("crafting.categories");
+  const add = (r, prof, img, extra) => {
+    if (recipes.some(x => x.name === r.name || x.key === r.key)) return;
+    r = { ...r, ingredients: r.ingredients.map(i => String(i.name).includes("|") ? { ...i, name: String(i.name).split("|")[cats ? 0 : 1] } : i) };
+    const data = materialItemData(r.name, { img, value: r.value, description: r.effect ?? "", flags: { tag: r.tag ?? "", ...extra } });
+    recipes.push({ ...newRecipe(), key: r.key, name: r.name, img, description: r.effect ? `<p>${escapeHTML(r.effect)}</p>` : "", ingredients: r.ingredients, dc: r.dc, check: prof?.check ?? "", hours: 0,
+      mode: r.mode, professionId: prof?.id ?? "", minLevel: r.minLevel, progressTarget: 3, maxSetbacks: 2, materialUnits: r.mode === "project" ? 1 : 0, result: { name: r.name, img, data }, resultQty: r.key === "nails" ? 5 : 1 });
+  };
+  for (const r of smithingPack(lang())) add(r, smith, ICON("crafts/smithing"), {});
+  for (const r of cookingPack(lang())) add(r, cook, ICON("crafts/cooking"), { meal: r.effect });
+  await saveList("recipes", recipes);
+  return recipes.length;
+}
+
+/* ---------------- Comidas ---------------- */
+
+/** Comer: aplica el efecto de la comida al personaje hasta el día siguiente y gasta una unidad. */
+export async function eatMeal(actor, item) {
+  if (!opt("professions.meals")) return null;
+  const effect = item?.getFlag?.(MODULE_ID, "meal") ?? item?.flags?.[MODULE_ID]?.meal;
+  if (!effect) return null;
+  await actor.setFlag(MODULE_ID, "wellFed", { name: item.name, effect, until: game.time.worldTime + secondsPerDay() });
+  const { takeItem } = await import("./forge.js");
+  await takeItem(item, 1);
+  await chat(t("Meal.Eaten", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, meal: escapeHTML(item.name), effect: escapeHTML(effect) }), { actor });
+  return effect;
+}
+export function wellFedOf(actor) {
+  const w = actor?.getFlag?.(MODULE_ID, "wellFed");
+  return w && n0(w.until) > game.time.worldTime ? w : null;
 }
 
 /** Recetas de alquimia (pociones y venenos) enlazadas al oficio de alquimia. */

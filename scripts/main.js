@@ -254,6 +254,34 @@ Hooks.once("init", () => {
       heal: async (actor, id) => (await import("./features/injuries.js")).healInjury(actor, id),
       of: async actor => (await import("./features/injuries.js")).injuriesOf(actor)
     },
+    ships: {
+      list: async () => (await import("./features/ships.js")).shipsView(),
+      active: async () => (await import("./features/ships.js")).activeShip(),
+      board: async id => (await import("./features/ships.js")).setActiveShip(id),
+      damage: async (id, amount) => (await import("./features/ships.js")).damageShip(id, amount),
+      repair: async id => (await import("./features/ships.js")).repairShip(id),
+      upgrade: async (id, key, opts) => (await import("./features/ships.js")).addUpgrade(id, key, opts)
+    },
+    rooms: {
+      loadPack: async () => (await import("./features/buildings.js")).addRoomsPack(),
+      add: async (holdingId, roomId, opts) => (await import("./features/buildings.js")).addRoom(holdingId, roomId, opts),
+      remove: async (holdingId, entryId) => (await import("./features/buildings.js")).removeRoom(holdingId, entryId),
+      perks: async (opts) => [...(await import("./features/workplace.js")).roomPerks(opts)]
+    },
+    meals: {
+      eat: async (actor, item) => (await import("./features/professions.js")).eatMeal(actor, item),
+      wellFed: async actor => (await import("./features/professions.js")).wellFedOf(actor),
+      loadPack: async () => (await import("./features/professions.js")).addSmithingCookingPack()
+    },
+    schematics: {
+      item: async recipe => (await import("./features/crafting.js")).schematicItemData(recipe),
+      learn: async (actor, item) => (await import("./features/crafting.js")).clientLearnSchematic(actor, item)
+    },
+    workplace: {
+      options: async (actor, profKey) => (await import("./features/workplace.js")).workplaceOptions(actor, profKey),
+      set: async key => game.settings.set(MODULE_ID, "workplace", key)
+    },
+    depletion: async terId => (await import("./features/professions.js")).depletionView(terId),
     festivals: {
       loadPack: async () => (await import("./features/festivals.js")).addFestivalsPack(),
       start: async ev => (await import("./features/festivals.js")).startFestival(ev)
@@ -352,6 +380,12 @@ function resOwner(target, def = null) {
 
 Hooks.once("ready", async () => {
   initSocket();
+  // Proveedores sin dependencias circulares: estancias y barco activo influyen en viaje y curación
+  try {
+    const [{ setTravelProviders }, { setHealingProvider }, wp, sh] = await Promise.all([import("./features/exploration.js"), import("./features/injuries.js"), import("./features/workplace.js"), import("./features/ships.js")]);
+    setTravelProviders({ perks: wp.partyPerks, ship: sh.activeShip });
+    setHealingProvider(() => wp.partyPerks().has("healing"));
+  } catch (err) { console.warn("Adventure Forge | proveedores", err); }
   if (game.user.isGM) {
     try { await migrate(); } catch (err) { console.error("Adventure Forge | migración", err); }
   }

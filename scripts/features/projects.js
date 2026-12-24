@@ -125,10 +125,12 @@ registerHandler("projectWork", async ({ projectId, actorUuid, total, success, na
 export async function clientWork(project, actor) {
   const recipe = getList("recipes").find(r => r.id === project.recipeId);
   const prof = professionById(recipe?.professionId);
-  const dc = Math.max(1, projectDC(project) - toolBonus(prof, actor).bonus);
+  const { workplaceMod, currentWorkplace } = await import("./workplace.js");
+  const wp = workplaceMod(currentWorkplace(), actor, prof?.key);
+  const dc = Math.max(1, projectDC(project) - toolBonus(prof, actor).bonus + wp);
   const r = await adapter().rollCheck(actor, recipe?.check, { dc, flavor: t("Project.WorkFlavor", { item: project.name }), purpose: "craft" });
   if (!r) return null;
-  return call("projectWork", { projectId: project.id, actorUuid: actor.uuid, total: r.total === null ? null : r.total + toolBonus(prof, actor).bonus, success: r.success, natural: r.natural });
+  return call("projectWork", { projectId: project.id, actorUuid: actor.uuid, total: r.total === null ? null : r.total + toolBonus(prof, actor).bonus - wp, success: r.success, natural: r.natural });
 }
 
 /** Crea el objeto final con material y calidad, y lo entrega. Devuelve su nombre. */

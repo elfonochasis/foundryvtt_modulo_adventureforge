@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -143,6 +143,12 @@ export function registerSettings() {
   reg("tavernPerformCheck", { type: String, default: "" });
   reg("curseChance", { type: Number, default: 10 });
   reg("kingdomState", { ...hidden, type: Object, default: {} });
+  // Oficios, esquemas, estancias y barcos (v2.14)
+  reg("gatherLoad", { ...hidden, type: Object, default: {} });
+  reg("workplace", { ...hidden, scope: "client", type: String, default: "workshop", onChange: () => refreshApps("workshop") });
+  reg("schematicConsumed", { type: Boolean, default: true });
+  reg("climateWearChance", { type: Number, default: 25 });
+  reg("activeShip", { ...hidden, type: String, default: "", onChange: () => { refreshApps("ships"); refreshApps("exploration"); } });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial
   const resChanged = () => { refreshApps("resources"); refreshApps("collections"); Hooks.callAll(`${MODULE_ID}.resourcesChanged`); };

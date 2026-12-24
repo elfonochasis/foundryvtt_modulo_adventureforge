@@ -190,6 +190,10 @@
       "curses": {
         "Name": "Maldiciones",
         "Hint": "Objetos malditos que el GM revela o quita."
+      },
+      "ships": {
+        "Name": "Barcos",
+        "Hint": "Barcos con casco, tripulación y mejoras que aceleran los viajes por agua."
       }
     },
     "Checks": {
@@ -606,7 +610,8 @@
         "guilds": "Gremios",
         "companions": "Compañeros",
         "upgrades": "Mejoras",
-        "sieges": "Asedios"
+        "sieges": "Asedios",
+        "ships": "Barcos"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -623,7 +628,8 @@
         "guilds": "Una sede con miembros, nivel y un tablón de encargos que se resuelven con el paso de los días.",
         "companions": "Animales ligados a un personaje, con órdenes, dones, vínculo y niveles. Los jugadores los manejan desde el Taller.",
         "upgrades": "Catálogo de mejoras que hace un maestro artesano. Los jugadores las compran desde el Taller, pestaña Equipo.",
-        "sieges": "Rodea un territorio fortificado, coloca máquinas, elige táctica y deja pasar los días. Cuando haya brecha, asalta desde el simulador."
+        "sieges": "Rodea un territorio fortificado, coloca máquinas, elige táctica y deja pasar los días. Cuando haya brecha, asalta desde el simulador.",
+        "ships": "Barcos del grupo. El barco a bordo acelera los viajes por agua; la tripulación cobra y las mejoras ocupan el casco."
       },
       "Collapse": "Plegar menú",
       "Expand": "Desplegar menú",
@@ -1374,6 +1380,14 @@
       "curseChance": {
         "Name": "Probabilidad de botín maldito (%)",
         "Hint": "Para cada objeto mágico del botín generado."
+      },
+      "schematicConsumed": {
+        "Name": "Los esquemas se gastan",
+        "Hint": "Al aprender un esquema, el objeto desaparece (salvo con biblioteca)."
+      },
+      "climateWearChance": {
+        "Name": "Probabilidad de desgaste por clima (%)",
+        "Hint": "Por viaje que pase por terreno húmedo."
       }
     },
     "Sim": {
@@ -2514,7 +2528,11 @@
         "curse": "Maldición",
         "plot": "Situación dramática",
         "merchant": "Mercader",
-        "hoard": "Tesoro"
+        "hoard": "Tesoro",
+        "bounty": "Encargo de caza",
+        "castle": "Castillo",
+        "monster": "Monstruo",
+        "artifact": "Artefacto"
       },
       "Field": {
         "role": "Oficio",
@@ -2575,7 +2593,22 @@
         "coins": "Monedas",
         "gems": "Gemas",
         "art": "Objetos de arte",
-        "items": "Objetos"
+        "items": "Objetos",
+        "fame": "Famoso por",
+        "institution": "Institución",
+        "creature": "Criatura",
+        "part": "Pieza",
+        "condition": "Condición",
+        "type": "Tipo",
+        "defense": "Defensa",
+        "state": "Estado",
+        "ability": "Habilidad",
+        "attack": "Ataque",
+        "weakness": "Debilidad",
+        "motive": "Motivo",
+        "power": "Poder",
+        "drawback": "Precio",
+        "origin": "Origen"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2599,7 +2632,8 @@
         "companion": "Crear compañero",
         "injury": "Aplicar al token",
         "shop": "Crear tienda",
-        "container": "Crear cofre"
+        "container": "Crear cofre",
+        "bounty": "Crear encargo"
       },
       "LakeName": "Lago de {name}",
       "CoastName": "Costa de {name}",
@@ -2612,7 +2646,10 @@
       "PriceMult": "×{n} del precio normal",
       "Days": "{n} días",
       "HoardTitle": "Tesoro de rango {tier}",
-      "HoardItemHint": "Sustitúyelo por un objeto de tu sistema."
+      "HoardItemHint": "Sustitúyelo por un objeto de tu sistema.",
+      "BountyTitle": "Se busca: {part} de {creature}",
+      "BountyText": "{patron} paga por {qty} × {part} de {creature}, {why}.",
+      "BountyObjective": "Entregar {qty} × {part} ({creature})"
     },
     "Poi": {
       "Kind": {
@@ -2716,7 +2753,8 @@
       "ShowPois": "Lugares de interés",
       "ShowParty": "Grupo",
       "ShowFog": "Niebla (vista del GM)",
-      "Scene": "Escena: {what}"
+      "Scene": "Escena: {what}",
+      "ClimateWear": "La humedad oxida y pudre parte del equipo."
     },
     "Kingdom": {
       "Unrest": "Malestar",
@@ -2810,7 +2848,10 @@
       "NodesHint": "Lo que se puede recoger en cada terreno: CD, cantidad, nivel y hallazgo raro. Cada 5 puntos de margen dan una unidad más.",
       "NoPlace": "El grupo no está en el mapa: se muestran todas las fuentes.",
       "Gather": "Recolectar",
-      "Nothing": "Nada que recolectar aquí."
+      "Nothing": "Nada que recolectar aquí.",
+      "Special": "{actor} encuentra además {item}, un material especial de esta zona.",
+      "Depletion": "Zona agotada +{mod}",
+      "DepletionHint": "Recolectar mucho en el mismo territorio sube la dificultad. Se recupera con los días."
     },
     "Harvest": {
       "NewName": "Nueva tabla de despiece",
@@ -2897,7 +2938,8 @@
       "DcMod": "Modificador de CD",
       "LoadPack": "Cargar materiales",
       "PackLoaded": "{n} materiales.",
-      "None": "Sin material especial"
+      "None": "Sin material especial",
+      "TerrainsHint": "Terrenos donde puede aparecer como hallazgo raro al recolectar con el oficio de su categoría."
     },
     "Quality": {
       "Label": "Calidad",
@@ -3365,7 +3407,11 @@
         "usesPerDayHint": "Limita cuántas veces al día se usa cada oficio.",
         "toolsHint": "Las herramientas del oficio bajan la dificultad.",
         "rareFindsHint": "Al recolectar puede salir un objeto raro.",
-        "weatherModsHint": "El clima sube la dificultad de recolectar; el forrajeador del grupo la baja."
+        "weatherModsHint": "El clima sube la dificultad de recolectar; el forrajeador del grupo la baja.",
+        "depletion": "Sobreexplotación",
+        "depletionHint": "Recolectar mucho en un territorio sube la dificultad unos días.",
+        "meals": "Comidas",
+        "mealsHint": "Los platos cocinados dan un efecto hasta el día siguiente."
       },
       "harvest": {
         "appraise": "Tasación",
@@ -3383,11 +3429,19 @@
         "setbacks": "Contratiempos",
         "qualityHint": "Las inspiraciones y los contratiempos deciden la calidad.",
         "materialsHint": "Los proyectos admiten materiales especiales.",
-        "setbacksHint": "Fallar mucho suma contratiempos y puede arruinar el proyecto."
+        "setbacksHint": "Fallar mucho suma contratiempos y puede arruinar el proyecto.",
+        "categories": "Categorías de material",
+        "categoriesHint": "Las recetas pueden pedir «@metal», «@madera»… en vez de un objeto concreto.",
+        "schematics": "Esquemas",
+        "schematicsHint": "Algunas recetas solo se fabrican tras leer su esquema.",
+        "workplace": "Lugar de trabajo",
+        "workplaceHint": "La intemperie, el campamento o el taller de maestro cambian la dificultad."
       },
       "durability": {
         "renameItems": "Estado en el nombre",
-        "renameItemsHint": "Añade «[dañado]» y similares al nombre del objeto."
+        "renameItemsHint": "Añade «[dañado]» y similares al nombre del objeto.",
+        "climateWear": "Desgaste por clima",
+        "climateWearHint": "Viajar por selva, pantano o costa puede desgastar el equipo."
       },
       "armies": {
         "stratagems": "Estratagemas",
@@ -3433,7 +3487,9 @@
       },
       "buildings": {
         "staff": "Personal",
-        "staffHint": "Los edificios necesitan trabajadores con sueldo para producir al máximo."
+        "staffHint": "Los edificios necesitan trabajadores con sueldo para producir al máximo.",
+        "rooms": "Estancias",
+        "roomsHint": "Ampliaciones dentro de los edificios con ingresos y ventajas."
       },
       "companions": {
         "sacrifice": "Interponerse",
@@ -3452,6 +3508,12 @@
       "curses": {
         "lootCurses": "Botín maldito",
         "lootCursesHint": "El botín mágico generado puede salir maldito."
+      },
+      "ships": {
+        "crewWages": "Sueldos de tripulación",
+        "crewWagesHint": "La tripulación cobra por periodo; sin pagar, baja la moral y la velocidad.",
+        "upgrades": "Mejoras de barco",
+        "upgradesHint": "Las mejoras ocupan puntos del casco."
       }
     },
     "Injury": {
@@ -3564,6 +3626,135 @@
       "Reveal": "Revelar",
       "Lift": "Quitar",
       "Apply": "Maldecir"
+    },
+    "Tag": {
+      "metal": "metal",
+      "wood": "madera",
+      "stone": "piedra",
+      "leather": "cuero",
+      "bone": "hueso",
+      "fabric": "tela",
+      "plant": "planta",
+      "meat": "carne",
+      "fish": "pescado",
+      "gem": "gema",
+      "essence": "esencia",
+      "Label": "Categoría",
+      "Hint": "Categoría del material que se obtiene. Una receta puede pedir «@metal» y valdrá cualquier objeto de esa categoría.",
+      "AnyOf": "cualquier {tag}"
+    },
+    "Meal": {
+      "Eaten": "{actor} come {meal}: {effect}",
+      "Title": "Comidas",
+      "WellFed": "Bien alimentado",
+      "Eat": "Comer",
+      "None": "No llevas comida cocinada. Cocínala en una receta de cocina."
+    },
+    "Schematic": {
+      "Name": "Esquema: {name}",
+      "Learned": "{actor} aprende a fabricar {recipe}.",
+      "Needs": "Necesita esquema",
+      "NeedsHint": "Solo pueden fabricarla quienes hayan leído su esquema (un objeto que crea el GM).",
+      "Title": "Esquemas",
+      "Known": "Aprendido",
+      "Learn": "Aprender",
+      "NoneMarked": "Ninguna receta pide esquema. Marca «Necesita esquema» en las que quieras.",
+      "Folder": "Esquemas",
+      "Made": "Esquemas creados: {n}. Están en la carpeta Esquemas de Objetos.",
+      "Make": "Crear esquemas",
+      "MakeHint": "Crea un objeto esquema por cada receta que lo pide, para dárselo a los jugadores como botín."
+    },
+    "Workplace": {
+      "field": "A la intemperie",
+      "camp": "Campamento",
+      "workshop": "Taller",
+      "master": "Taller de maestro",
+      "Label": "Lugar de trabajo",
+      "Hint": "Dónde fabricas cambia la dificultad. El taller de maestro aparece si un edificio tiene la estancia del oficio."
+    },
+    "Room": {
+      "Finished": "Terminada la estancia {room} en {name}.",
+      "Income": "{name}: las estancias rinden {amount}.",
+      "NewName": "Estancia nueva",
+      "NoSpace": "No queda espacio en este edificio.",
+      "PackLoaded": "Catálogo de estancias: {n}.",
+      "Points": "Estancias {used}/{cap}",
+      "CapHint": "Puntos de estancia ocupados y disponibles. Dependen del plano y del nivel.",
+      "Add": "Añadir estancia",
+      "NoCap": "Este plano no admite estancias.",
+      "Catalog": "Estancias",
+      "LoadPack": "Cargar estancias de ejemplo",
+      "Hint": "Ampliaciones que se construyen dentro de un edificio. Cada una ocupa puntos, cuesta, tarda unos días y puede rendir y dar una ventaja.",
+      "PointsField": "Puntos de estancia",
+      "PointsHint": "Cuántos puntos de estancia admite por nivel. 0 = ninguna.",
+      "Size": "Tamaño",
+      "SizeHint": "Puntos que ocupa en el edificio.",
+      "PerkLabel": "Ventaja",
+      "PerkHint": "Qué aporta mientras está terminada y el edificio activo.",
+      "Perk": {
+        "workshop": "Taller de maestro de {what}",
+        "venue": "Escenario de calidad: más propinas al actuar",
+        "travel": "Establos: viajes un 10 % más rápidos",
+        "library": "Biblioteca: los esquemas no se gastan al aprender",
+        "healing": "Enfermería: las heridas curan el doble de rápido",
+        "training": "Cuartel: los reclutas llegan instruidos",
+        "storage": "Almacén",
+        "market": "Mercado",
+        "docks": "Muelles: reparación de barcos gratis",
+        "chapel": "Capilla"
+      },
+      "Prof": {
+        "smithing": "herrería",
+        "alchemy": "alquimia",
+        "cooking": "cocina",
+        "leatherworking": "curtido",
+        "carpentry": "carpintería",
+        "jewelcrafting": "joyería",
+        "tailoring": "sastrería"
+      }
+    },
+    "Smith": {
+      "LoadPack": "Cargar herrería y cocina"
+    },
+    "Ship": {
+      "Title": "Barcos",
+      "New": "Barco nuevo",
+      "None": "El grupo aún no tiene barco. Elige un tipo para empezar.",
+      "Type": "Tipo",
+      "Active": "A bordo",
+      "LowMorale": "Tripulación descontenta",
+      "Speed": "Velocidad",
+      "Cargo": "Carga",
+      "Threshold": "Umbral",
+      "Guns": "Cañones",
+      "Passengers": "Pasaje",
+      "Hull": "Casco",
+      "Crew": "Tripulación",
+      "Wage": "Sueldo",
+      "WageHint": "Lo que cobra cada marinero por periodo de edificios. Lo paga el dueño.",
+      "Morale": "Moral",
+      "Upgrades": "Mejoras",
+      "NoUpgrades": "Sin mejoras",
+      "Damage": "Dañar",
+      "Repair": "Reparar",
+      "Dock": "Desembarcar",
+      "Board": "Embarcar",
+      "Repaired": "Casco reparado ({cost}).",
+      "Free": "gratis",
+      "BelowThreshold": "El golpe no supera el umbral del casco.",
+      "NoPoints": "El casco no admite más mejoras.",
+      "Paid": "{name}: tripulación pagada ({amount}).",
+      "Unpaid": "{name}: la tripulación no cobra y baja la moral.",
+      "Up": {
+        "cargo": "Bodega ampliada",
+        "sails": "Velas nuevas",
+        "hull": "Casco reforzado",
+        "guns": "Batería de cañones",
+        "cabins": "Camarotes",
+        "ram": "Espolón",
+        "glass": "Catalejo de calidad",
+        "ward": "Runas de protección"
+      }
     }
   }
 }

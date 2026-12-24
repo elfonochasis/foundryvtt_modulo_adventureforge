@@ -8,6 +8,9 @@ import { chat, logActivity } from "../core/events.js";
 import { enabled, opt } from "../core/features.js";
 
 const n0 = v => Number(v) || 0;
+let healingPerk = () => false;
+/** La enfermería (estancia) cura el doble de rápido; la registra main.js para evitar dependencias circulares. */
+export function setHealingProvider(fn) { healingPerk = fn; }
 export const injuriesOf = actor => actor?.getFlag?.(MODULE_ID, "injuries") ?? [];
 
 export async function addInjury(actor, { name, effect = "", days = 7, source = "" } = {}) {
@@ -31,8 +34,9 @@ export async function injuriesTick(days) {
     const list = injuriesOf(actor);
     if (!list.length) continue;
     const next = [];
+    const heal = actor.hasPlayerOwner && healingPerk() ? 2 : 1;
     for (const i of list) {
-      const left = n0(i.left) - days;
+      const left = n0(i.left) - days * heal;
       if (left > 0) next.push({ ...i, left });
       else lines.push(t("Injury.Healed", { actor: escapeHTML(actor.name), injury: escapeHTML(i.name) }));
     }
