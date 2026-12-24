@@ -8,6 +8,7 @@
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { TERRAIN_PACK, newTerritory, newRealm, hexKey, HEX_DIRS, REALM_BANNERS, addTerrainPack } from "./realms.js";
+const scaleDC = dc => Math.round((Number(dc) || 0) * (Number(setting("dcScale")) || 1) + (Number(setting("dcOffset")) || 0));
 
 /* ---------------- Azar con semilla ---------------- */
 
@@ -152,7 +153,12 @@ export const GENERATORS = {
   dungeon: { icon: "fa-dungeon", img: "gens/dungeon", create: "journal" },
   scene: { icon: "fa-eye", img: "gens/vignette", create: null },
   darkGift: { icon: "fa-hand-holding-droplet", img: "gens/darkGift", create: "journal" },
-  stronghold: { icon: "fa-chess-rook", img: "gens/stronghold", create: null }
+  stronghold: { icon: "fa-chess-rook", img: "gens/stronghold", create: null },
+  trap: { icon: "fa-triangle-exclamation", img: "gens/trap", create: "journal" },
+  itemHistory: { icon: "fa-scroll", img: "gens/itemHistory", create: "journal" },
+  blackMarket: { icon: "fa-mask", img: "gens/blackMarket", create: null },
+  dread: { icon: "fa-ghost", img: "gens/dread", create: null },
+  companion: { icon: "fa-paw", img: "gens/companion", create: "companion" }
 };
 
 /**
@@ -234,6 +240,43 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "stronghold": out = { title: roll("event.stronghold", rng), fields: [] }; break;
+    case "trap": {
+      const sev = roll("trap.severity", rng);
+      const tier = Math.max(0, listEntries("trap.severity").findIndex(e => e.text === sev));
+      const base = [10, 13, 16][Math.min(2, tier)];
+      const dc = () => scaleDC(base + Math.floor(rng() * 4));
+      const trigger = `${roll("trap.action", rng)} ${roll("trap.object", rng)}`;
+      out = {
+        title: cap(t("Gen.TrapTitle", { trigger, effect: roll("trap.effect", rng) })),
+        fields: [F("severity", cap(sev)), F("detect", `${t("Common.DC")} ${dc()}`), F("disarm", `${t("Common.DC")} ${dc()}`), F("sign", cap(roll("trap.sign", rng))), F("bypass", cap(roll("trap.bypass", rng)))],
+        data: { tier }
+      };
+      break;
+    }
+    case "itemHistory": {
+      const weapon = roll("hist.weapon", rng);
+      out = {
+        title: cap(t("Gen.HistTitle", { weapon, owner: roll("hist.owner", rng) })),
+        text: cap(`${roll("hist.origin", rng)}. ${t("Gen.HistDeed", { deed: roll("hist.deed", rng) })}`),
+        fields: [F("mark", cap(roll("hist.mark", rng))), F("now", cap(roll("hist.now", rng)))]
+      };
+      break;
+    }
+    case "blackMarket": {
+      out = { title: cap(roll("bm.item", rng)), fields: [F("catch", cap(roll("bm.catch", rng))), F("seller", cap(roll("bm.seller", rng))), F("place", cap(roll("bm.place", rng))), F("price", t("Gen.PriceMult", { n: (1.5 + Math.floor(rng() * 6) / 2).toLocaleString(game.i18n?.lang ?? "es") }))] };
+      break;
+    }
+    case "dread": out = { title: roll("scene.dread", rng), fields: [] }; break;
+    case "companion": {
+      const kinds = ["dog", "wolf", "cat", "bigcat", "bear", "horse", "mule", "hawk", "owl", "raven", "snake", "boar", "ferret", "lizard"];
+      const kind = opts.kind && kinds.includes(opts.kind) ? opts.kind : kinds[Math.floor(rng() * kinds.length)];
+      out = {
+        title: roll("companion.name", rng), img: imgOf(`companions/${kind}`),
+        fields: [F("kind", t(`Companion.Kind.${kind}`)), F("quirk", cap(roll("companion.quirk", rng))), F("scar", cap(roll("companion.scar", rng)))],
+        data: { kind }
+      };
+      break;
+    }
     default: throw new Error(`Generador desconocido: ${kind}`);
   }
   return { kind, seed, img: out.img ?? imgOf(GENERATORS[kind]?.img ?? "presets/quest"), icon: GENERATORS[kind]?.icon, label: t(`Gen.Kind.${kind}`), text: "", ...out };
@@ -546,6 +589,11 @@ export async function createFromResult(res, { territoryId = null } = {}) {
   const field = k => res.fields.find(f => f.key === k)?.value ?? "";
   const bio = `${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<ul>${res.fields.map(f => `<li><strong>${escapeHTML(f.label)}:</strong> ${escapeHTML(f.value)}</li>`).join("")}</ul>`;
   switch (GENERATORS[res.kind]?.create) {
+    case "companion": {
+      const { addCompanion } = await import("./companions.js");
+      const f = k => res.fields.find(x => x.key === k)?.value ?? "";
+      return addCompanion({ name: res.title, kind: res.data?.kind, quirk: `${f("quirk")}. ${f("scar")}.` });
+    }
     case "actor": {
       const types = game.documents?.Actor?.TYPES ?? Object.keys(CONFIG.Actor?.dataModels ?? {});
       const type = ["npc", "character"].find(x => types.includes(x)) ?? types.find(x => x !== "base") ?? "base";

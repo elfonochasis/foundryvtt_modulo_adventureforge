@@ -104,7 +104,16 @@ const CATALOG = {
     hide: ["leather-armor", "#6a4a2a"], wood: ["log", "#6a4a2a"], ore: ["ore", "#5a4a3a"], gem: ["emerald", "#2a6a4a"], meat: ["knife-fork", "#7a3a2a"], stone: ["stone-block", "#5a5a5a"]
   } },
   gens: { style: "badge", items: {
-    darkGift: ["pentacle", "#4a1a2a"], vignette: ["forest-camp", "#2e5a32"], dungeon: ["dungeon-gate", "#3a3240"], stronghold: ["castle", "#4a4a5a"]
+    darkGift: ["pentacle", "#4a1a2a"], vignette: ["forest-camp", "#2e5a32"], dungeon: ["dungeon-gate", "#3a3240"], stronghold: ["castle", "#4a4a5a"],
+    trap: ["spiky-pit", "#5a2a22"], itemHistory: ["ancient-sword", "#5a4a2a"], blackMarket: ["cloak-dagger", "#2a2a32"], dread: ["haunting", "#2a3a3a"], companion: ["paw-heart", "#5a4a2a"]
+  } },
+  companions: { style: "badge", items: {
+    companion: ["paw", "#5a4a2a"], dog: ["sitting-dog", "#6a4a2a"], wolf: ["wolf-head", "#4a4a52"], cat: ["cat", "#5a4a3a"], bigcat: ["lion", "#8a6a1a"],
+    bear: ["bear-head", "#5a3a22"], horse: ["horse-head", "#6a4a2a"], mule: ["donkey", "#6a5a3a"], hawk: ["hawk-emblem", "#5a4a2a"], owl: ["barn-owl", "#5a4a3a"],
+    raven: ["raven", "#2a2a32"], snake: ["snake", "#3a5a2a"], boar: ["boar", "#5a3a2a"], ferret: ["seated-mouse", "#6a5a4a"], lizard: ["gecko", "#3a5a3a"]
+  } },
+  war: { style: "badge", items: {
+    siege: ["siege-tower", "#5a3a2a"], fortress: ["locked-fortress", STEEL], upgrade: ["armor-upgrade", STEEL], poison: ["poison-bottle", "#3a5a2a"]
   } },
   roles: { style: "badge", items: {
     guide: ["compass", "#2a5a6a"], watch: ["eye-target", "#5a3a2a"], forager: ["basket", "#5a6a2a"], hunter: ["bow-arrow", "#6a4a2a"], scout: ["binoculars", "#3a4a5a"],

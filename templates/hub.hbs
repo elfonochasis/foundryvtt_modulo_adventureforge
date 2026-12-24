@@ -890,9 +890,111 @@
     {{/if}}
 
     {{#if (or (eq tab "rumors") (eq tab "recipes") (eq tab "downtime") (eq tab "achievements") (eq tab "economyEvents") (eq tab "customFields"))}}
-      <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2></div>
+      <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2>
+        {{#if (eq tab "recipes")}}<div class="af-hub-actions"><button type="button" data-action="loadAlchemyPack"><i class="fa-solid fa-flask"></i> {{localize "AF.Alchemy.LoadPack"}}</button></div>{{/if}}</div>
       <p class="af-hint">{{localize (concat "AF.Hub.Hint." tab)}}</p>
       {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "upgrades")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.upgrades"}}</h2>
+        <div class="af-hub-actions"><button type="button" data-action="loadUpgradesPack"><i class="fa-solid fa-box-open"></i> {{localize "AF.Upgrade.LoadPack"}}</button></div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.upgrades"}}</p>
+      {{> af-collection collection}}
+    {{/if}}
+
+    {{#if (eq tab "companions")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.companions"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="companionGen"><i class="fa-solid fa-dice"></i> {{localize "AF.Companion.Random"}}</button>
+          <button type="button" class="af-primary" data-action="companionAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Companion.New"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.companions"}}</p>
+      <div class="af-comp-grid">
+      {{#each companions}}
+      <section class="af-comp {{#if hurt}}hurt{{/if}}" data-companion="{{id}}">
+        <header class="af-comp-head">
+          <img src="{{img}}" alt="">
+          <div class="af-grow">
+            <input type="text" value="{{name}}" data-companion-field="name" class="af-title-input" aria-label="{{localize 'AF.Common.Name'}}">
+            <div class="af-comp-level"><strong>{{localize "AF.Companion.Level" level=level}}</strong><span class="af-bar af-bar-thin"><span style="width: {{pct}}%"></span></span><small>{{xp}}{{#if next}} / {{next}}{{/if}} XP</small></div>
+          </div>
+          {{#if hurt}}<span class="af-badge bad">{{localize "AF.Companion.Status.hurt"}}</span>{{/if}}
+          <a data-action="companionDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <div class="af-comp-fields">
+          <label>{{localize "AF.Companion.KindLabel"}} <select data-companion-field="kind">{{#each kindOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Companion.Owner"}} <select data-companion-field="ownerId">{{#each ownerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>{{localize "AF.Companion.Actor"}} <select data-companion-field="actorId">{{#each actorOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label>XP <input type="number" min="0" value="{{xp}}" data-companion-field="xp" class="af-num"></label>
+          <label>{{localize "AF.Companion.BondLabel"}} <input type="number" min="0" max="5" value="{{bond}}" data-companion-field="bond" class="af-num"></label>
+        </div>
+        <p class="af-comp-bond"><span class="af-pips">{{#each bondPips}}<span class="{{#if on}}on{{/if}}"></span>{{/each}}</span> {{bondLabel}}</p>
+        <div class="af-comp-cols">
+          <div><h4>{{localize "AF.Companion.Abilities"}} <small>{{abilities.length}}/{{slots}}</small></h4>
+            <ul class="af-comp-tags">{{#each abilityList}}<li class="{{#if active}}active{{/if}}" data-tooltip="{{hint}}">{{label}}</li>{{/each}}</ul></div>
+          <div><h4>{{localize "AF.Companion.Perks"}}</h4>
+            <ul class="af-comp-tags">{{#each perkList}}<li data-tooltip="{{hint}}">{{label}}</li>{{/each}}</ul>
+            {{#if perkFree}}<div class="af-row"><select name="perkPick">{{#each perkChoices}}<option value="{{value}}">{{label}}</option>{{/each}}</select><button type="button" data-action="companionOp" data-op="perk" data-from="perkPick"><i class="fa-solid fa-plus"></i></button></div>{{/if}}</div>
+        </div>
+        <label class="af-wide">{{localize "AF.Companion.Quirk"}} <input type="text" value="{{quirk}}" data-companion-field="quirk"></label>
+        {{#if hurt}}<div class="af-row af-row-end"><button type="button" data-action="companionOp" data-op="heal"><i class="fa-solid fa-heart-pulse"></i> {{localize "AF.Companion.Heal"}}</button></div>{{/if}}
+      </section>
+      {{else}}
+      <div class="af-coll-empty"><p>{{localize "AF.Companion.None"}}</p>
+        <div class="af-comp-kinds">{{#each companionKinds}}<button type="button" data-action="companionAdd" data-kind="{{value}}"><img src="{{img}}" alt=""> {{label}}</button>{{/each}}</div></div>
+      {{/each}}
+      </div>
+    {{/if}}
+
+    {{#if (eq tab "sieges")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.sieges"}}</h2></div>
+      <p class="af-hint">{{localize "AF.Hub.Hint.sieges"}}</p>
+      <div class="af-row af-siege-new">
+        <select name="siegeTerritory" aria-label="{{localize 'AF.Siege.Territory'}}">{{#each siegeTerritories}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+        <select name="siegeMaterial" aria-label="{{localize 'AF.Siege.MaterialLabel'}}">{{#each siegeMaterials}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <button type="button" class="af-primary" data-action="siegeAdd" {{#unless siegeTerritories.length}}disabled{{/unless}}><i class="fa-solid fa-tower-observation"></i> {{localize "AF.Siege.Start"}}</button>
+      </div>
+      {{#each sieges}}
+      <section class="af-siege af-siege-{{status}}" data-siege="{{id}}">
+        <header class="af-siege-head">
+          <img src="modules/adventure-forge/assets/icons/war/siege.svg" alt="">
+          <div class="af-grow"><h3>{{localize "AF.Siege.Of" place=name}}</h3>
+            <small>{{materialLabel}} · {{localize "AF.Realm.Fort"}} {{fort}} · {{localize "AF.Siege.Threshold"}} {{threshold}} · {{localize "AF.Siege.Day" n=day}}</small></div>
+          <span class="af-badge {{#if active}}{{else}}{{#if breached}}warn{{/if}}{{/if}}">{{statusLabel}}</span>
+          <a data-action="siegeDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>
+        </header>
+        <div class="af-siege-bars">
+          <div><span><i class="fa-solid fa-chess-rook"></i> {{localize "AF.Siege.Walls"}}</span><span class="af-bar"><span style="width: {{wallPct}}%"></span></span><small>{{wallHp}} / {{wallMax}}</small></div>
+          <div><span><i class="fa-solid fa-dungeon"></i> {{localize "AF.Siege.Gate"}}</span><span class="af-bar"><span style="width: {{gatePct}}%"></span></span><small>{{gateHp}} / {{gateMax}}</small></div>
+          <div><span><i class="fa-solid fa-wheat-awn"></i> {{localize "AF.Siege.Supplies"}}</span><span class="af-bar"><span style="width: {{supplyPct}}%"></span></span><small>{{localize "AF.Siege.DaysLeft" n=supplies}}</small></div>
+          {{#if (ne minePct null)}}<div><span><i class="fa-solid fa-person-digging"></i> {{localize "AF.Siege.Mine"}}</span><span class="af-bar"><span style="width: {{minePct}}%"></span></span><small>{{minePct}} %</small></div>{{/if}}
+        </div>
+        <div class="af-siege-body">
+          <div>
+            <h4>{{localize "AF.Siege.Engines"}}</h4>
+            <ul class="af-siege-engines">{{#each engines}}<li class="{{#if useless}}useless{{/if}}" data-tooltip="{{hint}}"><i class="fa-solid {{icon}}"></i><span class="af-grow">{{label}}</span>{{#if ../active}}<button type="button" data-action="siegeEngine" data-key="{{key}}" data-delta="-1" aria-label="−" {{#unless count}}disabled{{/unless}}><i class="fa-solid fa-minus"></i></button>{{/if}}<strong>{{count}}</strong>{{#if ../active}}<button type="button" data-action="siegeEngine" data-key="{{key}}" data-delta="1" aria-label="+"><i class="fa-solid fa-plus"></i></button>{{/if}}</li>{{/each}}</ul>
+          </div>
+          <div>
+            <h4>{{localize "AF.Siege.TacticLabel"}}</h4>
+            <div class="af-seg">{{#each tactics}}<button type="button" data-action="siegeTactic" data-tactic="{{key}}" class="{{#if active}}active{{/if}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}" data-tooltip="{{hint}}" {{#unless ../active}}disabled{{/unless}}><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</div>
+            <h4>{{localize "AF.Siege.Attackers"}}</h4>
+            <ul class="af-siege-armies">{{#each attackers}}<li><label><input type="checkbox" value="{{id}}" data-siege-field="attacker" {{#if checked}}checked{{/if}}> {{name}}{{#if here}} <i class="fa-solid fa-location-dot" data-tooltip="AF.Siege.Here"></i>{{/if}}</label></li>{{else}}<li class="af-hint">{{localize "AF.Siege.NoArmies"}}</li>{{/each}}</ul>
+            <p><small>{{localize "AF.Siege.Garrison"}}: {{#each garrison}}{{name}} ({{size}}){{#unless @last}}, {{/unless}}{{else}}—{{/each}}</small></p>
+            <label>{{localize "AF.Siege.SuppliesMax"}} <input type="number" min="0" value="{{supplies}}" data-siege-field="supplies" class="af-num"></label>
+          </div>
+        </div>
+        <div class="af-row af-siege-actions">
+          {{#if active}}
+          <button type="button" data-action="siegeAdvance" data-days="1"><i class="fa-solid fa-forward-step"></i> {{localize "AF.Siege.Advance1"}}</button>
+          <button type="button" data-action="siegeAdvance" data-days="7"><i class="fa-solid fa-forward"></i> {{localize "AF.Siege.Advance7"}}</button>
+          <button type="button" data-action="siegeLift"><i class="fa-solid fa-flag"></i> {{localize "AF.Siege.Lift"}}</button>
+          {{/if}}
+          {{#if (or active breached)}}<button type="button" class="af-primary" data-action="siegeAssault"><i class="fa-solid fa-person-falling-burst"></i> {{localize "AF.Siege.Assault"}} <small>({{localize "AF.Realm.Fort"}} {{effFort}})</small></button>{{/if}}
+        </div>
+        {{#if logShort.length}}<ul class="af-siege-log">{{#each logShort}}<li>{{text}}</li>{{/each}}</ul>{{/if}}
+      </section>
+      {{else}}<div class="af-coll-empty"><p>{{localize "AF.Siege.None"}}</p></div>{{/each}}
     {{/if}}
   </div>
 </section>

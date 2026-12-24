@@ -22,6 +22,8 @@ import { newUnitType, UNIT_CATEGORIES } from "../features/armies.js";
 import { newProfession, newNode } from "../features/professions.js";
 import { newHarvestTable } from "../features/harvest.js";
 import { newMaterial, MATERIAL_CATEGORIES } from "../features/projects.js";
+import { newUpgrade } from "../features/upgrades.js";
+import { UPGRADE_CATEGORIES } from "../data/crafts.js";
 
 export const COLLECTIONS = {
   resourceDefs: {
@@ -318,8 +320,22 @@ export const COLLECTIONS = {
       { name: "names", type: "text", label: "Harvest.Names", hint: "Harvest.NamesHint" },
       { name: "check", type: "check", label: "Checks.Check", purpose: "craft" },
       { name: "scaleByLevel", type: "checkbox", label: "Harvest.ScaleByLevel" },
-      { name: "entries", type: "lines", label: "Harvest.Entries", hint: "Harvest.EntriesHint", wide: true, columns: ["dc", "name", "value", "keep", "qty"], numeric: ["dc", "value"] },
+      { name: "entries", type: "lines", label: "Harvest.Entries", hint: "Harvest.EntriesHint", wide: true, columns: ["dc", "name", "value", "keep", "qty", "use"], numeric: ["dc", "value"] },
       { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  upgrades: {
+    feature: "upgrades",
+    icon: "fa-arrow-up-right-dots",
+    create: newUpgrade,
+    title: u => `${u.name} · ${t(`Upgrade.Cat.${u.category}`)} · ${t(`Upgrade.Kind.${u.appliesTo}`)} · ${u.maxRank}`,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "category", type: "select", label: "Upgrade.Category", options: () => Object.fromEntries(UPGRADE_CATEGORIES.map(k => [k, t(`Upgrade.Cat.${k}`)])) },
+      { name: "appliesTo", type: "select", label: "Upgrade.AppliesTo", options: () => Object.fromEntries(["weapon", "armor", "shield", "any"].map(k => [k, t(`Upgrade.Kind.${k}`)])) },
+      { name: "maxRank", type: "number", label: "Upgrade.MaxRank" },
+      { name: "effect", type: "textarea", label: "Upgrade.Effect", hint: "Upgrade.EffectHint", wide: true }
     ]
   },
   materials: {

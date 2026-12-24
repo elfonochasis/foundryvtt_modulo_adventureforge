@@ -372,6 +372,43 @@
    "tips": []
   },
   {
+   "id": "companions",
+   "group": "adventure",
+   "icon": "fa-paw",
+   "feature": "companions",
+   "title": "Animal companions",
+   "intro": "Animals bound to a character with orders, gifts, bond and levels, designed not to break any system's balance.",
+   "steps": [
+    {
+     "title": "Create a companion",
+     "text": "In **Hub → Companions**, pick a species or press *Random companion*. Assign an owner (the character) and, if you like, the creature's actor.",
+     "action": {
+      "open": "hub:companions"
+     }
+    },
+    {
+     "title": "Orders",
+     "text": "The player opens **Workshop → Companions** and activates one order at a time: track, guard, flank, stealth... Each gives a small edge announced in chat.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Take the blow",
+     "text": "Once per turn, the companion can take a blow aimed at its owner: the damage is halved and the animal is hurt until healed."
+    },
+    {
+     "title": "Train",
+     "text": "*Train* rolls against 10 + the companion's level (the check is set in Settings or per companion). On a success it gains experience and bond, and can learn a new order if it has room. A game week passes (adjustable)."
+    },
+    {
+     "title": "Gifts and levels",
+     "text": "Experience raises its level: more orders at levels 5 and 9 and a new gift at levels 4, 7 and 10. Gifts are used from the Workshop."
+    }
+   ],
+   "tips": []
+  },
+  {
    "id": "factions",
    "group": "world",
    "icon": "fa-people-group",
@@ -868,6 +905,52 @@
    "tips": []
   },
   {
+   "id": "warfare",
+   "group": "domains",
+   "icon": "fa-tower-observation",
+   "feature": "armies",
+   "title": "Stratagems, sieges and edicts",
+   "intro": "Before each battle, each side picks a stratagem. Strongholds fall to sieges, and kingdom edicts change its economy and mood.",
+   "steps": [
+    {
+     "title": "Pick a stratagem",
+     "text": "In the **battle simulator**, each side has a *Stratagem*: ambush, charge, shield wall, defence in depth... Some require being attacker or defender, or having cavalry or ranged troops, and some counter others. Below the selector you see its effect and whether it is countered.",
+     "action": {
+      "open": "battleSim"
+     }
+    },
+    {
+     "title": "Start a siege",
+     "text": "In **Hub → Sieges**, pick a fortified territory and its wall material. Wall and gate points depend on the material and the fortification level.",
+     "action": {
+      "open": "hub:sieges"
+     }
+    },
+    {
+     "title": "Engines and tactic",
+     "text": "Add rams, trebuchets, cannons, towers or sappers. A hit that does not beat the wall's *threshold* does nothing. Pick a tactic: **Bombard**, **Starvation** (supplies drain twice as fast and the garrison eventually surrenders), **Subterfuge** (spies who may open the gate) or **Undermining** (brings down half the wall)."
+    },
+    {
+     "title": "Let the days pass",
+     "text": "Sieges advance on their own with the daily simulation, or by hand with *Advance one day* or *Advance one week*. Everything goes in the siege log."
+    },
+    {
+     "title": "Assault",
+     "text": "**Assault** opens the simulator with the besiegers against the garrison and fortification reduced by the state of the walls (and one less per tower). If the besiegers win, the place falls."
+    },
+    {
+     "title": "Edicts",
+     "text": "On the kingdom map, next to the court, set **Taxes**, **Festivals** and **Levies**. Each level changes production, stability, defence, growth or unrest.",
+     "action": {
+      "open": "realmMap"
+     }
+    }
+   ],
+   "tips": [
+    "A ballista barely scratches reinforced stone: the hub dims it when it cannot beat the threshold."
+   ]
+  },
+  {
    "id": "professions",
    "group": "crafts",
    "icon": "fa-screwdriver-wrench",
@@ -1000,6 +1083,44 @@
    ],
    "tips": [
     "Item types that wear and base durability are changed in Settings."
+   ]
+  },
+  {
+   "id": "upgrades",
+   "group": "crafts",
+   "icon": "fa-arrow-up-right-dots",
+   "feature": "upgrades",
+   "title": "Equipment upgrades and alchemy",
+   "intro": "A master crafter upgrades weapons, armour and shields by ranks, and the alchemy profession brews potions and poisons.",
+   "steps": [
+    {
+     "title": "Load the catalogue",
+     "text": "In **Hub → Upgrades**, *Load upgrades*: sixteen physical, elemental and utility upgrades. Write the effect with your system's rules.",
+     "action": {
+      "open": "hub:upgrades"
+     }
+    },
+    {
+     "title": "Buy an upgrade",
+     "text": "In the Workshop, *Gear* tab, pick the upgrade and press the button with the price. The first rank costs the base and each later rank twice as much. The item gets \"+N\" in its name and the upgrades in its description.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Alchemy",
+     "text": "In **Hub → Recipes**, *Load alchemy recipes* adds fourteen potions and poisons (contact, ingested, inhaled and injury) with ingredients from the gathering sources.",
+     "action": {
+      "open": "hub:recipes"
+     }
+    },
+    {
+     "title": "Venom when harvesting",
+     "text": "Spiders, snakes, wyverns and ghouls have venom glands. Whoever fails by 5 or more when harvesting them is exposed to the venom."
+    }
+   ],
+   "tips": [
+    "Base cost and upgradable item types are changed in Settings."
    ]
   },
   {

@@ -170,6 +170,14 @@
       "durability": {
         "Name": "Desgaste del equipo",
         "Hint": "Durabilidad, daño y reparación del equipo."
+      },
+      "companions": {
+        "Name": "Compañeros animales",
+        "Hint": "Animales con órdenes, dones, vínculo y adiestramiento."
+      },
+      "upgrades": {
+        "Name": "Mejoras de equipo",
+        "Hint": "Mejoras por rangos con coste creciente."
       }
     },
     "Checks": {
@@ -581,7 +589,10 @@
         "materials": "Materiales",
         "harvest": "Despiece",
         "durability": "Desgaste",
-        "guilds": "Gremios"
+        "guilds": "Gremios",
+        "companions": "Compañeros",
+        "upgrades": "Mejoras",
+        "sieges": "Asedios"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -595,7 +606,10 @@
         "materials": "Materiales especiales para los proyectos: cambian nombre, precio, peso y CD del objeto y añaden su efecto a la descripción.",
         "projects": "Proyectos de artesanía en curso y terminados. Los jugadores trabajan en ellos desde el Taller.",
         "durability": "Durabilidad del equipo equipado del grupo. Pulsa Desgaste tras un combate o un descanso.",
-        "guilds": "Una sede con miembros, nivel y un tablón de encargos que se resuelven con el paso de los días."
+        "guilds": "Una sede con miembros, nivel y un tablón de encargos que se resuelven con el paso de los días.",
+        "companions": "Animales ligados a un personaje, con órdenes, dones, vínculo y niveles. Los jugadores los manejan desde el Taller.",
+        "upgrades": "Catálogo de mejoras que hace un maestro artesano. Los jugadores las compran desde el Taller, pestaña Equipo.",
+        "sieges": "Rodea un territorio fortificado, coloca máquinas, elige táctica y deja pasar los días. Cuando haya brecha, asalta desde el simulador."
       },
       "Collapse": "Plegar menú",
       "Expand": "Desplegar menú",
@@ -1266,6 +1280,34 @@
       "repairPct": {
         "Name": "Coste de reparación (%)",
         "Hint": "Porcentaje del precio por cada grado de daño."
+      },
+      "companionCheck": {
+        "Name": "Tirada para adiestrar",
+        "Hint": "Tirada por defecto para adiestrar compañeros (habilidad, característica o fórmula). Cada compañero puede tener la suya."
+      },
+      "companionTrainDays": {
+        "Name": "Días por adiestramiento",
+        "Hint": "Días de juego que pasan en cada sesión de adiestramiento."
+      },
+      "companionTrainCost": {
+        "Name": "Coste de adiestramiento",
+        "Hint": "Dinero por nivel del compañero en cada sesión. 0 = gratis."
+      },
+      "upgradeBaseCost": {
+        "Name": "Coste base de las mejoras",
+        "Hint": "Precio del primer rango; cada rango posterior cuesta el doble."
+      },
+      "upgradeWeaponTypes": {
+        "Name": "Tipos de arma mejorables",
+        "Hint": "Tipos de objeto del sistema, separados por comas."
+      },
+      "upgradeArmorTypes": {
+        "Name": "Tipos de armadura mejorables",
+        "Hint": "Tipos de objeto del sistema, separados por comas. Los escudos se reconocen por el nombre o el tipo."
+      },
+      "upgradesPlayers": {
+        "Name": "Los jugadores compran mejoras",
+        "Hint": "Si se desactiva, solo el GM puede aplicar mejoras."
       }
     },
     "Sim": {
@@ -1708,7 +1750,12 @@
         "gen_dungeon": "Generar mazmorra",
         "gen_darkGift": "Generar don oscuro",
         "gen_scene": "Generar escena sin combate",
-        "gen_stronghold": "Generar suceso en la fortaleza"
+        "gen_stronghold": "Generar suceso en la fortaleza",
+        "gen_trap": "Generar trampa",
+        "gen_itemHistory": "Generar historia de un arma",
+        "gen_blackMarket": "Generar objeto del mercado negro",
+        "gen_dread": "Generar escena inquietante",
+        "gen_companion": "Generar compañero animal"
       }
     },
     "ChatCmd": {
@@ -2331,7 +2378,12 @@
         "dungeon": "Mazmorra",
         "scene": "Escena sin combate",
         "darkGift": "Don oscuro",
-        "stronghold": "Suceso en la fortaleza"
+        "stronghold": "Suceso en la fortaleza",
+        "trap": "Trampa",
+        "itemHistory": "Historia de un arma",
+        "blackMarket": "Mercado negro",
+        "dread": "Escena inquietante",
+        "companion": "Compañero animal"
       },
       "Field": {
         "role": "Oficio",
@@ -2370,7 +2422,17 @@
         "effects": "Efectos",
         "giver": "Lo ofrece",
         "boon": "Don",
-        "price": "Precio"
+        "price": "Precio",
+        "severity": "Gravedad",
+        "detect": "Detectar",
+        "disarm": "Desactivar",
+        "sign": "Pista",
+        "bypass": "Cómo evitarla",
+        "mark": "Seña",
+        "now": "Hoy en día",
+        "catch": "La pega",
+        "seller": "Vendedor",
+        "scar": "Señas"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2390,13 +2452,18 @@
         "rumor": "Añadir rumor",
         "faction": "Crear facción",
         "poi": "Añadir al mapa",
-        "none": ""
+        "none": "",
+        "companion": "Crear compañero"
       },
       "LakeName": "Lago de {name}",
       "CoastName": "Costa de {name}",
       "DungeonText": "Obra de {builder}, {motive}. Destino: {fate}. {n} salas.",
       "DungeonMap": "Plano de la mazmorra",
-      "Entrance": "entrada"
+      "Entrance": "entrada",
+      "TrapTitle": "Al {trigger}, {effect}",
+      "HistTitle": "{weapon} de {owner}",
+      "HistDeed": "Dicen que {deed}.",
+      "PriceMult": "×{n} del precio normal"
     },
     "Poi": {
       "Kind": {
@@ -2545,8 +2612,9 @@
       "dc": "CD",
       "name": "nombre",
       "value": "valor",
-      "keep": "conservación (soft, blood, organ, hard, essence)",
-      "qty": "cantidad"
+      "keep": "conservación (soft, blood, organ, hard, essence, venom)",
+      "qty": "cantidad",
+      "use": "uso (trophy, practical, arcane)"
     },
     "Prof": {
       "NewName": "Nuevo oficio",
@@ -2647,9 +2715,16 @@
         "blood": "Sangre",
         "organ": "Órgano",
         "hard": "Duro",
-        "essence": "Esencia"
+        "essence": "Esencia",
+        "venom": "Veneno"
       },
-      "Lost": "estropeado"
+      "Lost": "estropeado",
+      "Exposed": "{actor} se expone a {venom} al fallar: sufre el efecto del veneno.",
+      "Use": {
+        "trophy": "Trofeo",
+        "practical": "Práctico",
+        "arcane": "Arcano"
+      }
     },
     "Material": {
       "NewName": "Nuevo material",
@@ -2794,10 +2869,343 @@
         "professions": "Oficios",
         "projects": "Proyectos",
         "harvest": "Despiece",
-        "equipment": "Equipo"
+        "equipment": "Equipo",
+        "companions": "Compañeros"
       },
       "Character": "Personaje",
       "NoActor": "No tienes ningún personaje."
+    },
+    "Strat": {
+      "Label": "Estratagema",
+      "Unmet": "No se cumplen sus requisitos.",
+      "Countered": "Anulada por el enemigo.",
+      "none": "Ninguna",
+      "ambush": "Emboscada",
+      "envelopment": "Envolvimiento",
+      "spearhead": "Punta de lanza",
+      "charge": "Carga",
+      "decapitation": "Golpe al mando",
+      "hammerAnvil": "Yunque y martillo",
+      "oblique": "Orden oblicuo",
+      "skirmish": "Hostigamiento",
+      "recon": "Reconocimiento",
+      "depth": "Defensa en profundidad",
+      "shieldWall": "Muro de escudos",
+      "terrain": "Aprovechar el terreno",
+      "deception": "Engaño",
+      "fury": "Furia",
+      "Hint": {
+        "none": "",
+        "ambush": "Solo atacante. +45 % de ataque en la primera ronda y +5 de moral. La anula Reconocimiento.",
+        "envelopment": "+12 % de ataque y −8 % de resistencia. Anula Orden oblicuo; lo anula Aprovechar el terreno.",
+        "spearhead": "+15 % de ataque (más caballería e infantería), −10 % de resistencia. Anula Muro de escudos.",
+        "charge": "Necesita caballería. +35 % de ataque en la primera ronda; la caballería +25 %. La anulan Hostigamiento, Muro de escudos y Defensa en profundidad.",
+        "decapitation": "+5 % de ataque y el mando enemigo cuenta la mitad.",
+        "hammerAnvil": "Necesita caballería. +10 % de ataque y la caballería +15 %. Anula Punta de lanza.",
+        "oblique": "+8 % de ataque y +4 % de resistencia. Anula Muro de escudos.",
+        "skirmish": "Necesita tropas a distancia. −5 % de ataque, +15 % de resistencia y las tropas a distancia +20 %. Anula Carga.",
+        "recon": "+3 % de ataque y resistencia. Anula Emboscada y Engaño.",
+        "depth": "Solo defensor. +15 % de resistencia y aguanta más antes de huir. Anula Punta de lanza y Carga.",
+        "shieldWall": "−10 % de ataque, +25 % de resistencia y aguanta más. Anula Carga.",
+        "terrain": "Solo defensor. +10 % de resistencia y doble efecto del terreno. Anula Envolvimiento.",
+        "deception": "+10 % de ataque y −10 a la moral enemiga. La anula Reconocimiento.",
+        "fury": "+25 % de ataque, −20 % de resistencia y +10 de moral, pero huye antes."
+      }
+    },
+    "Siege": {
+      "Title": "Asedio",
+      "Of": "Asedio de {place}",
+      "Day": "Día {n}",
+      "Status": {
+        "active": "En curso",
+        "breached": "Brecha abierta",
+        "surrendered": "Rendida",
+        "stormed": "Tomada al asalto",
+        "lifted": "Levantado"
+      },
+      "Material": {
+        "palisade": "Empalizada",
+        "wood": "Madera",
+        "stone": "Piedra",
+        "reinforced": "Piedra reforzada",
+        "iron": "Hierro",
+        "arcane": "Muralla arcana"
+      },
+      "Engine": {
+        "ram": "Ariete",
+        "ballista": "Balista",
+        "mangonel": "Mangonel",
+        "trebuchet": "Trebuchet",
+        "cannon": "Cañón",
+        "tower": "Torre de asedio",
+        "mine": "Zapadores"
+      },
+      "EngineHint": {
+        "ram": "Golpea la puerta: mucho daño a la puerta, nada a la muralla.",
+        "ballista": "Poco daño a los muros; pensada para las almenas.",
+        "mangonel": "Daño medio a muralla y puerta.",
+        "trebuchet": "Mucho daño a la muralla.",
+        "cannon": "El mayor daño a muralla y puerta.",
+        "tower": "No daña, pero cada torre resta un nivel de fortificación en el asalto.",
+        "mine": "Cava la zapa: con la táctica de zapa, cada equipo avanza un día por día."
+      },
+      "Tactic": {
+        "bombard": "Bombardeo",
+        "starvation": "Hambre",
+        "subterfuge": "Subterfugio",
+        "undermining": "Zapa"
+      },
+      "TacticHint": {
+        "bombard": "Las máquinas golpean cada día; la guarnición gasta provisiones con normalidad.",
+        "starvation": "Cerco total: las provisiones se gastan el doble. Sin comida, la guarnición se desgasta y puede rendirse.",
+        "subterfuge": "Espías dentro: cada día hay una posibilidad de que abran la puerta; puede salir mal.",
+        "undermining": "Se cava bajo la muralla hasta derrumbar la mitad. Más zapadores, más rápido."
+      },
+      "Log": {
+        "Bombard": "el bombardeo quita {wall} a la muralla y {gate} a la puerta.",
+        "Hunger": "La guarnición pasa hambre.",
+        "Surrender": "La guarnición se rinde.",
+        "GateOpened": "¡Los espías abren la puerta!",
+        "SpiesCaught": "Descubren a un espía.",
+        "Collapse": "La zapa derrumba un tramo de muralla (−{n}).",
+        "Breach": "Hay brecha: se puede asaltar sin murallas.",
+        "Stormed": "La plaza cae al asalto.",
+        "Repelled": "El asalto es rechazado."
+      },
+      "Territory": "Territorio",
+      "MaterialLabel": "Material de las murallas",
+      "Start": "Empezar asedio",
+      "Threshold": "umbral",
+      "Walls": "Murallas",
+      "Gate": "Puerta",
+      "Supplies": "Provisiones",
+      "DaysLeft": "{n} días",
+      "Mine": "Zapa",
+      "Engines": "Máquinas de asedio",
+      "TacticLabel": "Táctica",
+      "Attackers": "Ejércitos sitiadores",
+      "Here": "Está en el territorio",
+      "NoArmies": "No hay ejércitos.",
+      "Garrison": "Guarnición",
+      "SuppliesMax": "Provisiones (días)",
+      "Advance1": "Avanzar un día",
+      "Advance7": "Avanzar una semana",
+      "Lift": "Levantar",
+      "Assault": "Asaltar",
+      "None": "No hay asedios. Elige un territorio fortificado y empieza uno."
+    },
+    "Edict": {
+      "Title": "Edictos",
+      "Fx": {
+        "yield": "producción",
+        "stab": "estabilidad",
+        "def": "defensa",
+        "growth": "crecimiento",
+        "unrest": "malestar por turno",
+        "none": "sin efecto"
+      },
+      "taxation": {
+        "Label": "Impuestos",
+        "L0": "Ninguno",
+        "L1": "Bajos",
+        "L2": "Normales",
+        "L3": "Altos",
+        "L4": "Abusivos"
+      },
+      "festivals": {
+        "Label": "Fiestas",
+        "L0": "Ninguna",
+        "L1": "Pocas",
+        "L2": "Muchas",
+        "L3": "Fastuosas"
+      },
+      "levy": {
+        "Label": "Levas",
+        "L0": "Ninguna",
+        "L1": "Ligeras",
+        "L2": "Normales",
+        "L3": "Forzosas"
+      }
+    },
+    "Companion": {
+      "Title": "Compañero",
+      "Kind": {
+        "dog": "Perro",
+        "wolf": "Lobo",
+        "cat": "Gato",
+        "bigcat": "Gran felino",
+        "bear": "Oso",
+        "horse": "Caballo",
+        "mule": "Mula",
+        "hawk": "Halcón",
+        "owl": "Búho",
+        "raven": "Cuervo",
+        "snake": "Serpiente",
+        "boar": "Jabalí",
+        "ferret": "Hurón",
+        "lizard": "Lagarto"
+      },
+      "Ability": {
+        "alert": "Alerta",
+        "guard": "Guardia",
+        "track": "Rastreo",
+        "scout": "Explorar",
+        "flank": "Flanquear",
+        "harry": "Acosar",
+        "carry": "Carga",
+        "mount": "Montura",
+        "comfort": "Consuelo",
+        "fetch": "Traer",
+        "hunt": "Cazar",
+        "stealth": "Sigilo",
+        "intimidate": "Intimidar",
+        "swim": "Nadar",
+        "climb": "Trepar",
+        "keenNose": "Olfato fino",
+        "sturdy": "Robusto",
+        "quick": "Ágil",
+        "warn": "Advertir",
+        "distract": "Distraer"
+      },
+      "AbilityHint": {
+        "alert": "Avisa de peligros: ventaja o +1 a la iniciativa del dueño.",
+        "guard": "Vigila el campamento: los centinelas no pueden ser sorprendidos.",
+        "track": "+1 (o ventaja) a seguir rastros.",
+        "scout": "Se adelanta y describe lo que hay más allá.",
+        "flank": "+1 al ataque cuerpo a cuerpo del dueño contra el mismo enemigo.",
+        "harry": "+1 al ataque a distancia del dueño contra el enemigo acosado.",
+        "carry": "Lleva parte del equipo: el dueño ignora una penalización por peso.",
+        "mount": "Se puede montar si es lo bastante grande: más velocidad.",
+        "comfort": "+1 a resistir el miedo o a recuperarse en un descanso.",
+        "fetch": "Recoge un objeto pequeño a su alcance.",
+        "hunt": "+1 a buscar comida; con éxito, alimenta a una persona más.",
+        "stealth": "+1 a las tiradas de sigilo del dueño mientras están juntos.",
+        "intimidate": "+1 a las tiradas de intimidación del dueño.",
+        "swim": "Ayuda a cruzar aguas: +1 a nadar.",
+        "climb": "Sube y lleva una cuerda: +1 a trepar.",
+        "keenNose": "+1 a percibir lo oculto por el olor o el oído.",
+        "sturdy": "Puede interponerse dos veces antes de quedar herido.",
+        "quick": "+1 a la defensa del dueño mientras están juntos.",
+        "warn": "+1 a las salvaciones del dueño contra trampas.",
+        "distract": "El enemigo que lo vea tiene −1 a su próxima tirada."
+      },
+      "Perk": {
+        "bite": "Mordisco",
+        "trip": "Derribar",
+        "grapple": "Apresar",
+        "howl": "Aullido",
+        "shield": "Escudo vivo",
+        "pounce": "Abalanzarse",
+        "venom": "Veneno",
+        "rescue": "Rescate",
+        "forage": "Forrajeo",
+        "loyal": "Fidelidad",
+        "sense": "Sexto sentido",
+        "messenger": "Mensajero",
+        "fearless": "Sin miedo",
+        "regrowth": "Regeneración",
+        "pack": "Manada",
+        "nightEyes": "Ojos nocturnos"
+      },
+      "PerkHint": {
+        "bite": "Ataca a un enemigo elegido.",
+        "trip": "El enemigo debe resistir o cae al suelo.",
+        "grapple": "El enemigo debe resistir o queda agarrado.",
+        "howl": "Los enemigos cercanos deben resistir o se asustan.",
+        "shield": "Recibe un golpe sin quedar herido una vez por descanso.",
+        "pounce": "Salta sobre un enemigo y lo derriba.",
+        "venom": "El enemigo debe resistir o queda envenenado.",
+        "rescue": "Arrastra al dueño caído fuera del peligro.",
+        "forage": "Encuentra comida para el grupo durante un día.",
+        "loyal": "El dueño repite una tirada social fallida.",
+        "sense": "Detecta lo invisible o lo sobrenatural cercano.",
+        "messenger": "Lleva un mensaje corto a un lugar conocido.",
+        "fearless": "El compañero y su dueño ignoran el miedo un asalto.",
+        "regrowth": "Se cura solo tras un descanso largo.",
+        "pack": "Un aliado tiene ventaja en su próxima tirada.",
+        "nightEyes": "Guía al grupo en la oscuridad sin penalización."
+      },
+      "Bond": {
+        "0": "Receloso",
+        "1": "Tímido",
+        "2": "Confiado",
+        "3": "Leal",
+        "4": "Fiel",
+        "5": "Inseparable"
+      },
+      "NoOwner": "Este compañero no tiene dueño.",
+      "Hurt": "El compañero está herido.",
+      "CommandChat": "{name} recibe la orden «{order}»: {effect}",
+      "SacrificeChat": "{name} se interpone y recibe el golpe dirigido a {owner}: el daño se reduce a la mitad y el compañero queda herido.",
+      "HealChat": "{name} vuelve a estar en forma.",
+      "TrainOk": "{name} aprende bien la lección.",
+      "TrainFail": "{name} no presta atención esta vez.",
+      "Learned": "Ya obedece la orden «{order}».",
+      "LevelUp": "¡Sube a nivel {level}!",
+      "NoPerkSlot": "No tiene hueco para otro don hasta subir de nivel.",
+      "PerkChat": "{name} usa {perk}: {effect}",
+      "TrainFlavor": "Adiestrar a {name}",
+      "Random": "Compañero al azar",
+      "New": "Nuevo compañero",
+      "Level": "Nivel {level}",
+      "Status": {
+        "hurt": "Herido"
+      },
+      "KindLabel": "Especie",
+      "Owner": "Dueño",
+      "Actor": "Actor de la criatura",
+      "BondLabel": "Vínculo",
+      "Abilities": "Órdenes",
+      "Perks": "Dones",
+      "Quirk": "Manías y señas",
+      "Heal": "Curar",
+      "None": "Aún no hay compañeros. Elige una especie para crear el primero.",
+      "Sacrifice": "Interponerse",
+      "SacrificeHint": "Recibe un golpe dirigido a su dueño: la mitad de daño, y el compañero queda herido.",
+      "Learn": "Orden nueva",
+      "LearnNone": "Solo practicar",
+      "Train": "Adiestrar",
+      "NoneYours": "Este personaje no tiene compañeros. El GM puede asignarle uno en Panel → Compañeros."
+    },
+    "Upgrade": {
+      "NewName": "Nueva mejora",
+      "NotApplicable": "Esta mejora no sirve para ese objeto.",
+      "Maxed": "La mejora ya está al máximo.",
+      "Title": "Mejoras",
+      "Done": "{actor} mejora {item} con {upgrade} (rango {rank}).",
+      "PackLoaded": "{n} mejoras.",
+      "Kind": {
+        "weapon": "Arma",
+        "armor": "Armadura",
+        "shield": "Escudo",
+        "any": "Cualquiera"
+      },
+      "Cat": {
+        "physical": "Física",
+        "elemental": "Elemental",
+        "utility": "Utilidad"
+      },
+      "Category": "Categoría",
+      "AppliesTo": "Se aplica a",
+      "MaxRank": "Rango máximo",
+      "Effect": "Efecto por rango",
+      "EffectHint": "Descríbelo con las reglas de tu sistema; se añade a la descripción del objeto.",
+      "LoadPack": "Cargar mejoras",
+      "Hint": "Un maestro artesano mejora el equipo por rangos. Cada rango cuesta el doble que el anterior.",
+      "AllDone": "Todo mejorado",
+      "NoItems": "Ningún objeto que se pueda mejorar.",
+      "Confirm": "¿Mejorar {item} por {cost}?"
+    },
+    "Alchemy": {
+      "LoadPack": "Cargar recetas de alquimia",
+      "PackLoaded": "{n} recetas en total."
+    },
+    "Poison": {
+      "Type": "Tipo de veneno",
+      "contact": "contacto",
+      "ingested": "ingerido",
+      "inhaled": "inhalado",
+      "injury": "herida"
     }
   }
 }

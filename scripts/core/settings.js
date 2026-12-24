@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -119,6 +119,14 @@ export function registerSettings() {
   reg("durabilityTypes", { type: String, default: "weapon,armor,equipment,shield" });
   reg("durabilityBase", { type: Number, default: 3 });
   reg("repairPct", { type: Number, default: 10 });
+  // Compañeros y mejoras (v2.12)
+  reg("companionCheck", { type: String, default: "" });
+  reg("companionTrainDays", { type: Number, default: 7 });
+  reg("companionTrainCost", { type: Number, default: 0 });
+  reg("upgradeBaseCost", { type: Number, default: 500 });
+  reg("upgradeWeaponTypes", { type: String, default: "weapon" });
+  reg("upgradeArmorTypes", { type: String, default: "armor,equipment,shield" });
+  reg("upgradesPlayers", { type: Boolean, default: true });
   reg("kingdomState", { ...hidden, type: Object, default: {} });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial

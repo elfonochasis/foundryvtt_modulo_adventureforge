@@ -372,6 +372,43 @@
    "tips": []
   },
   {
+   "id": "companions",
+   "group": "adventure",
+   "icon": "fa-paw",
+   "feature": "companions",
+   "title": "Compañeros animales",
+   "intro": "Animales ligados a un personaje con órdenes, dones, vínculo y niveles, pensados para no romper el equilibrio de ningún sistema.",
+   "steps": [
+    {
+     "title": "Crea un compañero",
+     "text": "En **Panel → Compañeros**, elige una especie o pulsa *Compañero al azar*. Asigna un dueño (el personaje) y, si quieres, el actor de la criatura.",
+     "action": {
+      "open": "hub:companions"
+     }
+    },
+    {
+     "title": "Órdenes",
+     "text": "El jugador abre el **Taller → Compañeros** y activa una orden cada vez: rastreo, guardia, flanquear, sigilo... Cada una da una ventaja pequeña que se anuncia en el chat.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Interponerse",
+     "text": "Una vez por turno, el compañero puede recibir un golpe dirigido a su dueño: el daño se queda en la mitad y el animal queda herido hasta que lo curen."
+    },
+    {
+     "title": "Adiestrar",
+     "text": "*Adiestrar* hace una tirada contra 10 + nivel del compañero (la tirada se configura en Ajustes o en cada compañero). Con éxito gana experiencia y vínculo, y puede aprender una orden nueva si tiene hueco. Pasa una semana de juego (ajustable)."
+    },
+    {
+     "title": "Dones y niveles",
+     "text": "Con la experiencia sube de nivel: más órdenes en los niveles 5 y 9 y un don nuevo en los niveles 4, 7 y 10. Los dones se usan desde el Taller."
+    }
+   ],
+   "tips": []
+  },
+  {
    "id": "factions",
    "group": "world",
    "icon": "fa-people-group",
@@ -868,6 +905,52 @@
    "tips": []
   },
   {
+   "id": "warfare",
+   "group": "domains",
+   "icon": "fa-tower-observation",
+   "feature": "armies",
+   "title": "Estratagemas, asedios y edictos",
+   "intro": "Antes de cada batalla, cada bando elige una estratagema. Las plazas fuertes se toman con un asedio, y los edictos del reino cambian su economía y su ánimo.",
+   "steps": [
+    {
+     "title": "Elige estratagema",
+     "text": "En el **simulador de batallas**, cada bando tiene una *Estratagema*: emboscada, carga, muro de escudos, defensa en profundidad... Algunas piden ser atacante o defensor o tener caballería o tropas a distancia, y unas anulan a otras. Debajo del selector se explica el efecto y si está anulada.",
+     "action": {
+      "open": "battleSim"
+     }
+    },
+    {
+     "title": "Empieza un asedio",
+     "text": "En **Panel → Asedios**, elige un territorio fortificado y el material de sus murallas. Los puntos de muralla y puerta dependen del material y del nivel de fortificación.",
+     "action": {
+      "open": "hub:sieges"
+     }
+    },
+    {
+     "title": "Máquinas y táctica",
+     "text": "Añade arietes, trebuchets, cañones, torres o zapadores. Un golpe que no supera el *umbral* de la muralla no hace nada. Elige táctica: **Bombardeo**, **Hambre** (las provisiones se gastan el doble y la guarnición acaba rindiéndose), **Subterfugio** (espías que pueden abrir la puerta) o **Zapa** (derrumba media muralla)."
+    },
+    {
+     "title": "Deja pasar los días",
+     "text": "Los asedios avanzan solos con la simulación por días, o a mano con *Avanzar un día* o *Avanzar una semana*. Todo queda en el registro del asedio."
+    },
+    {
+     "title": "Asalta",
+     "text": "**Asaltar** abre el simulador con los sitiadores contra la guarnición y la fortificación reducida según el estado de las murallas (y una menos por cada torre). Si ganan los sitiadores, la plaza cae."
+    },
+    {
+     "title": "Edictos",
+     "text": "En el mapa del reino, junto a la corte, fija los **Impuestos**, las **Fiestas** y las **Levas**. Cada nivel cambia la producción, la estabilidad, la defensa, el crecimiento o el malestar.",
+     "action": {
+      "open": "realmMap"
+     }
+    }
+   ],
+   "tips": [
+    "Una balista apenas hace nada contra piedra reforzada: el panel la atenúa cuando no supera el umbral."
+   ]
+  },
+  {
    "id": "professions",
    "group": "crafts",
    "icon": "fa-screwdriver-wrench",
@@ -1000,6 +1083,44 @@
    ],
    "tips": [
     "Los tipos de objeto con desgaste y la durabilidad base se cambian en Ajustes."
+   ]
+  },
+  {
+   "id": "upgrades",
+   "group": "crafts",
+   "icon": "fa-arrow-up-right-dots",
+   "feature": "upgrades",
+   "title": "Mejoras de equipo y alquimia",
+   "intro": "Un maestro artesano mejora armas, armaduras y escudos por rangos, y el oficio de alquimia fabrica pociones y venenos.",
+   "steps": [
+    {
+     "title": "Carga el catálogo",
+     "text": "En **Panel → Mejoras**, *Cargar mejoras*: dieciséis mejoras físicas, elementales y de utilidad. Escribe el efecto con las reglas de tu sistema.",
+     "action": {
+      "open": "hub:upgrades"
+     }
+    },
+    {
+     "title": "Compra una mejora",
+     "text": "En el Taller, pestaña *Equipo*, elige la mejora y pulsa el botón con el precio. El primer rango cuesta la base y cada rango después, el doble. El objeto lleva «+N» en el nombre y las mejoras en la descripción.",
+     "action": {
+      "open": "workshop"
+     }
+    },
+    {
+     "title": "Alquimia",
+     "text": "En **Panel → Recetas**, *Cargar recetas de alquimia* añade catorce pociones y venenos (de contacto, ingeridos, inhalados y de herida) con ingredientes de las fuentes de recolección.",
+     "action": {
+      "open": "hub:recipes"
+     }
+    },
+    {
+     "title": "Veneno al despiezar",
+     "text": "Arañas, serpientes, guivernos y necrófagos tienen glándulas de veneno. Quien falla por 5 o más al despiezarlos se expone al veneno."
+    }
+   ],
+   "tips": [
+    "El coste base y los tipos de objeto mejorables se cambian en Ajustes."
    ]
   },
   {

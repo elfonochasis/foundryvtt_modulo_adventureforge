@@ -3,12 +3,13 @@ import { t, tpl } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { getTerritories, terrainOf, parseMods } from "../features/realms.js";
 import { getArmies, getUnitTypes, sidesFromArmies, applyBattle, postBattle, armySize } from "../features/armies.js";
-import { simulateBattle, battleOdds, battleChart } from "../features/battles.js";
+import { simulateBattle, battleOdds, battleChart, stratagemEffects } from "../features/battles.js";
+import { STRATAGEMS } from "../data/warfare.js";
 import { AFMixin } from "./base.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const n0 = v => Number(v) || 0;
-const blankSide = () => ({ armies: [], custom: [], morale: 70, command: 0, name: "" });
+const blankSide = () => ({ armies: [], custom: [], morale: 70, command: 0, name: "", stratagem: "none" });
 
 export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
   static refreshOn = ["armies", "unitTypes", "territories", "threats"];
@@ -32,18 +33,18 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
 
   static PARTS = { main: { template: tpl("battle-sim"), scrollable: [".af-bs-sides", ".af-bs-result"] } };
 
-  static open({ armiesA = [], armiesB = [], territoryId = "", defender = null } = {}) {
+  static open({ armiesA = [], armiesB = [], territoryId = "", defender = null, fort = null, siegeId = "" } = {}) {
     const app = foundry.applications.instances.get("af-battle-sim") ?? new BattleSim();
     if (armiesA.length || armiesB.length || territoryId) {
       app._sides = [{ ...blankSide(), armies: armiesA }, { ...blankSide(), armies: armiesB }];
-      app._field = { ...app._field, territoryId, defender: defender ?? (territoryId ? 1 : -1) };
+      app._field = { ...app._field, territoryId, defender: defender ?? (territoryId ? 1 : -1), fortOverride: fort, siegeId };
       app._result = null; app._odds = null;
     }
     return app.render({ force: true });
   }
 
   _sides = [blankSide(), blankSide()];
-  _field = { territoryId: "", terrainId: "", fort: 0, defender: -1, maxRounds: 8 };
+  _field = { territoryId: "", terrainId: "", fort: 0, defender: -1, maxRounds: 8, fortOverride: null, siegeId: "" };
   _result = null;
   _odds = null;
 
@@ -64,6 +65,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
         color: hasArmies ? s.color : (i ? "#d0524a" : "#4a86d8"),
         morale: hasArmies && !cfg.moraleTouched ? s.morale : n0(cfg.morale),
         command: Math.max(n0(s.command), n0(cfg.command)),
+        stratagem: cfg.stratagem ?? "none",
         defender: this._field.defender === i
       };
     });
@@ -74,6 +76,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
       terrain = { defense: n0(tr.defense), mods: parseMods(tr.battleMods), name: tr.name };
     }
     if (!this._field.territoryId) fort = n0(this._field.fort);
+    else if (this._field.fortOverride !== null && this._field.fortOverride !== undefined) fort = n0(this._field.fortOverride);
     return { sides, terrain, fort };
   }
 
@@ -83,8 +86,10 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     const armies = getArmies();
     const built = this.#buildSides();
     const realms = getList("realms");
+    const strat = stratagemEffects(built.sides);
     const sides = this._sides.map((cfg, i) => {
       const s = built.sides[i];
+      const st = strat[i];
       const total = s.units.reduce((a, u) => a + u.count, 0);
       return {
         index: i, color: s.color, name: s.name, defender: s.defender, morale: s.morale, command: n0(cfg.command), total,
@@ -100,7 +105,9 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
           const custom = String(u.id).startsWith("c-");
           return { ...u, custom, index: custom ? cfg.custom.findIndex(c => c.unitTypeId === u.unitTypeId) : -1, catLabel: t(`Army.Cat.${u.category}`) };
         }),
-        unitOptions: types.map(x => ({ value: x.id, label: x.name }))
+        unitOptions: types.map(x => ({ value: x.id, label: x.name })),
+        stratagemOptions: Object.keys(STRATAGEMS).map(k => ({ value: k, label: t(`Strat.${k}`), selected: k === (cfg.stratagem ?? "none") })),
+        stratagem: st.key === "none" ? null : { label: t(`Strat.${st.key}`), hint: t(`Strat.Hint.${st.key}`), icon: STRATAGEMS[st.key].icon, unmet: st.unmet, countered: st.countered }
       };
     });
     const ters = getTerritories();
@@ -144,6 +151,8 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
         } else if (f === "count") {
           const c = side.custom[Number(ev.currentTarget.dataset.index)];
           if (c) c.count = Math.max(0, n0(ev.currentTarget.value));
+        } else if (f === "stratagem") {
+          side.stratagem = ev.currentTarget.value;
         } else {
           side[f] = ev.currentTarget.type === "text" ? ev.currentTarget.value : n0(ev.currentTarget.value);
           if (f === "morale") side.moraleTouched = true;
@@ -156,6 +165,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
       input.addEventListener("change", ev => {
         const k = ev.currentTarget.dataset.fieldKey;
         this._field[k] = ["fort", "defender", "maxRounds"].includes(k) ? n0(ev.currentTarget.value) : ev.currentTarget.value;
+        if (k === "territoryId") { this._field.fortOverride = null; this._field.siegeId = ""; }
         if (k === "territoryId" && ev.currentTarget.value && this._field.defender < 0) this._field.defender = 1;
         this._result = null; this._odds = null;
         this.render();
@@ -184,6 +194,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     if (!this._result || !game.user.isGM) return;
     const conquer = this.element.querySelector("[name=conquer]")?.checked;
     await applyBattle(this._result, { territoryId: this._field.territoryId, conquer });
+    if (this._field.siegeId) { const { siegeAssaultResult } = await import("../features/sieges.js"); await siegeAssaultResult(this._field.siegeId, this._result, { conquer }); }
     await postBattle(this._result, { place: getTerritories().find(x => x.id === this._field.territoryId)?.name ?? "" });
     ui.notifications.info(t("Battle.Applied"));
     this._result = null;
@@ -223,7 +234,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
 
   static #reset() {
     this._sides = [blankSide(), blankSide()];
-    this._field = { territoryId: "", terrainId: "", fort: 0, defender: -1, maxRounds: 8 };
+    this._field = { territoryId: "", terrainId: "", fort: 0, defender: -1, maxRounds: 8, fortOverride: null, siegeId: "" };
     this._result = null; this._odds = null;
     this.render();
   }

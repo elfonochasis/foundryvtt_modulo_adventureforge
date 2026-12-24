@@ -74,7 +74,7 @@ A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con c
 | **Ficha de actor** | Botón *Redes* para ver sus árboles y redes de influencia |
 | **Barra flotante** (arriba) | Fecha, hora, estación, lunas y recursos fijados; el GM avanza el tiempo desde ahí |
 
-El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, banco), *Oficios* (recetas, actividades, oficios, proyectos, materiales, despiece, desgaste, gremios), *Dominios* (reinos y ejércitos) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
+El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tiendas, contenedores, tablones, tablas, viajes), *Historia* (misiones, facciones, relaciones, compañeros, redes, relojes, calendario, rumores, logros), *Economía* (recursos, mercados, eventos, construcción, banco), *Oficios* (recetas, actividades, oficios, proyectos, materiales, despiece, desgaste, mejoras, gremios), *Dominios* (reinos, ejércitos, asedios y exploración) y *Sistema* (campos propios, datos). El botón « pliega el menú a solo iconos, y recuerda la última pestaña que usaste.
 
 ![Buscador rápido](docs/screenshots/buscador-rapido.webp)
 
@@ -464,13 +464,42 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Don oscuro:** quién lo ofrece, qué da y qué precio pide.
 - **Suceso en la fortaleza:** lo que pasa en la sede del grupo entre aventuras.
 
-### 24. Comerciar entre jugadores
+### 24. Guerra: estratagemas, asedios y edictos
+
+![Estratagemas en el simulador](docs/screenshots/war-stratagems.webp)
+
+- **Estratagemas:** en el simulador, cada bando elige una de catorce (emboscada, envolvimiento, punta de lanza, carga, golpe al mando, yunque y martillo, orden oblicuo, hostigamiento, reconocimiento, defensa en profundidad, muro de escudos, aprovechar el terreno, engaño y furia). Cambian el ataque, la resistencia, la moral o el umbral de huida; algunas exigen ser atacante o defensor o tener caballería o tropas a distancia, y unas anulan a otras.
+- **Asedios** (*Panel → Asedios*): murallas y puerta con puntos y umbral según el material (de empalizada a muralla arcana) y el nivel de fortificación. Siete máquinas (ariete, balista, mangonel, trebuchet, cañón, torre y zapadores) y cuatro tácticas: bombardeo, hambre, subterfugio y zapa. Los asedios avanzan con la simulación por días o a mano, y *Asaltar* abre el simulador con la fortificación que quede.
+- **Edictos** en el panel del reino: impuestos (de ninguno a abusivos), fiestas y levas. Cada nivel cambia la producción, la estabilidad, la defensa, el crecimiento o el malestar.
+
+![Asedio con murallas, máquinas y táctica](docs/screenshots/war-sieges.webp)
+
+### 25. Compañeros animales
+
+![Compañeros en el panel](docs/screenshots/companions-hub.webp)
+
+1. *Panel → Compañeros*: elige una de catorce especies o pulsa *Compañero al azar* (nombre, manías y cicatrices). Asigna el dueño y, si quieres, el actor de la criatura.
+2. Cada compañero tiene **órdenes** (tres al empezar, más en los niveles 5 y 9) y **dones** (niveles 1, 4, 7 y 10). El jugador activa una orden cada vez desde el *Taller → Compañeros*; la ventaja se anuncia en el chat.
+3. **Interponerse:** el compañero recibe un golpe dirigido a su dueño (la mitad de daño) y queda herido hasta que lo curen.
+4. **Adiestrar:** tirada contra 10 + nivel; con éxito gana experiencia y vínculo y puede aprender una orden. Pasa una semana de juego y puede costar dinero (ajustes).
+
+![Compañero en el Taller](docs/screenshots/companions-workshop.webp)
+
+### 26. Mejoras de equipo, alquimia y venenos
+
+![Mejoras en el Taller](docs/screenshots/upgrades-workshop.webp)
+
+- **Mejoras:** *Panel → Mejoras → Cargar mejoras* añade dieciséis mejoras para armas, armaduras y escudos (físicas, elementales y de utilidad) con rango máximo. En el Taller, pestaña *Equipo*, el jugador compra el siguiente rango: el primero cuesta la base (ajuste) y cada rango después cuesta el doble. El objeto pasa a llamarse «+N» y lleva sus mejoras en la descripción.
+- **Alquimia:** *Panel → Recetas → Cargar recetas de alquimia* crea catorce pociones y venenos con ingredientes de las fuentes de recolección. Los venenos indican su tipo: contacto, ingerido, inhalado o herida.
+- **Despiece ampliado:** doce tablas de criaturas concretas (lobo, oso, araña gigante, serpiente, guiverno, trol…) que se usan antes que la del tipo, componentes marcados como trofeo, práctico o arcano, y glándulas de veneno que se estropean pronto y exponen al veneno a quien falle por 5 o más.
+
+### 27. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 25. Guardar, migrar y resumir sesiones
+### 28. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -552,10 +581,11 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Diario del jugador:** pestaña *Reinos* con los reinos, territorios, beneficios para el grupo, amenazas y ejércitos visibles, y acceso al mapa y a las ciudades (solo lectura).
 - **Exploración:** niebla de guerra con tres estados, ficha del grupo que viaja arrastrándola, cargos de viaje, clima diario por estación, encuentros por terreno, lugares de interés que descubrir, rastro del viaje y diario en el chat.
 - **Corte del reino:** nueve cargos con efectos, malestar con revueltas, sucesos por turno con registro y pilares (economía, lealtad, defensa, cultura).
+- **Edictos** de impuestos, fiestas y levas; **estratagemas** en el simulador y **asedios** con máquinas, tácticas y asalto.
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Dieciséis generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro y suceso en la fortaleza. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Veintiún generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante y compañero animal. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
 - **Listas editables** con pesos, plantillas anidadas, dados y efectos.
 - **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 
@@ -569,7 +599,8 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 - **Despiece** por tipo de criatura con tasación, forma de la muerte, descomposición y valor por nivel.
 - **Proyectos** en varias sesiones con contratiempos, inspiraciones, trabajo en equipo, materiales especiales y cinco calidades; desguace de proyectos y objetos.
 - **Gremios** con nivel, miembros, encargos y hallazgos; **desgaste** del equipo con reparación.
-- Todo en el **Taller**, una ventana para los jugadores con cuatro pestañas.
+- **Mejoras de equipo** por rangos con coste creciente, **alquimia** con pociones y venenos y **compañeros animales** con órdenes, dones y adiestramiento.
+- Todo en el **Taller**, una ventana para los jugadores con cinco pestañas.
 
 ### Calendarios
 - Meses, días bisiestos, **meses intercalares**, semana con días de descanso, estaciones, lunas con fases, era y formato de fecha.
@@ -753,6 +784,15 @@ await af.projects.start(recipeId, actor, materialId);
 await af.projects.work(projectId, actor);
 await af.guilds.missions(guildId, 3);
 await af.durability.wear(1);
+// Guerra, compañeros y mejoras
+const siege = await af.sieges.start(territoryId, { material: "stone", attackerIds: [armyId] });
+await af.sieges.engines(siege.id, "trebuchet", 2);
+await af.sieges.advance(siege.id, 7);
+await af.kingdom.setEdict(realmId, "taxation", 3);
+const pet = await af.companions.add({ kind: "wolf", ownerId: actor.id });
+await af.companions.command(pet.id, "track");
+await af.upgrades.apply(item, actor, upgradeId);
+await af.professions.loadAlchemy();
 ```
 
 ### Hooks públicos
@@ -783,6 +823,8 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.projectDone` | `{ project, actor, item, quality, material }` |
 | `adventure-forge.professionLevel` | `{ actor, profession, level }` |
 | `adventure-forge.guildMission` | `{ guild, mission, text }` |
+| `adventure-forge.companionTrained` | `{ companion, owner, success, learned }` |
+| `adventure-forge.itemUpgraded` | `{ actor, item, upgrade, cost }` |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.

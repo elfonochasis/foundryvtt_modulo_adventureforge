@@ -170,6 +170,14 @@
       "durability": {
         "Name": "Equipment wear",
         "Hint": "Durability, damage and repair of gear."
+      },
+      "companions": {
+        "Name": "Animal companions",
+        "Hint": "Animals with orders, gifts, bond and training."
+      },
+      "upgrades": {
+        "Name": "Equipment upgrades",
+        "Hint": "Rank-based upgrades with rising cost."
       }
     },
     "Checks": {
@@ -581,7 +589,10 @@
         "materials": "Materials",
         "harvest": "Harvesting",
         "durability": "Wear",
-        "guilds": "Guilds"
+        "guilds": "Guilds",
+        "companions": "Companions",
+        "upgrades": "Upgrades",
+        "sieges": "Sieges"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -595,7 +606,10 @@
         "materials": "Special materials for projects: they change the item's name, price, weight and DC and add their effect to the description.",
         "projects": "Crafting projects in progress and finished. Players work on them from the Workshop.",
         "durability": "Durability of the party's equipped gear. Press Wear after a fight or a rest.",
-        "guilds": "A guildhall with members, level and a mission board resolved as days pass."
+        "guilds": "A guildhall with members, level and a mission board resolved as days pass.",
+        "companions": "Animals bound to a character, with orders, gifts, bond and levels. Players handle them from the Workshop.",
+        "upgrades": "Catalogue of upgrades a master crafter makes. Players buy them from the Workshop, Gear tab.",
+        "sieges": "Surround a fortified territory, place engines, pick a tactic and let the days pass. Once there is a breach, assault from the simulator."
       },
       "Collapse": "Collapse menu",
       "Expand": "Expand menu",
@@ -1266,6 +1280,34 @@
       "repairPct": {
         "Name": "Repair cost (%)",
         "Hint": "Percentage of the price per damage step."
+      },
+      "companionCheck": {
+        "Name": "Training check",
+        "Hint": "Default check to train companions (skill, ability or formula). Each companion can have its own."
+      },
+      "companionTrainDays": {
+        "Name": "Days per training",
+        "Hint": "Game days that pass in each training session."
+      },
+      "companionTrainCost": {
+        "Name": "Training cost",
+        "Hint": "Money per companion level for each session. 0 = free."
+      },
+      "upgradeBaseCost": {
+        "Name": "Base upgrade cost",
+        "Hint": "Price of the first rank; each later rank costs twice as much."
+      },
+      "upgradeWeaponTypes": {
+        "Name": "Upgradable weapon types",
+        "Hint": "System item types, comma separated."
+      },
+      "upgradeArmorTypes": {
+        "Name": "Upgradable armour types",
+        "Hint": "System item types, comma separated. Shields are recognised by name or type."
+      },
+      "upgradesPlayers": {
+        "Name": "Players buy upgrades",
+        "Hint": "If off, only the GM can apply upgrades."
       }
     },
     "Sim": {
@@ -1708,7 +1750,12 @@
         "gen_dungeon": "Generate dungeon",
         "gen_darkGift": "Generate dark gift",
         "gen_scene": "Generate non-combat scene",
-        "gen_stronghold": "Generate stronghold event"
+        "gen_stronghold": "Generate stronghold event",
+        "gen_trap": "Generate trap",
+        "gen_itemHistory": "Generate weapon history",
+        "gen_blackMarket": "Generate black market item",
+        "gen_dread": "Generate unsettling scene",
+        "gen_companion": "Generate animal companion"
       }
     },
     "ChatCmd": {
@@ -2331,7 +2378,12 @@
         "dungeon": "Dungeon",
         "scene": "Non-combat scene",
         "darkGift": "Dark gift",
-        "stronghold": "Stronghold event"
+        "stronghold": "Stronghold event",
+        "trap": "Trap",
+        "itemHistory": "Weapon history",
+        "blackMarket": "Black market",
+        "dread": "Unsettling scene",
+        "companion": "Animal companion"
       },
       "Field": {
         "role": "Trade",
@@ -2370,7 +2422,17 @@
         "effects": "Effects",
         "giver": "Offered by",
         "boon": "Gift",
-        "price": "Price"
+        "price": "Price",
+        "severity": "Severity",
+        "detect": "Detect",
+        "disarm": "Disarm",
+        "sign": "Clue",
+        "bypass": "How to avoid it",
+        "mark": "Mark",
+        "now": "Nowadays",
+        "catch": "The catch",
+        "seller": "Seller",
+        "scar": "Marks"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2390,13 +2452,18 @@
         "rumor": "Add rumour",
         "faction": "Create faction",
         "poi": "Add to map",
-        "none": ""
+        "none": "",
+        "companion": "Create companion"
       },
       "LakeName": "Lake {name}",
       "CoastName": "{name} Coast",
       "DungeonText": "Built by {builder} {motive}. Fate: {fate}. {n} rooms.",
       "DungeonMap": "Dungeon map",
-      "Entrance": "entrance"
+      "Entrance": "entrance",
+      "TrapTitle": "If you {trigger}, {effect}",
+      "HistTitle": "{weapon} of {owner}",
+      "HistDeed": "They say it {deed}.",
+      "PriceMult": "×{n} the normal price"
     },
     "Poi": {
       "Kind": {
@@ -2545,8 +2612,9 @@
       "dc": "DC",
       "name": "name",
       "value": "value",
-      "keep": "keeps (soft, blood, organ, hard, essence)",
-      "qty": "quantity"
+      "keep": "keeps (soft, blood, organ, hard, essence, venom)",
+      "qty": "quantity",
+      "use": "use (trophy, practical, arcane)"
     },
     "Prof": {
       "NewName": "New profession",
@@ -2647,9 +2715,16 @@
         "blood": "Blood",
         "organ": "Organ",
         "hard": "Hard",
-        "essence": "Essence"
+        "essence": "Essence",
+        "venom": "Venom"
       },
-      "Lost": "spoiled"
+      "Lost": "spoiled",
+      "Exposed": "{actor} is exposed to {venom} on the failed attempt: they suffer the poison's effect.",
+      "Use": {
+        "trophy": "Trophy",
+        "practical": "Practical",
+        "arcane": "Arcane"
+      }
     },
     "Material": {
       "NewName": "New material",
@@ -2794,10 +2869,343 @@
         "professions": "Professions",
         "projects": "Projects",
         "harvest": "Harvesting",
-        "equipment": "Gear"
+        "equipment": "Gear",
+        "companions": "Companions"
       },
       "Character": "Character",
       "NoActor": "You have no character."
+    },
+    "Strat": {
+      "Label": "Stratagem",
+      "Unmet": "Its requirements are not met.",
+      "Countered": "Countered by the enemy.",
+      "none": "None",
+      "ambush": "Ambush",
+      "envelopment": "Envelopment",
+      "spearhead": "Spearhead",
+      "charge": "Charge",
+      "decapitation": "Decapitation strike",
+      "hammerAnvil": "Hammer and anvil",
+      "oblique": "Oblique order",
+      "skirmish": "Skirmish",
+      "recon": "Reconnaissance",
+      "depth": "Defence in depth",
+      "shieldWall": "Shield wall",
+      "terrain": "Use the terrain",
+      "deception": "Deception",
+      "fury": "Fury",
+      "Hint": {
+        "none": "",
+        "ambush": "Attacker only. +45% attack in the first round and +5 morale. Countered by Reconnaissance.",
+        "envelopment": "+12% attack, −8% toughness. Counters Oblique order; countered by Use the terrain.",
+        "spearhead": "+15% attack (more for cavalry and infantry), −10% toughness. Counters Shield wall.",
+        "charge": "Needs cavalry. +35% attack in the first round; cavalry +25%. Countered by Skirmish, Shield wall and Defence in depth.",
+        "decapitation": "+5% attack and enemy command counts half.",
+        "hammerAnvil": "Needs cavalry. +10% attack and cavalry +15%. Counters Spearhead.",
+        "oblique": "+8% attack and +4% toughness. Counters Shield wall.",
+        "skirmish": "Needs ranged troops. −5% attack, +15% toughness and ranged troops +20%. Counters Charge.",
+        "recon": "+3% attack and toughness. Counters Ambush and Deception.",
+        "depth": "Defender only. +15% toughness and holds longer before fleeing. Counters Spearhead and Charge.",
+        "shieldWall": "−10% attack, +25% toughness and holds longer. Counters Charge.",
+        "terrain": "Defender only. +10% toughness and double terrain effect. Counters Envelopment.",
+        "deception": "+10% attack and −10 to enemy morale. Countered by Reconnaissance.",
+        "fury": "+25% attack, −20% toughness and +10 morale, but flees sooner."
+      }
+    },
+    "Siege": {
+      "Title": "Siege",
+      "Of": "Siege of {place}",
+      "Day": "Day {n}",
+      "Status": {
+        "active": "Ongoing",
+        "breached": "Breached",
+        "surrendered": "Surrendered",
+        "stormed": "Stormed",
+        "lifted": "Lifted"
+      },
+      "Material": {
+        "palisade": "Palisade",
+        "wood": "Wood",
+        "stone": "Stone",
+        "reinforced": "Reinforced stone",
+        "iron": "Iron",
+        "arcane": "Arcane wall"
+      },
+      "Engine": {
+        "ram": "Ram",
+        "ballista": "Ballista",
+        "mangonel": "Mangonel",
+        "trebuchet": "Trebuchet",
+        "cannon": "Cannon",
+        "tower": "Siege tower",
+        "mine": "Sappers"
+      },
+      "EngineHint": {
+        "ram": "Batters the gate: heavy gate damage, none to the wall.",
+        "ballista": "Little wall damage; meant for the battlements.",
+        "mangonel": "Medium damage to wall and gate.",
+        "trebuchet": "Heavy wall damage.",
+        "cannon": "The highest damage to wall and gate.",
+        "tower": "Deals no damage, but each tower removes one fortification level in the assault.",
+        "mine": "Digs the mine: with the undermining tactic, each team advances one day per day."
+      },
+      "Tactic": {
+        "bombard": "Bombard",
+        "starvation": "Starvation",
+        "subterfuge": "Subterfuge",
+        "undermining": "Undermining"
+      },
+      "TacticHint": {
+        "bombard": "The engines strike every day; the garrison eats supplies normally.",
+        "starvation": "Full blockade: supplies drain twice as fast. Without food the garrison wears down and may surrender.",
+        "subterfuge": "Spies inside: each day there is a chance they open the gate; it can go wrong.",
+        "undermining": "Dig under the wall until half of it collapses. More sappers, faster."
+      },
+      "Log": {
+        "Bombard": "the bombardment deals {wall} to the wall and {gate} to the gate.",
+        "Hunger": "The garrison goes hungry.",
+        "Surrender": "The garrison surrenders.",
+        "GateOpened": "The spies open the gate!",
+        "SpiesCaught": "A spy is caught.",
+        "Collapse": "The mine brings down a stretch of wall (−{n}).",
+        "Breach": "Breach: the place can be assaulted without walls.",
+        "Stormed": "The place falls to the assault.",
+        "Repelled": "The assault is repelled."
+      },
+      "Territory": "Territory",
+      "MaterialLabel": "Wall material",
+      "Start": "Start siege",
+      "Threshold": "threshold",
+      "Walls": "Walls",
+      "Gate": "Gate",
+      "Supplies": "Supplies",
+      "DaysLeft": "{n} days",
+      "Mine": "Mine",
+      "Engines": "Siege engines",
+      "TacticLabel": "Tactic",
+      "Attackers": "Besieging armies",
+      "Here": "Is in the territory",
+      "NoArmies": "No armies.",
+      "Garrison": "Garrison",
+      "SuppliesMax": "Supplies (days)",
+      "Advance1": "Advance one day",
+      "Advance7": "Advance one week",
+      "Lift": "Lift",
+      "Assault": "Assault",
+      "None": "No sieges. Pick a fortified territory and start one."
+    },
+    "Edict": {
+      "Title": "Edicts",
+      "Fx": {
+        "yield": "production",
+        "stab": "stability",
+        "def": "defence",
+        "growth": "growth",
+        "unrest": "unrest per turn",
+        "none": "no effect"
+      },
+      "taxation": {
+        "Label": "Taxes",
+        "L0": "None",
+        "L1": "Low",
+        "L2": "Normal",
+        "L3": "High",
+        "L4": "Crushing"
+      },
+      "festivals": {
+        "Label": "Festivals",
+        "L0": "None",
+        "L1": "Few",
+        "L2": "Many",
+        "L3": "Lavish"
+      },
+      "levy": {
+        "Label": "Levies",
+        "L0": "None",
+        "L1": "Light",
+        "L2": "Normal",
+        "L3": "Forced"
+      }
+    },
+    "Companion": {
+      "Title": "Companion",
+      "Kind": {
+        "dog": "Dog",
+        "wolf": "Wolf",
+        "cat": "Cat",
+        "bigcat": "Big cat",
+        "bear": "Bear",
+        "horse": "Horse",
+        "mule": "Mule",
+        "hawk": "Hawk",
+        "owl": "Owl",
+        "raven": "Raven",
+        "snake": "Snake",
+        "boar": "Boar",
+        "ferret": "Ferret",
+        "lizard": "Lizard"
+      },
+      "Ability": {
+        "alert": "Alert",
+        "guard": "Guard",
+        "track": "Track",
+        "scout": "Scout",
+        "flank": "Flank",
+        "harry": "Harry",
+        "carry": "Pack",
+        "mount": "Mount",
+        "comfort": "Comfort",
+        "fetch": "Fetch",
+        "hunt": "Hunt",
+        "stealth": "Stealth",
+        "intimidate": "Intimidate",
+        "swim": "Swim",
+        "climb": "Climb",
+        "keenNose": "Keen nose",
+        "sturdy": "Sturdy",
+        "quick": "Quick",
+        "warn": "Warn",
+        "distract": "Distract"
+      },
+      "AbilityHint": {
+        "alert": "Warns of danger: advantage or +1 to the owner's initiative.",
+        "guard": "Watches the camp: sentries cannot be surprised.",
+        "track": "+1 (or advantage) to follow tracks.",
+        "scout": "Goes ahead and reveals what lies beyond.",
+        "flank": "+1 to the owner's melee attacks against the same foe.",
+        "harry": "+1 to the owner's ranged attacks against the harried foe.",
+        "carry": "Carries some gear: the owner ignores one encumbrance penalty.",
+        "mount": "Can be ridden if big enough: more speed.",
+        "comfort": "+1 to resist fear or to recover during a rest.",
+        "fetch": "Picks up a small object within reach.",
+        "hunt": "+1 to find food; on a success it feeds one more person.",
+        "stealth": "+1 to the owner's stealth rolls while together.",
+        "intimidate": "+1 to the owner's intimidation rolls.",
+        "swim": "Helps cross water: +1 to swim.",
+        "climb": "Climbs up with a rope: +1 to climb.",
+        "keenNose": "+1 to notice hidden things by smell or hearing.",
+        "sturdy": "Can take the blow twice before getting hurt.",
+        "quick": "+1 to the owner's defence while together.",
+        "warn": "+1 to the owner's saves against traps.",
+        "distract": "An enemy who sees it has −1 to its next roll."
+      },
+      "Perk": {
+        "bite": "Bite",
+        "trip": "Trip",
+        "grapple": "Grapple",
+        "howl": "Howl",
+        "shield": "Living shield",
+        "pounce": "Pounce",
+        "venom": "Venom",
+        "rescue": "Rescue",
+        "forage": "Forage",
+        "loyal": "Loyalty",
+        "sense": "Sixth sense",
+        "messenger": "Messenger",
+        "fearless": "Fearless",
+        "regrowth": "Regrowth",
+        "pack": "Pack",
+        "nightEyes": "Night eyes"
+      },
+      "PerkHint": {
+        "bite": "Attacks a chosen enemy.",
+        "trip": "The enemy must resist or fall prone.",
+        "grapple": "The enemy must resist or be grabbed.",
+        "howl": "Nearby enemies must resist or become frightened.",
+        "shield": "Takes a blow without getting hurt once per rest.",
+        "pounce": "Leaps on an enemy and knocks it down.",
+        "venom": "The enemy must resist or be poisoned.",
+        "rescue": "Drags its fallen owner out of danger.",
+        "forage": "Finds food for the party for a day.",
+        "loyal": "The owner rerolls a failed social roll.",
+        "sense": "Senses nearby invisible or supernatural things.",
+        "messenger": "Carries a short message to a known place.",
+        "fearless": "The companion and its owner ignore fear for a round.",
+        "regrowth": "Heals itself after a long rest.",
+        "pack": "An ally gets advantage on their next roll.",
+        "nightEyes": "Guides the party in darkness without penalty."
+      },
+      "Bond": {
+        "0": "Wary",
+        "1": "Shy",
+        "2": "Trusting",
+        "3": "Loyal",
+        "4": "Devoted",
+        "5": "Inseparable"
+      },
+      "NoOwner": "This companion has no owner.",
+      "Hurt": "The companion is hurt.",
+      "CommandChat": "{name} gets the order \"{order}\": {effect}",
+      "SacrificeChat": "{name} throws itself in front of the blow aimed at {owner}: the damage is halved and the companion is hurt.",
+      "HealChat": "{name} is fit again.",
+      "TrainOk": "{name} learns the lesson well.",
+      "TrainFail": "{name} does not pay attention this time.",
+      "Learned": "It now obeys the order \"{order}\".",
+      "LevelUp": "It reaches level {level}!",
+      "NoPerkSlot": "No room for another gift until it levels up.",
+      "PerkChat": "{name} uses {perk}: {effect}",
+      "TrainFlavor": "Train {name}",
+      "Random": "Random companion",
+      "New": "New companion",
+      "Level": "Level {level}",
+      "Status": {
+        "hurt": "Hurt"
+      },
+      "KindLabel": "Species",
+      "Owner": "Owner",
+      "Actor": "Creature actor",
+      "BondLabel": "Bond",
+      "Abilities": "Orders",
+      "Perks": "Gifts",
+      "Quirk": "Quirks and marks",
+      "Heal": "Heal",
+      "None": "No companions yet. Pick a species to create the first one.",
+      "Sacrifice": "Take the blow",
+      "SacrificeHint": "Takes a blow aimed at its owner: half damage, and the companion is hurt.",
+      "Learn": "New order",
+      "LearnNone": "Just practise",
+      "Train": "Train",
+      "NoneYours": "This character has no companions. The GM can assign one in Hub → Companions."
+    },
+    "Upgrade": {
+      "NewName": "New upgrade",
+      "NotApplicable": "This upgrade does not fit that item.",
+      "Maxed": "The upgrade is already maxed.",
+      "Title": "Upgrades",
+      "Done": "{actor} upgrades {item} with {upgrade} (rank {rank}).",
+      "PackLoaded": "{n} upgrades.",
+      "Kind": {
+        "weapon": "Weapon",
+        "armor": "Armour",
+        "shield": "Shield",
+        "any": "Any"
+      },
+      "Cat": {
+        "physical": "Physical",
+        "elemental": "Elemental",
+        "utility": "Utility"
+      },
+      "Category": "Category",
+      "AppliesTo": "Applies to",
+      "MaxRank": "Maximum rank",
+      "Effect": "Effect per rank",
+      "EffectHint": "Describe it with your system's rules; it is added to the item's description.",
+      "LoadPack": "Load upgrades",
+      "Hint": "A master crafter upgrades gear by ranks. Each rank costs twice the previous one.",
+      "AllDone": "Fully upgraded",
+      "NoItems": "No items that can be upgraded.",
+      "Confirm": "Upgrade {item} for {cost}?"
+    },
+    "Alchemy": {
+      "LoadPack": "Load alchemy recipes",
+      "PackLoaded": "{n} recipes in total."
+    },
+    "Poison": {
+      "Type": "Poison type",
+      "contact": "contact",
+      "ingested": "ingested",
+      "inhaled": "inhaled",
+      "injury": "injury"
     }
   }
 }

@@ -222,7 +222,35 @@
   "darkGift",
   "vignette",
   "dungeon",
-  "stronghold"
+  "stronghold",
+  "trap",
+  "itemHistory",
+  "blackMarket",
+  "dread",
+  "companion"
+ ],
+ "companions": [
+  "companion",
+  "dog",
+  "wolf",
+  "cat",
+  "bigcat",
+  "bear",
+  "horse",
+  "mule",
+  "hawk",
+  "owl",
+  "raven",
+  "snake",
+  "boar",
+  "ferret",
+  "lizard"
+ ],
+ "war": [
+  "siege",
+  "fortress",
+  "upgrade",
+  "poison"
  ],
  "roles": [
   "guide",

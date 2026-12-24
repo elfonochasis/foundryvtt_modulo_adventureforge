@@ -206,7 +206,8 @@ Hooks.once("init", () => {
       addXP: async (actor, profId, xp) => (await import("./features/professions.js")).addProfXP(actor, profId, xp),
       nodesAt: async (territoryId, opts) => (await import("./features/professions.js")).nodesAt(territoryId, opts),
       gather: async (nodeId, actor) => { const m = await import("./features/professions.js"); const node = (await import("./core/store.js")).getList("gatherNodes").find(n => n.id === nodeId); return node ? m.clientGather(node, actor) : null; },
-      loadPack: async () => (await import("./features/professions.js")).addCraftsPack()
+      loadPack: async () => (await import("./features/professions.js")).addCraftsPack(),
+      loadAlchemy: async () => (await import("./features/professions.js")).addAlchemyPack()
     },
     harvest: {
       plan: async (actor, opts) => (await import("./features/harvest.js")).harvestPlan(actor, opts),
@@ -229,6 +230,26 @@ Hooks.once("init", () => {
       repair: async (item, opts) => (await import("./features/durability.js")).repairItem(item, opts),
       of: async item => (await import("./features/durability.js")).durabilityOf(item)
     },
+    companions: {
+      list: async () => (await import("./features/companions.js")).getCompanions(),
+      add: async data => (await import("./features/companions.js")).addCompanion(data),
+      command: async (id, order) => { const m = await import("./features/companions.js"); return m.companionAction(m.getCompanions().find(c => c.id === id), "command", { value: order }); },
+      train: async (id, order = "") => { const m = await import("./features/companions.js"); return m.clientTrain(m.getCompanions().find(c => c.id === id), order); },
+      view: async id => { const m = await import("./features/companions.js"); return m.companionView(m.getCompanions().find(c => c.id === id)); }
+    },
+    upgrades: {
+      loadPack: async () => (await import("./features/upgrades.js")).addUpgradesPack(),
+      apply: async (item, actor, upgradeId, opts) => (await import("./features/upgrades.js")).clientUpgrade(item, actor, upgradeId, opts),
+      cost: async item => (await import("./features/upgrades.js")).nextUpgradeCost(item),
+      options: async item => (await import("./features/upgrades.js")).upgradeOptions(item)
+    },
+    sieges: {
+      list: async () => (await import("./features/sieges.js")).getSieges(),
+      start: async (territoryId, opts) => (await import("./features/sieges.js")).addSiege(territoryId, opts),
+      engines: async (id, key, count) => (await import("./features/sieges.js")).setEngines(id, key, count),
+      advance: async (id, days = 1) => (await import("./features/sieges.js")).advanceSiege(id, days),
+      fort: async id => { const m = await import("./features/sieges.js"); return m.effectiveFort(m.getSieges().find(s => s.id === id)); }
+    },
     exploration: {
       travel: async (territoryId, opts) => (await import("./features/exploration.js")).travelParty(territoryId, opts),
       place: async territoryId => (await import("./features/exploration.js")).placeParty(territoryId),
@@ -239,7 +260,8 @@ Hooks.once("init", () => {
     kingdom: {
       setRole: async (realmId, role, actorId) => (await import("./features/kingdom.js")).setCourtRole(realmId, role, actorId),
       setUnrest: async (realmId, v) => (await import("./features/kingdom.js")).setUnrest(realmId, v),
-      event: async (realmId, effects, text) => (await import("./features/kingdom.js")).applyRealmEvent(realmId, effects, text)
+      event: async (realmId, effects, text) => (await import("./features/kingdom.js")).applyRealmEvent(realmId, effects, text),
+      setEdict: async (realmId, key, level) => (await import("./features/kingdom.js")).setEdict(realmId, key, level)
     },
     examples: { load: id => loadExample(id), remove: () => removeExamples(), list: Object.keys(EXAMPLES) },
     armies: {
@@ -354,7 +376,7 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
-  if (enabled("professions") || enabled("harvest") || enabled("crafting")) add("afWorkshop", "AF.Workshop.Title", "fa-solid fa-screwdriver-wrench", true, async () => (await import("./apps/workshop.js")).Workshop.open());
+  if (enabled("professions") || enabled("harvest") || enabled("crafting") || enabled("companions") || enabled("upgrades")) add("afWorkshop", "AF.Workshop.Title", "fa-solid fa-screwdriver-wrench", true, async () => (await import("./apps/workshop.js")).Workshop.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());
   if (enabled("containers")) add("afSearch", "AF.Search.Title", "fa-solid fa-magnifying-glass", true, () => clientSearch());
   if (enabled("trade")) add("afTrade", "AF.Trade.Title", "fa-solid fa-handshake", !game.user.isGM, () => startTrade());

@@ -47,6 +47,10 @@ import { addHarvestPack, harvested, tableFor } from "../features/harvest.js";
 import { getProjects, projectView, addMaterialsPack } from "../features/projects.js";
 import { getGuilds, guildView, newGuild, addMember, removeMember, rollMissions, assign, dispatch, resolveMission } from "../features/guilds.js";
 import { durabilityView, wearParty, repairItem } from "../features/durability.js";
+import { getCompanions, companionView, companionKinds, addCompanion, deleteCompanion, updateCompanion, companionAction } from "../features/companions.js";
+import { addUpgradesPack } from "../features/upgrades.js";
+import { getSieges, siegeView, addSiege, deleteSiege, updateSiege, setEngines, advanceSiege, effectiveFort, WALL_MATERIALS } from "../features/sieges.js";
+import { addAlchemyPack } from "../features/professions.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -117,6 +121,7 @@ const TABS = [
   { id: "quests", group: "story", icon: "fa-scroll", feature: "quests" },
   { id: "factions", group: "story", icon: "fa-flag", feature: "factions" },
   { id: "relations", group: "story", icon: "fa-people-arrows", feature: "relations" },
+  { id: "companions", group: "story", icon: "fa-paw", feature: "companions" },
   { id: "networks", group: "story", icon: "fa-diagram-project", feature: "networks" },
   { id: "clocks", group: "story", icon: "fa-hourglass-half", feature: "clocks" },
   { id: "calendar", group: "story", icon: "fa-calendar-days", feature: "calendar" },
@@ -135,17 +140,19 @@ const TABS = [
   { id: "materials", group: "crafts", icon: "fa-gem", feature: "crafting" },
   { id: "harvest", group: "crafts", icon: "fa-drumstick-bite", feature: "harvest" },
   { id: "durability", group: "crafts", icon: "fa-shield-halved", feature: "durability" },
+  { id: "upgrades", group: "crafts", icon: "fa-arrow-up-right-dots", feature: "upgrades" },
   { id: "guilds", group: "crafts", icon: "fa-people-roof", feature: "guilds" },
   { id: "downtime", group: "crafts", icon: "fa-mug-hot", feature: "downtime" },
   { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
   { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
+  { id: "sieges", group: "domain", icon: "fa-tower-observation", feature: "armies" },
   { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators"];
+  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -234,6 +241,24 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       loadCraftsPack: async () => { const r = await addCraftsPack(); ui.notifications.info(t("Prof.PackLoaded", r)); },
       loadHarvestPack: async () => { const n = await addHarvestPack(); ui.notifications.info(t("Harvest.PackLoaded", { n })); },
       loadMaterialsPack: async () => { const n = await addMaterialsPack(); ui.notifications.info(t("Material.PackLoaded", { n })); },
+      loadUpgradesPack: async () => { const n = await addUpgradesPack(); ui.notifications.info(t("Upgrade.PackLoaded", { n })); },
+      loadAlchemyPack: async () => { const n = await addAlchemyPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
+      companionAdd: async (event, target) => addCompanion({ kind: target.dataset.kind || "dog" }),
+      companionGen: async () => { const r = await generate("companion"); await createFromResult(r); },
+      companionDelete: async (event, target) => { const id = target.closest("[data-companion]").dataset.companion; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Companion.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteCompanion(id); },
+      companionOp: async (event, target) => { const c = getCompanions().find(x => x.id === target.closest("[data-companion]").dataset.companion); if (c) await companionAction(c, target.dataset.op, { value: target.dataset.value ?? target.closest("[data-companion]").querySelector(`[name=${target.dataset.from}]`)?.value ?? "" }); },
+      siegeAdd: async function () { const id = this.element.querySelector("[name=siegeTerritory]")?.value; const mat = this.element.querySelector("[name=siegeMaterial]")?.value; if (id) await addSiege(id, { material: mat }); },
+      siegeDelete: async (event, target) => { const id = target.closest("[data-siege]").dataset.siege; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Siege.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteSiege(id); },
+      siegeAdvance: async (event, target) => advanceSiege(target.closest("[data-siege]").dataset.siege, Number(target.dataset.days) || 1),
+      siegeEngine: async (event, target) => { const id = target.closest("[data-siege]").dataset.siege; const s = getSieges().find(x => x.id === id); const cur = s?.engines.find(e => e.key === target.dataset.key)?.count ?? 0; await setEngines(id, target.dataset.key, cur + Number(target.dataset.delta)); },
+      siegeTactic: async (event, target) => updateSiege(target.closest("[data-siege]").dataset.siege, { tactic: target.dataset.tactic }),
+      siegeLift: async (event, target) => updateSiege(target.closest("[data-siege]").dataset.siege, { status: "lifted" }),
+      siegeAssault: async (event, target) => {
+        const s = getSieges().find(x => x.id === target.closest("[data-siege]").dataset.siege);
+        if (!s) return;
+        const garrison = getList("armies").filter(a => a.territoryId === s.territoryId && !s.attackerIds.includes(a.id)).map(a => a.id);
+        BattleSim.open({ armiesA: s.attackerIds, armiesB: garrison, territoryId: s.territoryId, defender: 1, fort: effectiveFort(s), siegeId: s.id });
+      },
       openWorkshop: async (event, target) => { const { Workshop } = await import("./workshop.js"); Workshop.open({ tab: target.dataset.tab, corpse: target.dataset.corpse }); },
       projectDelete: async (event, target) => { await saveList("craftProjects", getProjects().filter(p => p.id !== target.closest("[data-project]").dataset.project)); },
       guildAdd: async () => saveList("guilds", [...getGuilds(), newGuild()]),
@@ -399,6 +424,24 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         break;
       }
       case "materials": ctx.collection = this.#collectionContext("materials"); break;
+      case "upgrades": ctx.collection = this.#collectionContext("upgrades"); break;
+      case "companions": {
+        ctx.companions = getCompanions().map(c => {
+          const v = companionView(c, { isGM: true });
+          return { ...v, kindOptions: companionKinds().map(k => ({ ...k, selected: k.value === c.kind })),
+            ownerOptions: [{ value: "", label: "—" }, ...game.actors.filter(a => a.hasPlayerOwner).map(a => ({ value: a.id, label: a.name, selected: a.id === c.ownerId }))],
+            actorOptions: [{ value: "", label: "—" }, ...game.actors.filter(a => !a.hasPlayerOwner || a.id === c.actorId).slice(0, 300).map(a => ({ value: a.id, label: a.name, selected: a.id === c.actorId }))] };
+        });
+        ctx.companionKinds = companionKinds();
+        break;
+      }
+      case "sieges": {
+        const busy = new Set(getSieges().filter(x => x.status === "active").map(x => x.territoryId));
+        ctx.sieges = getSieges().map(siegeView).reverse();
+        ctx.siegeTerritories = getList("territories").filter(x => !busy.has(x.id)).sort((a, b) => (Number(b.fort) || 0) - (Number(a.fort) || 0)).map(x => ({ value: x.id, label: `${x.name}${Number(x.fort) ? ` · ${t("Realm.Fort")} ${x.fort}` : ""}` }));
+        ctx.siegeMaterials = Object.keys(WALL_MATERIALS).map(k => ({ value: k, label: t(`Siege.Material.${k}`), selected: k === "stone" }));
+        break;
+      }
       case "projects": {
         const all = getProjects().map(projectView);
         ctx.projectsActive = all.filter(p => p.status === "active");
@@ -558,6 +601,18 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     await super._onRender(context, options);
     for (const el of this.element.querySelectorAll("[data-prof-xp]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const a = game.actors.get(i.dataset.actor); if (a) setProfXP(a, i.dataset.profXp, Number(i.value)).then(() => this.render()); });
     for (const el of this.element.querySelectorAll("[data-guild-field]")) el.addEventListener("change", ev => { const i = ev.currentTarget; const id = i.closest("[data-guild]").dataset.guild; const list = getGuilds(); const g = list.find(x => x.id === id); if (!g) return; g[i.dataset.guildField] = i.type === "number" ? Number(i.value) || 0 : i.value; saveList("guilds", list); });
+    for (const el of this.element.querySelectorAll("[data-companion-field]")) el.addEventListener("change", ev => {
+      const i = ev.currentTarget; const id = i.closest("[data-companion]").dataset.companion; const f = i.dataset.companionField;
+      const v = i.type === "number" ? Number(i.value) || 0 : i.value;
+      const data = { [f]: v };
+      if (f === "kind") { const k = companionKinds().find(x => x.value === v); const c = getCompanions().find(x => x.id === id); if (k && (!c?.img || c.img.includes("/companions/"))) data.img = k.img; }
+      updateCompanion(id, data);
+    });
+    for (const el of this.element.querySelectorAll("[data-siege-field]")) el.addEventListener("change", ev => {
+      const i = ev.currentTarget; const id = i.closest("[data-siege]").dataset.siege; const f = i.dataset.siegeField;
+      if (f === "attacker") { const s = getSieges().find(x => x.id === id); const set = new Set(s?.attackerIds ?? []); i.checked ? set.add(i.value) : set.delete(i.value); updateSiege(id, { attackerIds: [...set] }); }
+      else updateSiege(id, { [f]: i.type === "number" ? Number(i.value) || 0 : i.value });
+    });
     for (const el of this.element.querySelectorAll("[data-gen-opt]")) el.addEventListener("change", ev => { this._gen[ev.currentTarget.dataset.genOpt] = ev.currentTarget.value; if (ev.currentTarget.dataset.genOpt === "listKey") this.render(); });
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));

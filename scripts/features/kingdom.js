@@ -11,6 +11,7 @@ import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
 import { logActivity } from "../core/events.js";
 import { periods } from "./sim-utils.js";
+import { EDICTS } from "../data/warfare.js";
 
 const n0 = v => Number(v) || 0;
 
@@ -28,18 +29,43 @@ export const COURT_ROLES = {
 };
 export const MAX_UNREST = 20;
 
+/** Nivel de cada edicto (por defecto, el normal). */
+export const edictLevel = (realm, key) => {
+  const e = EDICTS[key];
+  const v = realm?.edicts?.[key];
+  return Math.max(0, Math.min(e.levels.length - 1, v === undefined || v === null ? e.def : Math.round(n0(v))));
+};
+/** Suma de los efectos de los edictos de un reino. */
+export function edictMods(realm) {
+  const out = { yield: 0, stab: 0, def: 0, growth: 0, unrest: 0 };
+  for (const key of Object.keys(EDICTS)) {
+    const fx = EDICTS[key].levels[edictLevel(realm, key)] ?? {};
+    for (const k of Object.keys(out)) out[k] += n0(fx[k]);
+  }
+  return out;
+}
+export async function setEdict(realmId, key, level) {
+  if (!EDICTS[key]) return;
+  const realms = getList("realms");
+  const r = realms.find(x => x.id === realmId);
+  if (!r) return;
+  r.edicts = { ...(r.edicts ?? {}), [key]: Math.max(0, Math.min(EDICTS[key].levels.length - 1, Math.round(n0(level)))) };
+  await saveList("realms", realms);
+}
+
 const filled = (realm, key) => !!realm?.roles?.[key] && !!game.actors?.get(realm.roles[key]);
 
 /** Modificadores de la corte y del malestar para un territorio del reino (los usa territoryStats). */
 export function courtMods(realm) {
   if (!realm) return { stability: 0, defense: 0, yieldPct: 0, influence: 0, growth: 0, threatFactor: 1 };
   const unrest = Math.max(0, Math.min(MAX_UNREST, n0(realm.unrest)));
+  const ed = edictMods(realm);
   return {
-    stability: (filled(realm, "ruler") ? 1 : 0) + (filled(realm, "priest") ? 1 : 0) - Math.floor(unrest / 4),
-    defense: filled(realm, "general") ? 10 : 0,
-    yieldPct: (filled(realm, "treasurer") ? 10 : 0) - unrest * 2,
+    stability: (filled(realm, "ruler") ? 1 : 0) + (filled(realm, "priest") ? 1 : 0) - Math.floor(unrest / 4) + ed.stab,
+    defense: (filled(realm, "general") ? 10 : 0) + ed.def,
+    yieldPct: (filled(realm, "treasurer") ? 10 : 0) - unrest * 2 + ed.yield,
     influence: (filled(realm, "diplomat") ? 10 : 0) + (filled(realm, "spymaster") ? 5 : 0),
-    growth: filled(realm, "steward") ? 0.5 : 0,
+    growth: (filled(realm, "steward") ? 0.5 : 0) + ed.growth,
     threatFactor: filled(realm, "marshal") ? 0.5 : 1
   };
 }
@@ -118,6 +144,7 @@ export async function kingdomTick(days) {
       if (COURT_ROLES.ruler.vacancy && !filled(realm, "ruler")) delta += 1;
       if (mine.some(x => n0(x.stability) < 25)) delta += 1;
       if (filled(realm, "counselor")) delta -= 1;
+      delta += edictMods(realm).unrest;
       realm.unrest = Math.max(0, Math.min(MAX_UNREST, n0(realm.unrest) + delta));
       // Revuelta
       if (realm.unrest >= 15) {
@@ -142,6 +169,18 @@ export async function kingdomTick(days) {
   return lines;
 }
 
+/** Texto corto con los efectos de un nivel de edicto. */
+export function edictEffectText(fx) {
+  const sign = v => (v > 0 ? `+${v}` : `${v}`);
+  const parts = [];
+  if (fx.yield) parts.push(`${t("Edict.Fx.yield")} ${sign(fx.yield)} %`);
+  if (fx.stab) parts.push(`${t("Edict.Fx.stab")} ${sign(fx.stab)}`);
+  if (fx.def) parts.push(`${t("Edict.Fx.def")} ${sign(fx.def)} %`);
+  if (fx.growth) parts.push(`${t("Edict.Fx.growth")} ${sign(fx.growth)}`);
+  if (fx.unrest) parts.push(`${t("Edict.Fx.unrest")} ${sign(fx.unrest)}`);
+  return parts.join(", ") || t("Edict.Fx.none");
+}
+
 /** Vista de la corte de un reino para la interfaz. */
 export function courtView(realm) {
   const mods = courtMods(realm);
@@ -152,6 +191,14 @@ export function courtView(realm) {
       return { key: k, icon: r.icon, img: `modules/adventure-forge/assets/icons/${r.img}.svg`, label: t(`Kingdom.Role.${k}`), effect: t(`Kingdom.RoleEffect.${k}`), actorId: a?.id ?? "", actorName: a?.name ?? "", actorImg: a?.img ?? "", vacant: !a, penalty: !a && !!r.vacancy };
     }),
     mods,
+    edicts: Object.entries(EDICTS).map(([key, e]) => {
+      const lv = edictLevel(realm, key);
+      return {
+        key, icon: e.icon, label: t(`Edict.${key}.Label`), level: lv,
+        options: e.levels.map((fx, i) => ({ value: i, label: t(`Edict.${key}.L${i}`), selected: i === lv, effects: edictEffectText(fx) })),
+        effects: edictEffectText(e.levels[lv] ?? {})
+      };
+    }),
     log: (realm?.log ?? []).slice(0, 6)
   };
 }

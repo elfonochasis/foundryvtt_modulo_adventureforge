@@ -20,7 +20,7 @@ import { getDefs, getValue, formatValue, checkCosts, describeEntries } from "../
 import { adapter } from "../adapters/index.js";
 import { MAP_DEFS, hexDecor, shade, cellArt } from "./map-art.js";
 import { exploreState, fogOn, playerSees, getParty, planTrip, travelParty, placeParty, explorationView, addPoi, patchPoi, rollEncounterAt, setRole, saveParty } from "../features/exploration.js";
-import { courtView, setCourtRole, setUnrest, applyRealmEvent } from "../features/kingdom.js";
+import { courtView, setCourtRole, setUnrest, applyRealmEvent, setEdict } from "../features/kingdom.js";
 import { AFMixin } from "./base.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -358,6 +358,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-court-role]")) el.addEventListener("change", ev => setCourtRole(this._realmId, ev.currentTarget.dataset.courtRole, ev.currentTarget.value));
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-unrest]")?.addEventListener("change", ev => setUnrest(this._realmId, ev.currentTarget.value));
+    for (const el of this.element.querySelectorAll("[data-edict]")) el.addEventListener("change", ev => setEdict(this._realmId, ev.currentTarget.dataset.edict, ev.currentTarget.value));
     this.element.querySelector("[data-explore-state]")?.addEventListener("change", async ev => { const { setExplored } = await import("../features/exploration.js"); await setExplored([this._sel?.id], Number(ev.currentTarget.value)); });
     // Paleta: arrastrar un plano a una casilla
     for (const el of this.element.querySelectorAll("[data-bp-drag]")) {

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.12.0
+### Guerra, compañeros animales, mejoras de equipo y alquimia
+Ideas sacadas de manuales de guerra, de compañeros animales, de mejora de equipo, de venenos y pociones, de despiece por criatura, de construcción de ciudades y de dominios, y de listas de trampas, historias de armas, mercado negro y escenas de miedo. Están reescritas desde cero para cualquier sistema; los textos y tablas son originales.
+
+- **Estratagemas** en el simulador de batallas: catorce, con efectos sobre ataque, resistencia, moral, primera ronda, categorías de unidad y umbral de huida; requisitos (atacante, defensor, caballería, tropas a distancia) y estratagemas que anulan a otras. El resultado indica cuál funcionó.
+- **Asedios** (*Panel → Asedios*): murallas y puerta según material y fortificación, con umbral de daño; ariete, balista, mangonel, trebuchet, cañón, torre y zapadores; tácticas de bombardeo, hambre (desgaste y rendición), subterfugio (abrir la puerta) y zapa (derrumbe). Avanzan con la simulación por días; el asalto abre el simulador con la fortificación restante y marca la plaza como tomada si ganan los sitiadores.
+- **Edictos del reino:** impuestos, fiestas y levas, con efectos en producción, estabilidad, defensa, crecimiento y malestar.
+- **Compañeros animales:** catorce especies; órdenes (una activa), dones por nivel, vínculo, interponerse para proteger al dueño, curar, y adiestramiento con tirada, días y coste configurables. Pestaña nueva en el Taller y en el panel.
+- **Mejoras de equipo:** catálogo editable de dieciséis mejoras físicas, elementales y de utilidad con rango máximo; coste base que se dobla con cada rango; «+N» en el nombre y lista de mejoras en la descripción.
+- **Alquimia:** catorce recetas de pociones y venenos (contacto, ingerido, inhalado, herida) enlazadas al oficio y a las fuentes de recolección.
+- **Despiece:** doce tablas de criaturas concretas, componentes con uso (trofeo, práctico, arcano) y glándulas de veneno con exposición al fallar por 5 o más.
+- **Generadores nuevos:** trampa (disparador, efecto, gravedad, CD de detectar y desactivar, pista y forma de evitarla), historia de un arma, mercado negro, escena inquietante y compañero animal (se convierte en compañero con un clic).
+- 24 iconos nuevos de game-icons.net (especies, asedio, mejoras, veneno y generadores), tres tutoriales nuevos, comandos en el buscador rápido, API (`sieges`, `companions`, `upgrades`, `kingdom.setEdict`, `professions.loadAlchemy`) y hooks (`companionTrained`, `itemUpgraded`).
+
 ## 2.11.0
 ### Oficios, despiece, proyectos de artesanía, gremios y desgaste
 Mecánicas inspiradas en manuales de artesanía, recolección y despiece, profesiones, gremios, materiales y durabilidad de varios sistemas (D&D 5e, *Forbidden Lands*, *Dao*), reescritas desde cero para cualquier sistema. Los textos y tablas son originales.

@@ -12,6 +12,7 @@ import { resourcesTick } from "./resources.js";
 import { realmsTick } from "./realms.js";
 import { kingdomTick } from "./kingdom.js";
 import { guildsTick } from "./guilds.js";
+import { siegesTick } from "./sieges.js";
 import { armiesTick } from "./armies.js";
 import { threatsTick } from "./threats.js";
 import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
@@ -73,6 +74,7 @@ export async function runSimulation(days) {
   lines.push(...(await realmsTick(days)));
   lines.push(...(await kingdomTick(days)));
   lines.push(...(await guildsTick(days)));
+  lines.push(...(await siegesTick(days)));
   refreshApps("simulation");
   return lines;
 }

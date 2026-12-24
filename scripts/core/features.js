@@ -35,7 +35,9 @@ export const FEATURES = {
   professions: [],
   harvest: [],
   guilds: [],
-  durability: []
+  durability: [],
+  companions: [],
+  upgrades: []
 };
 
 export function registerFeatureSettings() {

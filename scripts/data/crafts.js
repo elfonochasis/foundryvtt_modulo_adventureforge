@@ -95,7 +95,7 @@ export const CREATURE_KEYWORDS = {
   undead: ["undead", "muerto viviente", "no muerto", "skeleton", "zombie"]
 };
 /** Horas tras la muerte a partir de las que se pierde cada tipo de componente. */
-export const DECAY_HOURS = { soft: 24, blood: 24, organ: 72, essence: 12, hard: Infinity };
+export const DECAY_HOURS = { soft: 24, blood: 24, organ: 72, essence: 12, venom: 8, hard: Infinity };
 
 /* ---------------- Materiales especiales ----------------
  * [clave, categoría, nombre, rareza 1-5, ×precio, ×peso, ±CD, efecto en armas, efecto en armaduras] */
@@ -163,11 +163,38 @@ export function nodesPack(lang) {
     professionKey: prof, name: L(lang, name), terrains, dc, qty, level, value, rare: rare ? L(lang, rare) : "", rareChance: rare ? 5 : 0
   }));
 }
+
+/**
+ * Tablas de criaturas concretas (se usan antes que la del tipo si el nombre del actor contiene alguno de los nombres).
+ * [clave, tipo, [es, en], nombres es, nombres en, componentes [cd, [es,en], valor, conservación, uso]]
+ * uso: trophy (trofeo), practical (práctico), arcane (arcano).
+ */
+const NAMED_HARVEST = [
+  ["wolf", "beast", ["Lobo", "Wolf"], "lobo,huargo", "wolf,warg", [[8, ["Carne", "Meat"], 1, "soft", "practical"], [10, ["Piel de lobo", "Wolf pelt"], 4, "soft", "practical"], [13, ["Colmillos", "Fangs"], 3, "hard", "trophy"], [17, ["Cola intacta", "Intact tail"], 6, "soft", "trophy"]]],
+  ["bear", "beast", ["Oso", "Bear"], "oso", "bear", [[8, ["Grasa", "Fat"], 2, "soft", "practical"], [11, ["Piel grande", "Large pelt"], 8, "soft", "practical"], [14, ["Garras", "Claws"], 5, "hard", "trophy"], [18, ["Cabeza de oso", "Bear head"], 20, "hard", "trophy"]]],
+  ["boar", "beast", ["Jabalí", "Boar"], "jabalí,jabali", "boar", [[8, ["Carne", "Meat"], 2, "soft", "practical"], [11, ["Cuero", "Hide"], 3, "soft", "practical"], [14, ["Colmillos curvos", "Curved tusks"], 6, "hard", "trophy"]]],
+  ["stag", "beast", ["Ciervo", "Stag"], "ciervo,venado,alce", "stag,deer,elk", [[8, ["Carne", "Meat"], 2, "soft", "practical"], [10, ["Piel fina", "Fine hide"], 3, "soft", "practical"], [15, ["Cornamenta", "Antlers"], 10, "hard", "trophy"]]],
+  ["spider", "beast", ["Araña gigante", "Giant spider"], "araña,arana", "spider", [[10, ["Seda", "Silk"], 5, "hard", "practical"], [14, ["Glándula de veneno", "Venom gland"], 15, "venom", "arcane"], [16, ["Quelíceros", "Chelicerae"], 8, "hard", "trophy"], [19, ["Ojos facetados", "Faceted eyes"], 12, "organ", "arcane"]]],
+  ["serpent", "beast", ["Serpiente", "Serpent"], "serpiente,víbora,vibora,culebra", "snake,serpent,viper", [[9, ["Piel de serpiente", "Snakeskin"], 4, "soft", "practical"], [13, ["Colmillos huecos", "Hollow fangs"], 4, "hard", "trophy"], [15, ["Veneno", "Venom"], 12, "venom", "arcane"]]],
+  ["crocodile", "beast", ["Cocodrilo", "Crocodile"], "cocodrilo,caimán,caiman", "crocodile,alligator", [[9, ["Carne", "Meat"], 2, "soft", "practical"], [13, ["Cuero escamoso", "Scaly leather"], 10, "soft", "practical"], [15, ["Dientes", "Teeth"], 3, "hard", "trophy"]]],
+  ["eagle", "beast", ["Ave rapaz", "Bird of prey"], "águila,aguila,halcón,halcon,búho,buho", "eagle,hawk,owl,falcon", [[8, ["Plumas", "Feathers"], 2, "hard", "practical"], [12, ["Garras", "Talons"], 4, "hard", "trophy"], [16, ["Pluma perfecta", "Perfect feather"], 10, "hard", "arcane"]]],
+  ["wyvern", "dragon", ["Guiverno", "Wyvern"], "guiverno,wyvern", "wyvern", [[11, ["Escamas", "Scales"], 15, "hard", "practical"], [15, ["Aguijón venenoso", "Venomous sting"], 40, "venom", "arcane"], [18, ["Membrana del ala", "Wing membrane"], 25, "soft", "practical"], [22, ["Cráneo", "Skull"], 50, "hard", "trophy"]]],
+  ["troll", "giant", ["Trol", "Troll"], "trol,troll", "troll", [[10, ["Garras", "Claws"], 6, "hard", "trophy"], [15, ["Sangre regenerante", "Regenerating blood"], 45, "blood", "arcane"], [19, ["Corazón palpitante", "Beating heart"], 90, "organ", "arcane"]]],
+  ["ghoul", "undead", ["Necrófago", "Ghoul"], "necrófago,necrofago,gul", "ghoul,ghast", [[10, ["Uñas paralizantes", "Paralysing nails"], 12, "venom", "arcane"], [14, ["Lengua", "Tongue"], 6, "soft", "arcane"]]],
+  ["slime", "ooze", ["Limo ácido", "Acid slime"], "limo,gelatina", "ooze,slime,jelly", [[10, ["Residuo ácido", "Acidic residue"], 8, "blood", "practical"], [16, ["Núcleo gelatinoso", "Gelatinous core"], 30, "essence", "arcane"]]]
+];
 export function harvestPack(lang) {
-  return Object.entries(HARVEST).map(([key, [name, parts]]) => ({
-    creatureType: key, name: L(lang, name),
-    entries: parts.map(([dc, n, value, keep]) => ({ dc, name: L(lang, n), value, keep, qty: "1" }))
-  }));
+  const useOf = keep => (keep === "essence" || keep === "venom" ? "arcane" : keep === "hard" ? "trophy" : "practical");
+  return [
+    ...Object.entries(HARVEST).map(([key, [name, parts]]) => ({
+      creatureType: key, name: L(lang, name),
+      entries: parts.map(([dc, n, value, keep]) => ({ dc, name: L(lang, n), value, keep, qty: "1", use: useOf(keep) }))
+    })),
+    ...NAMED_HARVEST.map(([key, type, name, es, en, parts]) => ({
+      key, creatureType: type, name: L(lang, name), names: lang === "es" ? es : en,
+      entries: parts.map(([dc, n, value, keep, use]) => ({ dc, name: L(lang, n), value, keep, qty: "1", use }))
+    }))
+  ];
 }
 export function materialsPack(lang) {
   return MATERIALS.map(([key, category, name, rarity, price, weight, dc, weapon, armor]) => ({
@@ -176,3 +203,58 @@ export function materialsPack(lang) {
 }
 export const guildMissionNames = lang => GUILD_MISSIONS.map(p => L(lang, p));
 export const qualityName = (q, lang) => L(lang, q.name);
+
+/**
+ * Mejoras de equipo que hace un maestro artesano. [clave, categoría, se aplica a, rango máximo, [es,en], [efecto es,en]]
+ * El efecto se describe por rango; el GM lo traduce a las reglas de su sistema.
+ */
+export const UPGRADE_CATEGORIES = ["physical", "elemental", "utility"];
+const UPGRADES = [
+  ["edge", "physical", "weapon", 3, ["Filo templado", "Tempered edge"], ["+1 al daño por rango.", "+1 damage per rank."]],
+  ["balance", "physical", "weapon", 3, ["Equilibrado", "Balanced"], ["+1 al ataque por rango.", "+1 to attack per rank."]],
+  ["heft", "physical", "weapon", 2, ["Contrapeso", "Counterweight"], ["Los críticos hacen un dado de daño más por rango.", "Critical hits deal one extra damage die per rank."]],
+  ["runeFire", "elemental", "weapon", 3, ["Runa de fuego", "Fire rune"], ["+1d4 de daño de fuego por rango.", "+1d4 fire damage per rank."]],
+  ["runeFrost", "elemental", "weapon", 3, ["Runa de escarcha", "Frost rune"], ["+1d4 de daño de frío por rango.", "+1d4 cold damage per rank."]],
+  ["runeStorm", "elemental", "weapon", 3, ["Runa de tormenta", "Storm rune"], ["+1d4 de daño eléctrico por rango.", "+1d4 lightning damage per rank."]],
+  ["vsSlash", "physical", "armor", 3, ["Malla anticorte", "Cut-proof mail"], ["+1 a la defensa contra armas cortantes por rango.", "+1 defence against slashing weapons per rank."]],
+  ["vsPierce", "physical", "armor", 3, ["Placas superpuestas", "Overlapping plates"], ["+1 a la defensa contra armas perforantes por rango.", "+1 defence against piercing weapons per rank."]],
+  ["vsBlunt", "physical", "armor", 3, ["Acolchado grueso", "Thick padding"], ["+1 a la defensa contra armas contundentes por rango.", "+1 defence against bludgeoning weapons per rank."]],
+  ["wardFire", "elemental", "armor", 3, ["Forro ignífugo", "Fireproof lining"], ["Reduce el daño de fuego en 2 por rango.", "Reduces fire damage by 2 per rank."]],
+  ["wardCold", "elemental", "armor", 3, ["Forro de pieles", "Fur lining"], ["Reduce el daño de frío en 2 por rango.", "Reduces cold damage by 2 per rank."]],
+  ["lighten", "utility", "armor", 2, ["Aligerado", "Lightened"], ["Pesa un 25 % menos por rango; con 2 rangos no estorba al sigilo.", "Weighs 25% less per rank; at rank 2 it does not hinder stealth."]],
+  ["grip", "utility", "weapon", 1, ["Empuñadura segura", "Sure grip"], ["No se puede desarmar al portador.", "The wielder cannot be disarmed."]],
+  ["sheen", "utility", "any", 1, ["Acabado de gala", "Ceremonial finish"], ["Ventaja en las tiradas sociales con nobles y militares.", "Advantage on social rolls with nobles and soldiers."]],
+  ["shieldBoss", "physical", "shield", 2, ["Umbo reforzado", "Reinforced boss"], ["+1 a la defensa por rango mientras se lleva el escudo.", "+1 defence per rank while the shield is carried."]],
+  ["shieldSpikes", "physical", "shield", 1, ["Púas", "Spikes"], ["El escudo sirve de arma ligera.", "The shield works as a light weapon."]]
+];
+export function upgradesPack(lang) {
+  return UPGRADES.map(([key, category, appliesTo, maxRank, name, effect]) => ({ key, category, appliesTo, maxRank, name: L(lang, name), effect: L(lang, effect) }));
+}
+
+/**
+ * Recetas de alquimia: pociones y venenos con ingredientes de las fuentes de recolección.
+ * [clave, [es,en], ingredientes [[[es,en], cantidad]], cd, nivel, valor, modo, tipo de veneno, [efecto es,en]]
+ * Tipos de veneno: contact (contacto), ingested (ingerido), inhaled (inhalado), injury (herida).
+ */
+const ALCHEMY = [
+  ["tonic", ["Tónico curativo", "Healing tonic"], [[["Hoja de plata", "Silverleaf"], 2]], 10, 1, 25, "simple", "", ["Cura una herida leve.", "Heals a light wound."]],
+  ["tonic2", ["Tónico curativo mayor", "Greater healing tonic"], [[["Hoja de plata", "Silverleaf"], 3], [["Raíz amarga", "Bitterroot"], 1]], 14, 2, 75, "simple", "", ["Cura una herida seria.", "Heals a serious wound."]],
+  ["elixir", ["Elixir reparador", "Restoring elixir"], [[["Flor de luna", "Moonbloom"], 1], [["Hoja de plata", "Silverleaf"], 2]], 18, 3, 200, "project", "", ["Cura una herida grave y quita el cansancio.", "Heals a grave wound and removes fatigue."]],
+  ["antidote", ["Antídoto", "Antidote"], [[["Raíz amarga", "Bitterroot"], 2], [["Musgo de turbera", "Bog moss"], 1]], 12, 1, 30, "simple", "", ["Neutraliza un veneno corriente.", "Neutralises a common poison."]],
+  ["frostSalve", ["Ungüento de escarcha", "Frost salve"], [[["Cardo de nieve", "Snow thistle"], 1], [["Musgo de turbera", "Bog moss"], 1]], 14, 2, 50, "simple", "", ["Protege del frío durante un día.", "Protects from cold for a day."]],
+  ["liquidFire", ["Fuego líquido", "Liquid fire"], [[["Flor de fuego", "Fireblossom"], 1], [["Musgo de turbera", "Bog moss"], 1]], 13, 2, 50, "simple", "", ["Se lanza y arde unos instantes.", "Thrown, it burns for a few moments."]],
+  ["nightOil", ["Aceite de visión nocturna", "Night-sight oil"], [[["Seta de sombra", "Shadecap"], 2]], 14, 2, 60, "simple", "", ["Permite ver en la penumbra durante una hora.", "Lets you see in dim light for an hour."]],
+  ["gillDraught", ["Brebaje de branquias", "Gill draught"], [[["Alga salobre", "Brine kelp"], 3]], 14, 2, 90, "simple", "", ["Permite respirar bajo el agua durante una hora.", "Lets you breathe underwater for an hour."]],
+  ["vigor", ["Bálsamo de vigor", "Vigour balm"], [[["Hoja de plata", "Silverleaf"], 1], [["Cardo de nieve", "Snow thistle"], 1]], 15, 3, 80, "simple", "", ["Una marcha larga sin cansancio.", "A long march without fatigue."]],
+  ["sap", ["Savia ponzoñosa", "Venomous sap"], [[["Liana sangrante", "Bleeding vine"], 2]], 13, 2, 100, "simple", "contact", ["Quien la toque queda envenenado.", "Whoever touches it is poisoned."]],
+  ["sleepDust", ["Polvo de sueño", "Sleep dust"], [[["Seta de sombra", "Shadecap"], 1], [["Raíz amarga", "Bitterroot"], 1]], 14, 2, 120, "simple", "ingested", ["Mezclado con comida, adormece a quien lo tome.", "Mixed into food, it puts the eater to sleep."]],
+  ["bogSmoke", ["Humo de turbera", "Bog smoke"], [[["Musgo de turbera", "Bog moss"], 3], [["Seta espectral", "Ghostcap"], 1]], 17, 4, 250, "project", "inhaled", ["Una nube que aturde a quien la respire.", "A cloud that dazes whoever breathes it."]],
+  ["shadeBile", ["Hiel de sombra", "Shade bile"], [[["Seta de sombra", "Shadecap"], 2], [["Liana sangrante", "Bleeding vine"], 1]], 15, 3, 150, "simple", "injury", ["Untada en un arma, causa daño continuo.", "Smeared on a weapon, it causes lingering harm."]],
+  ["sparkPowder", ["Pólvora de chispas", "Spark powder"], [[["Brasa viva", "Living ember"], 1], [["Obsidiana", "Obsidian"], 1]], 18, 4, 300, "project", "", ["Estalla al golpear: abre puertas y derriba muros pequeños.", "Bursts on impact: blows doors and small walls."]]
+];
+export function alchemyPack(lang) {
+  return ALCHEMY.map(([key, name, ingredients, dc, level, value, mode, poison, effect]) => ({
+    key, name: L(lang, name), dc, minLevel: level, value, mode, poison, effect: L(lang, effect),
+    ingredients: ingredients.map(([n, qty]) => ({ name: L(lang, n), qty }))
+  }));
+}

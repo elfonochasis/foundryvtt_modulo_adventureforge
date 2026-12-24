@@ -1585,3 +1585,86 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 @media (max-width: 760px) { .adventure-forge .af-guild-body { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .af-project-bar > span { transition: none; } }
 .af-project-actors img { display: inline-block; vertical-align: middle; }
+
+/* ================= v2.12: estratagemas, asedios, edictos, compañeros y mejoras ================= */
+.af-battle-sim .af-bs-strat { margin: 0.3rem 0 0; font-size: 0.85em; line-height: 1.35; opacity: 0.9; }
+.af-battle-sim .af-bs-strat.unmet, .af-battle-sim .af-bs-strat.countered { opacity: 0.65; }
+.af-battle-sim .af-bs-strat strong { color: var(--af-bad); }
+.adventure-forge .af-badge.warn { border-color: #c08a2a; color: #c08a2a; }
+.adventure-forge .af-row-end { justify-content: flex-end; }
+
+/* Edictos del reino */
+.af-edicts { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.3rem; }
+.af-edicts li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.1rem 0.5rem; align-items: center; }
+.af-edicts li small { grid-column: 2; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.af-edicts select { width: 100%; }
+
+/* Asedios */
+.adventure-forge .af-siege-new { gap: 0.4rem; margin-bottom: 0.7rem; }
+.adventure-forge .af-siege-new select { width: auto; flex: 1; }
+.adventure-forge .af-siege-new button { width: auto; flex: none; }
+.adventure-forge .af-siege { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.6rem 0.75rem; margin-bottom: 0.7rem; }
+.adventure-forge .af-siege-lifted, .adventure-forge .af-siege-stormed, .adventure-forge .af-siege-surrendered { opacity: 0.75; }
+.adventure-forge .af-siege-head { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
+.adventure-forge .af-siege-head > img { width: 48px; height: 48px; border: 0; }
+.adventure-forge .af-siege-head h3 { margin: 0; border: 0; }
+.adventure-forge .af-siege-head small { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-siege-bars { display: grid; gap: 0.3rem; margin-bottom: 0.6rem; }
+.adventure-forge .af-siege-bars > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 6rem; gap: 0.5rem; align-items: center; }
+.adventure-forge .af-siege-bars small { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.85; }
+.adventure-forge .af-siege-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; }
+.adventure-forge .af-siege h4 { margin: 0.2rem 0 0.35rem; }
+.adventure-forge .af-siege-engines, .adventure-forge .af-siege-armies { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.2rem; }
+.adventure-forge .af-siege-engines li { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.3rem; border-bottom: 1px solid var(--af-border); }
+.adventure-forge .af-siege-engines li.useless { opacity: 0.55; }
+.adventure-forge .af-siege-engines li > i { width: 1.2rem; text-align: center; }
+.adventure-forge .af-siege-engines strong { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-siege-engines button { width: 1.6rem; height: 1.6rem; flex: none; padding: 0; }
+.adventure-forge .af-siege .af-seg { flex-wrap: wrap; margin-bottom: 0.4rem; }
+.adventure-forge .af-siege-actions { gap: 0.4rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.adventure-forge .af-siege-actions button { width: auto; flex: none; }
+.adventure-forge .af-siege-actions .af-primary { margin-left: auto; }
+.adventure-forge .af-siege-log { list-style: none; margin: 0.5rem 0 0; padding: 0.4rem 0 0; border-top: 1px solid var(--af-border); font-size: 0.85em; opacity: 0.85; display: grid; gap: 0.15rem; }
+
+/* Compañeros */
+.adventure-forge .af-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0.6rem; }
+.af-comp { border: 1px solid var(--af-border); border-radius: 6px; padding: 0.55rem 0.7rem; margin-bottom: 0.6rem; }
+.af-comp-grid .af-comp { margin-bottom: 0; }
+.af-comp.hurt { border-style: dashed; }
+.af-comp-head { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.4rem; }
+.af-comp-head > img { width: 48px; height: 48px; border: 0; flex: none; }
+.af-comp-head h3 { margin: 0; border: 0; }
+.af-comp-level { display: grid; grid-template-columns: auto minmax(4rem, 10rem) auto; gap: 0.5rem; align-items: center; }
+.af-comp-level small { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.af-comp-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.3rem 0.5rem; margin-bottom: 0.4rem; }
+.af-comp-fields label { display: grid; gap: 0.1rem; font-size: 0.85em; }
+.af-comp-bond { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.4rem; font-size: 0.9em; }
+.af-comp-bond .af-pips span.on { background: var(--af-accent); }
+.af-comp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.af-comp h4 { margin: 0.3rem 0 0.25rem; }
+.af-comp h4 small { opacity: 0.7; font-weight: normal; font-variant-numeric: tabular-nums; }
+.af-comp-tags { list-style: none; margin: 0 0 0.3rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.af-comp-tags li { padding: 0.05rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); font-size: 0.85em; }
+.af-comp-tags li.active { border-color: var(--af-accent); }
+.af-comp-orders { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.3rem; }
+.af-comp-orders button { width: auto; flex: none; height: 1.8rem; padding: 0 0.6rem; }
+.af-comp-orders button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.af-comp-actions { gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
+.af-comp-actions button { width: auto; flex: none; }
+.af-comp-actions select { width: 11rem; flex: none; }
+.af-comp .af-wide { display: grid; gap: 0.1rem; font-size: 0.85em; margin-top: 0.3rem; }
+.af-comp-kinds { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; margin-top: 0.5rem; }
+.af-comp-kinds button { width: auto; flex: none; gap: 0.35rem; }
+.af-comp-kinds img { width: 22px; height: 22px; border: 0; }
+
+/* Mejoras de equipo en el Taller */
+.af-upgrades { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.3rem; }
+.af-upgrades li { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.45rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-upgrades img { width: 34px; height: 34px; border: 0; flex: none; object-fit: cover; border-radius: 4px; }
+.af-upgrades .af-grow { display: grid; min-width: 0; }
+.af-upgrades small { opacity: 0.8; }
+.af-upgrades select { width: 14rem; flex: none; }
+.af-upgrades button { width: auto; flex: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .adventure-forge .af-siege-body, .af-comp-cols { grid-template-columns: 1fr; } }
+.af-comp-fields select, .af-comp-fields input { width: 100%; min-width: 0; }
+.af-comp-head .af-title-input { width: 100%; }

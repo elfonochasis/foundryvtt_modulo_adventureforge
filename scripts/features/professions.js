@@ -15,7 +15,7 @@ import { adapter } from "../adapters/index.js";
 import { getOwnedActor, giveItem, countByName } from "./forge.js";
 import { grantGains } from "./resources.js";
 import { enabled } from "../core/features.js";
-import { professionsPack, nodesPack, PROF_TIERS } from "../data/crafts.js";
+import { professionsPack, nodesPack, PROF_TIERS, alchemyPack } from "../data/crafts.js";
 
 const n0 = v => Number(v) || 0;
 const lang = () => (String(game.i18n?.lang ?? "es").startsWith("es") ? "es" : "en");
@@ -215,4 +215,26 @@ export async function addCraftsPack() {
   }
   await saveList("gatherNodes", nodes);
   return { professions: profs.length, nodes: nodes.length };
+}
+
+/** Recetas de alquimia (pociones y venenos) enlazadas al oficio de alquimia. */
+export async function addAlchemyPack() {
+  if (!getList("professions").some(p => p.key === "alchemy")) await addCraftsPack();
+  const alchemy = getList("professions").find(p => p.key === "alchemy");
+  const recipes = getList("recipes");
+  const { newRecipe } = await import("./crafting.js");
+  for (const r of alchemyPack(lang())) {
+    if (recipes.some(x => x.name === r.name || x.key === r.key)) continue;
+    const poison = r.poison ? `<p><strong>${t("Poison.Type")}:</strong> ${t(`Poison.${r.poison}`)}</p>` : "";
+    const img = ICON(r.poison ? "war/poison" : "crafts/alchemy");
+    const data = materialItemData(r.name, { img, value: r.value, description: `<p>${escapeHTML(r.effect)}</p>${poison}`, flags: { alchemy: r.key, poison: r.poison || null } });
+    recipes.push({
+      ...newRecipe(), key: r.key, name: r.name, img, description: `<p>${escapeHTML(r.effect)}</p>${poison}`,
+      ingredients: r.ingredients, dc: r.dc, check: alchemy?.check ?? "", hours: 0,
+      mode: r.mode, professionId: alchemy?.id ?? "", minLevel: r.minLevel, progressTarget: 3, maxSetbacks: 2, materialUnits: 0,
+      result: { name: r.name, img, data }, resultQty: 1
+    });
+  }
+  await saveList("recipes", recipes);
+  return recipes.length;
 }

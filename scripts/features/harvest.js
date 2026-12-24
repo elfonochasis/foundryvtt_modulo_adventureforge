@@ -59,7 +59,7 @@ export function tableFor(actor) {
   const byName = tables.find(x => String(x.names ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean).some(n => name.includes(n)));
   if (byName) return byName;
   const key = creatureTypeKey(actor);
-  return tables.find(x => x.creatureType === key) ?? null;
+  return tables.find(x => x.creatureType === key && !String(x.names ?? "").trim()) ?? tables.find(x => x.creatureType === key) ?? null;
 }
 
 /* ---------------- Estado del cadáver ---------------- */
@@ -109,18 +109,22 @@ registerHandler("harvest", async ({ tokenActorUuid, actorUuid, total, success, d
     if (!ok) continue;
     const qty = Math.max(1, (await new Roll(String(e.qty || "1")).evaluate()).total);
     const name = `${e.name} (${corpse.name})`;
-    await giveItem(actor, materialItemData(name, { img: ICON("crafts/component"), value: e.value, description: e.notes ?? "", flags: { component: e.keep, creature: plan.table.creatureType } }), qty);
+    await giveItem(actor, materialItemData(name, { img: ICON("crafts/component"), value: e.value, description: e.notes ?? "", flags: { component: e.keep, use: e.use ?? "", creature: plan.table.creatureType } }), qty);
     got.push(`${qty} × ${escapeHTML(name)}`);
     minutes += e.minutes;
   }
   await corpse.setFlag(MODULE_ID, "harvested", true);
+  // Veneno: fallar por 5 o más con una criatura venenosa expone al que despieza
+  const venom = plan.entries.find(e => e.keep === "venom" && !e.lost);
+  const exposed = !!venom && ctx.total !== null && ctx.total !== undefined && n0(ctx.total) <= venom.dc - 5;
   const prof = getProfessions().find(p => p.key === "hunting" || p.key === "leatherworking");
   if (prof && got.length) await addProfXP(actor, prof.id, Math.max(1, Math.round(plan.level / 2)));
   await chat(t(got.length ? "Harvest.Success" : "Harvest.Failure", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, creature: escapeHTML(corpse.name), minutes })
-    + (got.length ? `<ul>${got.map(l => `<li>${l}</li>`).join("")}</ul>` : ""), { actor });
+    + (got.length ? `<ul>${got.map(l => `<li>${l}</li>`).join("")}</ul>` : "")
+    + (exposed ? `<p class="af-warn"><i class="fa-solid fa-skull-crossbones"></i> ${t("Harvest.Exposed", { actor: escapeHTML(actor.name), venom: escapeHTML(venom.name) })}</p>` : ""), { actor });
   await logActivity("harvest", `${escapeHTML(actor.name)} → ${escapeHTML(corpse.name)}: ${got.length}`);
   callPost("harvest", { ...ctx, got });
-  return { got, minutes };
+  return { got, minutes, exposed };
 });
 
 /** Tasación (sólo informa al que tira). Devuelve true si acierta. */
@@ -140,7 +144,7 @@ export async function clientHarvest(corpse, actor, { death = "normal", appraised
 
 export async function addHarvestPack() {
   const list = getList("harvestTables");
-  for (const h of harvestPack(lang())) if (!list.some(x => x.creatureType === h.creatureType)) list.push(newHarvestTable({ ...h, entries: h.entries.map(e => ({ ...e, id: randomId(), notes: "" })) }));
+  for (const h of harvestPack(lang())) if (!list.some(x => x.name === h.name || (h.key ? x.key === h.key : x.creatureType === h.creatureType && !String(x.names ?? "").trim()))) list.push(newHarvestTable({ ...h, entries: h.entries.map(e => ({ ...e, id: randomId(), notes: "" })) }));
   await saveList("harvestTables", list);
   return list.length;
 }

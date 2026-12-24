@@ -13,6 +13,8 @@
  */
 
 /** Generador pseudoaleatorio con semilla (mulberry32) para simulaciones reproducibles. */
+import { STRATAGEMS } from "../data/warfare.js";
+
 export function rng(seed = Date.now()) {
   let a = seed >>> 0;
   return () => {
@@ -45,6 +47,28 @@ function prepare(side) {
 }
 
 /**
+ * Efectos de las estratagemas elegidas (sides[i].stratagem). Una estratagema sin sus requisitos
+ * (papel o categoría de unidad) o anulada por la del enemigo no tiene efecto.
+ */
+export function stratagemEffects(sides, prepared = sides.map(prepare)) {
+  const keys = sides.map(s => (STRATAGEMS[s.stratagem] && s.stratagem !== "none" ? s.stratagem : null));
+  const ok = keys.map((k, i) => {
+    if (!k) return false;
+    const need = STRATAGEMS[k].needs ?? {};
+    if (need.role === "defender" && !prepared[i].defender) return false;
+    if (need.role === "attacker" && prepared[i].defender) return false;
+    if (need.cat && !prepared[i].units.some(u => u.category === need.cat && u.count > 0)) return false;
+    return true;
+  });
+  return keys.map((k, i) => {
+    const foe = keys[1 - i];
+    const countered = !!k && ok[1 - i] && !!foe && (STRATAGEMS[foe].counters ?? []).includes(k);
+    const active = !!k && ok[i] && !countered;
+    return { key: k ?? "none", active, countered, unmet: !!k && !ok[i], ...(active ? STRATAGEMS[k] : {}) };
+  });
+}
+
+/**
  * Simula una batalla.
  * sides: [bandoA, bandoB]; options: { terrain: { defense, mods }, fort, maxRounds, routAt, seed, random }
  * Devuelve { rounds: [...], winner: 0|1|null, sides: [...estado final], reason }
@@ -58,6 +82,12 @@ export function simulateBattle(sides, options = {}) {
   const terrainMods = options.terrain?.mods ?? {};
   const defBonus = (n0(options.terrain?.defense) + n0(options.fort) * 15) / 100;
   const S = sides.map(prepare);
+  // Estratagemas: cada bando aplica la suya salvo que la del enemigo la anule
+  const strat = stratagemEffects(sides, S);
+  S.forEach((s, i) => {
+    s.morale = clamp(s.morale + n0(strat[i].morale) + n0(strat[1 - i].foeMorale), 0, 100);
+    s.command = Math.max(0, s.command * (1 + n0(strat[1 - i].foeCommand) / 100));
+  });
   const start = S.map(s => s.units.reduce((a, u) => a + u.count, 0));
   const strength0 = S.map(sideStrength);
   const rounds = [];
@@ -78,7 +108,10 @@ export function simulateBattle(sides, options = {}) {
         let vs = 0;
         for (const e of foe.units) vs += (e.count / foeTotal) * (1 + n0(u.bonusVs[e.category]) / 100);
         const roll = 0.8 + random() * 0.4;
-        const power = lethality * u.count * u.attack * (1 + me.command) * (1 + n0(terrainMods[u.category]) / 100) * moraleFactor * roll * fortune[i] * vs;
+        const st = strat[i];
+        const atkPct = n0(st.atk) + n0(st.cat?.[u.category]) + (round === 1 ? n0(st.r1) : 0);
+        const terr = n0(terrainMods[u.category]) * (st.terrainDouble ? 2 : 1);
+        const power = lethality * u.count * u.attack * (1 + me.command) * (1 + terr / 100) * Math.max(0.1, 1 + atkPct / 100) * moraleFactor * roll * fortune[i] * vs;
         for (const e of foe.units) {
           if (!e.count) continue;
           damage[1 - i].set(e, (damage[1 - i].get(e) ?? 0) + power * (e.count / foeTotal));
@@ -93,7 +126,7 @@ export function simulateBattle(sides, options = {}) {
       let lost = 0;
       for (const u of s.units) {
         const dmg = damage[i].get(u) ?? 0;
-        const tough = u.defense * u.health * (1 + (s.defender ? defBonus : 0));
+        const tough = u.defense * u.health * (1 + (s.defender ? defBonus * (strat[i].terrainDouble ? 1.5 : 1) : 0)) * Math.max(0.1, 1 + n0(strat[i].def) / 100);
         const exact = dmg / tough;
         let kills = Math.floor(exact);
         if (random() < exact - kills) kills++; // redondeo probabilístico
@@ -110,7 +143,7 @@ export function simulateBattle(sides, options = {}) {
     // Huida o aniquilación
     const alive = S.map(s => s.units.some(u => u.count > 0));
     if (!alive[0] || !alive[1]) { reason = "annihilated"; break; }
-    const breaking = S.map(s => s.morale < routAt);
+    const breaking = S.map((s, i) => s.morale < routAt + n0(strat[i].rout));
     if (breaking[0] || breaking[1]) {
       for (let i = 0; i < 2; i++) {
         if (!breaking[i] || (breaking[0] && breaking[1] && S[i].morale >= S[1 - i].morale)) continue;
@@ -133,7 +166,7 @@ export function simulateBattle(sides, options = {}) {
     else if (Math.abs(rel[0] - rel[1]) > 0.1) winner = rel[0] > rel[1] ? 0 : 1;
   }
   return {
-    rounds, winner, reason,
+    rounds, winner, reason, stratagems: strat.map(x => ({ key: x.key, active: x.active, countered: x.countered })),
     sides: S.map((s, i) => ({
       name: s.name, color: s.color, morale: Math.round(s.morale), routed: s.routed,
       start: start[i], remaining: s.units.reduce((a, u) => a + u.count, 0),

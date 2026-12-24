@@ -15,6 +15,8 @@ import { harvestPlan, clientHarvest, clientAppraise, harvested, tableFor, creatu
 import { getProjects, projectView, clientStartProject, clientWork, clientScrap, clientSalvage, getMaterials } from "../features/projects.js";
 import { recipesFor, recipeStatus } from "../features/crafting.js";
 import { durabilityView } from "../features/durability.js";
+import { getCompanions, companionView, companionAction, clientTrain } from "../features/companions.js";
+import { upgradeView, clientUpgrade, getUpgrades } from "../features/upgrades.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -26,11 +28,12 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     window: { title: "AF.Workshop.Title", icon: "fa-solid fa-hammer", resizable: true },
     actions: {
       tab: Workshop.#tab, gather: Workshop.#gather, start: Workshop.#start, projectWork: Workshop.#work, projectScrap: Workshop.#scrap,
-      pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage
+      pickCorpse: Workshop.#pickCorpse, appraise: Workshop.#appraise, harvest: Workshop.#harvest, salvage: Workshop.#salvage,
+      companion: Workshop.#companion, train: Workshop.#train, upgrade: Workshop.#upgrade
     }
   };
   static PARTS = { main: { template: tpl("workshop") } };
-  static refreshOn = ["professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "recipes", "territories", "exploration", "forge"];
+  static refreshOn = ["professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "recipes", "territories", "exploration", "forge", "companions", "upgrades"];
 
   _tab = "professions";
   _actorId = null;
@@ -58,7 +61,8 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       { id: "professions", icon: "fa-screwdriver-wrench", on: enabled("professions") },
       { id: "projects", icon: "fa-toolbox", on: enabled("crafting") },
       { id: "harvest", icon: "fa-drumstick-bite", on: enabled("harvest") },
-      { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") }
+      { id: "equipment", icon: "fa-shield-halved", on: enabled("durability") || enabled("crafting") || enabled("upgrades") },
+      { id: "companions", icon: "fa-paw", on: enabled("companions") }
     ].filter(x => x.on).map(x => ({ ...x, label: t(`Workshop.Tab.${x.id}`), active: x.id === this._tab }));
     if (!tabs.some(x => x.active) && tabs.length) { this._tab = tabs[0].id; tabs[0].active = true; }
     const ctx = { isGM, actor: actor ? { id: actor.id, name: actor.name, img: actor.img } : null, choices, tabs, tab: this._tab };
@@ -94,11 +98,16 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           uuid: corpse.uuid, name: corpseTk?.name ?? corpse.name, img: corpseTk?.document.texture?.src ?? corpse.img, done: harvested(corpse), type: creatureTypeKey(corpse) ? t(`Harvest.Type.${creatureTypeKey(corpse)}`) : "—",
           level: plan.level, table: plan.table?.name ?? "", appraiseDC: plan.appraiseDC, appraised, since: plan.since,
           deaths: ["clean", "normal", "violent"].map(k => ({ key: k, label: t(`Harvest.Death.${k}`), active: k === this._death })),
-          entries: plan.entries.map(e => ({ ...e, showDC: appraised || isGM, keepLabel: t(`Harvest.Keep.${e.keep}`) }))
+          entries: plan.entries.map(e => ({ ...e, showDC: appraised || isGM, keepLabel: t(`Harvest.Keep.${e.keep}`), useLabel: e.use ? t(`Harvest.Use.${e.use}`) : "" }))
         };
       }
     }
+    if (this._tab === "companions") {
+      ctx.companions = getCompanions().filter(c => c.ownerId === actor.id).map(c => companionView(c, { isGM }));
+    }
     if (this._tab === "equipment") {
+      ctx.upgradesOn = enabled("upgrades") && getUpgrades().length > 0;
+      if (ctx.upgradesOn) ctx.upgradable = upgradeView(actor);
       ctx.durabilityOn = enabled("durability");
       ctx.gear = durabilityView([actor])[0]?.items ?? [];
       ctx.salvageable = enabled("crafting") ? actor.items.filter(i => adapter().isLootable?.(i) ?? true).slice(0, 60).map(i => ({ uuid: i.uuid, name: i.name, img: i.img, crafted: !!i.getFlag(MODULE_ID, "crafted") })) : [];
@@ -150,6 +159,29 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const skip = [...this.element.querySelectorAll("[data-skip]:not(:checked)")].map(i => i.dataset.skip);
     await clientHarvest(corpse, this.actor, { death: this._death, appraised: !!this._appraised[this._corpse], skip });
     this.render();
+  }
+  static async #companion(event, target) {
+    const box = target.closest("[data-companion]");
+    const c = getCompanions().find(x => x.id === box?.dataset.companion);
+    if (!c) return;
+    const value = target.dataset.value ?? (target.dataset.from ? box.querySelector(`[name=${target.dataset.from}]`)?.value : "") ?? "";
+    await companionAction(c, target.dataset.op, { value });
+    this.render();
+  }
+  static async #train(event, target) {
+    const box = target.closest("[data-companion]");
+    const c = getCompanions().find(x => x.id === box?.dataset.companion);
+    if (!c) return;
+    await clientTrain(c, box.querySelector("[name=learn]")?.value ?? "");
+    this.render();
+  }
+  static async #upgrade(event, target) {
+    const row = target.closest("[data-item-uuid]");
+    const item = await fromUuid(row.dataset.itemUuid);
+    const id = row.querySelector("[name=upgrade]")?.value;
+    if (!item || !id || !this.actor) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Upgrade.Title") }, content: `<p>${t("Upgrade.Confirm", { item: item.name, cost: row.dataset.cost })}</p>` });
+    if (ok) { await clientUpgrade(item, this.actor, id); this.render(); }
   }
   static async #salvage(event, target) {
     const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid);

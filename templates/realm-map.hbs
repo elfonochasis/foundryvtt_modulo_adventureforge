@@ -340,6 +340,14 @@
         </li>
         {{/each}}
       </ul>
+      <h4><i class="fa-solid fa-scroll"></i> {{localize "AF.Edict.Title"}}</h4>
+      <ul class="af-edicts">
+        {{#each realmPanel.court.edicts}}
+        <li><span><i class="fa-solid {{icon}}"></i> {{label}}</span>
+          {{#if ../isGM}}<select data-edict="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<strong>{{#each options}}{{#if selected}}{{label}}{{/if}}{{/each}}</strong>{{/if}}
+          <small>{{effects}}</small></li>
+        {{/each}}
+      </ul>
       {{#if realmPanel.court.log.length}}
       <h4><i class="fa-solid fa-book"></i> {{localize "AF.Kingdom.Events"}}</h4>
       <ul class="af-rm-list af-realm-log">{{#each realmPanel.court.log}}<li><span class="af-grow">{{text}} <small>{{effects}}</small></span>{{#if date}}<small>{{date}}</small>{{/if}}</li>{{/each}}</ul>
