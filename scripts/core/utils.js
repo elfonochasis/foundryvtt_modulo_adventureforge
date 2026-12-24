@@ -266,7 +266,11 @@ function flushRefresh() {
     app.render();
   }
 }
+/** Estado de la simulación: «dry» mientras se calcula una previsión (nada se guarda ni se refresca). */
+export const SIM = { dry: false };
+
 export function refreshApps(key) {
+  if (SIM.dry) return;
   for (const app of foundry.applications.instances.values()) {
     if (app.constructor.refreshOn?.includes(key) && app.rendered) pendingApps.add(app);
   }

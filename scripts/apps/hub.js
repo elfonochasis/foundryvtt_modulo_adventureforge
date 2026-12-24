@@ -290,6 +290,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       mineOutput: async (event, target) => patchList("holdings", target.closest("[data-holding-id]").dataset.holdingId, x => { if (x.mine) x.mine.output = x.mine.output === "items" ? "coin" : "items"; }),
       openLibrary: async () => (await import("./library.js")).LibraryWindow.open(),
       openTurn: async () => (await import("./turn-report.js")).TurnReport.open(),
+      openForecast: async () => { const { TurnReport } = await import("./turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } },
       openShare: async (event, target) => { const { ShareWindow } = await import("./share.js"); ShareWindow.open(target.dataset.tab); },
       loadHerbsPack: async () => { const { addHerbsPack } = await import("../features/professions.js"); const n = await addHerbsPack(); ui.notifications.info(t("Herbs.Loaded", { n })); },
       loadSmithCookPack: async () => { const n = await addSmithingCookingPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },

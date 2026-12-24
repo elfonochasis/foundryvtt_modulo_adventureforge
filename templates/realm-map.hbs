@@ -53,6 +53,42 @@
   <div class="af-rm-body">
     <div class="af-rm-canvas">
       <svg class="af-rm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{localize 'AF.Realm.MapTitle'}}"></svg>
+      {{#if city.tw}}
+      <div class="af-tw" style="--af-realm: {{city.realmColor}}">
+        <section class="af-tw-settlement">
+          <div class="af-tw-emblem"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i></div>
+          <div class="af-tw-info">
+            <h3>{{city.name}}</h3>
+            <span class="af-tw-tier" data-tooltip="AF.City.Tier">{{#each city.tw.devPips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+            <ul class="af-tw-stats">
+              <li data-tooltip="AF.Realm.Population"><i class="fa-solid fa-people-group"></i> {{city.tw.population}}</li>
+              <li data-tooltip="AF.Realm.Stability"><i class="fa-solid fa-scale-balanced"></i> {{city.tw.stability}}</li>
+              <li data-tooltip="AF.Realm.Fort"><i class="fa-solid fa-chess-rook"></i> {{city.tw.fort}}</li>
+              <li data-tooltip="AF.City.SlotsUsed"><i class="fa-solid fa-table-cells"></i> {{city.tw.used}}/{{city.tw.total}}</li>
+            </ul>
+          </div>
+        </section>
+        <div class="af-tw-slots">
+          {{#each city.tw.slots}}
+          <button type="button" class="af-tw-slot {{state}} {{#if selected}}selected{{/if}} {{#if picked}}picked{{/if}}" data-action="twSlot" data-state="{{state}}" data-cell="{{key}}" {{#if holdingId}}data-holding="{{holdingId}}"{{/if}} style="--af-cat: {{color}}" {{#if (eq state "locked")}}disabled{{/if}}>
+            {{#if (eq state "built")}}
+            <span class="af-tw-art"><img src="{{img}}" alt=""></span>
+            <strong>{{name}}</strong>
+            <small>{{catLabel}}</small>
+            <span class="af-tw-tier">{{#each pips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+            {{#if building}}<span class="af-tw-progress" role="progressbar" aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{progress}}%"></span></span>{{/if}}
+            {{#if chain}}<small class="af-tw-chain">{{chain}}</small>{{/if}}
+            {{else if (eq state "locked")}}
+            <i class="fa-solid fa-lock af-tw-icon" aria-hidden="true"></i><small>{{localize "AF.City.LockedSlot"}}</small>
+            {{else}}
+            <i class="fa-solid fa-plus af-tw-icon" aria-hidden="true"></i><small>{{localize "AF.City.EmptySlot"}}</small>
+            {{/if}}
+          </button>
+          {{/each}}
+        </div>
+        <p class="af-hint">{{localize "AF.City.TwHint"}}</p>
+      </div>
+      {{/if}}
       {{#unless isCity}}<svg class="af-rm-minimap" xmlns="http://www.w3.org/2000/svg" aria-label="{{localize 'AF.Realm.Minimap'}}"></svg>{{/unless}}
       {{#if isGM}}{{#unless hasTerrains}}
       <div class="af-rm-empty"><p>{{localize "AF.Realm.NoTerrains"}}</p><button type="button" class="af-primary" data-action="addTerrainPack"><i class="fa-solid fa-box-archive"></i> {{localize "AF.Realm.AddTerrainPack"}}</button></div>

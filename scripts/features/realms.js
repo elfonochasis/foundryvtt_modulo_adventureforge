@@ -72,8 +72,9 @@ export const TERRAIN_PACK = [
 
 /** Probabilidad de perderse (%) en un terreno: la suya o la típica de su estilo de dibujo. */
 export function lostChanceOf(terrain) {
-  if (terrain?.lost !== undefined && terrain?.lost !== "") return Number(terrain.lost) || 0;
-  return TERRAIN_LOST[patternOf(terrain)]?.[0] ?? 15;
+  const k = Number(setting("lostChanceMult")) || 1;
+  if (terrain?.lost !== undefined && terrain?.lost !== "") return (Number(terrain.lost) || 0) * k;
+  return (TERRAIN_LOST[patternOf(terrain)]?.[0] ?? 15) * k;
 }
 
 /** Características de asentamiento (capital, ciudad, villa, puerto, fortaleza…): añade las que falten. Devuelve el mapa clave → id. */
@@ -128,9 +129,25 @@ export async function addTerrainPack() {
 export const getRealms = () => getList("realms");
 export const getTerritories = () => getList("territories");
 export const getTraits = () => getList("territoryTraits");
-export const terrainOf = ter => ({ ...terrainDefaults(), ...(getList("terrains").find(x => x.id === ter?.terrainId) ?? {}) });
-export const realmOf = ter => getRealms().find(r => r.id === ter?.realmId) ?? null;
-export const traitsOf = ter => getTraits().filter(x => (ter?.traitIds ?? []).includes(x.id));
+/**
+ * Lecturas de sólo consulta con memoria breve (v2.18): dentro de un mismo paso síncrono (un bucle sobre miles de
+ * territorios) cada lista se copia una sola vez, con índice por id. La memoria se vacía al terminar el paso.
+ */
+const memo = new Map();
+let memoClear = null;
+function cached(key) {
+  let m = memo.get(key);
+  if (!m) {
+    const list = getList(key);
+    m = { list, byId: new Map(list.map(x => [x.id, x])) };
+    memo.set(key, m);
+    if (!memoClear) memoClear = Promise.resolve().then(() => { memo.clear(); memoClear = null; });
+  }
+  return m;
+}
+export const terrainOf = ter => ({ ...terrainDefaults(), ...(cached("terrains").byId.get(ter?.terrainId) ?? {}) });
+export const realmOf = ter => cached("realms").byId.get(ter?.realmId) ?? null;
+export const traitsOf = ter => { const ids = ter?.traitIds ?? []; if (!ids.length) return []; const m = cached("territoryTraits").byId; return ids.map(id => m.get(id)).filter(Boolean); };
 
 /** «cavalry:+20, ranged:-15» → { cavalry: 20, ranged: -15 } */
 export function parseMods(text) {
@@ -200,12 +217,13 @@ export function findPath(fromId, toId, list = getTerritories()) {
 const n0 = v => Number(v) || 0;
 
 /** Efectos de los edificios activos de un territorio (sumados y multiplicados por nivel). */
-export function buildingEffects(ter, holdings = getList("holdings"), blueprints = getList("blueprints")) {
+export function buildingEffects(ter, holdings = cached("holdings").list, blueprints = null) {
   const out = { defense: 0, stability: 0, growth: 0, influence: 0, slots: 0 };
+  const bpById = blueprints ? null : cached("blueprints").byId;
   for (const h of holdings) {
     if (h.territoryId !== ter.id || h.status === "building" && !h.upgrading) continue;
     if (h.status === "inactive") continue;
-    const bp = blueprints.find(b => b.id === h.blueprintId);
+    const bp = bpById ? bpById.get(h.blueprintId) : blueprints.find(b => b.id === h.blueprintId);
     if (!bp) continue;
     const lvl = Math.max(1, n0(h.level));
     out.defense += n0(bp.effDefense) * lvl; out.stability += n0(bp.effStability) * lvl; out.growth += n0(bp.effGrowth) * lvl;
@@ -215,10 +233,10 @@ export function buildingEffects(ter, holdings = getList("holdings"), blueprints 
 }
 
 /** Amenazas presentes en un territorio. */
-export const threatsIn = (ter, threats = getList("threats")) => enabled("realms") ? threats.filter(x => x.territoryId === ter.id) : [];
+export const threatsIn = (ter, threats = cached("threats").list) => enabled("realms") ? threats.filter(x => x.territoryId === ter.id) : [];
 
 /** Estadísticas efectivas de un territorio. */
-export function territoryStats(ter, holdings = getList("holdings")) {
+export function territoryStats(ter, holdings = cached("holdings").list) {
   const terrain = terrainOf(ter);
   const traits = traitsOf(ter);
   const sum = k => traits.reduce((a, x) => a + n0(x[k]), 0);
@@ -259,16 +277,27 @@ const hexDist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r)
  * Campo de influencia: cada territorio de un reino irradia su fuerza, que baja con la distancia.
  * Devuelve Map territorio → { values: {reino: valor}, top, second, dominant, strength, contested }.
  */
-export function influenceMap(list = getTerritories(), holdings = getList("holdings")) {
+export function influenceMap(list = getTerritories(), holdings = cached("holdings").list) {
   const sources = list.filter(x => x.realmId).map(x => ({ ter: x, value: territoryStats(x, holdings).influence }));
   const out = new Map();
+  // Cada fuente sólo alcanza unos pocos hexágonos: se reparte por cercanía en vez de comparar todos con todos
+  const byKey = new Map(list.map(x => [`${x.q},${x.r}`, x]));
+  const partsOf = new Map();
+  for (const s of sources) {
+    const R = Math.floor(s.value / INFLUENCE_DECAY);
+    for (let dq = -R; dq <= R; dq++) for (let dr = Math.max(-R, -dq - R); dr <= Math.min(R, -dq + R); dr++) {
+      const ter = byKey.get(`${s.ter.q + dq},${s.ter.r + dr}`);
+      if (!ter) continue;
+      const v = s.value - hexDist(ter, s.ter) * INFLUENCE_DECAY;
+      if (v <= 0) continue;
+      const parts = partsOf.get(ter.id) ?? {};
+      (parts[s.ter.realmId] ??= []).push(v);
+      partsOf.set(ter.id, parts);
+    }
+  }
   for (const ter of list) {
     // La fuente más fuerte de cada reino cuenta entera; las demás suman un 10 % (máximo +15)
-    const parts = {};
-    for (const s of sources) {
-      const v = s.value - hexDist(ter, s.ter) * INFLUENCE_DECAY;
-      if (v > 0) (parts[s.ter.realmId] ??= []).push(v);
-    }
+    const parts = partsOf.get(ter.id) ?? {};
     const values = {};
     for (const [rid, vs] of Object.entries(parts)) {
       const max = Math.max(...vs);
@@ -330,7 +359,7 @@ export async function realmsTick(days) {
       let drift = st.stabilityDrift + foreign + (occupied.has(ter.id) ? -5 : 0) + Math.sign(50 - ter.stability);
       ter.stability = Math.max(0, Math.min(100, n0(ter.stability) + drift));
       // Población: crece con estabilidad alta y con los rasgos
-      const g = (n0(ter.stability) - 50) / 1000 + n0(st.growth) / 100;
+      const g = ((n0(ter.stability) - 50) / 1000 + n0(st.growth) / 100) * (Number(setting("popGrowthMult")) || 1);
       ter.population = Math.max(0, Math.round(n0(ter.population) * (1 + g)));
     }
     if (ter.stability <= 10) lines.push(t("Realm.Unrest", { name: escapeHTML(ter.name) }));
@@ -340,7 +369,8 @@ export async function realmsTick(days) {
       const bucket = perRealm.get(realm.id) ?? { realm, entries: [] };
       for (const y of st.yields) {
         const amt = Number(y.amount);
-        bucket.entries.push(Number.isFinite(amt) ? { ...y, amount: amt * n * st.yieldMult } : { ...y, mult: n * st.yieldMult });
+        const ym = st.yieldMult * (Number(setting("realmYieldMult")) || 1);
+        bucket.entries.push(Number.isFinite(amt) ? { ...y, amount: amt * n * ym } : { ...y, mult: n * ym });
       }
       perRealm.set(realm.id, bucket);
     }

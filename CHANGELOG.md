@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.18.0
+### Previsión del director, avisos temáticos, vistas de ciudad y rendimiento
+
+- **Previsión:** simulación en seco de los próximos días, más una agenda de plazos, cartas, fiestas y temporizadores. Con el azar fijado, resolver esos días da exactamente lo previsto; *Otro destino* cambia el azar.
+- **Avisos temáticos en pantalla** para batallas, reinos, obras, misiones, fiestas, familia, correo, logros, catástrofes y fin de turno. Se pueden configurar: público, duración, cantidad, sonido y tipos.
+- **Vistas de ciudad configurables:** cuadrícula, distritos hexagonales (adyacencia de 6 vecinos), ranuras de edificios con niveles y vista panorámica.
+- **Rendimiento:**
+  - el mapa se guarda en caché, así que seleccionar o volver de una ciudad no lo redibuja;
+  - nivel de detalle según el zoom y dibujo aligerado al arrastrar;
+  - el minimapa se dibuja agrupado por color;
+  - la simulación de mundos grandes es unas diez veces más rápida (lecturas memorizadas e influencia por cercanía).
+- **Parámetros nuevos:** multiplicadores de obras, producción, población, amenazas y perderse; detalle del mapa; rótulos de región; mar costero; días de previsión; azar fijado; y avisos.
+- **Biblioteca:** 134 objetos por sistema, 13 tiendas, 9 cofres, 10 misiones, 12 tablas y 16 macros. Compendios regenerados.
+- API: `forecast`, `banner`.
+
 ## 2.17.0
 ### Mapas del mundo, viajes con transporte y catálogo muy ampliado
 

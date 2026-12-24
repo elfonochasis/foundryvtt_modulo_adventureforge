@@ -5,7 +5,7 @@
  *  - Bonificación de adyacencia: un plano puede ganar producción por cada vecino de una categoría
  *    («economy:+10, water:+15»), como en los juegos 4X.
  */
-import { t } from "../core/utils.js";
+import { t, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { territoryStats, parseMods } from "./realms.js";
 
@@ -46,7 +46,9 @@ export function cityGrid(ter, { holdings = getList("holdings"), stats = territor
   const special = ter.layout?.cells ?? {};
   const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
   const cells = [];
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push({ key: cellKey(x, y), x, y, type: special[cellKey(x, y)] ?? "", d: Math.hypot((x - cx) * 1.05, y - cy) + (x + y * cols) * 1e-4 });
+  const hex = setting("cityStyle") === "civ";
+  const dist = (x, y) => hex ? Math.hypot(x + 0.5 * (y & 1) - cx - 0.25, (y - cy) * 0.866) : Math.hypot((x - cx) * 1.05, y - cy);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push({ key: cellKey(x, y), x, y, type: special[cellKey(x, y)] ?? "", d: dist(x, y) + (x + y * cols) * 1e-4 });
   // Desbloqueo desde el centro: las «slotsTotal» casillas edificables más céntricas
   const buildable = cells.filter(c => !c.type).sort((a, b) => a.d - b.d);
   const open = new Set(buildable.slice(0, stats.slotsTotal).map(c => c.key));
@@ -69,7 +71,15 @@ export function cityGrid(ter, { holdings = getList("holdings"), stats = territor
   return { cols, rows, cells, byKey, assigned };
 }
 
-/** Bonificación de adyacencia (%) de un edificio según sus vecinos (8 direcciones). */
+/** Vecinos de una casilla: 8 en cuadrícula; 6 si la ciudad se ve como distritos hexagonales (filas impares desplazadas). */
+export function neighborOffsets(x, y, style = setting("cityStyle")) {
+  if (style === "civ") return y & 1 ? [[1, 0], [-1, 0], [0, -1], [1, -1], [0, 1], [1, 1]] : [[1, 0], [-1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]];
+  const out = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) out.push([dx, dy]);
+  return out;
+}
+
+/** Bonificación de adyacencia (%) de un edificio según sus vecinos (8 direcciones, o 6 en distritos hexagonales). */
 export function adjacencyBonus(holding, grid, { holdings = getList("holdings"), blueprints = getList("blueprints") } = {}) {
   const bp = blueprints.find(b => b.id === holding.blueprintId);
   const mods = parseMods(bp?.adjacency);
@@ -79,8 +89,7 @@ export function adjacencyBonus(holding, grid, { holdings = getList("holdings"), 
   const { x, y } = parseCell(key);
   let pct = 0;
   const from = [];
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    if (!dx && !dy) continue;
+  for (const [dx, dy] of neighborOffsets(x, y)) {
     const c = grid.byKey.get(cellKey(x + dx, y + dy));
     if (!c) continue;
     let tag = c.type;

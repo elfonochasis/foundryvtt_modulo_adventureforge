@@ -192,6 +192,41 @@
       ]
     },
     {
+      "id": "forecast",
+      "group": "basics",
+      "icon": "fa-binoculars",
+      "title": "Previsión, avisos y vistas de ciudad",
+      "intro": "Prepara la sesión sabiendo qué va a pasar, y elige cómo se ven tus ciudades.",
+      "steps": [
+        {
+          "title": "Prever",
+          "text": "Abre la **Previsión** y elige cuántos días. Verás lo que va a pasar y la agenda, sin que se guarde nada.",
+          "action": {
+            "open": "turn"
+          }
+        },
+        {
+          "title": "Decidir",
+          "text": "Si te gusta, pulsa *Resolver estos días*: pasa exactamente lo previsto. Si no, *Otro destino* prueba otro azar."
+        },
+        {
+          "title": "Avisos",
+          "text": "Las cosas importantes aparecen en pantalla con su emblema. En los ajustes eliges quién las ve, cuánto duran y qué tipos."
+        },
+        {
+          "title": "Ciudades",
+          "text": "En los ajustes, *Vista de las ciudades*: cuadrícula, distritos hexagonales, ranuras de edificios o vista panorámica.",
+          "action": {
+            "open": "realmMap"
+          }
+        }
+      ],
+      "tips": [
+        "La previsión es exacta si resuelves los días de una vez.",
+        "Alejar el mapa oculta el detalle para que vaya fluido."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",

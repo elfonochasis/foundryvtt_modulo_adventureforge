@@ -7,6 +7,8 @@
  * Textos y cifras propios.
  */
 
+import { ITEMS_EXTRA, SHOPS_EXTRA, CONTAINERS_EXTRA, QUESTS_EXTRA, TABLES_EXTRA, MACROS_EXTRA } from "./library-extra.js";
+
 const L = (lang, pair) => (Array.isArray(pair) ? pair[lang === "es" ? 0 : 1] : pair);
 
 /** [clave, tipo, [es, en], precio en oro, peso, [descripción es, en], extra] */
@@ -66,6 +68,8 @@ const ITEMS = [
   ["pearl", "treasure", ["Perla", "Pearl"], 100, 0, ["Blanca y lustrosa.", "White and lustrous."], { tag: "gem", essences: ["water", "life"] }]
 ];
 
+ITEMS.push(...ITEMS_EXTRA);
+
 /** Objetos propios de cada sistema (además de los genéricos). */
 const SYSTEM_EXTRAS = {
   dnd5e: [["potionGreater", "consumable", ["Poción de curación mayor", "Potion of greater healing"], 150, 0.5, ["Cura más que la normal.", "Heals more than the standard one."], { use: "potion", heal: "4d4+4", essences: ["water", "life"] }]],
@@ -124,7 +128,7 @@ export function buildItem(def, system, lang = "es", { types = [], paths = {}, mo
       const type = { weapon: "weapon", armor: "armor", consumable: "consumable", gear: "equipment", material: "equipment", treasure: "equipment" }[def.kind];
       const sys = { cost: def.price, quantity: qty, weight: def.weight, description: html };
       if (def.kind === "weapon") Object.assign(sys, { damage: x.dmg[0], ranged: !x.melee, thrown: (x.props ?? []).includes("thr") });
-      if (def.kind === "armor") Object.assign(sys, { acBonus: MARCA_AC[def.key] ?? 1, slot: x.cat === "shield" ? "shield" : "body" });
+      if (def.kind === "armor") Object.assign(sys, { acBonus: x.bx ?? MARCA_AC[def.key] ?? 1, slot: x.cat === "shield" ? "shield" : "body" });
       if (def.kind === "consumable" && x.heal) Object.assign(sys, { formula: x.heal, heals: true });
       return { name, type, img, system: sys, flags: { ...flags, [moduleId]: { ...flags[moduleId], description: desc } } };
     }
@@ -190,5 +194,11 @@ export const MACROS = [
   ["seed", ["Semillas y compartir", "Seeds and sharing"], "icons/svg/oak.svg", `game.modules.get("adventure-forge").api.seeds.open();`],
   ["library", ["Biblioteca de la Forja", "Forge library"], "icons/svg/book.svg", `game.modules.get("adventure-forge").api.library.open();`]
 ];
+
+SHOPS.push(...SHOPS_EXTRA);
+CONTAINERS.push(...CONTAINERS_EXTRA);
+QUESTS.push(...QUESTS_EXTRA);
+TABLES.push(...TABLES_EXTRA);
+MACROS.push(...MACROS_EXTRA);
 
 export { L as pickLang };

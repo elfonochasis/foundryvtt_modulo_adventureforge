@@ -302,6 +302,13 @@ Hooks.once("init", () => {
       settlements: async () => (await import("./features/realms.js")).addSettlementTraits()
     },
     transports: async () => (await import("./features/exploration.js")).transportOptions(),
+    forecast: {
+      run: async days => (await import("./features/forecast.js")).forecast(days),
+      agenda: async days => (await import("./features/forecast.js")).agenda(days),
+      reroll: async () => (await import("./features/forecast.js")).rerollSeed(),
+      open: async () => { const { TurnReport } = await import("./apps/turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } return app; }
+    },
+    banner: async (data, audience = "gm") => (await import("./core/banner.js")).banner(data, audience),
     advisors: async () => (await import("./features/advisors.js")).advisorNotes(),
     families: {
       generate: async (actor, opts) => (await import("./features/families.js")).generateFamily(actor, opts),

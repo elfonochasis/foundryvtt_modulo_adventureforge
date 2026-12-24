@@ -192,6 +192,41 @@
       ]
     },
     {
+      "id": "forecast",
+      "group": "basics",
+      "icon": "fa-binoculars",
+      "title": "Forecast, notices and city views",
+      "intro": "Prepare the session knowing what will happen, and choose how your cities look.",
+      "steps": [
+        {
+          "title": "Forecast",
+          "text": "Open the **Forecast** and pick how many days. You'll see what will happen and the agenda, with nothing saved.",
+          "action": {
+            "open": "turn"
+          }
+        },
+        {
+          "title": "Decide",
+          "text": "If you like it, press *Resolve these days*: exactly what was forecast happens. If not, *Another fate* tries different luck."
+        },
+        {
+          "title": "Notices",
+          "text": "Important things appear on screen with their emblem. In the settings choose who sees them, how long they last and which types."
+        },
+        {
+          "title": "Cities",
+          "text": "In the settings, *City view*: grid, hex districts, building slots or panorama.",
+          "action": {
+            "open": "realmMap"
+          }
+        }
+      ],
+      "tips": [
+        "The forecast is exact if you resolve the days in one go.",
+        "Zooming out hides detail so the map stays smooth."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",

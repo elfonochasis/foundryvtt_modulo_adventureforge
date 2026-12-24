@@ -58,6 +58,15 @@ Las peticiones de la versión 2.15 que no salen de un documento (familia, semill
 
 Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es el color dominante de cada casilla y las fronteras se reparten desde cada capital. Son recreaciones aproximadas que no reproducen la ilustración original. Los nombres de lugares se han leído del mapa. Las tablas de la Marca se han revisado como imagen; los valores del módulo son propios aunque siguen sus proporciones.
 
+## Versión 2.18
+
+| Inspiración | Idea | Dónde está en el módulo |
+|---|---|---|
+| Total War | Ranuras de edificios con niveles y cadenas de mejora; avisos de fin de turno | Vista de ciudad «Ranuras de edificios»; avisos temáticos |
+| Civilization | Distritos en hexágonos con adyacencias; avisos de sucesos con emblema | Vista «Distritos hexagonales»; avisos |
+| Heroes of Might and Magic | Pantalla de ciudad con el castillo y los edificios sobre el paisaje | Vista «Panorámica» |
+| Juegos de gestión por turnos | Previsión del turno antes de pasarlo | *Informe del turno → Previsión* |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

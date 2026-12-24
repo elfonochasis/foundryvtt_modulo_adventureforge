@@ -73,7 +73,7 @@ export async function threatsTick(days) {
     if (!ter) continue;
     const n = periods(th, days, every);
     for (let i = 0; i < n; i++) {
-      th.progress = n0(th.progress) + n0(th.growth);
+      th.progress = n0(th.progress) + n0(th.growth) * (Number(setting("threatGrowthMult")) || 1);
       while (th.progress >= 100) {
         th.progress -= 100;
         if (n0(th.level) < n0(th.maxLevel || 5)) {

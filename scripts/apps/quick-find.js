@@ -57,6 +57,7 @@ function index() {
   cmd("fa-database", "export", () => api().exportData(), isGM);
   cmd("fa-book-atlas", "library", () => api().library.open(), isGM);
   cmd("fa-flag-checkered", "turn", () => api().turnReport.open(), isGM);
+  cmd("fa-binoculars", "forecast", () => api().forecast.open(), isGM);
   cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
   cmd("fa-graduation-cap", "tutorials", () => api().tutorials.open(), true);
   cmd("fa-screwdriver-wrench", "workshop", () => api().workshop.open(), true);

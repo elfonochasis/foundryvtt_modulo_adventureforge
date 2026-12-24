@@ -1,6 +1,7 @@
 <div class="af-turn">
   <div class="af-side-layout">
     <nav class="af-side-nav" aria-label="{{localize 'AF.Turn.History'}}">
+      {{#if isGM}}<a class="af-fc-link {{#if forecastMode}}active{{/if}}" data-action="forecastMode"><i class="fa-solid fa-binoculars"></i> <span>{{localize "AF.Forecast.Title"}}</span></a>{{/if}}
       {{#each history}}<a class="{{#if active}}active{{/if}}" data-action="pick" data-idx="{{idx}}" data-tooltip="{{date}}"><i class="fa-solid fa-flag"></i> <span>{{label}}</span><span class="af-count">{{n}}</span></a>
       {{else}}<p class="af-hint">{{localize "AF.Turn.NoHistory"}}</p>{{/each}}
     </nav>
@@ -15,7 +16,37 @@
         <ul>{{#each advisors}}<li class="af-adv-{{level}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span class="af-grow">{{text}}</span>{{#if tab}}<a data-action="goTab" data-tab="{{tab}}" data-tooltip="AF.Advisor.Go"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>{{/if}}</li>
         {{else}}<li class="af-hint">{{localize "AF.Advisor.AllGood"}}</li>{{/each}}</ul>
       </section>
-      {{#if report}}
+      {{#if forecastMode}}
+      <section class="af-forecast">
+        <h3 class="af-section-title"><i class="fa-solid fa-binoculars"></i> {{localize "AF.Forecast.Title"}}</h3>
+        <p class="af-hint">{{localize "AF.Forecast.Hint"}}</p>
+        <div class="af-row af-wrap">
+          {{#each fcPresets}}<button type="button" data-action="runForecast" data-days="{{days}}"><i class="fa-solid fa-eye"></i> {{label}}</button>{{/each}}
+          <label class="af-inline">{{localize "AF.Forecast.Custom"}} <input type="number" name="fcDays" min="1" max="365" value="{{fcDays}}" class="af-num-input"></label>
+          <button type="button" class="af-primary" data-action="runForecast"><i class="fa-solid fa-binoculars"></i> {{localize "AF.Forecast.Run"}}</button>
+        </div>
+        {{#if fcBusy}}<p class="af-hint"><i class="fa-solid fa-spinner fa-spin"></i> {{localize "AF.Forecast.Busy"}}</p>{{/if}}
+        {{#if forecast}}
+        <div class="af-fc-head">
+          <strong>{{localize "AF.Forecast.Result" days=forecast.days}}</strong>
+          <span class="af-grow"></span>
+          <button type="button" data-action="rerollForecast" data-tooltip="AF.Forecast.RerollHint"><i class="fa-solid fa-dice"></i> {{localize "AF.Forecast.Reroll"}}</button>
+          <button type="button" class="af-primary" data-action="applyForecast" data-tooltip="AF.Forecast.ApplyHint"><i class="fa-solid fa-check"></i> {{localize "AF.Forecast.Apply" days=forecast.days}}</button>
+        </div>
+        {{#unless forecast.seedLock}}<p class="af-hint af-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "AF.Forecast.NoLock"}}</p>{{/unless}}
+        {{#if forecast.agenda.length}}
+        <h4><i class="fa-solid fa-calendar-check"></i> {{localize "AF.Forecast.Agenda"}}</h4>
+        <ul class="af-fc-agenda">{{#each forecast.agenda}}<li><i class="fa-solid {{icon}}" aria-hidden="true"></i><span class="af-grow">{{text}}</span><small>{{when}}</small></li>{{/each}}</ul>
+        {{/if}}
+        <h4><i class="fa-solid fa-scroll"></i> {{localize "AF.Forecast.Events"}}</h4>
+        {{#if forecast.sections.length}}
+        <div class="af-turn-grid">
+          {{#each forecast.sections}}<section class="af-turn-card af-fc-card"><h4><i class="fa-solid {{icon}}"></i> {{label}} <span class="af-count">{{count}}</span></h4><ul>{{#each lines}}<li>{{{this}}}</li>{{/each}}</ul></section>{{/each}}
+        </div>
+        {{else}}<div class="af-coll-empty"><p>{{localize "AF.Forecast.Quiet"}}</p></div>{{/if}}
+        {{else}}{{#unless fcBusy}}<div class="af-coll-empty"><p>{{localize "AF.Forecast.Empty"}}</p></div>{{/unless}}{{/if}}
+      </section>
+      {{else if report}}
       <h3 class="af-section-title"><i class="fa-solid fa-scroll"></i> {{localize "AF.Turn.Report" date=report.date days=report.days}}</h3>
       <div class="af-turn-grid">
         {{#each report.sections}}<section class="af-turn-card"><h4><i class="fa-solid {{icon}}"></i> {{label}} <span class="af-count">{{count}}</span></h4><ul>{{#each lines}}<li>{{{this}}}</li>{{/each}}</ul></section>{{/each}}

@@ -692,13 +692,45 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - **Asentamientos:** capital, ciudad, villa, aldea, puerto, fortaleza, templo, monasterio, ruinas, minas, torre, oasis… como características de territorio con su defensa, huecos y estabilidad.
 - **Rumores:** cuarenta más en el generador.
 
-### 47. Comerciar entre jugadores
+### 47. Previsión del director
+
+![Previsión](docs/screenshots/prevision.webp)
+
+- En *Informe del turno → Previsión* (también desde *Inicio* y el buscador rápido) eliges 1, 7, 30 o los días que quieras y ves **lo que va a pasar antes de que pase**: obras que terminan, producción, ejércitos que llegan, amenazas que crecen, sucesos del reino, fiestas, familias… y una **agenda** con plazos de misiones, cartas en camino, fiestas del calendario y temporizadores.
+- Nada se guarda mientras se calcula. Con el **azar fijado** (ajuste activo por defecto), la simulación real usa el mismo azar: si después resuelves esos días de una vez (botón *Resolver estos días*), ocurre exactamente lo previsto. *Otro destino* cambia el azar y vuelve a prever.
+- Si resuelves los días poco a poco o algo cambia entretanto, el resultado puede variar.
+
+### 48. Avisos temáticos en pantalla
+
+![Avisos](docs/screenshots/avisos.webp)
+
+- Cuando pasa algo importante (batallas, sucesos del reino, obras, misiones, fiestas, familia, cartas, logros, catástrofes y el resumen de cada turno) aparece una tarjeta con el emblema y el color del tipo de suceso. Se apilan, se agrupan si son del mismo tipo y se cierran solas o con un clic.
+- Ajustes: para todos, sólo el director o apagados; duración, cuántas a la vez, sonido y qué tipos se muestran. Las misiones, fiestas, cartas y logros llegan también a los jugadores; lo militar y lo político, sólo al director.
+
+### 49. Vistas de ciudad
+
+| Cuadrícula | Distritos hexagonales |
+|---|---|
+| ![](docs/screenshots/ciudad-cuadricula.webp) | ![](docs/screenshots/ciudad-distritos.webp) |
+| **Ranuras de edificios** | **Vista panorámica** |
+| ![](docs/screenshots/ciudad-ranuras.webp) | ![](docs/screenshots/ciudad-panoramica.webp) |
+
+- Ajuste *Vista de las ciudades*: **cuadrícula** con calles, plazas y murallas; **distritos hexagonales** con adyacencias de seis vecinos, al estilo de Civilization; **ranuras de edificios** con niveles, cadena de mejoras y progreso de obra, al estilo de Total War; o **vista panorámica**, con el castillo al fondo que crece con el desarrollo, el cielo según la hora y los edificios sobre el paisaje, al estilo de Heroes of Might and Magic.
+- Las cuatro usan los mismos edificios y la misma paleta: se construye arrastrando un plano o eligiendo una casilla libre y pulsando construir.
+
+### 50. Rendimiento y parámetros
+
+- **Mapas más fluidos:** el mapa del mundo no se redibuja al seleccionar un territorio ni al volver de una ciudad; al alejar la vista se oculta el detalle pequeño (ajuste *Detalle del mapa*); al arrastrar se aligera el dibujo; el minimapa se dibuja con unas decenas de trazos en lugar de miles. La simulación de un mundo de 1.600 casillas es unas diez veces más rápida.
+- **Parámetros nuevos:** coste, tiempo e ingresos de las obras; producción de los territorios; crecimiento de la población; avance de las amenazas; probabilidad de perderse; días de previsión; azar fijado; nombres de regiones; mar costero al cargar mapas; y todos los de los avisos.
+- **Biblioteca ampliada:** 134 objetos por sistema (armas, armaduras, pociones, herramientas, materiales, gemas y tesoros), 13 tiendas, 9 cofres, 10 misiones, 12 tablas y 16 macros, también en los compendios.
+
+### 51. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 48. Guardar, migrar y resumir sesiones
+### 52. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.

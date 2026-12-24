@@ -1488,6 +1488,92 @@
       "hexKm": {
         "Name": "Kilometres per hex",
         "Hint": "Distance each cell of the realm map represents (0 = not shown). World maps set it when loaded."
+      },
+      "mapDetail": {
+        "Name": "Map detail",
+        "Hint": "Automatic: when zoomed out, decoration and small names are hidden so the map stays smooth.",
+        "auto": "Automatic",
+        "high": "Always full",
+        "low": "Always light"
+      },
+      "mapRegionLabels": {
+        "Name": "Region and sea names",
+        "Hint": "Large labels on world maps."
+      },
+      "mapSeaRing": {
+        "Name": "Coastal sea when loading maps",
+        "Hint": "Creates sea cells along the coast for sailing."
+      },
+      "cityStyle": {
+        "Name": "City view",
+        "Hint": "Grid with streets and squares; hex districts with adjacency (like Civilization); building slots with tiers (like Total War); or a city panorama (like Heroes of Might and Magic).",
+        "grid": "Grid",
+        "civ": "Hex districts",
+        "totalwar": "Building slots",
+        "heroes": "Panorama"
+      },
+      "forecastDays": {
+        "Name": "Forecast days",
+        "Hint": "Days forecast by default in the turn report."
+      },
+      "simSeedLock": {
+        "Name": "Fixed luck for the forecast",
+        "Hint": "The simulation uses the same luck as the forecast, so resolving those days gives the forecast result."
+      },
+      "banners": {
+        "Name": "On-screen notices",
+        "Hint": "Themed cards when something important happens.",
+        "all": "For everyone",
+        "gm": "GM only",
+        "off": "Off"
+      },
+      "bannerDuration": {
+        "Name": "Notice duration (s)",
+        "Hint": "0 = until closed."
+      },
+      "bannerMax": {
+        "Name": "Notices at once",
+        "Hint": "Maximum cards on screen."
+      },
+      "bannerSound": {
+        "Name": "Notice sound",
+        "Hint": ""
+      },
+      "bannerSoundFile": {
+        "Name": "Notice sound file",
+        "Hint": ""
+      },
+      "bannerKinds": {
+        "Name": "Notice types",
+        "Hint": "Comma separated; empty = all: war, realm, build, quest, festival, family, threat, economy, mail, discovery, achievement, time, disaster."
+      },
+      "buildCostMult": {
+        "Name": "Construction cost (×)",
+        "Hint": "Multiplies the money for building."
+      },
+      "buildTimeMult": {
+        "Name": "Construction time (×)",
+        "Hint": "Multiplies building days."
+      },
+      "buildIncomeMult": {
+        "Name": "Building income (×)",
+        "Hint": ""
+      },
+      "realmYieldMult": {
+        "Name": "Territory production (×)",
+        "Hint": ""
+      },
+      "popGrowthMult": {
+        "Name": "Population growth (×)",
+        "Hint": ""
+      },
+      "threatGrowthMult": {
+        "Name": "Threat growth (×)",
+        "Hint": ""
+      },
+      "lostChanceMult": {
+        "Name": "Chance of getting lost (×)",
+        "Hint": ""
       }
     },
     "Sim": {
@@ -1983,7 +2069,8 @@
         "tavern": "Open the tavern",
         "clockSearch": "Spend a turn searching",
         "library": "Forge library",
-        "turn": "Turn report"
+        "turn": "Turn report",
+        "forecast": "Forecast the coming days"
       }
     },
     "ChatCmd": {
@@ -2357,7 +2444,12 @@
       "UnlockUnits": "Unlocks units",
       "UnlockUnitsHint": "Those units can only be recruited in territories with this building",
       "UpgradeTo": "Upgrades to",
-      "UpgradeToHint": "Blueprint it turns into when upgraded"
+      "UpgradeToHint": "Blueprint it turns into when upgraded",
+      "Tier": "Settlement tier",
+      "SlotsUsed": "Slots used",
+      "LockedSlot": "Locked: raise development",
+      "EmptySlot": "Free slot",
+      "TwHint": "Click a free slot and pick a blueprint in the palette to build; click a building to see its upgrades."
     },
     "Threat": {
       "Threat": "Threat",
@@ -4681,6 +4773,50 @@
       "Removed": "World map removed ({n} cells).",
       "Unknown": "That map doesn't exist.",
       "TableHint": "The table only shows named places; there are {n} more cells on the map."
+    },
+    "Forecast": {
+      "Title": "Forecast",
+      "Hint": "See what will happen in the coming days before it happens: construction, production, armies, threats, realms, festivals, families… Nothing is saved. If you then resolve those days in one go, exactly what was forecast happens.",
+      "Days": "{n} days",
+      "Custom": "Days",
+      "Run": "Forecast",
+      "Busy": "Working out the forecast…",
+      "Result": "What will happen in the next {days} days",
+      "Reroll": "Another fate",
+      "RerollHint": "Change the simulation's luck and forecast again",
+      "Apply": "Resolve these {days} days",
+      "ApplyHint": "Pass those days now: the forecast happens",
+      "NoLock": "Fixed luck is off in the settings: resolving may give a different result.",
+      "Agenda": "Agenda",
+      "Events": "Forecast events",
+      "Quiet": "Nothing notable is expected.",
+      "Empty": "Choose how many days to forecast.",
+      "Today": "today",
+      "InDays": "in {n} d",
+      "Deadline": "Deadline for “{title}”",
+      "Mail": "A letter arrives: {subject}",
+      "Timer": "{label}: {left} segments left",
+      "Threats": "New threats: {n}",
+      "OneDay": "1 day"
+    },
+    "Banner": {
+      "More": "and {n} more",
+      "Turn": "{days} days have passed · {n} events",
+      "Kind": {
+        "war": "War",
+        "realm": "Realm",
+        "build": "Construction",
+        "quest": "Quest",
+        "festival": "Festival",
+        "family": "Family",
+        "threat": "Threat",
+        "economy": "Economy",
+        "mail": "Mail",
+        "discovery": "Discovery",
+        "achievement": "Achievement",
+        "time": "Time passes",
+        "disaster": "Catastrophe"
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 /* Hooks públicos, avisos y registro de actividad */
 import { MODULE_ID, setting, setSetting, escapeHTML, getSpeaker, playSound, worldTime } from "./utils.js";
 import { registerBroadcast, broadcast } from "./socket.js";
+import { activityBanner } from "./banner.js";
 
 /**
  * Hook previo que se puede cancelar: si algún oyente devuelve false, la acción no se realiza.
@@ -61,6 +62,7 @@ export async function logActivity(type, text) {
   list.push({ t: Date.now(), wt: worldTime(), type, text: String(text).slice(0, 500) });
   while (list.length > 400) list.shift();
   await setSetting("activity", list);
+  try { activityBanner(type, text); } catch { /* sin avisos */ }
 }
 
 export function activitySince(ts) {

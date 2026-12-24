@@ -106,6 +106,22 @@ export function registerSettings() {
   reg("fogOfWar", { type: Boolean, default: false, onChange: exploreChanged });
   reg("partyHexesPerDay", { type: Number, default: 2 });
   reg("hexKm", { type: Number, default: 0 });
+  // v2.18: mapas, ciudades, previsión, avisos y ritmo de la simulación
+  const mapChanged = () => refreshApps("territories");
+  reg("mapDetail", { type: String, default: "auto", choices: { auto: "AF.Settings.mapDetail.auto", high: "AF.Settings.mapDetail.high", low: "AF.Settings.mapDetail.low" }, onChange: mapChanged });
+  reg("mapRegionLabels", { type: Boolean, default: true, onChange: mapChanged });
+  reg("mapSeaRing", { type: Boolean, default: true });
+  reg("cityStyle", { type: String, default: "grid", choices: { grid: "AF.Settings.cityStyle.grid", civ: "AF.Settings.cityStyle.civ", totalwar: "AF.Settings.cityStyle.totalwar", heroes: "AF.Settings.cityStyle.heroes" }, onChange: mapChanged });
+  reg("forecastDays", { type: Number, default: 7 });
+  reg("simSeedLock", { type: Boolean, default: true });
+  reg("simSeed", { ...hidden, type: Number, default: 0 });
+  reg("banners", { type: String, default: "all", choices: { all: "AF.Settings.banners.all", gm: "AF.Settings.banners.gm", off: "AF.Settings.banners.off" } });
+  reg("bannerDuration", { type: Number, default: 7, scope: "client" });
+  reg("bannerMax", { type: Number, default: 4, scope: "client" });
+  reg("bannerSound", { type: Boolean, default: false, scope: "client" });
+  reg("bannerSoundFile", { type: String, default: "sounds/notify.wav", scope: "client", filePicker: "audio" });
+  reg("bannerKinds", { type: String, default: "", scope: "client" });
+  for (const k of ["buildCostMult", "buildTimeMult", "buildIncomeMult", "realmYieldMult", "popGrowthMult", "threatGrowthMult", "lostChanceMult"]) reg(k, { type: Number, default: 1 });
   reg("worldMapId", { ...hidden, type: String, default: "" });
   reg("worldMapLabels", { ...hidden, type: Array, default: [], onChange: () => refreshApps("territories") });
   reg("encounterChance", { type: Number, default: 25 });

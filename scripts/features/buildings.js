@@ -77,9 +77,9 @@ export function staffFactor(h, bp) {
 export function costFor(bp, level = 1) {
   const mult = level;
   return {
-    money: Math.round((Number(bp.cost) || 0) * mult * 100) / 100,
+    money: Math.round((Number(bp.cost) || 0) * mult * (Number(setting("buildCostMult")) || 1) * 100) / 100,
     resources: (bp.resources ?? []).filter(r => r.name).map(r => ({ name: r.name, qty: (Number(r.qty) || 1) * mult })),
-    days: Math.max(0, (Number(bp.days) || 0) * mult),
+    days: Math.max(0, Math.round((Number(bp.days) || 0) * mult * (Number(setting("buildTimeMult")) || 1))),
     custom: enabled("resources") ? (bp.resourceCosts ?? []) : [],
     mult
   };
@@ -326,7 +326,7 @@ export async function buildingsTick(days) {
         if (roomIncome && (await payTo(h, roomIncome * sf.factor))) lines.push(t("Room.Income", { name: escapeHTML(h.name), amount: A.formatMoney(roomIncome * sf.factor) }));
       }
       // Ingresos
-      const income = (Number(curBp.income) || 0) * lvl;
+      const income = Math.round((Number(curBp.income) || 0) * lvl * (Number(setting("buildIncomeMult")) || 1) * 100) / 100;
       if (income && (await payTo(h, income))) lines.push(t("Building.Income", { name: escapeHTML(h.name), amount: A.formatMoney(income) }));
       // Producción
       if (curBp.produceItem?.data) {

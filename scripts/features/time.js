@@ -22,7 +22,7 @@ import { spoilageTick, rumorsTick } from "./timeflow.js";
 import { estatesTick } from "./estates.js";
 import { armiesTick } from "./armies.js";
 import { threatsTick } from "./threats.js";
-import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
+import { SIM, refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
 let timer = null;
@@ -85,7 +85,11 @@ export const REPORT_CATS = {
  * Simulación de N días. Devuelve las líneas (como siempre) y guarda un informe por categorías, al estilo
  * de los avisos de fin de turno de los juegos de estrategia, que se puede revisar en «Informe del turno».
  */
-export async function runSimulation(days) {
+export async function runSimulation(days, { seed = null } = {}) {
+  const { withSeed, currentSeed, newSeed } = await import("./forecast.js");
+  // Azar fijado: la previsión y la simulación real usan la misma semilla (ajuste «simSeedLock»)
+  const lock = setting("simSeedLock") !== false;
+  const useSeed = seed ?? (lock && game.user?.isGM ? await currentSeed() : null);
   const steps = [
     ["economy", economyTick], ["buildings", buildingsTick], ["clocks", clocksTick], ["resources", resourcesTick], ["armies", armiesTick],
     ["threats", threatsTick], ["realms", realmsTick], ["kingdom", kingdomTick], ["guilds", guildsTick], ["sieges", siegesTick],
@@ -93,17 +97,24 @@ export async function runSimulation(days) {
   ];
   const lines = [];
   const sections = [];
-  for (const [cat, fn] of steps) {
-    let out = [];
-    try { out = (await fn(days)) ?? []; } catch (err) { console.error(`Adventure Forge | ${cat}`, err); }
-    if (out.length) { lines.push(...out); sections.push({ cat, icon: REPORT_CATS[cat], lines: out }); }
-  }
+  const exec = async () => {
+    for (const [cat, fn] of steps) {
+      let out = [];
+      try { out = (await fn(days)) ?? []; } catch (err) { console.error(`Adventure Forge | ${cat}`, err); }
+      if (out.length) { lines.push(...out); sections.push({ cat, icon: REPORT_CATS[cat], lines: out }); }
+    }
+  };
+  if (useSeed) await withSeed(useSeed, exec); else await exec();
+  lines.sections = sections;
+  if (SIM.dry) return lines;
+  if (useSeed && game.user?.isGM) await setSetting("simSeed", newSeed());
   if (game.user?.isGM) {
     try {
       const prev = setting("turnReports") ?? [];
       const report = { id: foundry.utils.randomID(), num: (prev[0]?.num ?? prev.length) + 1, days, at: worldTime(), date: formatGameDate(), sections };
       await game.settings.set("adventure-forge", "turnReports", [report, ...prev].slice(0, 12));
       if (setting("turnReportAuto") && sections.length) (await import("../apps/turn-report.js")).TurnReport.open();
+      if (sections.length) (await import("../core/banner.js")).turnBanner(days, sections);
     } catch (err) { console.warn("Adventure Forge | informe", err); }
   }
   refreshApps("simulation");

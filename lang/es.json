@@ -1488,6 +1488,92 @@
       "hexKm": {
         "Name": "Kilómetros por hexágono",
         "Hint": "Distancia que representa cada casilla del mapa del reino (0 = sin indicar). Los mapas del mundo la ajustan al cargarlos."
+      },
+      "mapDetail": {
+        "Name": "Detalle del mapa",
+        "Hint": "Automático: al alejar la vista se ocultan la decoración y los nombres pequeños para que el mapa vaya fluido.",
+        "auto": "Automático",
+        "high": "Siempre máximo",
+        "low": "Siempre ligero"
+      },
+      "mapRegionLabels": {
+        "Name": "Nombres de regiones y mares",
+        "Hint": "Rótulos grandes de los mapas del mundo."
+      },
+      "mapSeaRing": {
+        "Name": "Mar costero al cargar mapas",
+        "Hint": "Crea casillas de mar junto a la costa para navegar."
+      },
+      "cityStyle": {
+        "Name": "Vista de las ciudades",
+        "Hint": "Cuadrícula con calles y plazas; distritos hexagonales con adyacencias (como Civilization); ranuras de edificios con niveles (como Total War); o vista panorámica de la ciudad (como Heroes of Might and Magic).",
+        "grid": "Cuadrícula",
+        "civ": "Distritos hexagonales",
+        "totalwar": "Ranuras de edificios",
+        "heroes": "Vista panorámica"
+      },
+      "forecastDays": {
+        "Name": "Días de previsión",
+        "Hint": "Días que se prevén por defecto en el informe del turno."
+      },
+      "simSeedLock": {
+        "Name": "Azar fijado para la previsión",
+        "Hint": "La simulación usa el mismo azar que la previsión, así que al resolver esos días ocurre lo previsto."
+      },
+      "banners": {
+        "Name": "Avisos en pantalla",
+        "Hint": "Tarjetas temáticas cuando pasa algo importante.",
+        "all": "Para todos",
+        "gm": "Sólo el director",
+        "off": "Apagados"
+      },
+      "bannerDuration": {
+        "Name": "Duración de los avisos (s)",
+        "Hint": "0 = hasta que se cierren."
+      },
+      "bannerMax": {
+        "Name": "Avisos a la vez",
+        "Hint": "Máximo de tarjetas en pantalla."
+      },
+      "bannerSound": {
+        "Name": "Sonido de los avisos",
+        "Hint": ""
+      },
+      "bannerSoundFile": {
+        "Name": "Archivo de sonido de los avisos",
+        "Hint": ""
+      },
+      "bannerKinds": {
+        "Name": "Tipos de aviso",
+        "Hint": "Separados por comas; vacío = todos: war, realm, build, quest, festival, family, threat, economy, mail, discovery, achievement, time, disaster."
+      },
+      "buildCostMult": {
+        "Name": "Coste de construir (×)",
+        "Hint": "Multiplica el dinero de las obras."
+      },
+      "buildTimeMult": {
+        "Name": "Tiempo de obra (×)",
+        "Hint": "Multiplica los días de construcción."
+      },
+      "buildIncomeMult": {
+        "Name": "Ingresos de edificios (×)",
+        "Hint": ""
+      },
+      "realmYieldMult": {
+        "Name": "Producción de los territorios (×)",
+        "Hint": ""
+      },
+      "popGrowthMult": {
+        "Name": "Crecimiento de la población (×)",
+        "Hint": ""
+      },
+      "threatGrowthMult": {
+        "Name": "Avance de las amenazas (×)",
+        "Hint": ""
+      },
+      "lostChanceMult": {
+        "Name": "Probabilidad de perderse (×)",
+        "Hint": ""
       }
     },
     "Sim": {
@@ -1983,7 +2069,8 @@
         "tavern": "Abrir la taberna",
         "clockSearch": "Gastar un tramo registrando",
         "library": "Biblioteca de la Forja",
-        "turn": "Informe del turno"
+        "turn": "Informe del turno",
+        "forecast": "Previsión de los próximos días"
       }
     },
     "ChatCmd": {
@@ -2357,7 +2444,12 @@
       "UnlockUnits": "Desbloquea unidades",
       "UnlockUnitsHint": "Esas unidades sólo se reclutan en territorios con este edificio",
       "UpgradeTo": "Mejora a",
-      "UpgradeToHint": "Plano en el que se convierte al mejorarlo"
+      "UpgradeToHint": "Plano en el que se convierte al mejorarlo",
+      "Tier": "Nivel del asentamiento",
+      "SlotsUsed": "Ranuras ocupadas",
+      "LockedSlot": "Bloqueada: sube el desarrollo",
+      "EmptySlot": "Ranura libre",
+      "TwHint": "Pulsa una ranura libre y elige un plano en la paleta para construir; pulsa un edificio para ver sus mejoras."
     },
     "Threat": {
       "Threat": "Amenaza",
@@ -4681,6 +4773,50 @@
       "Removed": "Mapa del mundo quitado ({n} casillas).",
       "Unknown": "Ese mapa no existe.",
       "TableHint": "La tabla muestra sólo los lugares con nombre; hay {n} casillas más en el mapa."
+    },
+    "Forecast": {
+      "Title": "Previsión",
+      "Hint": "Mira qué va a pasar en los próximos días antes de que pase: obras, producción, ejércitos, amenazas, reinos, fiestas, familias… Nada se guarda. Si luego resuelves esos días de una vez, ocurre exactamente lo previsto.",
+      "Days": "{n} días",
+      "Custom": "Días",
+      "Run": "Prever",
+      "Busy": "Calculando la previsión…",
+      "Result": "Lo que pasará en los próximos {days} días",
+      "Reroll": "Otro destino",
+      "RerollHint": "Cambia el azar de la simulación y vuelve a prever",
+      "Apply": "Resolver estos {days} días",
+      "ApplyHint": "Pasa esos días ahora: ocurre lo previsto",
+      "NoLock": "El azar fijado está apagado en los ajustes: al resolver, el resultado puede ser distinto.",
+      "Agenda": "Agenda",
+      "Events": "Sucesos previstos",
+      "Quiet": "No se prevé nada destacable.",
+      "Empty": "Elige cuántos días quieres prever.",
+      "Today": "hoy",
+      "InDays": "en {n} d",
+      "Deadline": "Vence el plazo de «{title}»",
+      "Mail": "Llega una carta: {subject}",
+      "Timer": "{label}: quedan {left} segmentos",
+      "Threats": "Amenazas nuevas: {n}",
+      "OneDay": "1 día"
+    },
+    "Banner": {
+      "More": "y {n} más",
+      "Turn": "Han pasado {days} días · {n} sucesos",
+      "Kind": {
+        "war": "Guerra",
+        "realm": "Reino",
+        "build": "Construcción",
+        "quest": "Misión",
+        "festival": "Fiesta",
+        "family": "Familia",
+        "threat": "Amenaza",
+        "economy": "Economía",
+        "mail": "Correo",
+        "discovery": "Descubrimiento",
+        "achievement": "Logro",
+        "time": "Paso del tiempo",
+        "disaster": "Catástrofe"
+      }
     }
   }
 }

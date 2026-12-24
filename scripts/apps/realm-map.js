@@ -70,6 +70,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       goRealm: RealmMap.#goRealm,
       goCity: RealmMap.#goCity,
       setBrush: RealmMap.#setBrush,
+      twSlot: RealmMap.#twSlot,
       buildBp: RealmMap.#buildBp,
       levelUp: RealmMap.#levelUp,
       transform: RealmMap.#transform,
@@ -344,7 +345,34 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       ...v, realmColor: realm?.color ?? "", grid: { cols: grid.cols, rows: grid.rows }, palette, sel, benefits,
       effectsText: effectsText(stats.effects), treasury: realm?.factionId && enabled("resources")
         ? getDefs().filter(d => d.scope === "faction").map(d => ({ name: d.name, img: d.img, text: formatValue(d, getValue(d, `faction:${realm.factionId}`)) })) : [],
-      layoutCols: ter.layout?.cols ?? "", layoutRows: ter.layout?.rows ?? ""
+      layoutCols: ter.layout?.cols ?? "", layoutRows: ter.layout?.rows ?? "",
+      style: this.#cityStyle, tw: this.#cityStyle === "totalwar" ? this.#twContext(ter, grid, holdings, blueprints, stats, cat) : null
+    };
+  }
+
+  /** Vista de ranuras (estilo «Total War»): el asentamiento y una ranura por casilla edificable. */
+  #twContext(ter, grid, holdings, blueprints, stats, cat) {
+    const slots = grid.cells.filter(c => !c.type).sort((a, b) => (a.locked - b.locked) || a.d - b.d);
+    const dev = Math.max(0, n0(ter.development));
+    const out = slots.filter(c => !c.locked).map(c => {
+      const h = c.holdingId ? holdings.find(z => z.id === c.holdingId) : null;
+      if (!h) return { key: c.key, state: "empty", picked: this._cityCell === c.key };
+      const bp = blueprints.find(b => b.id === h.blueprintId) ?? {};
+      const lvl = Math.max(1, n0(h.level)), max = Math.max(lvl, n0(bp.maxLevel) || 1);
+      const total = costFor(bp, h.upgrading ? lvl + 1 : lvl).days || 1;
+      return {
+        key: c.key, state: "built", holdingId: h.id, name: h.name, img: bp.img, color: cat(bp.category).color, catLabel: cat(bp.category).label,
+        pips: Array.from({ length: max }, (_, i) => ({ on: i < lvl })), building: h.status === "building", status: h.status,
+        progress: h.status === "building" ? Math.round(100 * (1 - n0(h.remaining) / total)) : 100, selected: h.id === this._citySel,
+        chain: upgradeChain(bp, blueprints).map(x => x.name ?? x).join(" → ")
+      };
+    });
+    const lockedN = slots.filter(c => c.locked).length;
+    for (let i = 0; i < Math.min(lockedN, 4); i++) out.push({ key: `locked-${i}`, state: "locked" });
+    return {
+      dev, devPips: Array.from({ length: 5 }, (_, i) => ({ on: i < dev })), population: n0(ter.population).toLocaleString(),
+      stability: Math.round(n0(ter.stability)), fort: n0(ter.fort), used: out.filter(x => x.state === "built").length, total: slots.filter(c => !c.locked).length,
+      lockedN, slots: out, defense: stats.defense ?? 0
     };
   }
 
@@ -415,13 +443,64 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   #setView(svg, v) { svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); }
 
+  /**
+   * Dibujo con caché (v2.18): el mapa del mundo o del reino sólo se reconstruye si cambian sus datos o la vista
+   * (capas, escala, reino). Elegir un territorio o una amenaza ya no redibuja miles de hexágonos: se reutilizan
+   * los nodos y se mueve la marca de selección.
+   */
   #draw(svg) {
+    const world = this._scale !== "city";
+    const sig = world ? this.#worldSig() : null;
+    if (world && this._wcache?.sig === sig) {
+      svg.replaceChildren(...this._wcache.nodes);
+      if (this._view) this.#setView(svg, this._view);
+      this.#patchSelection(svg);
+      const mm = this.element?.querySelector(".af-rm-minimap");
+      if (mm && this._wcache.mm) { mm.replaceChildren(...this._wcache.mm); mm.setAttribute("viewBox", this._wcache.mmBox); mm.classList.toggle("is-empty", !this._wcache.mm.length); this.#bindMinimap(mm); this.#syncMinimap(); }
+      this.#applyLod(svg);
+      this.#bind(svg);
+      return;
+    }
     svg.replaceChildren();
+    svg.classList.remove("af-rm-hidden");
     const defs = this.#el("defs", {}, svg);
     defs.innerHTML = MAP_DEFS + FOG_DEFS;
     if (this._scale === "city") this.#drawCity(svg, defs);
     else this.#drawWorld(svg, defs);
+    if (world) {
+      const mm = this.element?.querySelector(".af-rm-minimap");
+      this._wcache = { sig, nodes: [...svg.childNodes], mm: mm ? [...mm.childNodes] : null, mmBox: mm?.getAttribute("viewBox") ?? "" };
+    }
+    this.#applyLod(svg);
     this.#bind(svg);
+  }
+
+  /** Firma de lo que se dibuja en el mapa: datos, capas visibles, escala y selección que cambia el dibujo. */
+  #worldSig() {
+    const g = k => { try { return JSON.stringify(game.settings.get("adventure-forge", k) ?? null); } catch { return ""; } };
+    const selKey = this._sel && this._sel.type !== "ter" && this._sel.type !== "threat" ? `${this._sel.type}:${this._sel.id ?? ""}` : "";
+    const parts = [this._scale, this._realmId ?? "", JSON.stringify(this._show), this.#editable, fogOn(), setting("mapRegionLabels"), selKey, this._mode,
+      ...["territories", "terrains", "realms", "armies", "threats", "holdings", "party", "worldMapLabels", "territoryTraits"].map(g)];
+    let h = 0;
+    for (const str of parts) { const x = String(str); for (let i = 0; i < x.length; i++) h = (Math.imul(h, 31) + x.charCodeAt(i)) | 0; h = (h + x.length) | 0; }
+    return `${h}:${parts.reduce((a, x) => a + String(x).length, 0)}`;
+  }
+
+  /** Marca de selección sin redibujar. */
+  #patchSelection(svg) {
+    for (const el of svg.querySelectorAll(".af-rm-ter.selected, .af-rm-threat.selected")) el.classList.remove("selected");
+    if (this._sel?.type === "ter") svg.querySelector(`.af-rm-ter[data-ter="${this._sel.id}"]`)?.classList.add("selected");
+    if (this._sel?.type === "threat") svg.querySelector(`.af-rm-threat[data-threat="${this._sel.id}"]`)?.classList.add("selected");
+  }
+
+  /** Nivel de detalle: lejos se ocultan la decoración y los nombres pequeños; cerca, los rótulos de región. */
+  #applyLod(svg) {
+    const mode = setting("mapDetail") || "auto";
+    const v = this.#getView();
+    const far = this._scale !== "city" && v && mode !== "high" && (mode === "low" || v.w > SIZE * 34);
+    const near = this._scale !== "city" && v && v.w < SIZE * 16;
+    svg.classList.toggle("af-lod-far", !!far);
+    svg.classList.toggle("af-lod-near", !!near);
   }
 
   #drawWorld(svg, defs) {
@@ -677,33 +756,56 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const b = this.#boundsView(list);
     mm.setAttribute("viewBox", `${b.x} ${b.y} ${b.w} ${b.h}`);
     const hideUnknown = !this.#editable && fogOn();
+    // Un solo trazado por color: miles de hexágonos se dibujan con unas pocas decenas de elementos
+    const paths = new Map();
+    const add = (key, cls, pts) => { const e = paths.get(key) ?? { cls, d: [] }; e.d.push(`M${pts.replaceAll(" ", "L")}Z`); paths.set(key, e); };
     for (const ter of list) {
       const p = hexToPixel(ter.q, ter.r, SIZE);
+      const pts = hexCorners(p.x, p.y, SIZE);
       const realm = realms.get(ter.realmId);
-      if (hideUnknown && exploreState(ter) === 0) { this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE), class: "af-mm-fog" }, mm); continue; }
-      this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE), fill: realm?.color ?? shade(terrains.get(ter.terrainId)?.color ?? "#666", -0.35), class: realm ? "" : "af-mm-free" }, mm);
+      if (hideUnknown && exploreState(ter) === 0) { add("fog", "af-mm-fog", pts); continue; }
+      const fill = realm?.color ?? shade(terrains.get(ter.terrainId)?.color ?? "#666", -0.35);
+      add(fill, realm ? "" : "af-mm-free", pts);
     }
+    for (const [fill, e] of paths) this.#el("path", { d: e.d.join(""), ...(fill === "fog" ? {} : { fill }), class: e.cls }, mm);
     const v = this._view;
     this.#el("rect", { x: v.x, y: v.y, width: v.w, height: v.h, class: "af-mm-view" }, mm);
-    if (!mm.dataset.bound) {
-      mm.dataset.bound = "1";
-      mm.addEventListener("pointerdown", ev => {
-        ev.stopPropagation();
-        const p = this.#toSvg(mm, ev.clientX, ev.clientY);
-        const svg = this.element.querySelector(".af-rm-svg");
-        this._view = { ...this._view, x: p.x - this._view.w / 2, y: p.y - this._view.h / 2 };
-        this.#setView(svg, this._view);
-        this.#syncMinimap();
-      });
-    }
+    this.#bindMinimap(mm);
+  }
+  #bindMinimap(mm) {
+    if (mm.dataset.bound) return;
+    mm.dataset.bound = "1";
+    mm.addEventListener("pointerdown", ev => {
+      ev.stopPropagation();
+      const p = this.#toSvg(mm, ev.clientX, ev.clientY);
+      const svg = this.element.querySelector(".af-rm-svg");
+      this._view = { ...this._view, x: p.x - this._view.w / 2, y: p.y - this._view.h / 2 };
+      this.#setView(svg, this._view);
+      this.#syncMinimap();
+      this.#applyLod(svg);
+    });
   }
   #syncMinimap() {
     const r = this.element?.querySelector(".af-mm-view");
     if (r && this._view) { r.setAttribute("x", this._view.x); r.setAttribute("y", this._view.y); r.setAttribute("width", this._view.w); r.setAttribute("height", this._view.h); }
   }
 
+  /** Estilo de ciudad del ajuste «cityStyle»: cuadrícula, distritos hexagonales, ranuras o vista de ciudad. */
+  get #cityStyle() { return ["grid", "civ", "totalwar", "heroes"].includes(setting("cityStyle")) ? setting("cityStyle") : "grid"; }
+
+  /** Geometría de una casilla según el estilo (cuadrada o hexagonal). */
+  #cellGeo(c, hexMode) {
+    const R = CELL / Math.sqrt(3);
+    if (hexMode) { const cx = (c.x + 0.5 * (c.y & 1) + 0.5) * CELL, cy = R + c.y * R * 1.5; return { cx, cy, x: cx - CELL / 2, y: cy - CELL / 2, R }; }
+    return { cx: c.x * CELL + CELL / 2, cy: c.y * CELL + CELL / 2, x: c.x * CELL, y: c.y * CELL, R };
+  }
+  #cellShape(parent, c, hexMode, inset, attrs) {
+    const g = this.#cellGeo(c, hexMode);
+    if (hexMode) return this.#el("polygon", { points: hexCorners(g.cx, g.cy, g.R - inset * 0.9), ...attrs }, parent);
+    return this.#el("rect", { x: g.x + inset, y: g.y + inset, width: CELL - inset * 2, height: CELL - inset * 2, rx: Math.max(2, inset + 2), ...attrs }, parent);
+  }
+
   #drawCity(svg, defs) {
-    const isGM = this.#editable;
     const ter = getTerritories().find(x => x.id === this._cityId);
     if (!ter) return;
     const holdings = getList("holdings");
@@ -711,61 +813,146 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const stats = territoryStats(ter, holdings);
     const grid = cityGrid(ter, { holdings, stats });
     const terrain = stats.terrain;
-    const W = grid.cols * CELL, H = grid.rows * CELL, M = CELL * 1.2;
+    const style = this.#cityStyle;
+    if (this._cityViewStyle !== style) { this._cityView = null; this._cityViewStyle = style; }
+    svg.classList.toggle("af-rm-hidden", style === "totalwar");
+    if (style === "totalwar") return;
+    if (style === "heroes") return this.#drawCityHeroes(svg, { ter, holdings, blueprints, grid, terrain });
+    const hexMode = style === "civ";
+    const R = CELL / Math.sqrt(3);
+    const W = hexMode ? (grid.cols + 0.5) * CELL : grid.cols * CELL, H = hexMode ? R * 2 + (grid.rows - 1) * R * 1.5 : grid.rows * CELL, M = CELL * 1.2;
     if (!this._cityView) this._cityView = { x: -M, y: -M, w: W + M * 2, h: H + M * 2 };
     this.#setView(svg, this._cityView);
-    const root = this.#el("g", { class: "af-rm-root af-city" }, svg);
+    const root = this.#el("g", { class: `af-rm-root af-city af-city-${style}` }, svg);
     // Terreno alrededor, con su decoración
     const ground = shade(terrain.color ?? "#7a9a5a", -0.12);
     this.#el("rect", { x: -M * 3, y: -M * 3, width: W + M * 6, height: H + M * 6, fill: ground }, root);
     const deco = this.#el("g", { class: "af-rm-decor", opacity: 0.85 }, root);
     let markup = "";
-    for (let i = -2; i <= grid.cols + 1; i += 2) for (const j of [-1.6, grid.rows + 0.6]) markup += hexDecor(patternOf(terrain), i * CELL, j * CELL, CELL, i, Math.round(j), { dense: 0.6 });
-    for (let j = 0; j <= grid.rows; j += 2) for (const i of [-1.6, grid.cols + 0.6]) markup += hexDecor(patternOf(terrain), i * CELL, j * CELL, CELL, Math.round(i) + 50, j, { dense: 0.6 });
+    const cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL);
+    for (let i = -2; i <= cols + 1; i += 2) for (const j of [-1.6, rows + 0.6]) markup += hexDecor(patternOf(terrain), i * CELL, j * CELL, CELL, i, Math.round(j), { dense: 0.6 });
+    for (let j = 0; j <= rows; j += 2) for (const i of [-1.6, cols + 0.6]) markup += hexDecor(patternOf(terrain), i * CELL, j * CELL, CELL, Math.round(i) + 50, j, { dense: 0.6 });
     deco.innerHTML = markup;
     // Muralla si hay fortificación
-    if (n0(ter.fort) > 0) this.#el("rect", { x: -6, y: -6, width: W + 12, height: H + 12, rx: 8, class: "af-city-wall", "stroke-width": 3 + n0(ter.fort) * 1.5 }, root);
-    this.#el("rect", { x: -2, y: -2, width: W + 4, height: H + 4, rx: 5, fill: shade(terrain.color ?? "#7a9a5a", 0.25), class: "af-city-base" }, root);
+    if (n0(ter.fort) > 0) this.#el("rect", { x: -6, y: -6, width: W + 12, height: H + 12, rx: hexMode ? 28 : 8, class: "af-city-wall", "stroke-width": 3 + n0(ter.fort) * 1.5 }, root);
+    this.#el("rect", { x: -2, y: -2, width: W + 4, height: H + 4, rx: hexMode ? 24 : 5, fill: shade(terrain.color ?? "#7a9a5a", 0.25), class: "af-city-base" }, root);
 
     const sel = this._citySel ? holdings.find(h => h.id === this._citySel) : null;
     const selCell = sel ? grid.cells.find(c => c.holdingId === sel.id) : null;
     const gC = this.#el("g", { class: "af-city-cells" }, root);
     for (const c of grid.cells) {
-      const x = c.x * CELL, y = c.y * CELL;
-      const g = this.#el("g", { class: `af-city-cell ${c.locked ? "locked" : ""} ${c.type ? "special" : ""} ${c.holdingId ? "has-bld" : ""} ${selCell?.key === c.key ? "selected" : ""}`, "data-cell": c.key }, gC);
-      if (c.type) { g.innerHTML = cellArt(c.type, x, y, CELL); continue; }
-      this.#el("rect", { x: x + 1, y: y + 1, width: CELL - 2, height: CELL - 2, rx: 3, class: "af-city-plot" }, g);
-      if (c.locked) { this.#el("use", { href: "#af-s-lock", x: x + CELL * 0.32, y: y + CELL * 0.3, width: CELL * 0.36, height: CELL * 0.4, class: "af-city-lock" }, g); continue; }
+      const geo = this.#cellGeo(c, hexMode);
+      const g = this.#el("g", { class: `af-city-cell ${c.locked ? "locked" : ""} ${c.type ? "special" : ""} ${c.holdingId ? "has-bld" : ""} ${selCell?.key === c.key ? "selected" : ""} ${this._cityCell === c.key ? "picked" : ""}`, "data-cell": c.key }, gC);
+      if (c.type) {
+        if (hexMode) this.#cellShape(g, c, true, 1, { fill: CELL_TYPES[c.type]?.color ?? "#777", class: "af-city-special" });
+        else g.innerHTML = cellArt(c.type, geo.x, geo.y, CELL);
+        continue;
+      }
+      this.#cellShape(g, c, hexMode, 1, { class: "af-city-plot" });
+      if (c.locked) { this.#el("use", { href: "#af-s-lock", x: geo.cx - CELL * 0.18, y: geo.cy - CELL * 0.2, width: CELL * 0.36, height: CELL * 0.4, class: "af-city-lock" }, g); continue; }
       if (!c.holdingId) continue;
       const h = holdings.find(z => z.id === c.holdingId);
       const bp = blueprints.find(b => b.id === h?.blueprintId) ?? {};
       const catc = BUILDING_CATEGORIES[bp.category] ?? BUILDING_CATEGORIES.economy;
       const b = this.#el("g", { class: `af-city-bld status-${h.status}`, "data-holding": h.id }, g);
-      this.#el("rect", { x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6, fill: catc.color, class: "af-city-tile" }, b);
-      this.#el("rect", { x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6, fill: "url(#af-tile)" }, b);
-      if (bp.img) this.#el("image", { href: bp.img, x: x + CELL * 0.2, y: y + CELL * 0.14, width: CELL * 0.6, height: CELL * 0.6, class: "af-city-img" }, b);
+      this.#cellShape(b, c, hexMode, 3, { fill: catc.color, class: "af-city-tile" });
+      this.#cellShape(b, c, hexMode, 3, { fill: "url(#af-tile)" });
+      if (bp.img) this.#el("image", { href: bp.img, x: geo.cx - CELL * 0.3, y: geo.cy - CELL * 0.36, width: CELL * 0.6, height: CELL * 0.6, class: "af-city-img" }, b);
       const lvl = Math.max(1, n0(h.level));
-      for (let i = 0; i < Math.min(lvl, 5); i++) this.#el("rect", { x: x + CELL / 2 - (Math.min(lvl, 5) * 6 - 2) / 2 + i * 6, y: y + CELL - 9, width: 4, height: 4, class: "af-city-pip" }, b);
+      for (let i = 0; i < Math.min(lvl, 5); i++) this.#el("rect", { x: geo.cx - (Math.min(lvl, 5) * 6 - 2) / 2 + i * 6, y: geo.cy + CELL * 0.5 - 9, width: 4, height: 4, class: "af-city-pip" }, b);
       if (h.status === "building") {
-        this.#el("rect", { x: x + 3, y: y + 3, width: CELL - 6, height: CELL - 6, rx: 6, fill: "url(#af-hatch)" }, b);
+        this.#cellShape(b, c, hexMode, 3, { fill: "url(#af-hatch)" });
         const total = costFor(bp, h.upgrading ? lvl + 1 : lvl).days || 1;
         const pct = Math.max(0, Math.min(1, 1 - n0(h.remaining) / total));
-        this.#el("rect", { x: x + 5, y: y + 5, width: (CELL - 10) * pct, height: 3, class: "af-city-progress" }, b);
+        this.#el("rect", { x: geo.cx - CELL / 2 + 5, y: geo.cy - CELL / 2 + 5, width: (CELL - 10) * pct, height: 3, class: "af-city-progress" }, b);
       }
     }
     // Adyacencia del edificio seleccionado
     if (sel && selCell) {
       const adj = adjacencyBonus(sel, grid, { holdings, blueprints });
       const gAdj = this.#el("g", { class: "af-city-adj" }, root);
+      const to = this.#cellGeo(selCell, hexMode);
       for (const f of adj.from) {
         const [fx, fy] = f.key.split(",").map(Number);
-        const x1 = fx * CELL + CELL / 2, y1 = fy * CELL + CELL / 2, x2 = selCell.x * CELL + CELL / 2, y2 = selCell.y * CELL + CELL / 2;
-        this.#el("line", { x1, y1, x2, y2, class: "af-city-adj-line" }, gAdj);
-        const tx = this.#el("text", { x: x2 + (x1 - x2) * 0.72, y: y2 + (y1 - y2) * 0.72 + 3, class: "af-city-adj-text" }, gAdj);
+        const from = this.#cellGeo({ x: fx, y: fy }, hexMode);
+        this.#el("line", { x1: from.cx, y1: from.cy, x2: to.cx, y2: to.cy, class: "af-city-adj-line" }, gAdj);
+        const tx = this.#el("text", { x: to.cx + (from.cx - to.cx) * 0.72, y: to.cy + (from.cy - to.cy) * 0.72 + 3, class: "af-city-adj-text" }, gAdj);
         tx.textContent = `${f.pct > 0 ? "+" : ""}${f.pct}%`;
       }
     }
     this.#el("rect", { x: -1, y: -1, width: 0, height: 0, class: "af-city-drop" }, root);
+  }
+
+  /** Vista de ciudad panorámica (estilo «Heroes»): edificios sobre un paisaje, el castillo al fondo. */
+  #drawCityHeroes(svg, { ter, holdings, blueprints, grid, terrain }) {
+    const W = 1200, H = 700;
+    if (!this._cityView) this._cityView = { x: 0, y: 0, w: W, h: H };
+    this.#setView(svg, this._cityView);
+    const root = this.#el("g", { class: "af-rm-root af-city af-city-heroes" }, svg);
+    const tc = terrain.color ?? "#7a9a5a";
+    const hour = Math.floor((worldTime() % 86400) / 3600);
+    const night = hour < 6 || hour >= 20;
+    const sky = night ? ["#0e1830", "#283a62"] : hour < 9 || hour >= 18 ? ["#f0a868", "#86a8d8"] : ["#5e8fd0", "#bcd6ee"];
+    const defsEl = svg.querySelector("defs") ?? this.#el("defs", {}, svg);
+    defsEl.insertAdjacentHTML("beforeend", `<linearGradient id="af-h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+      <linearGradient id="af-h-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(tc, 0.1)}"/><stop offset="1" stop-color="${shade(tc, -0.35)}"/></linearGradient>`);
+    this.#el("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#af-h-sky)" }, root);
+    this.#el("circle", { cx: night ? 980 : 900, cy: 90, r: 34, fill: night ? "#e8e4d0" : "#fff3c4", opacity: 0.9 }, root);
+    this.#el("path", { d: "M0 330 L120 230 L210 300 L330 190 L460 290 L560 220 L700 300 L820 210 L950 290 L1060 230 L1200 300 L1200 400 L0 400 Z", fill: shade(tc, -0.45), opacity: 0.55 }, root);
+    this.#el("path", { d: "M0 380 Q150 320 300 360 T600 350 T900 360 T1200 340 L1200 420 L0 420 Z", fill: shade(tc, -0.2), opacity: 0.8 }, root);
+    this.#el("rect", { x: 0, y: 390, width: W, height: H - 390, fill: "url(#af-h-ground)" }, root);
+    // Castillo o ayuntamiento: más grande con el desarrollo
+    const dev = Math.max(1, n0(ter.development));
+    const cw = 120 + dev * 26, ch = 90 + dev * 18, cx = W / 2, cy = 395;
+    const keep = this.#el("g", { class: "af-h-keep" }, root);
+    this.#el("rect", { x: cx - cw / 2, y: cy - ch, width: cw, height: ch, fill: "#8a7f72", stroke: "#3b342c", "stroke-width": 2 }, keep);
+    for (let i = 0; i < 2 + Math.min(dev, 4); i++) {
+      const tx = cx - cw / 2 + (i + 0.5) * (cw / (2 + Math.min(dev, 4))) - 14;
+      this.#el("rect", { x: tx, y: cy - ch - 30 - (i % 2) * 18, width: 28, height: 30 + (i % 2) * 18 + 4, fill: "#9a8f82", stroke: "#3b342c", "stroke-width": 2 }, keep);
+      this.#el("polygon", { points: `${tx - 4},${cy - ch - 30 - (i % 2) * 18} ${tx + 14},${cy - ch - 58 - (i % 2) * 18} ${tx + 32},${cy - ch - 30 - (i % 2) * 18}`, fill: "#7a3a2e", stroke: "#3b342c", "stroke-width": 2 }, keep);
+    }
+    this.#el("rect", { x: cx - 18, y: cy - 42, width: 36, height: 42, rx: 18, fill: "#3b2a1c" }, keep);
+    const name = this.#el("text", { x: cx, y: cy - ch - 78, class: "af-h-title" }, root);
+    name.textContent = ter.name;
+    // Ranuras: tres filas, de la del fondo (más pequeña) a la del frente
+    const slots = grid.cells.filter(c => !c.type).sort((a, b) => (a.locked - b.locked) || a.d - b.d);
+    const open = slots.filter(c => !c.locked);
+    const shown = [...open, ...slots.filter(c => c.locked).slice(0, 3)];
+    const rowsDef = [{ y: 470, s: 0.72, n: 8 }, { y: 560, s: 0.86, n: 7 }, { y: 655, s: 1, n: 6 }];
+    const sel = this._citySel;
+    let k = 0;
+    for (const row of rowsDef) {
+      const take = shown.slice(k, k + row.n); k += row.n;
+      take.forEach((c, i) => {
+        const x = W / 2 + (i - (take.length - 1) / 2) * (W / (row.n + 0.6));
+        const sz = 92 * row.s;
+        const h = c.holdingId ? holdings.find(z => z.id === c.holdingId) : null;
+        const g = this.#el("g", { class: `af-city-cell af-h-slot ${c.locked ? "locked" : ""} ${h ? "has-bld" : ""} ${h && h.id === sel ? "selected" : ""} ${this._cityCell === c.key ? "picked" : ""}`, "data-cell": c.key }, root);
+        this.#el("ellipse", { cx: x, cy: row.y, rx: sz * 0.62, ry: sz * 0.2, class: "af-h-plinth" }, g);
+        if (c.locked) { this.#el("use", { href: "#af-s-lock", x: x - 12, y: row.y - 34, width: 24, height: 28, class: "af-city-lock" }, g); return; }
+        if (!h) { const plus = this.#el("text", { x, y: row.y - 8, class: "af-h-plus" }, g); plus.textContent = "+"; return; }
+        const bp = blueprints.find(b => b.id === h.blueprintId) ?? {};
+        const catc = BUILDING_CATEGORIES[bp.category] ?? BUILDING_CATEGORIES.economy;
+        const b = this.#el("g", { class: `af-city-bld status-${h.status}`, "data-holding": h.id }, g);
+        this.#el("rect", { x: x - sz / 2, y: row.y - sz * 1.05, width: sz, height: sz, rx: sz * 0.16, fill: catc.color, class: "af-city-tile af-h-tile" }, b);
+        if (bp.img) this.#el("image", { href: bp.img, x: x - sz * 0.38, y: row.y - sz * 0.98, width: sz * 0.76, height: sz * 0.76 }, b);
+        const lvl = Math.max(1, n0(h.level));
+        for (let j = 0; j < Math.min(lvl, 5); j++) this.#el("rect", { x: x - (Math.min(lvl, 5) * 8 - 3) / 2 + j * 8, y: row.y - sz * 0.2, width: 5, height: 5, class: "af-city-pip" }, b);
+        if (h.status === "building") {
+          this.#el("rect", { x: x - sz / 2, y: row.y - sz * 1.05, width: sz, height: sz, rx: sz * 0.16, fill: "url(#af-hatch)" }, b);
+          const total = costFor(bp, h.upgrading ? lvl + 1 : lvl).days || 1;
+          this.#el("rect", { x: x - sz / 2 + 4, y: row.y - sz * 1.05 + 4, width: (sz - 8) * Math.max(0, Math.min(1, 1 - n0(h.remaining) / total)), height: 4, class: "af-city-progress" }, b);
+        }
+        const lb = this.#el("text", { x, y: row.y + sz * 0.38, class: "af-h-label" }, b);
+        lb.textContent = h.name;
+      });
+    }
+    // Muralla en primer plano si hay fortificación
+    if (n0(ter.fort) > 0) {
+      const wall = this.#el("g", { class: "af-h-wall" }, root);
+      this.#el("rect", { x: 0, y: H - 26, width: W, height: 26, fill: "#6f665c", stroke: "#3b342c", "stroke-width": 2 }, wall);
+      for (let x = 0; x < W; x += 40) this.#el("rect", { x, y: H - 38, width: 22, height: 14, fill: "#7d7368", stroke: "#3b342c", "stroke-width": 1.5 }, wall);
+    }
   }
 
   /* ---------------- Interacción ---------------- */
@@ -777,8 +964,23 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   }
 
   #getView() { return this._scale === "city" ? this._cityView : this._view; }
-  #putView(svg, v) { if (this._scale === "city") this._cityView = v; else { this._view = v; this.#syncMinimap(); } this.#setView(svg, v); }
+  #putView(svg, v) {
+    if (this._scale === "city") this._cityView = v; else { this._view = v; }
+    if (this._viewFrame) return;
+    const apply = () => { this._viewFrame = null; this.#setView(svg, this._scale === "city" ? this._cityView : this._view); if (this._scale !== "city") this.#syncMinimap(); this.#applyLod(svg); };
+    if (typeof requestAnimationFrame === "function") this._viewFrame = requestAnimationFrame(apply); else apply();
+  }
   #cellAt(p) {
+    const style = this.#cityStyle;
+    if (style === "heroes" && this._lastClient && typeof document !== "undefined") {
+      const el = document.elementsFromPoint?.(this._lastClient.x, this._lastClient.y)?.find(e => e.closest?.("[data-cell]"));
+      return el?.closest("[data-cell]")?.dataset.cell ?? "-1,-1";
+    }
+    if (style === "civ") {
+      const R = CELL / Math.sqrt(3);
+      const { q, r } = pixelToHex(p.x - CELL / 2, p.y - R, R);
+      return `${q + (r - (r & 1)) / 2},${r}`;
+    }
     const x = Math.floor(p.x / CELL), y = Math.floor(p.y / CELL);
     return `${x},${y}`;
   }
@@ -806,10 +1008,11 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       else if (bldEl && this.#editable && this._mode === "select") drag = { type: "bld", id: bldEl.dataset.holding, el: bldEl, start: p, moved: false };
       else if (this.#editable && city && this._mode === "cell" && ev.button === 0) { drag = { type: "cells", done: new Set() }; this.#paintCellAt(p, drag); }
       else if (this.#editable && !city && ["paint", "realm", "erase", "fog"].includes(this._mode) && ev.button === 0) { drag = { type: "paint", changed: new Map(), deleted: new Set() }; this.#paintAt(svg, p, drag); }
-      else drag = { type: "pan", sx: ev.clientX, sy: ev.clientY, view: { ...this.#getView() }, moved: false, target: ev.target };
+      else { drag = { type: "pan", sx: ev.clientX, sy: ev.clientY, view: { ...this.#getView() }, moved: false, target: ev.target }; svg.classList.add("af-panning"); }
       svg.setPointerCapture(ev.pointerId);
     });
     svg.addEventListener("pointermove", ev => {
+      this._lastClient = { x: ev.clientX, y: ev.clientY };
       if (!drag) return;
       const p = this.#toSvg(svg, ev.clientX, ev.clientY);
       if (drag.type === "pan") {
@@ -833,6 +1036,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     svg.addEventListener("pointerup", async ev => {
       const d = drag;
       drag = null;
+      svg.classList.remove("af-panning");
       if (!d) return;
       const p = this.#toSvg(svg, ev.clientX, ev.clientY);
       try {
@@ -879,6 +1083,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // Soltar planos de la paleta sobre la ciudad
     svg.addEventListener("dragover", ev => {
       if (this._scale !== "city") return;
+      this._lastClient = { x: ev.clientX, y: ev.clientY };
       ev.preventDefault();
       this.#highlightCell(svg, this.#cellAt(this.#toSvg(svg, ev.clientX, ev.clientY)));
     });
@@ -964,7 +1169,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (!r) return;
     if (!key) return r.setAttribute("width", 0);
     const [x, y] = key.split(",").map(Number);
-    Object.entries({ x: x * CELL, y: y * CELL, width: CELL, height: CELL }).forEach(([k, v]) => r.setAttribute(k, v));
+    const g = this.#cellGeo({ x, y }, this.#cityStyle === "civ");
+    Object.entries({ x: g.cx - CELL / 2, y: g.cy - CELL / 2, width: CELL, height: CELL }).forEach(([k, v]) => r.setAttribute(k, v));
   }
 
   #paintCellAt(p, d) {
@@ -1067,6 +1273,11 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static #goWorld() { this._scale = "world"; this._view = null; if (this._mode === "cell") this._mode = "select"; this.render(); }
   static #goRealm(event, target) { this.#enterRealm(target.dataset.id ?? this._realmId); this._sel = null; this.render(); }
   static #goCity(event, target) { this.#enterCity(target.dataset.terId ?? target.dataset.id ?? this._sel?.id); this.render(); }
+  static #twSlot(event, target) {
+    if (target.dataset.holding) { this._citySel = target.dataset.holding; this._cityCell = null; }
+    else if (target.dataset.state === "empty") { this._cityCell = target.dataset.cell; this._citySel = null; }
+    this.render();
+  }
   static #setBrush(event, target) { this._cellBrush = target.dataset.brush; this._mode = "cell"; this.render(); }
 
   static async #buildBp(event, target) {
