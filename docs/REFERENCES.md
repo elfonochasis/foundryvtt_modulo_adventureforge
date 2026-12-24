@@ -85,6 +85,14 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Tablones de recompensas de los juegos de rol | Misiones que nacen de amenazas reales | *Mundo vivo → Recompensas* | `living.bounties` |
 | Dwarf Fortress (leyendas) | Crónica escrita del mundo | Diario *Crónica del mundo* | `living.chronicle` |
 
+## Versión 2.21
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Crusader Kings | Sucesos personales con decisiones y consecuencias | Acontecimientos personales con opciones | `living.characterEvents` |
+| Tablas de encuentros y sucesos de viaje (Forbidden Lands, Hexplora) | Sucesos del grupo según el lugar, el terreno y el tiempo | Acontecimientos del grupo | `living.partyEvents` |
+| Kingmaker (Pathfinder) | Sucesos del reino con efectos en estabilidad y malestar | Acontecimientos del mundo y de los reinos | `living.globalEvents` |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -104,3 +112,4 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 - **Imagen propia → mapa:** un mapa convertido crea territorios con terreno (producción, viaje, combate, perderse y huida), reinos con capital y la escala del viaje; un plano convertido fija la distribución de la ciudad.
 - **Barco → viaje → casco:** el viento del día cambia los días por hexágono de agua y las inundaciones dañan el barco activo.
 - **Mundo vivo → todo:** la IA usa ejércitos, edificios, territorios, edictos y vasallaje; sus sucesos crean amenazas, que crean recompensas; las batallas cambian fronteras; el mercado, los rumores, la crónica y el tiempo reflejan lo ocurrido.
+- **Acontecimientos → todo:** sus efectos tocan dinero, experiencia, salud, lesiones, objetos, reputación, recursos, correo, rumores, misiones, territorios, reinos, amenazas, relojes, mercado y tiempo.

@@ -1441,6 +1441,17 @@
         {
           "title": "Bounties",
           "text": "Big threats post bounty quests. If players don't take them and someone else ends the threat, the quest closes by itself."
+        },
+        {
+          "title": "Events",
+          "text": "Besides realms, things happen to the world, the party and each character: harvests, ambushes, inheritances, fevers… Choices reach the chat and the player picks; checks are rolled on their client."
+        },
+        {
+          "title": "Make your own",
+          "text": "In the **Event editor** change the examples or create your own: conditions, text with markers, effects and choices with checks. Press **Test** to see it in chat.",
+          "action": {
+            "open": "eventEditor"
+          }
         }
       ]
     },

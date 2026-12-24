@@ -184,6 +184,17 @@
           {{/each}}
         </ul>
       </section>
+      <section class="af-living-events">
+        <h3 class="af-section-title">{{localize "AF.Events.Title"}}</h3>
+        <div class="af-row af-wrap">
+          <span class="af-chip"><i class="fa-solid fa-earth-europe"></i> {{localize "AF.Events.CountWorld" n=living.events.world}}</span>
+          <span class="af-chip"><i class="fa-solid fa-people-group"></i> {{localize "AF.Events.CountParty" n=living.events.party}}</span>
+          <span class="af-chip"><i class="fa-solid fa-user"></i> {{localize "AF.Events.CountCharacter" n=living.events.character}}</span>
+          <span class="af-grow"></span>
+          <button type="button" data-action="openEventEditor"><i class="fa-solid fa-bolt"></i> {{localize "AF.Events.Editor"}}</button>
+        </div>
+        <p class="af-hint">{{localize "AF.Events.TabHint" world=living.events.perPeriod party=living.events.party_ char=living.events.char}}</p>
+      </section>
       <section>
         <h3 class="af-section-title">{{localize "AF.Living.Realms"}}</h3>
         {{#if living.realms.length}}

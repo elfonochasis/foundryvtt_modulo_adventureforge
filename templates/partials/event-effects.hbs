@@ -1,0 +1,14 @@
+<ul class="af-ev-effects">
+  {{#each effects}}
+  <li class="af-ev-effect">
+    <select data-f="{{path}}.type" aria-label="{{localize 'AF.Events.EffectType'}}">{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    {{#if targets.length}}<select data-f="{{path}}.target" aria-label="{{localize 'AF.Events.EffectTarget'}}">{{#each targets}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    {{#if refs}}<select data-f="{{path}}.ref" aria-label="{{localize 'AF.Events.EffectRef'}}">{{#each refs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    {{#if textRef}}<input type="text" data-f="{{path}}.ref" value="{{ref}}" placeholder="{{localize 'AF.Events.Sender'}}">{{/if}}
+    {{#if needsValue}}<input type="text" class="af-ev-value" data-f="{{path}}.value" value="{{value}}" placeholder="{{valueHint}}" data-tooltip="{{valueHint}}">{{/if}}
+    {{#if amountLabel}}<label class="af-ev-amount">{{amountLabel}} <input type="number" min="0" class="af-num" data-f="{{path}}.amount" value="{{amount}}"></label>{{/if}}
+    <button type="button" class="af-mini-btn" data-action="removeEffect" data-list="{{list}}" data-index="{{index}}" aria-label="{{localize 'AF.Common.Delete'}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-xmark"></i></button>
+  </li>
+  {{/each}}
+</ul>
+<button type="button" class="af-ev-add" data-action="addEffect" data-list="{{list}}"><i class="fa-solid fa-plus"></i> {{localize "AF.Events.AddEffect"}}</button>

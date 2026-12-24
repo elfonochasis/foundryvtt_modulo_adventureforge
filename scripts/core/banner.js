@@ -26,7 +26,7 @@ export const BANNER_KINDS = {
 const ACTIVITY = {
   realm: ["realm", "gm"], army: ["war", "gm"], siege: ["war", "gm"], quest: ["quest", "all"], festival: ["festival", "all"], family: ["family", "all"],
   achievement: ["achievement", "all"], building: ["build", "gm"], economy: ["economy", "gm"], mail: ["mail", "all"], injury: ["war", "gm"], clock: ["threat", "gm"],
-  travel: ["discovery", "all"], catastrophe: ["disaster", "all"]
+  travel: ["discovery", "all"], catastrophe: ["disaster", "all"], event: ["discovery", "gm"]
 };
 
 const enabledKinds = () => new Set(String(setting("bannerKinds") || Object.keys(BANNER_KINDS).join(",")).split(",").map(s => s.trim()).filter(Boolean));

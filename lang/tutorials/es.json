@@ -1441,6 +1441,17 @@
         {
           "title": "Recompensas",
           "text": "Las amenazas grandes publican misiones de recompensa. Si los jugadores no las aceptan y otro acaba con la amenaza, la misión se cierra sola."
+        },
+        {
+          "title": "Acontecimientos",
+          "text": "Además de los reinos, al mundo, al grupo y a cada personaje les pasan cosas: cosechas, emboscadas, herencias, fiebres… Las opciones llegan al chat y el jugador elige; las pruebas se tiran en su cliente."
+        },
+        {
+          "title": "Crear los tuyos",
+          "text": "En el **Editor de acontecimientos** cambia los de ejemplo o crea los tuyos: condiciones, texto con marcadores, efectos y opciones con prueba. Pulsa **Probar** para verlo en el chat.",
+          "action": {
+            "open": "eventEditor"
+          }
         }
       ]
     },

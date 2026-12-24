@@ -1,0 +1,96 @@
+<div class="af-ev">
+  <aside class="af-ev-list">
+    <div class="af-seg af-ev-scopes" role="radiogroup" aria-label="{{localize 'AF.Events.ScopeLabel'}}">
+      {{#each scopes}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="scope" data-scope="{{key}}">{{label}} <small>{{count}}</small></button>{{/each}}
+    </div>
+    <input type="search" data-ev-search value="{{query}}" placeholder="{{localize 'AF.Events.Search'}}" aria-label="{{localize 'AF.Events.Search'}}">
+    <ul>
+      {{#each list}}
+      <li class="{{#if active}}active{{/if}} {{#if off}}off{{/if}}"><a data-action="select" data-id="{{id}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span><strong>{{name}}</strong><small>{{scope}}{{#if choices}} · {{localize "AF.Events.NChoices" n=choices}}{{/if}}</small></span></a></li>
+      {{else}}<li class="af-empty">{{localize "AF.Events.Empty"}}</li>{{/each}}
+    </ul>
+    <div class="af-row af-wrap af-ev-list-actions">
+      <button type="button" class="af-primary" data-action="add"><i class="fa-solid fa-plus"></i> {{localize "AF.Events.New"}}</button>
+      <button type="button" data-action="loadPack" data-tooltip="AF.Events.LoadPackHint"><i class="fa-solid fa-box-open"></i> {{localize "AF.Events.LoadPack"}}</button>
+    </div>
+    <div class="af-row af-wrap af-ev-list-actions">
+      <button type="button" class="af-mini-btn" data-action="importJson" data-tooltip="AF.Events.Import" aria-label="{{localize 'AF.Events.Import'}}"><i class="fa-solid fa-file-import"></i></button>
+      <button type="button" class="af-mini-btn" data-action="exportJson" data-tooltip="AF.Events.Export" aria-label="{{localize 'AF.Events.Export'}}"><i class="fa-solid fa-file-export"></i></button>
+      <button type="button" class="af-mini-btn" data-action="resetPack" data-tooltip="AF.Events.ResetPack" aria-label="{{localize 'AF.Events.ResetPack'}}"><i class="fa-solid fa-rotate-left"></i></button>
+    </div>
+    <fieldset class="af-ev-freq"><legend>{{localize "AF.Events.Frequency"}}</legend>
+      <label>{{localize "AF.Settings.eventsWorldPerPeriod.Name"}} <input type="number" min="0" max="10" class="af-num" value="{{settings.perPeriod}}" data-ev-setting="eventsWorldPerPeriod"></label>
+      <label>{{localize "AF.Settings.eventsPartyChance.Name"}} <input type="number" min="0" max="100" class="af-num" value="{{settings.party}}" data-ev-setting="eventsPartyChance"> %</label>
+      <label>{{localize "AF.Settings.eventsCharacterChance.Name"}} <input type="number" min="0" max="100" class="af-num" value="{{settings.character}}" data-ev-setting="eventsCharacterChance"> %</label>
+    </fieldset>
+  </aside>
+
+  <section class="af-ev-form">
+    {{#if def}}
+    <header class="af-ev-head">
+      <i class="fa-solid {{def.icon}} af-ev-icon" aria-hidden="true"></i>
+      <input type="text" class="af-ev-name" data-f="name" value="{{def.name}}" aria-label="{{localize 'AF.Common.Name'}}">
+      <label class="af-check"><input type="checkbox" data-f="enabled" {{checked def.enabled}}> {{localize "AF.Events.Enabled"}}</label>
+      <button type="button" data-action="test" data-tooltip="AF.Events.TestHint"><i class="fa-solid fa-play"></i> {{localize "AF.Events.Test"}}</button>
+      <button type="button" class="af-mini-btn" data-action="duplicate" data-tooltip="AF.Events.Duplicate" aria-label="{{localize 'AF.Events.Duplicate'}}"><i class="fa-solid fa-copy"></i></button>
+      <button type="button" class="af-mini-btn" data-action="remove" data-tooltip="AF.Events.Delete" aria-label="{{localize 'AF.Events.Delete'}}"><i class="fa-solid fa-trash"></i></button>
+    </header>
+
+    <h3 class="af-section-title">{{localize "AF.Events.When"}}</h3>
+    <div class="af-ev-grid">
+      <label>{{localize "AF.Events.ScopeLabel"}} <select data-f="scope">{{#each def.scopeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label data-tooltip="AF.Events.WeightHint">{{localize "AF.Events.Weight"}} <input type="number" min="0" step="0.5" class="af-num" data-f="weight" value="{{def.weight}}"></label>
+      <label data-tooltip="AF.Events.ChanceHint">{{localize "AF.Events.Chance"}} <input type="number" min="0" max="100" class="af-num" data-f="chance" value="{{def.chance}}"></label>
+      <label data-tooltip="AF.Events.CooldownHint">{{localize "AF.Events.Cooldown"}} <input type="number" min="0" class="af-num" data-f="cooldown" value="{{def.cooldown}}"></label>
+      <label data-tooltip="AF.Events.MaxTimesHint">{{localize "AF.Events.MaxTimes"}} <input type="number" min="0" class="af-num" data-f="maxTimes" value="{{def.maxTimes}}"></label>
+      <label>{{localize "AF.Events.Icon"}} <input type="text" data-f="icon" value="{{def.icon}}" placeholder="fa-star"></label>
+    </div>
+    <h3 class="af-section-title">{{localize "AF.Events.Conditions"}}</h3>
+    <div class="af-ev-grid">
+      <label>{{localize "AF.Events.Location"}} <select data-f="cond.location">{{#each def.locOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label data-tooltip="AF.Events.TerrainsHint">{{localize "AF.Events.Terrains"}} <input type="text" data-f="cond.terrains" value="{{def.cond.terrains}}" placeholder="forest, hills"></label>
+      <label data-tooltip="AF.Events.WeathersHint">{{localize "AF.Events.Weathers"}} <input type="text" data-f="cond.weathers" value="{{def.cond.weathers}}" placeholder="rain, storm"></label>
+      <label>{{localize "AF.Events.MinStability"}} <input type="number" min="0" max="100" class="af-num" data-f="cond.minStability" value="{{def.cond.minStability}}"></label>
+      <label>{{localize "AF.Events.MaxStability"}} <input type="number" min="0" max="100" class="af-num" data-f="cond.maxStability" value="{{def.cond.maxStability}}"></label>
+      {{#if def.personal}}
+      <label>{{localize "AF.Events.MinLevel"}} <input type="number" min="0" class="af-num" data-f="cond.minLevel" value="{{def.cond.minLevel}}"></label>
+      <label>{{localize "AF.Events.MaxLevel"}} <input type="number" min="0" class="af-num" data-f="cond.maxLevel" value="{{def.cond.maxLevel}}"></label>
+      {{/if}}
+      <label class="af-check"><input type="checkbox" data-f="cond.inRealm" {{checked def.cond.inRealm}}> {{localize "AF.Events.InRealm"}}</label>
+    </div>
+    <div class="af-row af-wrap af-ev-seasons"><span>{{localize "AF.Events.Seasons"}}</span>{{#each def.seasons}}<label class="af-check"><input type="checkbox" data-season="{{i}}" {{checked on}}> {{label}}</label>{{/each}}<small class="af-hint">{{localize "AF.Events.SeasonsHint"}}</small></div>
+
+    <h3 class="af-section-title">{{localize "AF.Events.TextTitle"}}</h3>
+    <textarea data-f="text" rows="3" placeholder="{{localize 'AF.Events.TextHint'}}">{{def.text}}</textarea>
+    <div class="af-row af-wrap"><label>{{localize "AF.Events.Visibility"}} <select data-f="visibility">{{#each def.visOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><small class="af-hint">{{localize "AF.Events.Markers"}}</small></div>
+
+    <h3 class="af-section-title">{{localize "AF.Events.Effects"}}</h3>
+    <p class="af-hint">{{localize "AF.Events.EffectsHint"}}</p>
+    {{> af-event-effects effects=def.effectsView list="effects"}}
+
+    <h3 class="af-section-title">{{localize "AF.Events.Choices"}}</h3>
+    <p class="af-hint">{{localize "AF.Events.ChoicesHint"}}</p>
+    {{#each def.choicesView}}
+    <fieldset class="af-ev-choice">
+      <legend>{{localize "AF.Events.ChoiceN" n=number}}</legend>
+      <div class="af-row af-wrap">
+        <input type="text" class="af-grow" data-f="choices.{{index}}.label" value="{{label}}" aria-label="{{localize 'AF.Events.ChoiceLabel'}}">
+        <label>{{localize "AF.Events.Check"}} <select data-check-select aria-label="{{localize 'AF.Events.Check'}}">{{#each ../def.checkOptions}}<option value="{{value}}" {{#if (eq value ../check)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <input type="text" class="af-ev-check" data-check-free data-f="choices.{{index}}.check" value="{{check}}" placeholder="1d20+2" aria-label="{{localize 'AF.Events.CheckFormula'}}">
+        <label>{{localize "AF.Events.DC"}} <input type="number" min="0" class="af-num" data-f="choices.{{index}}.dc" value="{{dc}}"></label>
+        <button type="button" class="af-mini-btn" data-action="removeChoice" data-index="{{index}}" aria-label="{{localize 'AF.Common.Delete'}}" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      <h4>{{#if check}}{{localize "AF.Events.OnSuccess"}}{{else}}{{localize "AF.Events.OnPick"}}{{/if}}</h4>
+      {{> af-event-effects effects=effectsView list=(concat "choices." index ".effects")}}
+      {{#if check}}
+      <h4>{{localize "AF.Events.OnFailure"}}</h4>
+      {{> af-event-effects effects=failView list=(concat "choices." index ".fail")}}
+      {{/if}}
+    </fieldset>
+    {{/each}}
+    <button type="button" data-action="addChoice"><i class="fa-solid fa-code-branch"></i> {{localize "AF.Events.AddChoice"}}</button>
+    {{else}}
+    <div class="af-empty af-ev-none"><i class="fa-solid fa-bolt"></i><p>{{localize "AF.Events.SelectOrCreate"}}</p></div>
+    {{/if}}
+  </section>
+</div>

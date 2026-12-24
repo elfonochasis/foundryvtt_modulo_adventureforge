@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail", "essenceSources"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail", "essenceSources", "lifeEvents"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -126,6 +126,11 @@ export function registerSettings() {
   reg("livingBountyGold", { type: Number, default: 50, onChange: livingChanged });
   reg("livingRumorsPerTurn", { type: Number, default: 3, onChange: livingChanged });
   reg("livingChroniclePublic", { type: Boolean, default: false, onChange: livingChanged });
+  reg("eventsWorldPerPeriod", { type: Number, default: 1, onChange: livingChanged });
+  reg("eventsPartyChance", { type: Number, default: 40, onChange: livingChanged });
+  reg("eventsCharacterChance", { type: Number, default: 15, onChange: livingChanged });
+  game.settings.register(MODULE_ID, "lifeEventState", { ...hidden, scope: "world", type: Object, default: {} });
+  game.settings.register(MODULE_ID, "lifeEventsSeeded", { ...hidden, scope: "world", type: Boolean, default: false });
   game.settings.register(MODULE_ID, "livingState", { ...hidden, scope: "world", type: Object, default: {} });
   game.settings.register(MODULE_ID, "livingLog", { ...hidden, scope: "world", type: Array, default: [], onChange: livingChanged });
   reg("simSeedLock", { type: Boolean, default: true });

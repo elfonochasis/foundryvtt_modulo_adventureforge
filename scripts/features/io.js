@@ -19,7 +19,7 @@ const PROFILE_KEYS = [
 const LIST_KEYS = [
   "factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields",
   "clocks", "networks", "blueprints", "holdings", "calendars", "resourceDefs", "orders",
-  "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats"
+  "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "lifeEvents"
 ];
 const OBJECT_KEYS = ["relations", "bank", "market", "resourcePools"];
 

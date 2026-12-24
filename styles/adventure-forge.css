@@ -2082,3 +2082,55 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-living-log li { display: grid; grid-template-columns: 9rem 1fr; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid var(--af-border); }
 .af-living-log small { opacity: 0.7; font-variant-numeric: tabular-nums; }
 .adventure-forge .af-living-realms .af-living-banner img { width: 18px; height: 18px; }
+
+/* ---------- Acontecimientos (v2.21) ---------- */
+.af-living-events .af-chip { padding: 0.2rem 0.6rem; }
+.af-ev { display: grid; grid-template-columns: 300px 1fr; height: 100%; min-height: 0; }
+.af-ev-list { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem; border-right: 1px solid var(--af-border); min-height: 0; }
+.af-ev-scopes { flex-wrap: wrap; }
+.af-ev-scopes button small { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.af-ev-list ul { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; min-height: 120px; }
+.af-ev-list li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.4rem; border-radius: var(--af-radius); border: 1px solid transparent; cursor: pointer; }
+.af-ev-list li a > i { width: 1.2rem; text-align: center; opacity: 0.85; }
+.af-ev-list li a span { display: flex; flex-direction: column; min-width: 0; }
+.af-ev-list li a strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.af-ev-list li a small { opacity: 0.7; }
+.af-ev-list li a:hover { background: var(--af-softer); }
+.af-ev-list li.active a { border-color: var(--af-accent); background: var(--af-softer); }
+.af-ev-list li.off a { opacity: 0.5; }
+.af-ev-list-actions { gap: 0.35rem; }
+.af-ev-freq { border: 1px solid var(--af-border); border-radius: var(--af-radius); margin: 0; padding: 0.3rem 0.5rem 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
+.af-ev-freq label { display: flex; align-items: center; gap: 0.35rem; justify-content: space-between; }
+.af-ev-form { overflow-y: auto; padding: 0.6rem 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.af-ev-head { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--af-border); }
+.af-ev-icon { font-size: 1.4rem; width: 1.8rem; text-align: center; color: var(--af-accent); }
+.af-ev-name { flex: 1; font-size: 1.1rem; font-weight: 600; }
+.af-ev-form textarea { width: 100%; resize: vertical; }
+.af-ev-seasons { gap: 0.6rem; align-items: center; }
+.af-ev-effects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.af-ev-effect { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.3rem 0.4rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-ev-effect select { width: auto; max-width: 12rem; }
+.af-ev-effect .af-ev-value { flex: 1; min-width: 10rem; }
+.af-ev-amount { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; }
+.af-ev-add { align-self: flex-start; margin-top: 0.25rem; }
+.af-ev-choice { border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.4rem 0.6rem 0.6rem; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.af-ev-choice legend { padding: 0 0.3rem; font-weight: 600; }
+.af-ev-choice h4 { margin: 0.3rem 0 0; font-size: 0.9rem; border: 0; }
+.af-ev-check { width: 7rem; }
+.af-ev-none { display: grid; place-items: center; gap: 0.5rem; height: 100%; text-align: center; opacity: 0.8; }
+.af-ev-none i { font-size: 2rem; }
+@media (max-width: 820px) { .af-ev { grid-template-columns: 1fr; } .af-ev-list { border-right: 0; border-bottom: 1px solid var(--af-border); } }
+.af-life-event h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.2rem; }
+.af-life-meta { margin: 0 0 0.3rem; font-size: 0.8rem; opacity: 0.75; }
+.af-life-out { margin: 0.3rem 0; padding-left: 1.1rem; font-size: 0.85rem; }
+.af-life-choices { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.35rem; }
+.af-life-choices button { text-align: left; display: flex; align-items: center; gap: 0.4rem; }
+.af-life-choices button small { margin-left: auto; opacity: 0.75; }
+.af-life-picked { margin: 0.35rem 0 0; font-weight: 600; }
+.af-ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.45rem 0.8rem; align-items: end; }
+.adventure-forge .af-ev-grid > label:not(.af-check) { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.85rem; }
+.af-ev-grid > label.af-check { align-self: center; }
+.af-ev-grid input, .af-ev-grid select { width: 100%; }
+.af-ev-effects:empty { display: none; }
+.af-ev-form > .af-row select { width: auto; }
+.af-ev-form .af-hint { margin: 0; }

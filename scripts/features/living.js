@@ -23,7 +23,7 @@ const WILD = new Set(["forest", "jungle", "mountains", "hills", "swamp", "desert
 /* ---------------- Configuración ---------------- */
 
 export const LIVING_PRESETS = { calm: 0.5, normal: 1, lively: 1.6, chaotic: 2.5 };
-export const LIVING_PARTS = ["realmAI", "battles", "worldEvents", "market", "bounties", "rumors", "chronicle", "weather"];
+export const LIVING_PARTS = ["realmAI", "battles", "worldEvents", "globalEvents", "partyEvents", "characterEvents", "market", "bounties", "rumors", "chronicle", "weather"];
 /** Pesos de cada carácter: obras, desarrollo, levas, expansión, ataque. */
 export const PERSONALITIES = {
   balanced: { build: 1, develop: 1, recruit: 1, expand: 1, attack: 0.6 },
@@ -91,14 +91,17 @@ export async function livingTick(days, { pulse = false } = {}) {
   const state = { ...(setting("livingState") ?? {}) };
   const every = Math.max(1, n0(setting("realmPeriodDays")) || 7);
   const n = pulse ? 1 : Math.min(12, periods(state, days, every));
-  if (on("weather") && days >= 1) lines.push(...await autoWeather());
+  // Cada parte por separado: si una falla, las demás siguen
+  const step = async (part, fn) => { try { lines.push(...await fn()); } catch (err) { console.warn(`Adventure Forge | mundo vivo: ${part}`, err); } };
+  if (on("weather") && days >= 1) await step("weather", autoWeather);
   for (let i = 0; i < n; i++) {
-    if (on("realmAI") && enabled("realms")) lines.push(...await realmAI());
-    if (on("worldEvents") && enabled("realms")) lines.push(...await worldEvents());
-    if (on("market") && enabled("market")) lines.push(...await marketReactions());
+    if (on("realmAI") && enabled("realms")) await step("realmAI", realmAI);
+    if (on("worldEvents") && enabled("realms")) await step("worldEvents", worldEvents);
+    if (on("market") && enabled("market")) await step("market", marketReactions);
+    if (on("globalEvents") || on("partyEvents") || on("characterEvents")) await step("events", async () => (await import("./life-events.js")).eventsTick(intensity()));
   }
-  if (on("battles") && enabled("armies")) lines.push(...await autoBattles());
-  if (on("bounties") && enabled("quests") && enabled("realms")) lines.push(...await bounties());
+  if (on("battles") && enabled("armies")) await step("battles", autoBattles);
+  if (on("bounties") && enabled("quests") && enabled("realms")) await step("bounties", bounties);
   await setSetting("livingState", state);
   await remember(lines);
   for (const l of lines) await logActivity("realm", l);
@@ -480,6 +483,7 @@ export async function bounties() {
   const alive = new Set(threats.map(th => th.id));
   for (const q of quests) {
     if (!q.custom?.auto || !q.custom.threatId || alive.has(q.custom.threatId) || q.custom.threatGone) continue;
+    try {
     if (q.status === "available" || q.status === "hidden") {
       await Q.patchQuest(q.id, x => { x.status = "failed"; x.custom = { ...x.custom, threatGone: true }; });
       lines.push(t("Living.BountyTaken", { title: escapeHTML(q.title) }));
@@ -487,6 +491,7 @@ export async function bounties() {
       await Q.patchQuest(q.id, x => { x.custom = { ...x.custom, threatGone: true }; for (const o of x.objectives ?? []) { o.done = true; o.current = o.target; } });
       lines.push(t("Living.BountyDone", { title: escapeHTML(q.title) }));
     }
+    } catch (err) { console.warn("Adventure Forge | recompensa", err); }
   }
   return lines;
 }
@@ -570,6 +575,11 @@ export function livingView() {
       };
     }),
     log: (setting("livingLog") ?? []).slice(0, 25),
+    events: (() => {
+      const defs = getList("lifeEvents");
+      const c = s => defs.filter(d => d.scope === s && d.enabled !== false).length;
+      return { world: c("world") + c("realm"), party: c("party"), character: c("character"), total: defs.length, perPeriod: setting("eventsWorldPerPeriod") ?? 1, party_: setting("eventsPartyChance") ?? 40, char: setting("eventsCharacterChance") ?? 15 };
+    })(),
     s: {
       defaultControl: setting("livingDefaultControl") ?? "ai", attackPlayers: !!setting("livingAttackPlayers"), battleScope: setting("livingBattleScope") ?? "ai",
       battleChat: setting("livingBattleChat") !== false, maxThreats: setting("livingMaxThreats") ?? 12, bountyLevel: setting("livingBountyLevel") ?? 2,

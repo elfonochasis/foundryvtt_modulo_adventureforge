@@ -141,6 +141,7 @@ export async function runTutorialAction(a) {
   switch (open) {
     case "realmMap": return (await import("./realm-map.js")).RealmMap.open();
     case "mapImport": return (await import("./map-import.js")).MapImport.open();
+    case "eventEditor": return (await import("./event-editor.js")).EventEditor.open();
     case "battleSim": return (await import("./battle-sim.js")).BattleSim.open();
     case "diary": return (await import("./diary.js")).QuestLog.open();
     case "calendar": return (await import("./calendar-view.js")).CalendarView.open();

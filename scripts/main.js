@@ -58,6 +58,7 @@ import { getNetworks, layoutFamily, layoutForce, influence } from "./features/ne
 import { buildingsTick, clientBuild } from "./features/buildings.js";
 import { runSimulation, resolveBetweenSessions, promptResolve } from "./features/time.js";
 import { registrarSoporte } from "./soporte.js";
+import { bindLifeEvent } from "./features/life-events.js";
 
 registrarSoporte({ id: "adventure-forge", tipo: "module", titulo: "Adventure Forge", repo: "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge" });
 
@@ -97,7 +98,8 @@ Hooks.once("init", () => {
     "af-custom-edit": tpl("partials/custom-edit"),
     "af-collection": tpl("partials/collection"),
     "af-res-cell": tpl("partials/res-cell"),
-    "af-project": tpl("partials/project")
+    "af-project": tpl("partials/project"),
+    "af-event-effects": tpl("partials/event-effects")
   });
 
   game.keybindings.register(MODULE_ID, "openLog", {
@@ -307,6 +309,13 @@ Hooks.once("init", () => {
       agenda: async days => (await import("./features/forecast.js")).agenda(days),
       reroll: async () => (await import("./features/forecast.js")).rerollSeed(),
       open: async () => { const { TurnReport } = await import("./apps/turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } return app; }
+    },
+    events: {
+      list: () => game.settings.get("adventure-forge", "lifeEvents"),
+      fire: async defId => (await import("./features/life-events.js")).testEvent(defId),
+      loadPack: async (opts) => (await import("./features/life-events.js")).loadEventPack(opts),
+      apply: async (effects, ctx = {}) => (await import("./features/life-events.js")).applyEffects(effects, ctx),
+      open: async () => (await import("./apps/event-editor.js")).EventEditor.open()
     },
     living: {
       tick: async days => (await import("./features/living.js")).livingTick(days),
@@ -557,6 +566,7 @@ Hooks.on("renderJournalDirectory", (app, html) => {
 Hooks.on("renderChatMessageHTML", (message, html) => {
   html.querySelectorAll?.("[data-af-open-quest]").forEach(b => b.addEventListener("click", () => QuestLog.open(b.dataset.afOpenQuest)));
   bindNeedGreed(message, html);
+  bindLifeEvent(message, html);
 });
 
 /* ================= Actores, tablas y tiempo ================= */

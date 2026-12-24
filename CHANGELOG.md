@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.21.0
+### Acontecimientos del mundo, del grupo y de cada personaje
+
+- **46 acontecimientos de ejemplo** en cuatro ámbitos: 16 del mundo, 6 de los reinos, 12 del grupo y 12 personales. Se cargan solos la primera vez.
+- **Opciones en el chat**: el jugador implicado elige; las pruebas se tiran en su cliente y se aplican los efectos de éxito o de fallo. Cada tarjeta se resuelve una sola vez.
+- **Editor de acontecimientos**: ámbito, peso, probabilidad, espera, máximo de veces, condiciones (lugar, terrenos, tiempo, estaciones, estabilidad, nivel, reino), texto con marcadores, visibilidad, efectos inmediatos y opciones con prueba y efectos de éxito y fallo. Permite probar, duplicar, importar, exportar y reponer ejemplos.
+- **18 tipos de efecto** con fórmulas de dados: dinero, experiencia, daño, lesión, objeto, reputación, recurso, carta, rumor, misión, estabilidad, malestar, población, amenaza, reloj, mercado, tiempo y texto.
+- **Frecuencia por ámbito**, multiplicada por el ritmo del mundo, y opciones para apagar cada ámbito.
+- Los acontecimientos entran en el informe del turno, la previsión, la exportación y la configuración compartida.
+- El mundo vivo es más robusto: si una de sus partes falla, las demás siguen.
+- API: `events`.
+
 ## 2.20.0
 ### Mundo vivo: el mundo se mueve solo
 

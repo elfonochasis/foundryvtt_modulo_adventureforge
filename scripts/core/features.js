@@ -69,7 +69,7 @@ export const FEATURE_OPTIONS = {
   families: ["aging", "events", "letters"],
   mail: ["postage", "loss", "attachments"],
   rumors: ["expire"],
-  living: ["realmAI", "battles", "worldEvents", "market", "bounties", "rumors", "chronicle", "weather"]
+  living: ["realmAI", "battles", "worldEvents", "market", "bounties", "rumors", "chronicle", "weather", "globalEvents", "partyEvents", "characterEvents"]
 };
 
 export function registerFeatureSettings() {

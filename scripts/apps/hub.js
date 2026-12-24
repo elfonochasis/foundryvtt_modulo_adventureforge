@@ -156,7 +156,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["living", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
+  static refreshOn = ["living", "lifeEvents", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -380,6 +380,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ui.notifications.info(lines.length ? t("Living.PulseDone", { n: lines.length }) : t("Living.PulseQuiet"));
         this.render();
       },
+      openEventEditor: async () => (await import("./event-editor.js")).EventEditor.open(),
       livingChronicle: async () => (await import("../features/living.js")).openChronicle(),
       livingClearLog: async () => { await game.settings.set(MODULE_ID, "livingLog", []); },
       rollChase: async function () {

@@ -774,13 +774,35 @@ El mundo se mueve solo mientras pasa el tiempo, una vez por cada periodo de rein
 - *Avanzar un periodo* ejecuta un periodo ahora mismo, sin mover el reloj. Todo sale en el registro del panel, en el informe del turno y en la previsión, que lo muestra sin aplicarlo.
 - Si un reino de la IA tiene facción con recursos, paga sus levas y obras; si no, usa un tesoro abstracto.
 
-### 55. Comerciar entre jugadores
+### 55. Acontecimientos del mundo, del grupo y de cada personaje
+
+![Editor de acontecimientos](docs/screenshots/events-editor.webp)
+
+Con el *Mundo vivo* activo, cada periodo de reino pueden ocurrir acontecimientos en cuatro ámbitos:
+
+- **Mundo** (16 de ejemplo): cosechas buenas y malas, sequías, inviernos crueles, terremotos, peste, peregrinaciones, auges comerciales, dragones, un rey de los bandidos, accidentes arcanos, refugiados, incendios, fiebre del oro, huelgas y cometas.
+- **Reino** (6): bodas reales, magnicidios, crisis sucesorias, torneos, protestas por los impuestos y embajadas.
+- **Grupo** (12), donde esté el grupo: buhoneros, emboscadas, viajeros perdidos, campamentos abandonados, fiestas, carteles de se busca, santuarios, lobos, recaudadores, tormentas, juglares e invitaciones de la corte.
+- **Personaje** (12), a cada uno por separado: deudas, herencias, admiradores, rivales, fiebres, golpes de suerte, pesadillas, apuestas, maestros, carteristas, buena fama y noticias de casa.
+
+Los acontecimientos con **opciones** llegan al chat con botones. El jugador implicado (o el director) elige; si la opción tiene **prueba**, se tira en su cliente con la tirada del sistema o una fórmula, y se aplican los efectos de éxito o de fallo.
+
+**Todo es editable** en *Panel → Mundo vivo → Editor de acontecimientos*:
+- ámbito, activo o no, peso, probabilidad, espera en días entre repeticiones y máximo de veces;
+- condiciones: lugar (asentamiento, tierras salvajes, agua), terrenos, tiempo, estaciones, estabilidad mínima y máxima, nivel del personaje y si debe estar dentro de un reino;
+- texto con marcadores `{actor}`, `{place}`, `{realm}` y `{party}`, y quién lo ve;
+- efectos inmediatos y opciones con efectos de éxito y de fallo. Hay 18 tipos de efecto: dinero, experiencia, daño, lesión, objeto, reputación, recurso, carta, rumor, misión, estabilidad, malestar del reino, población, amenaza, reloj, mercado, tiempo y texto. Los valores admiten fórmulas de dados (`2d6*5`, `-1d10`);
+- probar un acontecimiento ahora, duplicarlo, crear los tuyos, importarlos y exportarlos en JSON, y reponer los de ejemplo sin tocar los tuyos.
+
+La frecuencia se ajusta por ámbito (intentos del mundo por periodo, probabilidad del grupo y probabilidad personal) y se multiplica por el ritmo del mundo. Cada ámbito se puede apagar por separado. Los acontecimientos se incluyen en *Compartir configuración* y en la exportación completa.
+
+### 56. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 56. Guardar, migrar y resumir sesiones
+### 57. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -1100,6 +1122,7 @@ const next = await af.forecast.run(7); await af.banner({ kind: "war", title: "Vi
 af.mapImport.open({ kind: "region" }); const { clusters, grid } = await af.mapImport.analyze(imageData, 8, { cols: 40 });
 const flee = await af.chase.chance({ fleeing: 4, pursuers: 10 }); await af.chase.roll({ fleeing: 4, pursuers: 10 });
 const wind = await af.wind(shipId); // { roll, key, factor, lost, flood, sailing }
+await af.events.fire(defId); await af.events.apply([{ type: "money", value: "2d6", target: "each" }], {}); af.events.open();
 await af.living.pulse(); await af.living.setRealm(realmId, { control: "ai", personality: "mercantile" });
 ```
 
