@@ -150,12 +150,13 @@ const TABS = [
   { id: "sieges", group: "domain", icon: "fa-tower-observation", feature: "sieges" },
   { id: "ships", group: "domain", icon: "fa-sailboat", feature: "ships" },
   { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
+  { id: "living", group: "domain", icon: "fa-seedling", feature: "living" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
+  static refreshOn = ["living", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -365,6 +366,22 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       genListReset: async function () { await saveListOverride(this._gen.listKey, null); this.render(); },
       fogCover: async () => { await fogAll(0); ui.notifications.info(t("Explore.FogCovered")); },
       fogReveal: async () => { await fogAll(2); ui.notifications.info(t("Explore.FogRevealed")); },
+      livingPreset: async (event, target) => { await game.settings.set(MODULE_ID, "livingPreset", target.dataset.preset); },
+      livingPart: async function (event, target) {
+        const key = `living.${target.dataset.part}`;
+        const o = { ...(game.settings.get(MODULE_ID, "featureOptions") ?? {}) };
+        o[key] = o[key] === false;
+        await game.settings.set(MODULE_ID, "featureOptions", o);
+        this.render();
+      },
+      livingPulse: async function () {
+        const { livingPulse } = await import("../features/living.js");
+        const lines = await livingPulse();
+        ui.notifications.info(lines.length ? t("Living.PulseDone", { n: lines.length }) : t("Living.PulseQuiet"));
+        this.render();
+      },
+      livingChronicle: async () => (await import("../features/living.js")).openChronicle(),
+      livingClearLog: async () => { await game.settings.set(MODULE_ID, "livingLog", []); },
       rollChase: async function () {
         const { rollChase } = await import("../features/realms.js");
         const { getParty } = await import("../features/exploration.js");
@@ -590,6 +607,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.explore.counts = (() => { const ts = getTerritories(); const c = [0, 0, 0]; for (const x of ts) c[x.explored === undefined ? 2 : Number(x.explored) || 0]++; return { unknown: c[0], seen: c[1], explored: c[2] }; })();
         break;
       }
+      case "living": {
+        const { livingView } = await import("../features/living.js");
+        ctx.living = livingView();
+        break;
+      }
       case "overview":
         ctx.overview = overviewContext();
         try { const { advisorNotes } = await import("../features/advisors.js"); ctx.advisors = await advisorNotes(); } catch { ctx.advisors = []; }
@@ -743,6 +765,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
     this.element.querySelector("[data-weather]")?.addEventListener("change", ev => setWeather(ev.currentTarget.value));
+    for (const sel of this.element.querySelectorAll("[data-living-realm]")) sel.addEventListener("change", async ev => {
+      const { setRealmLiving } = await import("../features/living.js");
+      const i = ev.currentTarget;
+      await setRealmLiving(i.dataset.livingRealm, { [i.dataset.field]: i.value });
+    });
     const chaseCard = this.element.querySelector(".af-chase-card");
     if (chaseCard) {
       const upd = async () => {
@@ -756,7 +783,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       for (const i of chaseCard.querySelectorAll("input")) i.addEventListener("input", upd);
     }
     this.element.querySelector("[data-party-transport]")?.addEventListener("change", ev => saveParty({ transport: ev.currentTarget.value }));
-    for (const el of this.element.querySelectorAll("[data-af-setting]")) el.addEventListener("change", ev => { const i = ev.currentTarget; game.settings.set(MODULE_ID, i.dataset.afSetting, i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value).then(() => this.render()); });
+    for (const el of this.element.querySelectorAll("[data-af-setting]")) el.addEventListener("change", ev => { const i = ev.currentTarget; game.settings.set(MODULE_ID, i.dataset.afSetting, i.type === "checkbox" ? i.checked : (i.type === "number" || i.type === "range") ? Number(i.value) : i.value).then(() => this.render()); });
     const el = this.element;
     bindCheckPickers(el);
 

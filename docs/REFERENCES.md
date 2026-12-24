@@ -75,6 +75,16 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Anexos del Mapamundi de La Marca del Este (tabla de viento) | Viento diario: velocidad a vela, perder el rumbo, inundarse; remos sin viento | Viajes por mar con barco activo | `ships.wind` |
 | Herramienta propia `tools/build-maps.py` | Leer un mapa ilustrado en una rejilla hexagonal | *Convertir un mapa*: agrupa colores, asigna terrenos y crea territorios desde Foundry | Función *Reinos* |
 
+## Versión 2.20
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Crusader Kings, Europa Universalis | Reinos con carácter que actúan solos, vasallaje ante vecinos fuertes | *Mundo vivo → Reinos con IA* | `living.realmAI` |
+| Civilization, Total War | Batallas entre la IA resueltas fuera de la vista del jugador | *Mundo vivo → Batallas automáticas* | `living.battles` |
+| Kingmaker (Pathfinder), Hexplora | Sucesos del mundo, revueltas por inestabilidad y monstruos errantes | *Mundo vivo → Sucesos del mundo* | `living.worldEvents` |
+| Tablones de recompensas de los juegos de rol | Misiones que nacen de amenazas reales | *Mundo vivo → Recompensas* | `living.bounties` |
+| Dwarf Fortress (leyendas) | Crónica escrita del mundo | Diario *Crónica del mundo* | `living.chronicle` |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -93,3 +103,4 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 - **Semilla → mundo:** mapa, reinos, amenazas, lugares, rumores, facciones y tiendas salen del mismo código.
 - **Imagen propia → mapa:** un mapa convertido crea territorios con terreno (producción, viaje, combate, perderse y huida), reinos con capital y la escala del viaje; un plano convertido fija la distribución de la ciudad.
 - **Barco → viaje → casco:** el viento del día cambia los días por hexágono de agua y las inundaciones dañan el barco activo.
+- **Mundo vivo → todo:** la IA usa ejércitos, edificios, territorios, edictos y vasallaje; sus sucesos crean amenazas, que crean recompensas; las batallas cambian fronteras; el mercado, los rumores, la crónica y el tiempo reflejan lo ocurrido.

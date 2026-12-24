@@ -206,6 +206,10 @@
       "phases": {
         "Name": "Game moments",
         "Hint": "The GM picks the moment and that opens or closes the players' panels."
+      },
+      "living": {
+        "Name": "Living world",
+        "Hint": "The world moves on its own between sessions: AI realms, battles, events, market, bounties, rumours and chronicle."
       }
     },
     "Checks": {
@@ -648,7 +652,8 @@
         "companions": "Companions",
         "upgrades": "Upgrades",
         "sieges": "Sieges",
-        "ships": "Ships"
+        "ships": "Ships",
+        "living": "Living world"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -1574,6 +1579,52 @@
       "lostChanceMult": {
         "Name": "Chance of getting lost (×)",
         "Hint": ""
+      },
+      "livingPreset": {
+        "Name": "World pace",
+        "Hint": "How much the world moves on its own: calm, normal, lively or chaotic."
+      },
+      "livingIntensity": {
+        "Name": "Fine tuning",
+        "Hint": "Multiplies the world pace (0 stops it)."
+      },
+      "livingDefaultControl": {
+        "Name": "Unassigned realms",
+        "Hint": "Who runs realms with no control set and no player ruler."
+      },
+      "livingAttackPlayers": {
+        "Name": "AI may attack player realms",
+        "Hint": "When off, the AI only attacks other AI realms."
+      },
+      "livingBattleScope": {
+        "Name": "Automatic battles",
+        "Hint": "Which battles resolve themselves.",
+        "ai": "Only AI and threats",
+        "all": "All"
+      },
+      "livingBattleChat": {
+        "Name": "Post automatic battles to chat",
+        "Hint": "Shows the result of every battle resolved automatically."
+      },
+      "livingMaxThreats": {
+        "Name": "Maximum threats",
+        "Hint": "Events create no new threats above this number."
+      },
+      "livingBountyLevel": {
+        "Name": "Bounty level",
+        "Hint": "Threat level from which a bounty quest is posted."
+      },
+      "livingBountyGold": {
+        "Name": "Bounty per level",
+        "Hint": "Coins of the bounty for each threat level."
+      },
+      "livingRumorsPerTurn": {
+        "Name": "Rumours per turn",
+        "Hint": "How many new rumours come from each turn's events."
+      },
+      "livingChroniclePublic": {
+        "Name": "Chronicle visible to players",
+        "Hint": "Players can read the world chronicle."
       }
     },
     "Sim": {
@@ -3822,6 +3873,24 @@
       "rumors": {
         "expire": "Old rumours",
         "expireHint": "Rumours stop showing to players after some days."
+      },
+      "living": {
+        "realmAI": "AI realms",
+        "realmAIHint": "Realms nobody runs raise garrisons, recruit, build, develop, expand and attack according to their character.",
+        "battles": "Automatic battles",
+        "battlesHint": "Clashes between AI realms, or against threats, resolve themselves with the simulator.",
+        "worldEvents": "World events",
+        "worldEventsHint": "Uprisings where stability is low, monsters in the wilds, caravans and migrations.",
+        "market": "Reactive market",
+        "marketHint": "Wars raise weapon prices; plagues raise medicine and food; caravans bring plenty.",
+        "bounties": "Bounties",
+        "bountiesHint": "Big threats post a bounty quest; if they vanish first, the quest closes.",
+        "rumors": "Turn rumours",
+        "rumorsHint": "What happens in the world reaches taverns and shops as rumours, sometimes exaggerated.",
+        "chronicle": "Chronicle",
+        "chronicleHint": "A “World chronicle” journal records every turn with its date.",
+        "weather": "Daily weather",
+        "weatherHint": "The weather changes by itself each day, following the season."
       }
     },
     "Injury": {
@@ -4740,7 +4809,8 @@
         "ships": "Ships",
         "families": "Families",
         "rumors": "Rumours",
-        "estates": "Estates and mines"
+        "estates": "Estates and mines",
+        "living": "Living world"
       }
     },
     "Advisor": {
@@ -4906,6 +4976,85 @@
         "gale": "Gale",
         "hurricane": "Hurricane"
       }
+    },
+    "Living": {
+      "Preset": {
+        "calm": "Calm",
+        "normal": "Normal",
+        "lively": "Lively",
+        "chaotic": "Chaotic"
+      },
+      "Control": {
+        "ai": "AI",
+        "gm": "GM",
+        "player": "Player"
+      },
+      "Personality": {
+        "balanced": "Balanced",
+        "builder": "Builder",
+        "expansionist": "Expansionist",
+        "aggressive": "Warlike",
+        "defensive": "Defensive",
+        "mercantile": "Mercantile"
+      },
+      "Hint": "The world acts on its own every realm period as time passes. Choose the pace, which parts move and who runs each realm. Everything shows up in the turn report and the forecast.",
+      "Pace": "Pace",
+      "Effective": "Effective intensity ×{n}",
+      "Parts": "What moves on its own",
+      "Realms": "Realms",
+      "ControlLabel": "Run by",
+      "PersonalityLabel": "Character",
+      "NoRealms": "No realms yet. Create one or load a world map.",
+      "Rules": "Rules",
+      "Log": "Latest happenings",
+      "ClearLog": "Clear the log",
+      "EmptyLog": "Nothing has happened yet. Advance time or press “Advance one period”.",
+      "Pulse": "Advance one period",
+      "PulseHint": "Runs one period of AI and events now, without moving the clock.",
+      "PulseDone": "The world moved: {n} events.",
+      "PulseQuiet": "Nothing happened this period.",
+      "Chronicle": "Chronicle",
+      "ChronicleName": "World chronicle",
+      "ChronicleChapter": "Chapter",
+      "NoChronicle": "The chronicle starts with the first simulated turn.",
+      "Garrison": "{realm} garrison",
+      "RaisedGarrison": "{realm} raises a garrison of {n} in {place}.",
+      "MarchThreat": "{army} marches against {threat} in {place}.",
+      "Levy": "{realm} recruits {n} {unit}.",
+      "Attack": "{realm} sends {army} against {place}, held by {enemy}.",
+      "Developed": "{realm} develops {place} (level {n}).",
+      "Claimed": "{realm} annexes {place}.",
+      "Built": "{realm} starts building {name} in {place} ({days} days).",
+      "AINote": "Building chosen by the realm AI.",
+      "BattleDraw": "Battle with no victor at {place}.",
+      "BattleWon": "Battle at {place}: {winner} defeats {loser}.",
+      "Uprising": "An uprising breaks out in {place}: {name}.",
+      "Sighting": "Sighting in {place}: {name}.",
+      "Caravan": "A great caravan arrives in {place}{goods}.",
+      "Migration": "{n} people migrate to {place}, fleeing unrest.",
+      "MarketWar": "War drives prices up: {goods}.",
+      "MarketPlague": "Plague upsets the market: {goods}.",
+      "BountyTitle": "Bounty: {name} in {place}",
+      "BountyCategory": "Bounty",
+      "BountyText": "Wanted: someone to end {name}, which plagues {place} (level {level}).",
+      "BountyObjective": "Defeat {name}",
+      "BountyPosted": "A bounty is offered for {name}: {gold} coins.",
+      "BountyTaken": "Someone else got there first: “{title}”.",
+      "BountyDone": "The threat in “{title}” is gone: claim the reward.",
+      "Weather": "The weather changes: {weather}.",
+      "Rumor1": "They say {text}",
+      "Rumor2": "Tavern talk has it that {text}",
+      "Rumor3": "A traveller tells that {text}",
+      "RumorExaggerated": "Word is, though maybe exaggerated, that {text}",
+      "EdictTax": "{realm} sets taxes to “{level}”.",
+      "EdictFest": "{realm} sets festivals to “{level}”.",
+      "EdictLevy": "{realm} sets the levy to “{level}”.",
+      "Level0": "minimal",
+      "Level1": "low",
+      "Level2": "normal",
+      "Level3": "high",
+      "Level4": "maximum",
+      "Vassal": "{realm} swears fealty to {lord}."
     }
   }
 }

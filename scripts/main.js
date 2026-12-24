@@ -308,6 +308,13 @@ Hooks.once("init", () => {
       reroll: async () => (await import("./features/forecast.js")).rerollSeed(),
       open: async () => { const { TurnReport } = await import("./apps/turn-report.js"); const app = await TurnReport.open(); if (app) { app._mode = "forecast"; app.render(); } return app; }
     },
+    living: {
+      tick: async days => (await import("./features/living.js")).livingTick(days),
+      pulse: async () => (await import("./features/living.js")).livingPulse(),
+      view: async () => (await import("./features/living.js")).livingView(),
+      setRealm: async (realmId, patch) => (await import("./features/living.js")).setRealmLiving(realmId, patch),
+      chronicle: async () => (await import("./features/living.js")).openChronicle()
+    },
     chase: {
       chance: async opts => (await import("./features/realms.js")).chaseChance(opts),
       roll: async (opts, o) => (await import("./features/realms.js")).rollChase(opts, o)

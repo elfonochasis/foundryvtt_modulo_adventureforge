@@ -206,6 +206,10 @@
       "phases": {
         "Name": "Momentos de la partida",
         "Hint": "El GM elige el momento y eso abre o cierra los paneles de los jugadores."
+      },
+      "living": {
+        "Name": "Mundo vivo",
+        "Hint": "El mundo se mueve solo entre sesiones: reinos con IA, batallas, sucesos, mercado, recompensas, rumores y crónica."
       }
     },
     "Checks": {
@@ -648,7 +652,8 @@
         "companions": "Compañeros",
         "upgrades": "Mejoras",
         "sieges": "Asedios",
-        "ships": "Barcos"
+        "ships": "Barcos",
+        "living": "Mundo vivo"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -1574,6 +1579,52 @@
       "lostChanceMult": {
         "Name": "Probabilidad de perderse (×)",
         "Hint": ""
+      },
+      "livingPreset": {
+        "Name": "Ritmo del mundo",
+        "Hint": "Cuánto se mueve el mundo solo: tranquilo, normal, animado o caótico."
+      },
+      "livingIntensity": {
+        "Name": "Ajuste fino",
+        "Hint": "Multiplica el ritmo del mundo (0 lo detiene)."
+      },
+      "livingDefaultControl": {
+        "Name": "Reinos sin dueño",
+        "Hint": "Quién lleva los reinos que no tienen un control asignado ni gobernante de un jugador."
+      },
+      "livingAttackPlayers": {
+        "Name": "La IA puede atacar reinos de jugadores",
+        "Hint": "Si está apagado, la IA sólo ataca a otros reinos de la IA."
+      },
+      "livingBattleScope": {
+        "Name": "Batallas automáticas",
+        "Hint": "Qué batallas se resuelven solas.",
+        "ai": "Sólo entre la IA y contra amenazas",
+        "all": "Todas"
+      },
+      "livingBattleChat": {
+        "Name": "Publicar batallas automáticas en el chat",
+        "Hint": "Muestra el resultado de cada batalla resuelta sola."
+      },
+      "livingMaxThreats": {
+        "Name": "Máximo de amenazas",
+        "Hint": "Los sucesos no crean amenazas nuevas por encima de este número."
+      },
+      "livingBountyLevel": {
+        "Name": "Nivel para recompensa",
+        "Hint": "Nivel de amenaza a partir del cual se publica una misión de recompensa."
+      },
+      "livingBountyGold": {
+        "Name": "Recompensa por nivel",
+        "Hint": "Monedas de la recompensa por cada nivel de la amenaza."
+      },
+      "livingRumorsPerTurn": {
+        "Name": "Rumores por turno",
+        "Hint": "Cuántos rumores nuevos salen de lo que pasa en cada turno."
+      },
+      "livingChroniclePublic": {
+        "Name": "Crónica visible para los jugadores",
+        "Hint": "Los jugadores pueden leer la crónica del mundo."
       }
     },
     "Sim": {
@@ -3822,6 +3873,24 @@
       "rumors": {
         "expire": "Rumores viejos",
         "expireHint": "Los rumores dejan de mostrarse a los jugadores pasados unos días."
+      },
+      "living": {
+        "realmAI": "Reinos con IA",
+        "realmAIHint": "Los reinos que no lleva nadie levantan guarniciones, reclutan, construyen, se desarrollan, se expanden y atacan según su carácter.",
+        "battles": "Batallas automáticas",
+        "battlesHint": "Los choques entre reinos de la IA, o contra amenazas, se resuelven solos con el simulador.",
+        "worldEvents": "Sucesos del mundo",
+        "worldEventsHint": "Revueltas donde hay poca estabilidad, monstruos en tierras salvajes, caravanas y migraciones.",
+        "market": "Mercado que reacciona",
+        "marketHint": "Las guerras encarecen las armas; las plagas, las medicinas y la comida; las caravanas traen abundancia.",
+        "bounties": "Recompensas",
+        "bountiesHint": "Las amenazas grandes publican una misión de recompensa; si desaparecen antes, la misión se cierra.",
+        "rumors": "Rumores del turno",
+        "rumorsHint": "Lo que pasa en el mundo llega a las tabernas y tiendas como rumores, a veces exagerados.",
+        "chronicle": "Crónica",
+        "chronicleHint": "Un diario «Crónica del mundo» recoge cada turno con su fecha.",
+        "weather": "Tiempo diario",
+        "weatherHint": "El tiempo atmosférico cambia solo cada día que pasa, según la estación."
       }
     },
     "Injury": {
@@ -4740,7 +4809,8 @@
         "ships": "Barcos",
         "families": "Familias",
         "rumors": "Rumores",
-        "estates": "Fincas y minas"
+        "estates": "Fincas y minas",
+        "living": "Mundo vivo"
       }
     },
     "Advisor": {
@@ -4906,6 +4976,85 @@
         "gale": "temporal",
         "hurricane": "huracanado"
       }
+    },
+    "Living": {
+      "Preset": {
+        "calm": "Tranquilo",
+        "normal": "Normal",
+        "lively": "Animado",
+        "chaotic": "Caótico"
+      },
+      "Control": {
+        "ai": "IA",
+        "gm": "Director",
+        "player": "Jugador"
+      },
+      "Personality": {
+        "balanced": "Equilibrado",
+        "builder": "Constructor",
+        "expansionist": "Expansionista",
+        "aggressive": "Belicoso",
+        "defensive": "Defensivo",
+        "mercantile": "Mercantil"
+      },
+      "Hint": "El mundo actúa solo cada periodo de reino mientras pasa el tiempo. Elige el ritmo, qué partes se mueven y quién lleva cada reino. Todo lo que ocurre sale en el informe del turno y en la previsión.",
+      "Pace": "Ritmo",
+      "Effective": "Intensidad efectiva ×{n}",
+      "Parts": "Qué se mueve solo",
+      "Realms": "Reinos",
+      "ControlLabel": "Lo lleva",
+      "PersonalityLabel": "Carácter",
+      "NoRealms": "Todavía no hay reinos. Crea uno o carga un mapa del mundo.",
+      "Rules": "Reglas",
+      "Log": "Lo último que ha pasado",
+      "ClearLog": "Vaciar el registro",
+      "EmptyLog": "Aún no ha pasado nada. Avanza el tiempo o pulsa «Avanzar un periodo».",
+      "Pulse": "Avanzar un periodo",
+      "PulseHint": "Ejecuta ahora un periodo de la IA y los sucesos, sin mover el reloj.",
+      "PulseDone": "El mundo se ha movido: {n} sucesos.",
+      "PulseQuiet": "Este periodo no ha pasado nada.",
+      "Chronicle": "Crónica",
+      "ChronicleName": "Crónica del mundo",
+      "ChronicleChapter": "Capítulo",
+      "NoChronicle": "La crónica empieza con el primer turno simulado.",
+      "Garrison": "Guarnición de {realm}",
+      "RaisedGarrison": "{realm} levanta una guarnición de {n} hombres en {place}.",
+      "MarchThreat": "{army} marcha contra {threat} en {place}.",
+      "Levy": "{realm} recluta {n} {unit}.",
+      "Attack": "{realm} envía {army} contra {place}, de {enemy}.",
+      "Developed": "{realm} desarrolla {place} (nivel {n}).",
+      "Claimed": "{realm} se anexiona {place}.",
+      "Built": "{realm} empieza a construir {name} en {place} ({days} días).",
+      "AINote": "Obra decidida por la IA del reino.",
+      "BattleDraw": "Batalla sin vencedor en {place}.",
+      "BattleWon": "Batalla en {place}: {winner} vence a {loser}.",
+      "Uprising": "Estalla una revuelta en {place}: {name}.",
+      "Sighting": "Avistamiento en {place}: {name}.",
+      "Caravan": "Llega una gran caravana a {place}{goods}.",
+      "Migration": "{n} personas emigran hacia {place} huyendo de la inestabilidad.",
+      "MarketWar": "La guerra encarece: {goods}.",
+      "MarketPlague": "La plaga trastoca el mercado: {goods}.",
+      "BountyTitle": "Recompensa: {name} en {place}",
+      "BountyCategory": "Recompensa",
+      "BountyText": "Se busca a quien acabe con {name}, que asola {place} (nivel {level}).",
+      "BountyObjective": "Acabar con {name}",
+      "BountyPosted": "Se ofrece recompensa por {name}: {gold} monedas.",
+      "BountyTaken": "Otros se encargaron antes: «{title}».",
+      "BountyDone": "La amenaza de «{title}» ha desaparecido: reclamad la recompensa.",
+      "Weather": "Cambia el tiempo: {weather}.",
+      "Rumor1": "Dicen que {text}",
+      "Rumor2": "En las tabernas se comenta que {text}",
+      "Rumor3": "Un viajero cuenta que {text}",
+      "RumorExaggerated": "Se dice, aunque quizá exageran, que {text}",
+      "EdictTax": "{realm} fija los impuestos en «{level}».",
+      "EdictFest": "{realm} fija las fiestas en «{level}».",
+      "EdictLevy": "{realm} fija la leva en «{level}».",
+      "Level0": "mínimo",
+      "Level1": "bajo",
+      "Level2": "normal",
+      "Level3": "alto",
+      "Level4": "máximo",
+      "Vassal": "{realm} jura vasallaje a {lord}."
     }
   }
 }

@@ -2065,3 +2065,20 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-chase h3 { display: flex; align-items: center; gap: 0.35rem; }
 .af-mi-drop .af-row { align-items: center; justify-content: center; }
 .af-mi-drop .af-row > * { height: 2.1rem; margin: 0; box-sizing: border-box; }
+
+/* ---------- Mundo vivo (v2.20) ---------- */
+.adventure-forge .af-living-int { display: inline-flex; flex-direction: row; align-items: center; gap: 0.5rem; margin-left: 1rem; }
+.af-living-pace .af-row { align-items: center; }
+.af-living-int input[type="range"] { width: 10rem; }
+.af-living-int output { font-variant-numeric: tabular-nums; min-width: 2.6rem; }
+.af-living-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.4rem 1rem; }
+.af-living-parts li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.55rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-living-parts small { opacity: 0.8; line-height: 1.3; }
+.af-living-realms td { vertical-align: middle; }
+.af-living-realms tr.af-dim td:first-child { opacity: 0.7; }
+.af-living-banner { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--af-realm, var(--af-border)); border-radius: 4px; vertical-align: middle; }
+.af-living-banner img { width: 18px; height: 18px; border: 0; }
+.af-living-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; max-height: 18rem; overflow-y: auto; }
+.af-living-log li { display: grid; grid-template-columns: 9rem 1fr; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid var(--af-border); }
+.af-living-log small { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.adventure-forge .af-living-realms .af-living-banner img { width: 18px; height: 18px; }

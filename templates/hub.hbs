@@ -160,6 +160,69 @@
       </div>
     {{/if}}
 
+    {{#if (eq tab "living")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.living"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial" data-topic="living" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
+          <button type="button" data-action="livingChronicle"><i class="fa-solid fa-book-open"></i> {{localize "AF.Living.Chronicle"}}</button>
+          <button type="button" class="af-primary" data-action="livingPulse" data-tooltip="AF.Living.PulseHint"><i class="fa-solid fa-forward-step"></i> {{localize "AF.Living.Pulse"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Living.Hint"}}</p>
+      <section class="af-living-pace">
+        <h3 class="af-section-title">{{localize "AF.Living.Pace"}}</h3>
+        <div class="af-row af-wrap">
+          <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Living.Pace'}}">{{#each living.presets}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="livingPreset" data-preset="{{key}}">{{label}}</button>{{/each}}</div>
+          <div class="af-living-int"><label for="af-living-int">{{localize "AF.Settings.livingIntensity.Name"}}</label> <input id="af-living-int" type="range" min="0" max="3" step="0.1" value="{{living.intensity}}" data-af-setting="livingIntensity"> <output>×{{living.intensity}}</output></div>
+          <small class="af-hint">{{localize "AF.Living.Effective" n=living.effective}}</small>
+        </div>
+      </section>
+      <section>
+        <h3 class="af-section-title">{{localize "AF.Living.Parts"}}</h3>
+        <ul class="af-living-parts">
+          {{#each living.parts}}
+          <li><label class="af-check"><input type="checkbox" data-action="livingPart" data-part="{{key}}" {{checked on}}> <strong>{{label}}</strong></label><small>{{hint}}</small></li>
+          {{/each}}
+        </ul>
+      </section>
+      <section>
+        <h3 class="af-section-title">{{localize "AF.Living.Realms"}}</h3>
+        {{#if living.realms.length}}
+        <table class="af-res-table af-living-realms">
+          <thead><tr><th>{{localize "AF.Realm.Realm"}}</th><th>{{localize "AF.Living.ControlLabel"}}</th><th>{{localize "AF.Living.PersonalityLabel"}}</th></tr></thead>
+          <tbody>
+          {{#each living.realms}}
+            <tr class="{{#unless isAI}}af-dim{{/unless}}">
+              <td><span class="af-living-banner" style="--af-realm: {{color}}"><img src="{{img}}" alt=""></span> {{name}} <small>· {{territories}}</small></td>
+              <td><select data-living-realm="{{id}}" data-field="control" aria-label="{{localize 'AF.Living.ControlLabel'}}">{{#each controls}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+              <td><select data-living-realm="{{id}}" data-field="personality" aria-label="{{localize 'AF.Living.PersonalityLabel'}}" {{#unless isAI}}disabled{{/unless}}>{{#each personalities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></td>
+            </tr>
+          {{/each}}
+          </tbody>
+        </table>
+        {{else}}<p class="af-empty">{{localize "AF.Living.NoRealms"}}</p>{{/if}}
+      </section>
+      <section>
+        <h3 class="af-section-title">{{localize "AF.Living.Rules"}}</h3>
+        <div class="af-form-grid">
+          <label>{{localize "AF.Settings.livingDefaultControl.Name"}} <select data-af-setting="livingDefaultControl"><option value="ai" {{#if (eq living.s.defaultControl "ai")}}selected{{/if}}>{{localize "AF.Living.Control.ai"}}</option><option value="gm" {{#if (eq living.s.defaultControl "gm")}}selected{{/if}}>{{localize "AF.Living.Control.gm"}}</option></select></label>
+          <label>{{localize "AF.Settings.livingBattleScope.Name"}} <select data-af-setting="livingBattleScope"><option value="ai" {{#if (eq living.s.battleScope "ai")}}selected{{/if}}>{{localize "AF.Settings.livingBattleScope.ai"}}</option><option value="all" {{#if (eq living.s.battleScope "all")}}selected{{/if}}>{{localize "AF.Settings.livingBattleScope.all"}}</option></select></label>
+          <label>{{localize "AF.Settings.livingMaxThreats.Name"}} <input type="number" min="0" class="af-num" value="{{living.s.maxThreats}}" data-af-setting="livingMaxThreats"></label>
+          <label>{{localize "AF.Settings.livingBountyLevel.Name"}} <input type="number" min="1" max="5" class="af-num" value="{{living.s.bountyLevel}}" data-af-setting="livingBountyLevel"></label>
+          <label>{{localize "AF.Settings.livingBountyGold.Name"}} <input type="number" min="0" class="af-num" value="{{living.s.bountyGold}}" data-af-setting="livingBountyGold"></label>
+          <label>{{localize "AF.Settings.livingRumorsPerTurn.Name"}} <input type="number" min="0" max="10" class="af-num" value="{{living.s.rumors}}" data-af-setting="livingRumorsPerTurn"></label>
+          <label class="af-check"><input type="checkbox" data-af-setting="livingAttackPlayers" {{checked living.s.attackPlayers}}> {{localize "AF.Settings.livingAttackPlayers.Name"}}</label>
+          <label class="af-check"><input type="checkbox" data-af-setting="livingBattleChat" {{checked living.s.battleChat}}> {{localize "AF.Settings.livingBattleChat.Name"}}</label>
+          <label class="af-check"><input type="checkbox" data-af-setting="livingChroniclePublic" {{checked living.s.chroniclePublic}}> {{localize "AF.Settings.livingChroniclePublic.Name"}}</label>
+        </div>
+      </section>
+      <section>
+        <h3 class="af-section-title af-row">{{localize "AF.Living.Log"}}<span class="af-grow"></span>{{#if living.log.length}}<button type="button" class="af-mini-btn" data-action="livingClearLog" data-tooltip="AF.Living.ClearLog" aria-label="{{localize 'AF.Living.ClearLog'}}"><i class="fa-solid fa-broom"></i></button>{{/if}}</h3>
+        {{#if living.log.length}}
+        <ol class="af-living-log">{{#each living.log}}<li><small>{{date}}</small> <span>{{{text}}}</span></li>{{/each}}</ol>
+        {{else}}<p class="af-empty">{{localize "AF.Living.EmptyLog"}}</p>{{/if}}
+      </section>
+    {{/if}}
+
     {{#if (eq tab "professions")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.professions"}}</h2>
         <div class="af-hub-actions">

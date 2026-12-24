@@ -1412,6 +1412,39 @@
       ]
     },
     {
+      "id": "living",
+      "group": "domains",
+      "icon": "fa-seedling",
+      "feature": "living",
+      "title": "Mundo vivo",
+      "intro": "El mundo sigue su curso aunque los personajes no estén mirando.",
+      "steps": [
+        {
+          "title": "Elegir el ritmo",
+          "text": "En *Panel → Mundo vivo* elige **Tranquilo, Normal, Animado o Caótico** y afina con el control deslizante. A 0 el mundo se detiene.",
+          "action": {
+            "open": "hub:living"
+          }
+        },
+        {
+          "title": "Qué se mueve solo",
+          "text": "Activa o apaga cada parte: reinos con IA, batallas automáticas, sucesos, mercado, recompensas, rumores, crónica y tiempo diario."
+        },
+        {
+          "title": "Quién lleva cada reino",
+          "text": "Cada reino puede llevarlo la **IA**, el **director** o un **jugador**. Los de la IA actúan según su **carácter**: constructor, expansionista, belicoso, defensivo, mercantil o equilibrado."
+        },
+        {
+          "title": "Verlo pasar",
+          "text": "Pasa el tiempo o pulsa **Avanzar un periodo**. Lo ocurrido sale en el registro, en el informe del turno, en la previsión, como rumores en las tiendas y en la **Crónica del mundo**."
+        },
+        {
+          "title": "Recompensas",
+          "text": "Las amenazas grandes publican misiones de recompensa. Si los jugadores no las aceptan y otro acaba con la amenaza, la misión se cierra sola."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

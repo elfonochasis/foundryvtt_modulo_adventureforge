@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.20.0
+### Mundo vivo: el mundo se mueve solo
+
+- **Nueva función *Mundo vivo*** con su pestaña en el panel: ritmo (tranquilo, normal, animado, caótico), ajuste fino, partes activables y registro de lo ocurrido.
+- **Reinos con IA** según su carácter (equilibrado, constructor, expansionista, belicoso, defensivo, mercantil): guarniciones, levas, respuesta a amenazas, obras, desarrollo, expansión, ataques a vecinos más débiles, edictos según el malestar y vasallaje.
+- **Control por reino:** IA, director o jugador; los reinos con gobernante de un jugador son suyos por defecto.
+- **Batallas automáticas** entre reinos de la IA y contra amenazas, con conquista y resultado en el chat.
+- **Sucesos del mundo:** revueltas, avistamientos de monstruos y bandidos, caravanas y migraciones, con un máximo de amenazas.
+- **Mercado que reacciona** a guerras, plagas y caravanas.
+- **Recompensas automáticas** por amenazas grandes, que se cierran solas si otro se encarga.
+- **Rumores del turno**, **Crónica del mundo** en un diario y **tiempo diario** automático.
+- Todo aparece en el informe del turno y en la previsión, sin aplicarse hasta que pasa el tiempo.
+- API: `living`. Tutorial nuevo.
+
 ## 2.19.0
 ### Convertir mapas propios, persecución y viento en el mar
 

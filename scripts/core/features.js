@@ -44,7 +44,8 @@ export const FEATURES = {
   ships: ["travel"],
   families: [],
   mail: [],
-  phases: []
+  phases: [],
+  living: []
 };
 
 /**
@@ -67,7 +68,8 @@ export const FEATURE_OPTIONS = {
   ships: ["crewWages", "upgrades", "wind"],
   families: ["aging", "events", "letters"],
   mail: ["postage", "loss", "attachments"],
-  rumors: ["expire"]
+  rumors: ["expire"],
+  living: ["realmAI", "battles", "worldEvents", "market", "bounties", "rumors", "chronicle", "weather"]
 };
 
 export function registerFeatureSettings() {

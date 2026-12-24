@@ -1412,6 +1412,39 @@
       ]
     },
     {
+      "id": "living",
+      "group": "domains",
+      "icon": "fa-seedling",
+      "feature": "living",
+      "title": "Living world",
+      "intro": "The world goes on even when the characters aren't looking.",
+      "steps": [
+        {
+          "title": "Choose the pace",
+          "text": "In *Hub → Living world* choose **Calm, Normal, Lively or Chaotic** and fine-tune with the slider. At 0 the world stops.",
+          "action": {
+            "open": "hub:living"
+          }
+        },
+        {
+          "title": "What moves on its own",
+          "text": "Turn each part on or off: AI realms, automatic battles, events, market, bounties, rumours, chronicle and daily weather."
+        },
+        {
+          "title": "Who runs each realm",
+          "text": "Each realm can be run by the **AI**, the **GM** or a **player**. AI realms act by **character**: builder, expansionist, warlike, defensive, mercantile or balanced."
+        },
+        {
+          "title": "Watch it happen",
+          "text": "Let time pass or press **Advance one period**. Events show in the log, the turn report, the forecast, as shop rumours and in the **World chronicle**."
+        },
+        {
+          "title": "Bounties",
+          "text": "Big threats post bounty quests. If players don't take them and someone else ends the threat, the quest closes by itself."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

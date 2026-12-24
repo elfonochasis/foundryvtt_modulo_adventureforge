@@ -22,6 +22,7 @@ import { spoilageTick, rumorsTick } from "./timeflow.js";
 import { estatesTick } from "./estates.js";
 import { armiesTick } from "./armies.js";
 import { threatsTick } from "./threats.js";
+import { livingTick, afterTurn } from "./living.js";
 import { SIM, refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
 import { chat } from "../core/events.js";
 
@@ -78,7 +79,7 @@ export async function processTime() {
 export const REPORT_CATS = {
   economy: "fa-scale-balanced", buildings: "fa-city", clocks: "fa-hourglass-half", resources: "fa-cubes", armies: "fa-shield-halved",
   threats: "fa-skull", realms: "fa-chess-rook", kingdom: "fa-crown", guilds: "fa-people-group", sieges: "fa-tower-observation",
-  festivals: "fa-masks-theater", injuries: "fa-user-injured", ships: "fa-sailboat", families: "fa-people-roof", rumors: "fa-comments", estates: "fa-wheat-awn"
+  festivals: "fa-masks-theater", injuries: "fa-user-injured", ships: "fa-sailboat", families: "fa-people-roof", rumors: "fa-comments", estates: "fa-wheat-awn", living: "fa-seedling"
 };
 
 /**
@@ -93,7 +94,7 @@ export async function runSimulation(days, { seed = null } = {}) {
   const steps = [
     ["economy", economyTick], ["buildings", buildingsTick], ["clocks", clocksTick], ["resources", resourcesTick], ["armies", armiesTick],
     ["threats", threatsTick], ["realms", realmsTick], ["kingdom", kingdomTick], ["guilds", guildsTick], ["sieges", siegesTick],
-    ["festivals", festivalsTick], ["injuries", injuriesTick], ["ships", shipsTick], ["families", familiesTick], ["rumors", rumorsTick], ["estates", estatesTick]
+    ["festivals", festivalsTick], ["injuries", injuriesTick], ["ships", shipsTick], ["families", familiesTick], ["rumors", rumorsTick], ["estates", estatesTick], ["living", livingTick]
   ];
   const lines = [];
   const sections = [];
@@ -113,6 +114,7 @@ export async function runSimulation(days, { seed = null } = {}) {
       const prev = setting("turnReports") ?? [];
       const report = { id: foundry.utils.randomID(), num: (prev[0]?.num ?? prev.length) + 1, days, at: worldTime(), date: formatGameDate(), sections };
       await game.settings.set("adventure-forge", "turnReports", [report, ...prev].slice(0, 12));
+      await afterTurn(sections, { days, num: report.num });
       if (setting("turnReportAuto") && sections.length) (await import("../apps/turn-report.js")).TurnReport.open();
       if (sections.length) (await import("../core/banner.js")).turnBanner(days, sections);
     } catch (err) { console.warn("Adventure Forge | informe", err); }

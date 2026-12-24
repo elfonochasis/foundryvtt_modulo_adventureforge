@@ -113,6 +113,21 @@ export function registerSettings() {
   reg("mapSeaRing", { type: Boolean, default: true });
   reg("cityStyle", { type: String, default: "grid", choices: { grid: "AF.Settings.cityStyle.grid", civ: "AF.Settings.cityStyle.civ", totalwar: "AF.Settings.cityStyle.totalwar", heroes: "AF.Settings.cityStyle.heroes" }, onChange: mapChanged });
   reg("forecastDays", { type: Number, default: 7 });
+  // Mundo vivo (v2.20)
+  const livingChanged = () => refreshApps("living");
+  reg("livingPreset", { type: String, default: "normal", choices: { calm: "AF.Living.Preset.calm", normal: "AF.Living.Preset.normal", lively: "AF.Living.Preset.lively", chaotic: "AF.Living.Preset.chaotic" }, onChange: livingChanged });
+  reg("livingIntensity", { type: Number, default: 1, range: { min: 0, max: 3, step: 0.1 }, onChange: livingChanged });
+  reg("livingDefaultControl", { type: String, default: "ai", choices: { ai: "AF.Living.Control.ai", gm: "AF.Living.Control.gm" }, onChange: livingChanged });
+  reg("livingAttackPlayers", { type: Boolean, default: false, onChange: livingChanged });
+  reg("livingBattleScope", { type: String, default: "ai", choices: { ai: "AF.Settings.livingBattleScope.ai", all: "AF.Settings.livingBattleScope.all" }, onChange: livingChanged });
+  reg("livingBattleChat", { type: Boolean, default: true, onChange: livingChanged });
+  reg("livingMaxThreats", { type: Number, default: 12, onChange: livingChanged });
+  reg("livingBountyLevel", { type: Number, default: 2, onChange: livingChanged });
+  reg("livingBountyGold", { type: Number, default: 50, onChange: livingChanged });
+  reg("livingRumorsPerTurn", { type: Number, default: 3, onChange: livingChanged });
+  reg("livingChroniclePublic", { type: Boolean, default: false, onChange: livingChanged });
+  game.settings.register(MODULE_ID, "livingState", { ...hidden, scope: "world", type: Object, default: {} });
+  game.settings.register(MODULE_ID, "livingLog", { ...hidden, scope: "world", type: Array, default: [], onChange: livingChanged });
   reg("simSeedLock", { type: Boolean, default: true });
   reg("simSeed", { ...hidden, type: Number, default: 0 });
   reg("banners", { type: String, default: "all", choices: { all: "AF.Settings.banners.all", gm: "AF.Settings.banners.gm", off: "AF.Settings.banners.off" } });
