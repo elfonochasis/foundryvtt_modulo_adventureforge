@@ -54,7 +54,11 @@ const CATALOG = {
     heavyCavalry: "black-knight-helm", horseArchers: "cloaked-figure-on-horseback", camelRiders: "camel-head", wolfRiders: "wolf-head", chariots: "chariot",
     pegasusKnights: "pegasus", ballista: "ballista", trebuchet: "trebuchet", siegeTower: "siege-tower", sappers: "mining", longships: "drakkar", galleys: "drakkar-dragon",
     warDogs: "sitting-dog", trolls: "troll", giants: "giant", minotaurs: "minotaur", centaurs: "centaur", harpies: "harpy", wyverns: "wyvern", golems: "rock-golem",
-    treants: "tree-face", zombies: "shambling-zombie", ghosts: "ghost", werewolves: "werewolf", hydra: "hydra"
+    treants: "tree-face", zombies: "shambling-zombie", ghosts: "ghost", werewolves: "werewolf", hydra: "hydra",
+    hoplites: "spartan-helmet", legionaries: "roman-shield", vikings: "viking-helmet", assassins: "backstab", rangers: "bow-arrow", musketeers: "musket",
+    cannons: "cannon", bearRiders: "bear-head", mammothRiders: "mammoth", lizardmen: "lizardman", gnolls: "wolf-howl", giantSpiders: "spider-alt",
+    necromancers: "skull-staff", vampires: "vampire-dracula", fireElementals: "fire-silhouette", angels: "angel-wings", demons: "devil-mask",
+    kraken: "kraken-tentacle", seaSerpent: "sea-serpent", druids: "oak-leaf"
   } },
   buildings: { style: "glyph", items: {
     farm: "barn", largeFarm: "farmer", mill: "windmill", market: "shop", bazaar: "coins-pile", harbour: "anchor", mine: "mining", barracks: "barracks-tent",
@@ -67,7 +71,10 @@ const CATALOG = {
     goldMine: "gold-mine", saltworks: "salt-shaker", smelter: "furnace", blacksmith: "anvil-impact", tannery: "leather-armor", weaver: "spinning-wheel",
     jeweler: "gem-pendant", brewery: "beer-stein", tradingPost: "two-coins", caravanserai: "desert-camp", shipyard: "ship-wheel", bridge: "stone-bridge",
     aqueduct: "arch-bridge", bathhouse: "bathtub", arena: "sword-clash", monastery: "prayer", mageTower: "wizard-staff", observatory: "telescope",
-    embassy: "conversation", courthouse: "scales", prison: "imprisoned", fortress: "locked-fortress", archeryRange: "archery-target"
+    embassy: "conversation", courthouse: "scales", prison: "imprisoned", fortress: "locked-fortress", archeryRange: "archery-target",
+    warehouse: "warehouse", bakery: "bread", butchery: "meat", greenhouse: "greenhouse", herbGarden: "herbs-bundle", well: "well", manor: "family-house",
+    school: "graduate-cap", mint: "coins", mausoleum: "tombstone", thievesGuild: "domino-mask", mercenaryGuild: "crossed-swords", kennels: "dog-house",
+    falconry: "hawk-emblem", clocktower: "sundial", foundry: "stone-crafting", throneHall: "throne-king", beacon: "torch"
   } },
   threats: { style: "badge", items: {
     bandits: ["hood", "#7a3d1e"], monsters: ["troll", "#5a2a6a"], rebels: ["revolt", "#8a2a1a"], plague: ["plague-doctor-profile", "#4a5a1a"],

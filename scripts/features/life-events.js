@@ -40,11 +40,12 @@ export const newEffect = (type = "message") => ({ id: randomId(), type, target: 
 export const newChoice = () => ({ id: randomId(), label: t("Events.NewChoice"), check: "", dc: 0, effects: [], fail: [] });
 
 /** Añade los acontecimientos de ejemplo que falten (o los repone). Devuelve cuántos añadió. */
-export async function loadEventPack({ replace = false } = {}) {
+export async function loadEventPack({ replace = false, only = null } = {}) {
   const list = getList("lifeEvents");
   const fx = arr => (arr ?? []).map(e => ({ id: randomId(), type: e.type, target: e.target || EFFECT_TARGETS[e.type]?.[0] || "", value: loc(e.value), ref: loc(e.ref), amount: n0(e.amount) }));
   let added = 0;
   for (const d of LIFE_EVENTS) {
+    if (only && !only.has(d.key)) continue;
     const id = `le-${d.key}`;
     const i = list.findIndex(x => x.id === id);
     if (i >= 0 && !replace) continue;
@@ -59,6 +60,31 @@ export async function loadEventPack({ replace = false } = {}) {
     if (i >= 0) list[i] = def; else { list.push(def); added++; }
   }
   await saveList("lifeEvents", list);
+  return added;
+}
+
+/**
+ * Primera vez: carga todos los ejemplos. Después, sólo los que trae una versión nueva del módulo
+ * (los que hayas borrado no vuelven).
+ */
+export async function syncEventPack() {
+  if (!game.user?.isGM) return 0;
+  const seeded = !!setting("lifeEventsSeeded");
+  // Mundos de la 2.21: ya conocían los 46 primeros
+  const stored = setting("lifeEventsKnown") ?? [];
+  const known = new Set(stored.length ? stored : seeded ? LIFE_EVENTS.slice(0, 46).map(d => d.key) : []);
+  const fresh = LIFE_EVENTS.filter(d => !known.has(d.key));
+  if (seeded && !fresh.length) return 0;
+  let added = 0;
+  if (!seeded) added = await loadEventPack();
+  else {
+    const list = getList("lifeEvents");
+    const ids = new Set(list.map(d => d.id));
+    added = fresh.filter(d => !ids.has(`le-${d.key}`)).length;
+    if (added) await loadEventPack({ only: new Set(fresh.map(d => d.key)) });
+  }
+  await setSetting("lifeEventsKnown", LIFE_EVENTS.map(d => d.key));
+  await setSetting("lifeEventsSeeded", true);
   return added;
 }
 
@@ -121,7 +147,7 @@ const on = part => enabled("living") && opt(`living.${part}`);
  */
 export async function eventsTick(k = 1) {
   if (!enabled("living")) return [];
-  if (!setting("lifeEventsSeeded")) { await loadEventPack(); await setSetting("lifeEventsSeeded", true); }
+  await syncEventPack();
   const defs = getList("lifeEvents").filter(d => d.enabled !== false);
   if (!defs.length) return [];
   const state = { ...(setting("lifeEventState") ?? {}) };
@@ -263,7 +289,13 @@ export async function applyEffects(effects, ctx) {
       const v = ["money", "xp", "damage", "reputation", "resource", "stability", "unrest", "population", "clock", "market"].includes(e.type) ? await roll(e.value) : 0;
       const text = fmt(e.value, ctx);
       switch (e.type) {
-        case "money": for (const a of targetsOf(e, ctx)) { if (!v) continue; await A.adjustFunds(a, v); out.push(t(v > 0 ? "Events.Fx.MoneyUp" : "Events.Fx.MoneyDown", { name: escapeHTML(a.name), n: Math.abs(v) })); } break;
+        case "money": for (const a of targetsOf(e, ctx)) {
+          if (!v) continue;
+          // Nadie paga más de lo que tiene: lo que falta se anota
+          const d = v < 0 ? -Math.min(Math.max(0, n0(A.getFunds(a))), -v) : v;
+          if (d) { try { await A.adjustFunds(a, d); } catch (err) { console.warn(err); continue; } out.push(t(d > 0 ? "Events.Fx.MoneyUp" : "Events.Fx.MoneyDown", { name: escapeHTML(a.name), n: Math.abs(d) })); }
+          if (v < 0 && -d < -v) out.push(t("Events.Fx.Broke", { name: escapeHTML(a.name), n: -v + d }));
+        } break;
         case "xp": for (const a of targetsOf(e, ctx)) { if (v && await A.addXP(a, v)) out.push(t("Events.Fx.XP", { name: escapeHTML(a.name), n: v })); } break;
         case "damage": for (const a of targetsOf(e, ctx)) { if (v > 0 && await A.applyDamage(a, v)) { out.push(t("Events.Fx.Damage", { name: escapeHTML(a.name), n: v })); } } break;
         case "injury": {

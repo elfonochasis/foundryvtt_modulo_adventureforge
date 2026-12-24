@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.22.0
+### Correcciones y catálogo ampliado
+
+**Correcciones**
+- Los acontecimientos que quitan dinero ya no fallan si el personaje no tiene bastante: paga lo que tiene y se anota lo que falta. Antes el efecto se perdía y los demás personajes no pagaban.
+- El daño de un acontecimiento sólo se anuncia si de verdad se ha aplicado.
+- La IA de los reinos calculaba el poder de cada vecino releyendo todos los territorios y ejércitos una y otra vez; ahora lo calcula una vez por periodo. En mundos grandes, el paso del tiempo es bastante más rápido.
+- El buscador del editor de acontecimientos ya no pierde el foco mientras escribes.
+
+**Catálogo**
+- 20 unidades nuevas (hoplitas, legionarios, vikingos, asesinos, batidores, mosqueteros, cañones, jinetes de oso y de mamut, hombres lagarto, gnolls, arañas gigantes, nigromantes, vampiros, elementales de fuego, ángeles, demonios, kraken, serpiente marina y druidas), con iconos.
+- 18 edificios nuevos (almacén, panadería, carnicería, invernadero, huerto de hierbas, pozo, casa solariega, escuela, ceca, mausoleo, gremio de ladrones, gremio de mercenarios, perreras, halconera, torre del reloj, fundición, salón del trono y almenara), con iconos.
+- 8 tiendas nuevas: médico, contrabandistas, tienda del templo, barbero cirujano, garito de juego, casa de fieras, taller de asedio y casa de gremios.
+- 16 rumores más por idioma.
+- 26 acontecimientos nuevos (6 del mundo, 4 de los reinos, 8 del grupo y 8 personales): 72 en total. Se añaden solos a los mundos que ya tenían los anteriores, sin recuperar los que hayas borrado.
+
 ## 2.21.0
 ### Acontecimientos del mundo, del grupo y de cada personaje
 

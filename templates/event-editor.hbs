@@ -6,7 +6,7 @@
     <input type="search" data-ev-search value="{{query}}" placeholder="{{localize 'AF.Events.Search'}}" aria-label="{{localize 'AF.Events.Search'}}">
     <ul>
       {{#each list}}
-      <li class="{{#if active}}active{{/if}} {{#if off}}off{{/if}}"><a data-action="select" data-id="{{id}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span><strong>{{name}}</strong><small>{{scope}}{{#if choices}} · {{localize "AF.Events.NChoices" n=choices}}{{/if}}</small></span></a></li>
+      <li class="{{#if active}}active{{/if}} {{#if off}}off{{/if}}" data-search="{{search}}" {{#if hidden}}hidden{{/if}}><a data-action="select" data-id="{{id}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i><span><strong>{{name}}</strong><small>{{scope}}{{#if choices}} · {{localize "AF.Events.NChoices" n=choices}}{{/if}}</small></span></a></li>
       {{else}}<li class="af-empty">{{localize "AF.Events.Empty"}}</li>{{/each}}
     </ul>
     <div class="af-row af-wrap af-ev-list-actions">

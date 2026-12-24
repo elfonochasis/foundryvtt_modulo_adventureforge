@@ -684,13 +684,13 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 
 ### 46. Catálogo ampliado
 
-- **Unidades:** más de 60 tipos, de la milicia a los dragones: piqueros, alabarderos, templarios, samuráis, piratas, arqueros de arco largo, magos de batalla, caballería pesada, carros, jinetes de grifo, balistas, trebuchets, torres de asedio, drakkars, galeras, elefantes, trols, gigantes, gólems, espectros o hidras. *Ejércitos → Añadir unidades*.
-- **Edificios:** más de 60 planos con coste, obra, ingresos, mantenimiento, efectos, adyacencias, terreno y ventaja para el grupo (granjas, viñedos, pesquerías, aserraderos, minas de oro, salinas, mercados, caravasares, astilleros, acueductos, termas, arenas, monasterios, academias, torres de hechicería, ciudadelas…). *Construcción → Planos predefinidos*.
+- **Unidades:** más de 80 tipos, de la milicia a los dragones: piqueros, alabarderos, templarios, samuráis, piratas, arqueros de arco largo, magos de batalla, caballería pesada, carros, jinetes de grifo, balistas, trebuchets, torres de asedio, drakkars, galeras, elefantes, trols, gigantes, gólems, espectros o hidras; y desde la 2.22 hoplitas, legionarios, vikingos, asesinos, mosqueteros, cañones, jinetes de oso y de mamut, hombres lagarto, nigromantes, vampiros, elementales, ángeles, demonios, druidas, krakens y serpientes marinas. *Ejércitos → Añadir unidades*.
+- **Edificios:** más de 80 planos con coste, obra, ingresos, mantenimiento, efectos, adyacencias, terreno y ventaja para el grupo (granjas, viñedos, pesquerías, aserraderos, minas de oro, salinas, mercados, caravasares, astilleros, acueductos, termas, arenas, monasterios, academias, torres de hechicería, ciudadelas, y desde la 2.22 almacenes, panaderías, invernaderos, casas solariegas, escuelas, cecas, mausoleos, gremios de ladrones y de mercenarios, halconeras, torres del reloj, fundiciones, salones del trono y almenaras…). *Construcción → Planos predefinidos*.
 - **Terrenos:** 24, con mar, arrecife, playa, glaciar, estepa, taiga, sabana, oasis, meseta y tierras baldías.
 - **Recursos:** paquetes nuevos de comercio, lujo, estratégicos y cultura (sal, especias, vino, seda, marfil, hierro, mithril, flechas, reclutas, fe, saber, prestigio…).
-- **Tiendas:** 27 plantillas (tienda general, armero, joyería, magia, establos, carpintero de ribera, escribano, herbolario, cartógrafo, cambista, caravana, perista, posada…), con servicios de ejemplo.
+- **Tiendas:** 35 plantillas (tienda general, armero, joyería, magia, establos, carpintero de ribera, escribano, herbolario, cartógrafo, cambista, caravana, perista, posada, médico, contrabandistas, tienda del templo, barbero cirujano, garito de juego, casa de fieras, taller de asedio, casa de gremios…), con servicios de ejemplo.
 - **Asentamientos:** capital, ciudad, villa, aldea, puerto, fortaleza, templo, monasterio, ruinas, minas, torre, oasis… como características de territorio con su defensa, huecos y estabilidad.
-- **Rumores:** cuarenta más en el generador.
+- **Rumores:** 65 por idioma en el generador.
 
 ### 47. Previsión del director
 
@@ -780,10 +780,12 @@ El mundo se mueve solo mientras pasa el tiempo, una vez por cada periodo de rein
 
 Con el *Mundo vivo* activo, cada periodo de reino pueden ocurrir acontecimientos en cuatro ámbitos:
 
-- **Mundo** (16 de ejemplo): cosechas buenas y malas, sequías, inviernos crueles, terremotos, peste, peregrinaciones, auges comerciales, dragones, un rey de los bandidos, accidentes arcanos, refugiados, incendios, fiebre del oro, huelgas y cometas.
-- **Reino** (6): bodas reales, magnicidios, crisis sucesorias, torneos, protestas por los impuestos y embajadas.
-- **Grupo** (12), donde esté el grupo: buhoneros, emboscadas, viajeros perdidos, campamentos abandonados, fiestas, carteles de se busca, santuarios, lobos, recaudadores, tormentas, juglares e invitaciones de la corte.
-- **Personaje** (12), a cada uno por separado: deudas, herencias, admiradores, rivales, fiebres, golpes de suerte, pesadillas, apuestas, maestros, carteristas, buena fama y noticias de casa.
+- **Mundo** (22 de ejemplo): cosechas buenas y malas, sequías, inviernos crueles, terremotos, peste, peregrinaciones, auges comerciales, dragones, un rey de los bandidos, accidentes arcanos, refugiados, incendios, fiebre del oro, huelgas, cometas, riadas, langostas, eclipses, vetas de hierro, piratas y milagros.
+- **Reino** (10): bodas reales, magnicidios, crisis sucesorias, torneos, protestas por los impuestos, embajadas, nacimiento de un heredero, traiciones, hambrunas y reformas de leyes.
+- **Grupo** (20), donde esté el grupo: buhoneros, emboscadas, viajeros perdidos, campamentos abandonados, fiestas, carteles de se busca, santuarios, lobos, recaudadores, tormentas, juglares, invitaciones de la corte, escoltas de caravana, ruinas, duelos, aldeas enfermas, niños perdidos, corros de hadas, puentes rotos y peregrinos.
+- **Personaje** (20), a cada uno por separado: deudas, herencias, admiradores, rivales, fiebres, golpes de suerte, pesadillas, apuestas, maestros, carteristas, buena fama, noticias de casa, chantajes, viejos amigos, malos presagios, precio por su cabeza, libros raros, viejas heridas, regalos y sueños reveladores.
+
+Cuando una versión nueva trae acontecimientos de ejemplo, se añaden solos a tu lista. Los que hayas borrado no vuelven.
 
 Los acontecimientos con **opciones** llegan al chat con botones. El jugador implicado (o el director) elige; si la opción tiene **prueba**, se tira en su cliente con la tirada del sistema o una fórmula, y se aplican los efectos de éxito o de fallo.
 

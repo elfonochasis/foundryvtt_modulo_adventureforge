@@ -47,6 +47,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
 
   static open() {
     if (!game.user.isGM) return ui.notifications.warn(game.i18n.localize("AF.Errors.GMOnly"));
+    import("../features/life-events.js").then(m => m.syncEventPack()).catch(() => null);
     return (foundry.applications.instances.get("af-event-editor") ?? new EventEditor()).render({ force: true });
   }
 
@@ -55,7 +56,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     const list = getList("lifeEvents");
     if (!this._sel || !list.some(d => d.id === this._sel)) this._sel = list[0]?.id ?? null;
     const q = this._query.toLowerCase();
-    const shown = list.filter(d => (this._scope === "all" || d.scope === this._scope) && (!q || `${d.name} ${d.text}`.toLowerCase().includes(q)));
+    const shown = list.filter(d => this._scope === "all" || d.scope === this._scope);
     const def = list.find(d => d.id === this._sel) ?? null;
     let resDefs = [], factions = [], clocks = [];
     try { resDefs = getList("resourceDefs"); factions = getList("factions"); clocks = getList("clocks"); } catch { /* sin colecciones */ }
@@ -81,7 +82,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     const counts = Object.fromEntries(["all", ...O.scopes].map(s => [s, s === "all" ? list.length : list.filter(d => d.scope === s).length]));
     return {
       scopes: ["all", ...O.scopes].map(s => ({ key: s, label: t(s === "all" ? "Events.All" : `Events.Scope.${s}`), count: counts[s], active: s === this._scope })),
-      list: shown.map(d => ({ id: d.id, name: d.name, icon: d.icon || "fa-star", scope: t(`Events.Scope.${d.scope}`), off: d.enabled === false, active: d.id === this._sel, choices: d.choices?.length ?? 0 })),
+      list: shown.map(d => ({ id: d.id, name: d.name, search: `${d.name} ${d.text}`.toLowerCase(), hidden: !!q && !`${d.name} ${d.text}`.toLowerCase().includes(q), icon: d.icon || "fa-star", scope: t(`Events.Scope.${d.scope}`), off: d.enabled === false, active: d.id === this._sel, choices: d.choices?.length ?? 0 })),
       query: this._query,
       def: def ? {
         ...def,
@@ -101,7 +102,12 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
-    el.querySelector("[data-ev-search]")?.addEventListener("input", ev => { this._query = ev.currentTarget.value; clearTimeout(this._qt); this._qt = setTimeout(() => this.render(), 250); });
+    // Búsqueda sin redibujar, para no perder el foco mientras se escribe
+    el.querySelector("[data-ev-search]")?.addEventListener("input", ev => {
+      this._query = ev.currentTarget.value;
+      const q = this._query.toLowerCase();
+      for (const li of el.querySelectorAll(".af-ev-list li[data-search]")) li.hidden = !!q && !li.dataset.search.includes(q);
+    });
     for (const inp of el.querySelectorAll("[data-f]")) inp.addEventListener("change", ev => this.#field(ev.currentTarget));
     for (const inp of el.querySelectorAll("[data-season]")) inp.addEventListener("change", ev => {
       const i = Number(ev.currentTarget.dataset.season), on = ev.currentTarget.checked;

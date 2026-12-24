@@ -63,7 +63,28 @@ export const UNITS = [
   ["ghosts", "monster", 4, 6, 1, 1.2, "infantry:+30", ["Espectros", "Ghosts"], "ghosts"],
   ["werewolves", "monster", 6, 3, 4, 1.4, "infantry:+25", ["Licántropos", "Werewolves"], "werewolves"],
   ["hydra", "monster", 9, 5, 10, 0.8, "infantry:+30", ["Hidra", "Hydra"], "hydra"],
-  ["dragon", "monster", 14, 9, 16, 2, "infantry:+50, cavalry:+40", ["Dragón", "Dragon"], "dragon"]
+  ["dragon", "monster", 14, 9, 16, 2, "infantry:+50, cavalry:+40", ["Dragón", "Dragon"], "dragon"],
+  // v2.22
+  ["hoplites", "infantry", 3, 5, 1, 0.9, "cavalry:+60", ["Hoplitas", "Hoplites"], "hoplites"],
+  ["legionaries", "infantry", 4, 4, 1, 1, "infantry:+15", ["Legionarios", "Legionaries"], "legionaries"],
+  ["vikings", "infantry", 5, 2, 1, 1.1, "infantry:+20", ["Vikingos", "Vikings"], "vikings"],
+  ["assassins", "infantry", 6, 1, 1, 1.3, "ranged:+60", ["Asesinos", "Assassins"], "assassins"],
+  ["rangers", "ranged", 4, 2, 1, 1.3, "monster:+20", ["Batidores del bosque", "Rangers"], "rangers"],
+  ["musketeers", "ranged", 6, 2, 1, 0.9, "cavalry:+40", ["Mosqueteros", "Musketeers"], "musketeers"],
+  ["cannons", "siege", 10, 1, 3, 0.5, "siege:+80, infantry:+20", ["Cañones", "Cannons"], "cannons"],
+  ["bearRiders", "cavalry", 6, 5, 3, 1.1, "infantry:+30", ["Jinetes de oso", "Bear riders"], "bearRiders"],
+  ["mammothRiders", "monster", 9, 7, 10, 0.8, "infantry:+40, siege:+30", ["Jinetes de mamut", "Mammoth riders"], "mammothRiders"],
+  ["lizardmen", "infantry", 4, 3, 2, 1, "", ["Hombres lagarto", "Lizardmen"], "lizardmen"],
+  ["gnolls", "infantry", 4, 2, 1, 1.2, "", ["Gnolls", "Gnolls"], "gnolls"],
+  ["giantSpiders", "monster", 5, 3, 3, 1.2, "cavalry:+20", ["Arañas gigantes", "Giant spiders"], "giantSpiders"],
+  ["necromancers", "ranged", 7, 1, 1, 0.9, "infantry:+20", ["Nigromantes", "Necromancers"], "necromancers"],
+  ["vampires", "monster", 8, 5, 5, 1.4, "infantry:+30", ["Vampiros", "Vampires"], "vampires"],
+  ["fireElementals", "monster", 9, 3, 6, 1.1, "infantry:+40, siege:+40", ["Elementales de fuego", "Fire elementals"], "fireElementals"],
+  ["angels", "monster", 10, 8, 8, 1.8, "monster:+40", ["Ángeles", "Angels"], "angels"],
+  ["demons", "monster", 11, 6, 9, 1.5, "infantry:+40", ["Demonios", "Demons"], "demons"],
+  ["kraken", "naval", 12, 8, 14, 0.9, "naval:+80", ["Kraken", "Kraken"], "kraken"],
+  ["seaSerpent", "naval", 9, 5, 10, 1.3, "naval:+50", ["Serpiente marina", "Sea serpent"], "seaSerpent"],
+  ["druids", "ranged", 5, 3, 1, 1, "monster:+25", ["Druidas", "Druids"], "druids"]
 ];
 
 /* ---------------- Terrenos nuevos ----------------
@@ -206,7 +227,26 @@ export const BUILDINGS = [
   ["camp", ["Campamento", "Camp"], "camp", "military", 40, 2, 0, 0, {}, "", "", ""],
   ["portal", ["Portal arcano", "Arcane portal"], "portal", "science", 5000, 120, 0, 10, { effInfluence: 15 }, "science:+20", "", ["Viaje instantáneo a otro portal.", "Instant travel to another portal."]],
   ["obelisk", ["Obelisco", "Obelisk"], "obelisk", "culture", 300, 30, 0, 0, { effInfluence: 4 }, "plaza:+15", "", ""],
-  ["pavilion", ["Pabellón de caza", "Hunting lodge"], "pavilion", "culture", 200, 14, 1, 1, { effInfluence: 2 }, "", "forest,taiga,hills", ""]
+  ["pavilion", ["Pabellón de caza", "Hunting lodge"], "pavilion", "culture", 200, 14, 1, 1, { effInfluence: 2 }, "", "forest,taiga,hills", ""],
+  // v2.22
+  ["warehouse", ["Almacén", "Warehouse"], "warehouse", "economy", 180, 14, 2, 1, {}, "trade:+10", "", ["Guardar mercancía sin coste.", "Store goods for free."]],
+  ["bakery", ["Panadería", "Bakery"], "bakery", "food", 90, 7, 2, 0, { effGrowth: 0.1 }, "food:+15", "", ""],
+  ["butchery", ["Carnicería", "Butchery"], "butchery", "food", 90, 7, 2, 0, {}, "food:+10", "", ""],
+  ["greenhouse", ["Invernadero", "Greenhouse"], "greenhouse", "food", 400, 30, 4, 1, { effGrowth: 0.2 }, "", "tundra,taiga,mountains", ["Hierbas frescas todo el año.", "Fresh herbs all year round."]],
+  ["herbGarden", ["Huerto de hierbas", "Herb garden"], "herbGarden", "food", 70, 10, 2, 0, {}, "science:+10", "", ["Hierbas medicinales más baratas.", "Cheaper medicinal herbs."]],
+  ["well", ["Pozo", "Well"], "well", "infrastructure", 40, 5, 0, 0, { effGrowth: 0.1 }, "", "", ""],
+  ["manor", ["Casa solariega", "Manor"], "manor", "infrastructure", 600, 45, 3, 2, { effStability: 1, effInfluence: 2 }, "", "", ["Alojamiento noble para el grupo.", "Noble lodging for the party."]],
+  ["school", ["Escuela", "School"], "school", "science", 350, 30, 0, 2, { effGrowth: 0.2 }, "science:+15", "", ""],
+  ["mint", ["Ceca", "Mint"], "mint", "economy", 900, 60, 12, 3, { effInfluence: 2 }, "economy:+15", "", ""],
+  ["mausoleum", ["Mausoleo", "Mausoleum"], "mausoleum", "culture", 500, 40, 0, 1, { effStability: 2, effInfluence: 3 }, "culture:+10", "", ""],
+  ["thievesGuild", ["Gremio de ladrones", "Thieves' guild"], "thievesGuild", "trade", 300, 21, 6, 1, { effStability: -1 }, "", "", ["Información y contactos en los bajos fondos.", "Underworld information and contacts."]],
+  ["mercenaryGuild", ["Gremio de mercenarios", "Mercenary guild"], "mercenaryGuild", "military", 450, 30, 2, 2, { effDefense: 4 }, "military:+10", "", ["Mercenarios a sueldo para el grupo.", "Hired swords for the party."]],
+  ["kennels", ["Perreras", "Kennels"], "kennels", "military", 120, 10, 1, 1, {}, "", "", ["Perros de guerra y rastreadores.", "War dogs and trackers."]],
+  ["falconry", ["Halconera", "Falconry"], "falconry", "culture", 220, 20, 1, 1, { effInfluence: 1 }, "culture:+10", "", ""],
+  ["clocktower", ["Torre del reloj", "Clock tower"], "clocktower", "science", 700, 50, 0, 2, { effStability: 1, effInfluence: 3 }, "plaza:+10", "", ""],
+  ["foundry", ["Fundición", "Foundry"], "foundry", "economy", 650, 40, 8, 3, {}, "economy:+15", "hills,mountains", ""],
+  ["throneHall", ["Salón del trono", "Throne hall"], "throneHall", "culture", 2500, 90, 0, 6, { effStability: 4, effInfluence: 10 }, "defense:+15", "", ""],
+  ["beacon", ["Almenara", "Beacon"], "beacon", "defense", 80, 7, 0, 0, { effDefense: 3 }, "defense:+10", "hills,mountains,coast", ["Aviso temprano de ataques.", "Early warning of attacks."]]
 ];
 
 /* ---------------- Recursos ----------------
@@ -273,7 +313,16 @@ export const SHOPS = [
   ["bookshop", "bookshop", "libros, tinta", 1.1, 0.5, []],
   ["caravan", "caravan", "exótico, especias", 1.3, 0.6, [[["Viajar con la caravana (por día)", "Travel with the caravan (per day)"], 0.5]]],
   ["fence", "fence", "robado, contrabando", 0.8, 0.3, [[["Colocar mercancía robada", "Fence stolen goods"], 0]]],
-  ["inn", "inn", "posada", 1, 0.5, [[["Habitación privada", "Private room"], 2], [["Cena caliente", "Hot supper"], 0.5], [["Baño", "Bath"], 0.2]]]
+  ["inn", "inn", "posada", 1, 0.5, [[["Habitación privada", "Private room"], 2], [["Cena caliente", "Hot supper"], 0.5], [["Baño", "Bath"], 0.2]]],
+  // v2.22
+  ["physician", "apothecary", "medicinas, ungüentos", 1.1, 0.5, [[["Curar heridas leves", "Treat light wounds"], 5], [["Antídoto", "Antidote"], 10]]],
+  ["smugglers", "blackMarket", "contrabando, venenos, raro", 1.6, 0.3, [[["Documentos falsos", "Forged papers"], 25]]],
+  ["templeShop", "temple", "reliquias, agua bendita", 1.2, 0.4, [[["Bendición", "Blessing"], 5], [["Retirar una maldición", "Remove a curse"], 100]]],
+  ["barber", "npc", "barbería, cirugía", 1, 0.4, [[["Afeitado", "Shave"], 0.1], [["Sacar una muela", "Pull a tooth"], 1], [["Coser una herida", "Stitch a wound"], 2]]],
+  ["gamblingDen", "tavern", "juego, apuestas", 1, 0.3, [[["Mesa de dados (entrada)", "Dice table (entry)"], 1]]],
+  ["menagerie", "stable", "animales, mascotas", 1.3, 0.5, [[["Domar una montura", "Break a mount"], 20]]],
+  ["siegeWorks", "carpenter", "máquinas de asedio, cuerdas", 1.2, 0.4, [[["Reparar una máquina", "Repair an engine"], 40]]],
+  ["guildhall", "bank", "contratos, encargos", 1, 0.5, [[["Registrar un contrato", "Register a contract"], 2], [["Contratar un mensajero", "Hire a courier"], 1]]]
 ];
 
 /* ---------------- Asentamientos (características de territorio) ----------------

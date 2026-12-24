@@ -403,7 +403,15 @@
         "bookshop": "Librería",
         "caravan": "Caravana de mercaderes",
         "fence": "Perista",
-        "inn": "Posada (servicios)"
+        "inn": "Posada (servicios)",
+        "physician": "Médico",
+        "smugglers": "Contrabandistas",
+        "templeShop": "Tienda del templo",
+        "barber": "Barbero cirujano",
+        "gamblingDen": "Garito de juego",
+        "menagerie": "Casa de fieras",
+        "siegeWorks": "Taller de asedio",
+        "guildhall": "Casa de gremios"
       },
       "Currency": "Moneda",
       "CurrencyMoney": "Dinero del sistema",
@@ -5223,7 +5231,8 @@
         "Clock": "{name} avanza {n}",
         "Demand": "Demanda de {goods}: {n} %",
         "Supply": "Oferta de {goods}: {n} %",
-        "Weather": "Tiempo: {weather}"
+        "Weather": "Tiempo: {weather}",
+        "Broke": "{name} no puede pagar {n}"
       },
       "Type": {
         "money": "Dinero",

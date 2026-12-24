@@ -125,6 +125,11 @@ export async function realmAI() {
   const threats = getList("threats");
   const types = getList("unitTypes");
   let terChanged = false, realmsChanged = false;
+  // Poder de cada reino, calculado una sola vez (ejércitos + territorios)
+  const powerMap = new Map();
+  for (const a of getList("armies")) if (a.realmId) powerMap.set(a.realmId, (powerMap.get(a.realmId) ?? 0) + armyPower(a, types));
+  for (const x of ters) if (x.realmId) powerMap.set(x.realmId, (powerMap.get(x.realmId) ?? 0) + 50);
+  const power = id => powerMap.get(id) ?? 0;
   const armiesMod = enabled("armies") ? await import("./armies.js") : null;
   for (const realm of realms) {
     if (controlOf(realm) !== "ai") continue;
@@ -170,7 +175,7 @@ export async function realmAI() {
       }
     }
     // Gobierno: edictos según el malestar y el carácter; vasallaje ante un vecino mucho más fuerte
-    const gov = aiGovern(realm, personalityOf(realm), own, neighbors, realms, types, k);
+    const gov = aiGovern(realm, personalityOf(realm), own, neighbors, realms, power, threats, k);
     if (gov.length) { lines.push(...gov); realmsChanged = true; }
     // Obras
     if (enabled("buildings") && Math.random() < Math.min(0.95, 0.35 * k * W.build)) {
@@ -201,11 +206,12 @@ export async function realmAI() {
 }
 
 const EDICT_TEXT = { taxation: "Living.EdictTax", festivals: "Living.EdictFest", levy: "Living.EdictLevy" };
-function aiGovern(realm, personality, own, neighbors, realms, types, k) {
+function aiGovern(realm, personality, own, neighbors, realms, power, threats, k) {
   const lines = [];
   if (opt("realms.edicts")) {
     const unrest = n0(realm.unrest);
-    const threatened = getList("threats").some(th => own.some(x => x.id === th.territoryId));
+    const ownIds = new Set(own.map(x => x.id));
+    const threatened = threats.some(th => ownIds.has(th.territoryId));
     const want = { taxation: 2, festivals: 1, levy: 1 };
     if (personality === "mercantile" || personality === "builder") want.taxation = 3;
     if (personality === "aggressive") { want.taxation = 3; want.levy = 2; }
@@ -221,8 +227,6 @@ function aiGovern(realm, personality, own, neighbors, realms, types, k) {
     }
   }
   if (opt("realms.vassals") && !realm.liegeId && Math.random() < 0.08 * k) {
-    const armies = getList("armies");
-    const power = id => armies.filter(a => a.realmId === id).reduce((s, a) => s + armyPower(a, types), 0) + 50 * getList("territories").filter(x => x.realmId === id).length;
     const mine = power(realm.id);
     const nbRealms = [...new Set(own.flatMap(x => neighbors(x)).map(x => x.realmId).filter(id => id && id !== realm.id))].map(id => realms.find(r => r.id === id)).filter(r => r && controlOf(r) === "ai" && r.liegeId !== realm.id);
     const lord = nbRealms.filter(r => power(r.id) > mine * 3).sort((a, b) => power(b.id) - power(a.id))[0];

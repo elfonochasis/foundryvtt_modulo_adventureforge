@@ -1,5 +1,5 @@
-2026/12/24-19:23:20.690637 7febc57fe6c0 Delete type=3 #1
-2026/12/24-19:23:20.694099 7febb77fe6c0 Level-0 table #5: started
-2026/12/24-19:23:20.694679 7febb77fe6c0 Level-0 table #5: 41180 bytes OK
-2026/12/24-19:23:20.694842 7febb77fe6c0 Delete type=0 #3
-2026/12/24-19:23:20.694865 7febb77fe6c0 Manual compaction at level-0 from '!journal!2UX8zMUgWkSeNrCK' @ 72057594037927935 : 1 .. '!journal.pages!dwKgJcmpa9hkGcGN.yD9ylF4Ot9mIXle2' @ 0 : 0; will stop at (end)
+2026/12/24-21:41:06.643755 7fbaa49fe6c0 Delete type=3 #1
+2026/12/24-21:41:06.646302 7fba6effd6c0 Level-0 table #5: started
+2026/12/24-21:41:06.647182 7fba6effd6c0 Level-0 table #5: 43550 bytes OK
+2026/12/24-21:41:06.647371 7fba6effd6c0 Delete type=0 #3
+2026/12/24-21:41:06.647406 7fba6effd6c0 Manual compaction at level-0 from '!journal!2UX8zMUgWkSeNrCK' @ 72057594037927935 : 1 .. '!journal.pages!dwKgJcmpa9hkGcGN.yD9ylF4Ot9mIXle2' @ 0 : 0; will stop at (end)

@@ -403,7 +403,15 @@
         "bookshop": "Bookshop",
         "caravan": "Merchant caravan",
         "fence": "Fence",
-        "inn": "Inn (services)"
+        "inn": "Inn (services)",
+        "physician": "Physician",
+        "smugglers": "Smugglers",
+        "templeShop": "Temple shop",
+        "barber": "Barber-surgeon",
+        "gamblingDen": "Gambling den",
+        "menagerie": "Menagerie",
+        "siegeWorks": "Siege works",
+        "guildhall": "Guildhall"
       },
       "Currency": "Currency",
       "CurrencyMoney": "System money",
@@ -5223,7 +5231,8 @@
         "Clock": "{name} advances {n}",
         "Demand": "Demand for {goods}: {n}%",
         "Supply": "Supply of {goods}: {n}%",
-        "Weather": "Weather: {weather}"
+        "Weather": "Weather: {weather}",
+        "Broke": "{name} can't pay {n}"
       },
       "Type": {
         "money": "Money",
