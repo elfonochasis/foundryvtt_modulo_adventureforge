@@ -1947,7 +1947,9 @@
         "gen_merchant": "Generate merchant",
         "gen_hoard": "Generate treasure",
         "tavern": "Open the tavern",
-        "clockSearch": "Spend a turn searching"
+        "clockSearch": "Spend a turn searching",
+        "library": "Forge library",
+        "turn": "Turn report"
       }
     },
     "ChatCmd": {
@@ -4562,7 +4564,7 @@
     "Turn": {
       "Title": "Turn report",
       "History": "Previous turns",
-      "HistoryItem": "{date} · {days} d",
+      "HistoryItem": "Turn {n} · {days} d",
       "NoHistory": "No reports yet.",
       "MoveClock": "Move the world clock",
       "MoveClockHint": "If ticked, the clock advances along with everything that depends on it (mail, perishables, deadlines).",

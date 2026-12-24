@@ -101,7 +101,7 @@ export async function runSimulation(days) {
   if (game.user?.isGM) {
     try {
       const prev = setting("turnReports") ?? [];
-      const report = { id: foundry.utils.randomID(), days, at: worldTime(), date: formatGameDate(), sections };
+      const report = { id: foundry.utils.randomID(), num: (prev[0]?.num ?? prev.length) + 1, days, at: worldTime(), date: formatGameDate(), sections };
       await game.settings.set("adventure-forge", "turnReports", [report, ...prev].slice(0, 12));
       if (setting("turnReportAuto") && sections.length) (await import("../apps/turn-report.js")).TurnReport.open();
     } catch (err) { console.warn("Adventure Forge | informe", err); }

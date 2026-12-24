@@ -55,6 +55,8 @@ function index() {
   cmd("fa-plus", "newQuest", () => api().openQuestEditor(null), isGM && enabled("quests"));
   cmd("fa-calendar-plus", "manageCalendars", () => api().calendar.manage(), isGM && enabled("calendar"));
   cmd("fa-database", "export", () => api().exportData(), isGM);
+  cmd("fa-book-atlas", "library", () => api().library.open(), isGM);
+  cmd("fa-flag-checkered", "turn", () => api().turnReport.open(), isGM);
   cmd("fa-map", "realmMap", () => api().realms.openMap(), enabled("realms"));
   cmd("fa-graduation-cap", "tutorials", () => api().tutorials.open(), true);
   cmd("fa-screwdriver-wrench", "workshop", () => api().workshop.open(), true);

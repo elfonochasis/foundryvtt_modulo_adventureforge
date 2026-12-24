@@ -42,7 +42,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
 
   constructor(options = {}) {
     super(options);
-    this.state = this.#blank();
+    this.tb = this.#blank();
     this.query = { pack: "world", type: "", name: "", min: "", max: "", limit: 50 };
     this.results = [];
     this.sim = null;
@@ -75,7 +75,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
         price: doc?.documentName === "Item" ? A.getPrice(doc) : null
       }));
     }
-    this.state = {
+    this.tb = {
       uuid: table.uuid, name: table.name, img: table.img, description: table.description ?? "",
       formula: table.formula, replacement: table.replacement, displayRoll: table.displayRoll, entries
     };
@@ -86,7 +86,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   async _prepareContext() {
     if (this.#loadPending) { await this.#loadPending; this.#loadPending = null; }
     const A = adapter();
-    const s = this.state;
+    const s = this.tb;
     const total = s.entries.reduce((n, e) => n + Math.max(0, Number(e.weight) || 0), 0);
     const simTotal = this.sim ? Object.values(this.sim).reduce((a, b) => a + b, 0) : 0;
     let low = 1;
@@ -150,13 +150,13 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
     for (const input of el.querySelectorAll("[data-state]")) {
       input.addEventListener("change", ev => {
         const i = ev.currentTarget;
-        this.state[i.dataset.state] = i.type === "checkbox" ? i.checked : i.value;
+        this.tb[i.dataset.state] = i.type === "checkbox" ? i.checked : i.value;
       });
     }
     for (const input of el.querySelectorAll("[data-entry-field]")) {
       input.addEventListener("change", ev => {
         const i = ev.currentTarget;
-        const e = this.state.entries.find(x => x.id === i.closest("[data-entry-id]").dataset.entryId);
+        const e = this.tb.entries.find(x => x.id === i.closest("[data-entry-id]").dataset.entryId);
         if (!e) return;
         const f = i.dataset.entryField;
         e[f] = f === "weight" ? Math.max(0, Math.floor(Number(i.value) || 0)) : i.value;
@@ -190,7 +190,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   }
 
   #addDoc(doc) {
-    this.state.entries.push(this.#entry({
+    this.tb.entries.push(this.#entry({
       uuid: doc.uuid, docType: doc.documentName, subtype: doc.type ?? "", name: doc.name,
       img: doc.img ?? doc.thumb ?? "icons/svg/d20-black.svg",
       price: doc.documentName === "Item" ? adapter().getPrice(doc) : null
@@ -199,31 +199,31 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
 
   /* ---------------- Acciones ---------------- */
 
-  static #addText() { this.state.entries.push(this.#entry({ name: t("Tables.TextResult") })); this.render(); }
+  static #addText() { this.tb.entries.push(this.#entry({ name: t("Tables.TextResult") })); this.render(); }
 
   static #addCurrency() {
-    this.state.entries.push(this.#entry({ name: t("Tables.CurrencyResult"), img: "icons/svg/coins.svg", currency: "2d6*10" }));
+    this.tb.entries.push(this.#entry({ name: t("Tables.CurrencyResult"), img: "icons/svg/coins.svg", currency: "2d6*10" }));
     this.render();
   }
 
   static #removeEntry(event, target) {
     const id = target.closest("[data-entry-id]").dataset.entryId;
-    this.state.entries = this.state.entries.filter(e => e.id !== id);
+    this.tb.entries = this.tb.entries.filter(e => e.id !== id);
     this.sim = null;
     this.render();
   }
 
   static async #clearEntries() {
     if (!(await confirm(t("Common.ClearAll"), t("Common.ConfirmClear")))) return;
-    this.state.entries = [];
+    this.tb.entries = [];
     this.sim = null;
     this.render();
   }
 
-  static #equalWeights() { for (const e of this.state.entries) e.weight = 1; this.sim = null; this.render(); }
+  static #equalWeights() { for (const e of this.tb.entries) e.weight = 1; this.sim = null; this.render(); }
 
   static #weightByPrice() {
-    const priced = this.state.entries.filter(e => e.price > 0);
+    const priced = this.tb.entries.filter(e => e.price > 0);
     if (!priced.length) return ui.notifications.warn(t("Tables.NoPrices"));
     const max = Math.max(...priced.map(e => e.price));
     for (const e of priced) e.weight = Math.max(1, Math.round(Math.sqrt(max / e.price) * 2));
@@ -232,7 +232,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   }
 
   static #weightByRarity() {
-    const rated = this.state.entries.filter(e => e.rarity);
+    const rated = this.tb.entries.filter(e => e.rarity);
     if (!rated.length) return ui.notifications.warn(t("Tables.NoRarity"));
     for (const e of rated) e.weight = RARITY_WEIGHT[e.rarity] ?? 1;
     this.sim = null;
@@ -240,7 +240,7 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   }
 
   static #sortEntries() {
-    this.state.entries.sort((a, b) => (b.weight - a.weight) || a.name.localeCompare(b.name));
+    this.tb.entries.sort((a, b) => (b.weight - a.weight) || a.name.localeCompare(b.name));
     this.render();
   }
 
@@ -286,18 +286,18 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   static #addSelected() {
     const uuids = [...this.element.querySelectorAll("[data-result-check]:checked")].map(b => b.value);
     for (const r of this.results.filter(x => uuids.includes(x.uuid))) {
-      this.state.entries.push(this.#entry({ uuid: r.uuid, docType: r.docType, subtype: r.type, name: r.name, img: r.img, price: r.price }));
+      this.tb.entries.push(this.#entry({ uuid: r.uuid, docType: r.docType, subtype: r.type, name: r.name, img: r.img, price: r.price }));
     }
     this.sim = null;
     this.render();
   }
 
-  static #newTable() { this.state = this.#blank(); this.sim = null; this.render(); }
+  static #newTable() { this.tb = this.#blank(); this.sim = null; this.render(); }
 
-  static #editImage() { editImage(this.state.img, path => { this.state.img = path; this.render(); }); }
+  static #editImage() { editImage(this.tb.img, path => { this.tb.img = path; this.render(); }); }
 
   static #simulate() {
-    this.sim = simulate(this.state.entries, 1000);
+    this.sim = simulate(this.tb.entries, 1000);
     this.render();
   }
 
@@ -320,8 +320,8 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
   }
 
   static async #save() {
-    for (const i of this.element.querySelectorAll("[data-state]")) this.state[i.dataset.state] = i.type === "checkbox" ? i.checked : i.value;
-    const s = this.state;
+    for (const i of this.element.querySelectorAll("[data-state]")) this.tb[i.dataset.state] = i.type === "checkbox" ? i.checked : i.value;
+    const s = this.tb;
     const valid = s.entries.filter(e => (Number(e.weight) || 0) > 0);
     if (!valid.length) return ui.notifications.warn(t("Tables.NoEntries"));
     let low = 1;
@@ -343,21 +343,21 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
     } else {
       table = await RollTable.implementation.create({ ...tableData, results });
     }
-    this.state.uuid = table.uuid;
+    this.tb.uuid = table.uuid;
     ui.notifications.info(t("Tables.Saved", { name: table.name }));
     this.render();
   }
 
   static async #testRoll() {
-    if (!this.state.uuid) return ui.notifications.warn(t("Tables.SaveFirst"));
-    const table = await fromUuid(this.state.uuid);
+    if (!this.tb.uuid) return ui.notifications.warn(t("Tables.SaveFirst"));
+    const table = await fromUuid(this.tb.uuid);
     await table?.draw();
   }
 
   static async #previewBudget() {
-    if (!this.state.uuid) return ui.notifications.warn(t("Tables.SaveFirst"));
+    if (!this.tb.uuid) return ui.notifications.warn(t("Tables.SaveFirst"));
     const A = adapter();
-    const { items, currency, value } = await drawLoot(this.state.uuid, 1, { budget: this.budget });
+    const { items, currency, value } = await drawLoot(this.tb.uuid, 1, { budget: this.budget });
     const list = items.map(i => `<li>${i.qty}× ${escapeHTML(i.item.name)}</li>`).join("") + (currency ? `<li>${A.formatMoney(currency)}</li>` : "");
     await chat(`<h3>${t("Tables.BudgetPreview", { budget: A.formatMoney(this.budget), value: A.formatMoney(value) })}</h3><ul>${list}</ul>`, { whisperGM: true });
   }

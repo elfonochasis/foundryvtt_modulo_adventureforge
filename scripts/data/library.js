@@ -83,6 +83,8 @@ export function itemDefs(system) {
 }
 
 const DMG5 = { piercing: "piercing", slashing: "slashing", bludgeoning: "bludgeoning", fire: "fire", radiant: "radiant" };
+/** Bono a la CA (sistema descendente de La Marca del Este). */
+const MARCA_AC = { leather: 2, chainshirt: 4, scale: 4, plate: 6, shield: 1 };
 const ICONS = {
   weapon: "icons/svg/sword.svg", armor: "icons/svg/shield.svg", consumable: "icons/svg/pill.svg", gear: "icons/svg/item-bag.svg",
   material: "modules/adventure-forge/assets/icons/crafts/component.svg", treasure: "icons/svg/coins.svg"
@@ -120,7 +122,11 @@ export function buildItem(def, system, lang = "es", { types = [], paths = {}, mo
     }
     case "marca-del-este": {
       const type = { weapon: "weapon", armor: "armor", consumable: "consumable", gear: "equipment", material: "equipment", treasure: "equipment" }[def.kind];
-      return { name, type, img, system: { cost: def.price, quantity: qty, weight: def.weight }, flags: { ...flags, [moduleId]: { ...flags[moduleId], description: desc } } };
+      const sys = { cost: def.price, quantity: qty, weight: def.weight, description: html };
+      if (def.kind === "weapon") Object.assign(sys, { damage: x.dmg[0], ranged: !x.melee, thrown: (x.props ?? []).includes("thr") });
+      if (def.kind === "armor") Object.assign(sys, { acBonus: MARCA_AC[def.key] ?? 1, slot: x.cat === "shield" ? "shield" : "body" });
+      if (def.kind === "consumable" && x.heal) Object.assign(sys, { formula: x.heal, heals: true });
+      return { name, type, img, system: sys, flags: { ...flags, [moduleId]: { ...flags[moduleId], description: desc } } };
     }
     case "vieja-escuela": {
       const type = { weapon: "arma", armor: "armadura", consumable: "equipo", gear: "equipo", material: "equipo", treasure: "equipo" }[def.kind];

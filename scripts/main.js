@@ -61,7 +61,11 @@ import { registrarSoporte } from "./soporte.js";
 
 registrarSoporte({ id: "adventure-forge", tipo: "module", titulo: "Adventure Forge", repo: "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge" });
 
-const openHub = () => (foundry.applications.instances.get("af-hub") ?? new ForgeHub()).render({ force: true });
+// El panel es del GM: a un jugador se le abre «Mi aventura».
+const openHub = async () => {
+  if (!game.user.isGM) return (await import("./apps/player-hub.js")).PlayerHub.open();
+  return (foundry.applications.instances.get("af-hub") ?? new ForgeHub()).render({ force: true });
+};
 
 /* ================= init ================= */
 

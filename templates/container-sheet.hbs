@@ -104,9 +104,10 @@
   {{#if d.description}}{{#unless isGM}}<div class="af-description">{{{descriptionHTML}}}</div>{{/unless}}{{/if}}
 
   <div class="af-buyer-bar">
-    <label><i class="fa-solid fa-user"></i>
+    {{#if actors.length}}<label><i class="fa-solid fa-user"></i>
       <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
+    {{else}}<span class="af-hint"><i class="fa-solid fa-user-slash"></i> {{localize "AF.PlayerHub.NoActor"}}</span>{{/if}}
     <div class="af-actions-row">
       {{#unless d.opened}}
         <button type="button" data-action="detectTrap"><i class="fa-solid fa-magnifying-glass"></i> {{localize "AF.Container.Inspect"}}</button>

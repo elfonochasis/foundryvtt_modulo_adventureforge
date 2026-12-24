@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.16.1
+### Correcciones tras probar en un Foundry 14 real con La Marca del Este
+
+- El constructor de tablas no abría en Foundry 14 (usaba una propiedad que la v14 reserva).
+- Las flechas de las secciones plegables salían como cuadrados: Foundry 14 trae Font Awesome 7.
+- Los objetos de la biblioteca y los compendios para La Marca del Este llevan ahora descripción, daño, si es a distancia o arrojadiza, bono a la CA con su hueco (cuerpo o escudo) y fórmula de curación en las pociones.
+- En la ficha de tienda del GM, el desplegable de rareza ya no tapa la columna de encargo.
+- Los títulos de las tarjetas usan la tipografía del módulo en lugar de la de Foundry.
+- Informe del turno: el historial va numerado («Turno 2 · 7 d») con la fecha en la ayuda emergente.
+- El GM puede usar el Taller aunque no haya personajes de jugador: elige cualquier actor.
+- Un jugador que pide el panel del GM recibe «Mi aventura»; el informe del turno y la biblioteca son solo del GM.
+- Tiendas y cofres avisan al jugador que no tiene personaje en lugar de mostrar un desplegable vacío.
+- Buscador rápido: Biblioteca de la Forja e Informe del turno para el GM.
+
 ## 2.16.0
 ### Correcciones, menús laterales, biblioteca y compendios, alquimia por esencias, señoríos, informe del turno y consejeros
 

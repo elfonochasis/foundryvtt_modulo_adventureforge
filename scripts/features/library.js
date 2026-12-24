@@ -27,7 +27,7 @@ export function libraryPreview() {
   const items = libraryItems();
   return {
     system: librarySystem(), systemTitle: game.system.title ?? game.system.id,
-    counts: { items: items.length, shops: SHOPS.length, containers: CONTAINERS.length, quests: QUESTS.length, tables: TABLES.length, macros: MACROS.length, crafts: 9, realms: 3, war: 3, calendar: 1 }
+    counts: { items: items.length, shops: SHOPS.length, containers: CONTAINERS.length, quests: QUESTS.length, tables: TABLES.length, macros: MACROS.length, crafts: 9, realms: 3, war: 1, calendar: 1 }
   };
 }
 

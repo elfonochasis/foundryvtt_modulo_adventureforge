@@ -23,21 +23,24 @@ export class TurnReport extends AFMixin(HandlebarsApplicationMixin(ApplicationV2
         await resolveBetweenSessions(days, { moveClock: !!this.element.querySelector("[name=moveClock]")?.checked });
         this._idx = 0; this.render();
       },
-      goTab: async function (event, target) { const { ForgeHub } = await import("./hub.js"); const app = foundry.applications.instances.get("af-hub") ?? new ForgeHub(); if (target.dataset.tab) app._tab = target.dataset.tab; app.render({ force: true }); }
+      goTab: async function (event, target) { const { ForgeHub } = await import("./hub.js"); const app = foundry.applications.instances.get("af-hub") ?? new ForgeHub(); if (target.dataset.tab) app._tab = target.dataset.tab; app.render({ force: true });
+  }
     }
   };
   static PARTS = { main: { template: tpl("turn-report"), scrollable: [".af-turn-main", ".af-turn-side"] } };
   static refreshOn = ["simulation", "time"];
   _idx = 0;
 
-  static open() { return (foundry.applications.instances.get("af-turn-report") ?? new TurnReport()).render({ force: true }); }
+  static open() {
+    if (!game.user.isGM) return ui.notifications.warn(game.i18n.localize("AF.Errors.GMOnly"));
+    return (foundry.applications.instances.get("af-turn-report") ?? new TurnReport()).render({ force: true }); }
 
   async _prepareContext() {
     const reports = game.settings.get("adventure-forge", "turnReports") ?? [];
     const r = reports[this._idx] ?? null;
     return {
       isGM: game.user.isGM,
-      history: reports.map((x, i) => ({ idx: i, label: t("Turn.HistoryItem", { date: x.date, days: x.days }), active: i === this._idx, n: x.sections.reduce((a, s) => a + s.lines.length, 0) })),
+      history: reports.map((x, i) => ({ idx: i, label: t("Turn.HistoryItem", { n: x.num ?? reports.length - i, days: x.days }), date: x.date, active: i === this._idx, n: x.sections.reduce((a, s) => a + s.lines.length, 0) })),
       report: r ? { ...r, sections: r.sections.map(s => ({ ...s, label: t(`Turn.Cat.${s.cat}`), count: s.lines.length })) } : null,
       advisors: (await advisorNotes()).map(a => ({ ...a, levelLabel: t(`Advisor.Level.${a.level}`) }))
     };

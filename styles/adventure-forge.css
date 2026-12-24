@@ -18,6 +18,7 @@
 .af-config-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .af-config-wrap > .af-scroll { flex: 1 1 auto; overflow-y: auto; }
 .adventure-forge h1, .adventure-forge h2, .adventure-forge h3, .adventure-forge h4 { border: none; margin: 0.4rem 0; }
+.adventure-forge h4 { font-family: var(--font-body, var(--font-primary, inherit)); font-size: 0.95rem; font-weight: 700; text-transform: none; letter-spacing: normal; }
 .adventure-forge h3 { display: flex; align-items: center; gap: 0.4rem; font-size: 1.05rem; }
 .adventure-forge img { border: none; }
 .adventure-forge button { display: inline-flex; align-items: center; gap: 0.35rem; justify-content: center; white-space: nowrap; width: auto; }
@@ -110,6 +111,7 @@
 .af-soldout { color: var(--af-bad); font-size: 0.8rem; }
 .af-qty { width: 3.2rem; }
 .af-mini { display: flex; flex-direction: column; font-size: 0.7rem; width: 5.5rem; }
+.af-mini > input, .af-mini > select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .af-entry-actions { display: flex; gap: 0.5rem; }
 .af-currency-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; font-size: 1.05rem; }
 .af-currency-row i { color: #d4a72c; }
@@ -1017,7 +1019,7 @@ p.af-rm-label { margin: 0.3rem 0 0.15rem; font-size: 0.78rem; opacity: 0.8; }
 /* Desplegables con título: el triángulo y el título en la misma línea */
 .adventure-forge details > summary:has(> h3) { cursor: pointer; display: flex; align-items: center; gap: 0.35rem; list-style: none; margin: 0.6rem 0 0.3rem; }
 .adventure-forge details > summary:has(> h3)::-webkit-details-marker { display: none; }
-.adventure-forge details > summary:has(> h3)::before { content: "\f054"; font: 900 0.75rem "Font Awesome 6 Free", "Font Awesome 6 Pro"; transition: transform 0.15s; opacity: 0.7; }
+.adventure-forge details > summary:has(> h3)::before { content: "\f054"; font: 900 0.75rem var(--fa-family-classic, "Font Awesome 7 Pro"), "Font Awesome 7 Free", "Font Awesome 6 Pro", "Font Awesome 6 Free"; transition: transform 0.15s; opacity: 0.7; }
 .adventure-forge details[open] > summary:has(> h3)::before { transform: rotate(90deg); }
 .adventure-forge details > summary > h3 { margin: 0; border: 0; display: flex; align-items: center; gap: 0.35rem; flex: 1; }
 .af-army-card > header input { flex: 1 1 0; min-width: 0; font-size: 1.1rem; }

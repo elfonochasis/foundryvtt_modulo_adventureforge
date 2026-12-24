@@ -124,9 +124,10 @@
 
   {{#unless isGM}}
   <div class="af-buyer-bar">
-    <label><i class="fa-solid fa-user"></i>
+    {{#if actors.length}}<label><i class="fa-solid fa-user"></i>
       <select data-select-actor aria-label="{{localize 'AF.Common.Character'}}">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
+    {{else}}<span class="af-hint"><i class="fa-solid fa-user-slash"></i> {{localize "AF.PlayerHub.NoActor"}}</span>{{/if}}
     {{#if funds}}<span class="af-funds" {{#if currencyName}}data-tooltip="{{currencyName}}"{{/if}}>{{#if walletImg}}<img src="{{walletImg}}" alt="">{{else}}<i class="fa-solid fa-coins"></i>{{/if}} {{funds}}</span>{{/if}}
     {{#if canHaggle}}<button type="button" data-action="haggle"><i class="fa-solid fa-comments-dollar"></i> {{localize "AF.Shop.HaggleBtn"}}</button>{{/if}}
     {{#if refused}}<span class="af-badge bad"><i class="fa-solid fa-ban"></i> {{localize "AF.Errors.Refused"}}</span>{{/if}}

@@ -1,7 +1,7 @@
 <div class="af-turn">
   <div class="af-side-layout">
     <nav class="af-side-nav" aria-label="{{localize 'AF.Turn.History'}}">
-      {{#each history}}<a class="{{#if active}}active{{/if}}" data-action="pick" data-idx="{{idx}}"><i class="fa-solid fa-flag"></i> <span>{{label}}</span><span class="af-count">{{n}}</span></a>
+      {{#each history}}<a class="{{#if active}}active{{/if}}" data-action="pick" data-idx="{{idx}}" data-tooltip="{{date}}"><i class="fa-solid fa-flag"></i> <span>{{label}}</span><span class="af-count">{{n}}</span></a>
       {{else}}<p class="af-hint">{{localize "AF.Turn.NoHistory"}}</p>{{/each}}
     </nav>
     <div class="af-side-main af-turn-main">

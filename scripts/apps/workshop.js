@@ -71,15 +71,22 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     return app.render({ force: true });
   }
 
+  /** Personajes elegibles: los del jugador; para el GM, los de los jugadores o, si no hay, cualquier actor que no sea de la Forja. */
+  static candidates() {
+    if (!game.user.isGM) return game.actors.filter(a => a.isOwner && !a.getFlag(MODULE_ID, "kind"));
+    const pcs = game.actors.filter(a => (a.hasPlayerOwner || a.type === "character") && !a.getFlag(MODULE_ID, "kind"));
+    return pcs.length ? pcs : game.actors.filter(a => !a.getFlag(MODULE_ID, "kind"));
+  }
+
   get actor() {
-    const mine = game.user.isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner);
+    const mine = Workshop.candidates();
     return game.actors.get(this._actorId) ?? game.user.character ?? mine[0] ?? null;
   }
 
   async _prepareContext() {
     const actor = this.actor;
     const isGM = game.user.isGM;
-    const choices = (isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner)).map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }));
+    const choices = Workshop.candidates().map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }));
     const tabs = [
       { id: "professions", icon: "fa-screwdriver-wrench", on: enabled("professions") },
       { id: "projects", icon: "fa-toolbox", on: enabled("crafting") },

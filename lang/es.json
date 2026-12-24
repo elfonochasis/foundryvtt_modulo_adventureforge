@@ -1947,7 +1947,9 @@
         "gen_merchant": "Generar mercader",
         "gen_hoard": "Generar tesoro",
         "tavern": "Abrir la taberna",
-        "clockSearch": "Gastar un tramo registrando"
+        "clockSearch": "Gastar un tramo registrando",
+        "library": "Biblioteca de la Forja",
+        "turn": "Informe del turno"
       }
     },
     "ChatCmd": {
@@ -4562,7 +4564,7 @@
     "Turn": {
       "Title": "Informe del turno",
       "History": "Turnos anteriores",
-      "HistoryItem": "{date} · {days} d",
+      "HistoryItem": "Turno {n} · {days} d",
       "NoHistory": "Aún no hay informes.",
       "MoveClock": "Mover el reloj del mundo",
       "MoveClockHint": "Si se marca, avanza el reloj y todo lo que dependa de él (correo, perecederos, plazos).",

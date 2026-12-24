@@ -23,7 +23,10 @@ export class LibraryWindow extends AFMixin(HandlebarsApplicationMixin(Applicatio
   };
   static PARTS = { main: { template: tpl("library"), scrollable: [".af-lib"] } };
 
-  static open() { return (foundry.applications.instances.get("af-library") ?? new LibraryWindow()).render({ force: true }); }
+  static open() {
+    if (!game.user.isGM) return ui.notifications.warn(game.i18n.localize("AF.Errors.GMOnly"));
+    return (foundry.applications.instances.get("af-library") ?? new LibraryWindow()).render({ force: true });
+  }
 
   async _prepareContext() {
     const p = libraryPreview();
