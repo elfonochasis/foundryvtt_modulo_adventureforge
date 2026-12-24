@@ -1,4 +1,5 @@
 /* Taberna: juegos de apuestas, desafíos y actuaciones para los personajes */
+import { panelAllowed, currentPhase } from "../features/phases.js";
 import { t, tpl, setting } from "../core/utils.js";
 import { enabled } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
@@ -14,7 +15,7 @@ export class Tavern extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     classes: ["adventure-forge", "af-tavern"],
     position: { width: 720, height: 600 },
     window: { title: "AF.Tavern.Title", icon: "fa-solid fa-beer-mug-empty", resizable: true },
-    actions: { game: Tavern.#game, play: Tavern.#play, roll: Tavern.#roll, stand: Tavern.#stand, perform: Tavern.#perform }
+    actions: { drink: Tavern.#drink, sober: Tavern.#sober, game: Tavern.#game, play: Tavern.#play, roll: Tavern.#roll, stand: Tavern.#stand, perform: Tavern.#perform }
   };
   static PARTS = { main: { template: tpl("tavern") } };
 
@@ -23,7 +24,7 @@ export class Tavern extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
   _crowns = null;
   _last = null;
 
-  static open() { return (foundry.applications.instances.get("af-tavern") ?? new Tavern()).render({ force: true }); }
+  static open() { if (!panelAllowed("tavern")) { ui.notifications.warn(t("Phase.Locked", { phase: t(`Phase.Name.${currentPhase()}`) })); return null; } return (foundry.applications.instances.get("af-tavern") ?? new Tavern()).render({ force: true }); }
 
   get actor() {
     const mine = game.user.isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner);
@@ -34,6 +35,7 @@ export class Tavern extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     const actor = this.actor;
     const games = Object.entries(TAVERN_GAMES).filter(([k]) => gameOn(k)).map(([k, g]) => ({ key: k, icon: g.icon, label: t(`Tavern.Game.${k}`), active: k === this._game }));
     if (opt("tavern.performance")) games.push({ key: "perform", icon: "fa-music", label: t("Tavern.Perform"), active: this._game === "perform" });
+    if (opt("tavern.drinking")) games.push({ key: "drink", icon: "fa-wine-glass", label: t("Drunk.Tab"), active: this._game === "drink" });
     if (!games.some(g => g.active) && games[0]) { games[0].active = true; this._game = games[0].key; }
     const mine = (game.user.isGM ? game.actors.filter(a => a.hasPlayerOwner || a.type === "character") : game.actors.filter(a => a.isOwner)).map(a => ({ id: a.id, name: a.name, selected: a.id === actor?.id }));
     const funds = actor ? adapter().getFunds?.(actor) : null;
@@ -45,9 +47,30 @@ export class Tavern extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
       rivals: Object.keys(RIVALS).map(k => ({ value: k, label: t(`Tavern.Rival.${k}`), selected: k === "average" })),
       venues: Object.keys(VENUES).map(k => ({ value: k, label: t(`Tavern.Venue.${k}`), selected: k === "common" })),
       crowns: this._crowns ? { ...this._crowns, payout: this._crowns.busted ? -1 : crownsMult(this._crowns.total) } : null,
-      last: this._last, none: !games.length
+      last: this._last, none: !games.length, ...(await this.#drinkCtx(actor))
     };
   }
+
+  async #drinkCtx(actor) {
+    if (this._game !== "drink" || !actor) return {};
+    const { DRINKS, SERVINGS, SIZE_THRESHOLD, drunkOf } = await import("../features/timeflow.js");
+    const d = drunkOf(actor);
+    return {
+      drinks: Object.keys(DRINKS).map(k => ({ value: k, label: t(`Drunk.Bev.${k}`), selected: k === "ale" })),
+      servings: Object.keys(SERVINGS).map(k => ({ value: k, label: t(`Drunk.Serving.${k}`), selected: k === "mug" })),
+      sizes: Object.keys(SIZE_THRESHOLD).map(k => ({ value: k, label: t(`Drunk.Size.${k}`), selected: k === d.size })),
+      drunk: { ...d, label: t(`Drunk.Stage.${d.stage}`), effect: t(`Drunk.Effect.${d.stage}`), pct: Math.min(100, Math.round((d.points / ((d.threshold ?? 8) * 5)) * 100)) },
+      isGM: game.user.isGM
+    };
+  }
+
+  static async #drink() {
+    const el = this.element;
+    const { drink } = await import("../features/timeflow.js");
+    await drink(this.actor, { drink: el.querySelector("[name=drink]")?.value, serving: el.querySelector("[name=serving]")?.value, size: el.querySelector("[name=size]")?.value });
+    this.render();
+  }
+  static async #sober() { const { soberUp } = await import("../features/timeflow.js"); await soberUp(this.actor); this.render(); }
 
   _onRender(context, options) {
     super._onRender(context, options);

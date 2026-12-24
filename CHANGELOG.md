@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.15.0
+### Familia, correo, el paso del tiempo, semillas de mundo, compartir, «Mi aventura» por momentos y arrastrar y soltar
+Revisión de dieciséis documentos nuevos, incluidas las 52 páginas escaneadas de unas aventuras de feria (vistas como imagen), y de los anteriores. Solo se toman ideas de mecánica; textos y tablas son originales. Detalle en `docs/REFERENCES.md`.
+
+- **Familia:** parientes generados con semilla o a mano, con parentesco, edad, estado, oficio, lugar, actitud, notas y secreto. Envejecen, viven sucesos (bodas, nacimientos, enfermedades, mudanzas, problemas, muertes) y escriben cartas. Árbol en una red familiar. Los personajes también cumplen años.
+- **Correo:** cartas entre personajes, a la familia, a PNJ y al GM, que firma como quien quiera. Cinco mensajeros; días, coste y riesgo según el camino del mapa y sus amenazas. Paquetes con objetos (arrastrando) y dinero.
+- **El tiempo pasa:** perecederos que se estropean y se pueden salar o secar, rumores que envejecen, embriaguez por fases en la taberna que se pasa con las horas, y edades. Se entrega el correo y se tiran los sucesos con el reloj del mundo.
+- **Semillas de mundo:** códigos `AF-…` (o una frase) que generan siempre el mismo mapa, reinos, amenazas, lugares, rumores, facciones y tiendas, con letra de control.
+- **Compartir:** paquetes con las categorías elegidas (ajustes, mundo, economía, tiendas y cofres con objetos, oficios, historia, misiones, edificios, guerra, calendario, generadores y cualquier otra lista); importación con vista previa, fusión por id o reemplazo.
+- **Mi aventura:** ventana de cada jugador con estado del día, avisos y baldosas. **Momentos de la partida** (libre, exploración, viaje, ciudad, entre aventuras, combate, descanso) que abren o cierran paneles; tabla editable en la configuración y candados al vuelo.
+- **Arrastrar y soltar:** en el Taller (aprender, comer, conservar, desguazar, mejorar), en las cartas, en *Mi aventura* y en el panel del GM para crear recetas, fuentes y materiales a partir de objetos del sistema.
+- **Generadores nuevos:** bolsillos por clase social y registrar un lugar (crean un cofre), se oye en la taberna y aviso del tablón (crean un rumor), trabajo menor (crea una misión) y complicaciones de persecución. PNJ con arquetipo y rango; asentamientos con centro, ley, saber y poder local. Paquete de 12 hierbas medicinales.
+- Tres funciones nuevas (familias, correo y momentos) y nueve características (54 en total), todo apagable. 12 iconos nuevos, cuatro tutoriales y API (`families`, `mail`, `seeds`, `share`, `phases`, `time`, `herbs`).
+
 ## 2.14.0
 ### Herrería y cocina, esquemas, lugar de trabajo, estancias, barcos y generadores nuevos
 Revisión a fondo de los documentos adjuntos, incluidas las páginas escaneadas (manuales de artesanos y de artesanía por unidades, guías de despiece y tasación, materiales por terreno, profesiones de personaje, forrajeo por bioma, fortalezas, navegación ampliada, encuentros de selva y costa y guía de director de un juego de supervivencia). Solo se toman ideas de mecánica; textos y tablas son originales. Referencias en `docs/REFERENCES.md`.

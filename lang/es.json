@@ -194,6 +194,18 @@
       "ships": {
         "Name": "Barcos",
         "Hint": "Barcos con casco, tripulación y mejoras que aceleran los viajes por agua."
+      },
+      "families": {
+        "Name": "Familias",
+        "Hint": "Parientes de cada personaje que envejecen, viven sucesos y escriben."
+      },
+      "mail": {
+        "Name": "Correo",
+        "Hint": "Cartas y paquetes que tardan según la distancia y el mensajero."
+      },
+      "phases": {
+        "Name": "Momentos de la partida",
+        "Hint": "El GM elige el momento y eso abre o cierra los paneles de los jugadores."
       }
     },
     "Checks": {
@@ -279,7 +291,10 @@
       "Create": "Crear",
       "Notes": "Notas",
       "Yes": "Sí",
-      "EmptyColl": "Aún no hay ninguno. Añade el primero para empezar."
+      "EmptyColl": "Aún no hay ninguno. Añade el primero para empezar.",
+      "No": "No",
+      "Actor": "Personaje",
+      "Status": "Estado"
     },
     "Rarity": {
       "Label": "Rareza",
@@ -641,7 +656,8 @@
         "system": "Sistema",
         "domain": "Dominios",
         "crafts": "Oficios"
-      }
+      },
+      "DropCreated": "Creado a partir de {name}."
     },
     "Log": {
       "Title": "Diario de aventuras",
@@ -788,7 +804,8 @@
       "TruthTrue": "Cierto",
       "TruthPartial": "A medias",
       "TruthFalse": "Falso",
-      "Unknown": "Alguien sabe algo interesante…"
+      "Unknown": "Alguien sabe algo interesante…",
+      "Stale": "Ya nadie habla de esto: {text}"
     },
     "Craft": {
       "ConsumeOnFail": "Gasta ingredientes al fallar",
@@ -1388,6 +1405,30 @@
       "climateWearChance": {
         "Name": "Probabilidad de desgaste por clima (%)",
         "Hint": "Por viaje que pase por terreno húmedo."
+      },
+      "familyEventChance": {
+        "Name": "Probabilidad de sucesos familiares al mes (%)",
+        "Hint": "Por pariente y mes de juego."
+      },
+      "mailBaseCost": {
+        "Name": "Coste base del correo",
+        "Hint": "En la moneda del sistema; se multiplica por mensajero y distancia."
+      },
+      "mailDefaultHexes": {
+        "Name": "Distancia por defecto del correo (hexágonos)",
+        "Hint": "Cuando no se conoce el territorio del destinatario."
+      },
+      "spoilDays": {
+        "Name": "Multiplicador de caducidad",
+        "Hint": "1 = normal; 2 = los perecederos duran el doble."
+      },
+      "rumorLifetime": {
+        "Name": "Vida de un rumor (días)",
+        "Hint": "0 = no caducan."
+      },
+      "playerHubButton": {
+        "Name": "Botón «Mi aventura»",
+        "Hint": "Muestra el botón en los controles de escena."
       }
     },
     "Sim": {
@@ -2532,7 +2573,13 @@
         "bounty": "Encargo de caza",
         "castle": "Castillo",
         "monster": "Monstruo",
-        "artifact": "Artefacto"
+        "artifact": "Artefacto",
+        "pockets": "Bolsillos",
+        "search": "Registrar un lugar",
+        "overheard": "Se oye en la taberna",
+        "oddjob": "Trabajo menor",
+        "notice": "Aviso del tablón",
+        "chase": "Complicaciones de persecución"
       },
       "Field": {
         "role": "Oficio",
@@ -2608,7 +2655,15 @@
         "motive": "Motivo",
         "power": "Poder",
         "drawback": "Precio",
-        "origin": "Origen"
+        "origin": "Origen",
+        "archetype": "Arquetipo",
+        "center": "Centro",
+        "law": "Ley",
+        "learning": "Saber",
+        "bases": "Poder local",
+        "wealth": "Clase social",
+        "speaker": "Quién lo dice",
+        "complication": "Complicación {n}"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2649,7 +2704,33 @@
       "HoardItemHint": "Sustitúyelo por un objeto de tu sistema.",
       "BountyTitle": "Se busca: {part} de {creature}",
       "BountyText": "{patron} paga por {qty} × {part} de {creature}, {why}.",
-      "BountyObjective": "Entregar {qty} × {part} ({creature})"
+      "BountyObjective": "Entregar {qty} × {part} ({creature})",
+      "Wealth": {
+        "poor": "Pobre",
+        "modest": "Modesta",
+        "rich": "Acomodada",
+        "noble": "Noble"
+      },
+      "Place": {
+        "wizard": "el estudio de un mago",
+        "alchemist": "el laboratorio de un alquimista",
+        "cottage": "una cabaña",
+        "hideout": "una guarida de bandidos",
+        "office": "una oficina",
+        "warehouse": "un almacén",
+        "tomb": "una tumba",
+        "bedchamber": "una alcoba noble",
+        "captain": "el camarote de un capitán",
+        "kitchen": "la cocina de una posada",
+        "camp": "un campamento de cazadores",
+        "corpse": "un aventurero muerto"
+      },
+      "PocketsTitle": "Bolsillos de alguien de clase {cls}",
+      "SearchTitle": "Registro: {place}",
+      "ChaseUrban": "Persecución por la ciudad",
+      "ChaseWild": "Persecución por el campo",
+      "AnyWealth": "Cualquier clase",
+      "AnyPlace": "Cualquier lugar"
     },
     "Poi": {
       "Kind": {
@@ -3064,7 +3145,10 @@
         "companions": "Compañeros"
       },
       "Character": "Personaje",
-      "NoActor": "No tienes ningún personaje."
+      "NoActor": "No tienes ningún personaje.",
+      "DropHint": "Suelta aquí un objeto de tu ficha: un esquema se aprende, una comida se come, un perecedero se conserva y el resto va a mejoras.",
+      "DropSalvage": "Suelta aquí un objeto para desguazarlo",
+      "DropNothing": "No se puede hacer nada con este objeto aquí."
     },
     "Strat": {
       "Label": "Estratagema",
@@ -3411,7 +3495,9 @@
         "depletion": "Sobreexplotación",
         "depletionHint": "Recolectar mucho en un territorio sube la dificultad unos días.",
         "meals": "Comidas",
-        "mealsHint": "Los platos cocinados dan un efecto hasta el día siguiente."
+        "mealsHint": "Los platos cocinados dan un efecto hasta el día siguiente.",
+        "spoilage": "Caducidad",
+        "spoilageHint": "La carne, el pescado, las plantas y las comidas se estropean con los días."
       },
       "harvest": {
         "appraise": "Tasación",
@@ -3503,7 +3589,9 @@
         "performance": "Actuaciones",
         "gamblingHint": "Huesos y Tres coronas.",
         "contestsHint": "Pulso, concurso de bebida y faroles.",
-        "performanceHint": "Actuar a cambio de propinas."
+        "performanceHint": "Actuar a cambio de propinas.",
+        "drinking": "Beber",
+        "drinkingHint": "Embriaguez por fases que se pasa con las horas."
       },
       "curses": {
         "lootCurses": "Botín maldito",
@@ -3514,6 +3602,26 @@
         "crewWagesHint": "La tripulación cobra por periodo; sin pagar, baja la moral y la velocidad.",
         "upgrades": "Mejoras de barco",
         "upgradesHint": "Las mejoras ocupan puntos del casco."
+      },
+      "families": {
+        "aging": "Envejecer",
+        "agingHint": "Los parientes cumplen años y los mayores pueden morir.",
+        "events": "Sucesos",
+        "eventsHint": "Bodas, nacimientos, enfermedades, mudanzas y problemas con el paso del tiempo.",
+        "letters": "Cartas",
+        "lettersHint": "Los sucesos llegan como cartas al buzón del personaje."
+      },
+      "mail": {
+        "postage": "Franqueo",
+        "postageHint": "Enviar cuesta dinero según el mensajero y la distancia.",
+        "loss": "Pérdidas",
+        "lossHint": "Las cartas se pueden perder, más con amenazas en el camino.",
+        "attachments": "Paquetes",
+        "attachmentsHint": "Las cartas pueden llevar objetos y dinero."
+      },
+      "rumors": {
+        "expire": "Rumores viejos",
+        "expireHint": "Los rumores dejan de mostrarse a los jugadores pasados unos días."
       }
     },
     "Injury": {
@@ -3589,7 +3697,8 @@
         "armwrestle": "Una tirada de fuerza contra la dificultad del rival.",
         "drinking": "Tiradas de aguante cada vez más difíciles; gana quien aguante más rondas.",
         "bluff": "Una tirada de engaño contra la dificultad del rival; paga una vez y media.",
-        "perform": "Una tirada de actuación; cuanto mejor el local y el resultado, más propinas."
+        "perform": "Una tirada de actuación; cuanto mejor el local y el resultado, más propinas.",
+        "drink": "Cada bebida suma alcohol según su fuerza y la cantidad. Se pasa con las horas."
       },
       "Rival": {
         "easy": "flojo",
@@ -3755,6 +3864,393 @@
         "glass": "Catalejo de calidad",
         "ward": "Runas de protección"
       }
+    },
+    "Family": {
+      "NewName": "Pariente nuevo",
+      "Rel": {
+        "grandfather": "abuelo",
+        "grandmother": "abuela",
+        "father": "padre",
+        "mother": "madre",
+        "uncle": "tío",
+        "aunt": "tía",
+        "brother": "hermano",
+        "sister": "hermana",
+        "spouse": "pareja",
+        "cousin": "primo o prima",
+        "son": "hijo",
+        "daughter": "hija",
+        "nephew": "sobrino",
+        "niece": "sobrina",
+        "mentor": "mentor",
+        "ward": "pupilo"
+      },
+      "Status": {
+        "alive": "Vivo",
+        "ill": "Enfermo",
+        "missing": "Desaparecido",
+        "estranged": "Distanciado",
+        "dead": "Fallecido"
+      },
+      "Attitude": {
+        "-2": "Te odia",
+        "-1": "Resentido",
+        "0": "Indiferente",
+        "1": "Te quiere",
+        "2": "Te adora"
+      },
+      "Event": {
+        "died": "Ha muerto {name}, {rel} de {actor}.",
+        "ill": "{name}, {rel} de {actor}, ha caído enfermo.",
+        "recovered": "{name} se ha recuperado.",
+        "worse": "{name} ha empeorado.",
+        "news": "{name} manda noticias a {actor}.",
+        "moved": "{name} se ha mudado.",
+        "trouble": "{name} se ha metido en un lío y necesita ayuda.",
+        "fortune": "A {name} le ha sonreído la suerte.",
+        "married": "{name} se ha casado.",
+        "child": "{name} ha tenido un bebé.",
+        "found": "{name} ha aparecido sano y salvo.",
+        "reconcile": "{name} quiere hacer las paces con {actor}."
+      },
+      "Subject": {
+        "died": "Malas noticias sobre {name}",
+        "ill": "{name} está enfermo",
+        "recovered": "{name} ya está bien",
+        "worse": "{name} empeora",
+        "news": "Noticias de casa",
+        "moved": "Nueva dirección de {name}",
+        "trouble": "{name} necesita ayuda",
+        "fortune": "¡Buenas noticias!",
+        "married": "¡Boda!",
+        "child": "Ha nacido un bebé",
+        "found": "{name} ha vuelto",
+        "reconcile": "Una carta de {name}"
+      },
+      "Letter": {
+        "died": "Querido {actor}:\nLamento ser yo quien te lo cuente. {name}, tu {rel}, nos dejó hace unos días. Fue en paz. Si puedes, ven a despedirte.\nUn vecino.",
+        "ill": "Querido {actor}:\nNo quiero preocuparte, pero llevo unos días en cama. El curandero dice que no es grave. Ojalá estuvieras aquí.\n{name}",
+        "recovered": "Querido {actor}:\nYa estoy en pie otra vez. No te preocupes más por mí.\n{name}",
+        "worse": "Querido {actor}:\nLas cosas no van bien. Si puedes, ven pronto.\n{name}",
+        "news": "Querido {actor}:\nAquí todo sigue igual: la cosecha, los vecinos, las mismas quejas de siempre. Cuéntame tus aventuras.\n{name}",
+        "moved": "Querido {actor}:\nMe he mudado. Te escribiré con la nueva dirección cuando me instale.\n{name}",
+        "trouble": "Querido {actor}:\nMe he metido en un lío y no sé a quién más acudir. No puedo contarlo por carta. ¿Puedes venir?\n{name}",
+        "fortune": "Querido {actor}:\n¡No te lo vas a creer! Las cosas me van muy bien. Ya te contaré con calma.\n{name}",
+        "married": "Querido {actor}:\n¡Me he casado! Siento que no pudieras estar. Brindaremos cuando vuelvas.\n{name}",
+        "child": "Querido {actor}:\nYa somos uno más en la familia. Tienes que venir a conocerle.\n{name}",
+        "found": "Querido {actor}:\nSé que me dabais por perdido. Estoy bien. Ya te contaré qué pasó.\n{name}",
+        "reconcile": "Querido {actor}:\nHace tiempo que no hablamos y lo siento. Me gustaría arreglarlo.\n{name}"
+      },
+      "Neighbour": "Un vecino",
+      "ChildOf": "Hijo o hija de {name}.",
+      "MarriedNote": "Casado recientemente.",
+      "NetworkName": "Familia de {name}",
+      "Generate": "Generar familia",
+      "GenerateShort": "Generar",
+      "Size": "Tamaño",
+      "SizeSmall": "Pequeña",
+      "SizeNormal": "Normal",
+      "SizeLarge": "Grande",
+      "Replace": "Reemplazar la actual",
+      "Add": "Añadir pariente",
+      "Tree": "Ver árbol",
+      "Relation": "Parentesco",
+      "Age": "Edad",
+      "AttitudeLabel": "Actitud",
+      "Occupation": "Oficio",
+      "Place": "Dónde vive",
+      "Territory": "Territorio",
+      "NoTerritory": "Sin territorio",
+      "Secret": "Secreto (solo GM)",
+      "Years": "{n} años",
+      "MyNotes": "Mis notas",
+      "None": "Tu personaje no tiene familia registrada. Pide al GM que la cree.",
+      "NoneGM": "Sin familia. Genera una o añade parientes a mano.",
+      "DropHint": "Suelta un actor sobre un pariente para enlazarlo. Los sucesos se tiran con el paso del tiempo.",
+      "PcAge": "{name} tiene {n} años."
+    },
+    "Mail": {
+      "Title": "Correo",
+      "GM": "El GM",
+      "GMBox": "Buzón del GM",
+      "Tab": {
+        "inbox": "Recibidas",
+        "sent": "Enviadas",
+        "compose": "Escribir",
+        "transit": "En camino",
+        "family": "Familia"
+      },
+      "Courier": {
+        "Label": "Mensajero",
+        "post": "Posta",
+        "messenger": "Mensajero a caballo",
+        "bird": "Ave mensajera",
+        "caravan": "Caravana",
+        "magic": "Mensaje mágico"
+      },
+      "NoSubject": "(sin asunto)",
+      "NoAttach": "Este mensajero no lleva paquetes.",
+      "NoAttachHint": "Este mensajero solo lleva cartas.",
+      "SentLog": "{from} envía una carta a {to}.",
+      "LostLog": "La carta de {from} a {to} se ha perdido por el camino.",
+      "DeliveredLog": "Carta de {from} entregada a {to}.",
+      "Arrived": "Carta nueva de {from}: {subject}",
+      "ToPlayers": "Personajes",
+      "ToFamily": "Familia",
+      "ToNpcs": "PNJ",
+      "ToOthers": "Otros",
+      "Re": "Re:",
+      "Free": "Gratis",
+      "Days": "{n} días",
+      "Instant": "Al instante",
+      "InDays": "en {n} d",
+      "Lost": "Perdida",
+      "Attachments": "Adjuntos",
+      "EmptyInbox": "No tienes cartas. Escribe a alguien y quizá te contesten.",
+      "EmptySent": "Aún no has enviado ninguna carta.",
+      "EmptyTransit": "No hay cartas en camino.",
+      "Write": "Escribir",
+      "FromTo": "De {from} a {to}",
+      "Claim": "Recoger adjuntos",
+      "Claimed": "Recogido",
+      "Archive": "Archivar",
+      "Reply": "Responder",
+      "Pick": "Elige una carta para leerla.",
+      "DeliverNow": "Entregar todo ya",
+      "As": "Firmar como",
+      "To": "Para",
+      "Risk": "Riesgo {n} %",
+      "Hexes": "{n} hexágonos",
+      "Subject": "Asunto",
+      "Body": "Carta",
+      "DropHere": "Arrastra aquí objetos de tu personaje para enviarlos.",
+      "Money": "Dinero",
+      "Send": "Enviar",
+      "Empty": "La carta está vacía.",
+      "SentIn": "Carta enviada; llegará en unos {n} días.",
+      "SentNow": "Carta entregada."
+    },
+    "Spoil": {
+      "RottenName": "{name} (estropeado)",
+      "Rotted": "{item} de {actor} se ha estropeado.",
+      "CantPreserve": "Esto no se puede conservar.",
+      "Title": "Perecederos",
+      "Rotten": "Estropeado",
+      "DaysLeft": "Aguanta {n} días",
+      "Preserved": "conservado",
+      "Preserve": "Salar o secar",
+      "Soon": "Perecederos a punto de estropearse: {n}"
+    },
+    "Drunk": {
+      "Tab": "Beber",
+      "Now": "{actor} está {stage}: {effect}",
+      "Stage": {
+        "sober": "Sobrio",
+        "tipsy": "Alegre",
+        "merry": "Achispado",
+        "drunk": "Borracho",
+        "smashed": "Como una cuba",
+        "out": "Inconsciente"
+      },
+      "Effect": {
+        "sober": "Sin efectos.",
+        "tipsy": "Desventaja en la concentración; más valor.",
+        "merry": "Desventaja en percepción; algo de vida temporal.",
+        "drunk": "Desventaja en las tiradas de destreza y en las de inteligencia.",
+        "smashed": "Desventaja en casi todo; habla demasiado.",
+        "out": "Cae dormido hasta que se le pase."
+      },
+      "Drink": "Beber",
+      "Serving": {
+        "sip": "Un trago",
+        "cup": "Una copa",
+        "mug": "Una jarra",
+        "jug": "Una frasca",
+        "pitcher": "Un cántaro"
+      },
+      "Size": {
+        "tiny": "Diminuto",
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "huge": "Enorme"
+      },
+      "DrinkLabel": "Bebida",
+      "ServingLabel": "Cantidad",
+      "SizeLabel": "Tamaño",
+      "SizeHint": "Las criaturas grandes aguantan más.",
+      "Points": "Alcohol en el cuerpo: {n} (baja 1 por hora)",
+      "Sober": "Despejar",
+      "Bev": {
+        "water": "Agua",
+        "smallBeer": "Cerveza floja",
+        "ale": "Cerveza",
+        "cider": "Sidra",
+        "wine": "Vino",
+        "strongWine": "Vino fuerte",
+        "spirits": "Aguardiente",
+        "dwarvenSpirits": "Licor de enano"
+      }
+    },
+    "Seed": {
+      "Title": "Semilla del mundo",
+      "Label": "Código o frase",
+      "Random": "Al azar",
+      "Hint": "Un código genera siempre el mismo mundo: mapa, reinos, amenazas, lugares, rumores, facciones y tiendas. Pega el código que te pasen o escribe cualquier frase.",
+      "Current": "Mundo actual:",
+      "Placeholder": "AF-XXXXX-XXXXX-… o una frase",
+      "Preview": "Ver",
+      "Copy": "Copiar el código",
+      "Copied": "Código copiado.",
+      "FromText": "Generado a partir de «{text}»",
+      "Realms": "Reinos:",
+      "Replace": "Reemplazar el mapa actual",
+      "Generate": "Generar mundo",
+      "Empty": "Escribe o pega un código para ver el mundo.",
+      "Bad": "El código no es válido.",
+      "Done": "Mundo generado: {territories} territorios, {realms} reinos, {threats} amenazas, {shops} tiendas. Código {code}.",
+      "Error": {
+        "checksum": "El código tiene un error (la letra de control no cuadra). Revisa que esté bien copiado.",
+        "format": "No es un código de Forja de Aventuras."
+      },
+      "Param": {
+        "shape": "Forma",
+        "cols": "Columnas",
+        "rows": "Filas",
+        "water": "Agua %",
+        "mountains": "Montañas %",
+        "forest": "Bosque %",
+        "ruins": "Ruinas %",
+        "realms": "Reinos",
+        "realmShare": "Tierra de reinos %",
+        "threats": "Amenazas",
+        "poiDensity": "Lugares %",
+        "rumors": "Rumores",
+        "factions": "Facciones extra",
+        "fog": "Niebla",
+        "shops": "Tiendas en ciudades"
+      }
+    },
+    "Share": {
+      "Title": "Semillas y compartir",
+      "Tab": {
+        "seed": "Semilla",
+        "export": "Exportar",
+        "import": "Importar"
+      },
+      "Cat": {
+        "settings": "Ajustes y funciones",
+        "world": "Mundo y mapa",
+        "economy": "Economía",
+        "actors": "Tiendas, cofres y tablones",
+        "crafts": "Oficios y fabricación",
+        "story": "Historia",
+        "quests": "Misiones",
+        "buildings": "Edificios",
+        "war": "Guerra y barcos",
+        "calendar": "Calendario",
+        "generators": "Listas de generadores",
+        "other": "Otros datos"
+      },
+      "CatHint": {
+        "settings": "Funciones activas, características, pruebas, rutas de datos y parámetros.",
+        "world": "Reinos, territorios, terrenos, rasgos, amenazas, corte y semilla.",
+        "economy": "Mercados, sucesos, recursos, banco y encargos.",
+        "actors": "Los actores de la Forja con sus objetos y su configuración.",
+        "crafts": "Oficios, fuentes, despiece, materiales, recetas, mejoras, estancias, gremios y compañeros.",
+        "story": "Facciones, rumores, relaciones, logros, relojes, redes, familias y correo.",
+        "quests": "Misiones con sus objetivos y recompensas.",
+        "buildings": "Planos y edificios.",
+        "war": "Unidades, ejércitos, asedios y barcos.",
+        "calendar": "Calendarios y el calendario activo.",
+        "generators": "Listas propias de los generadores.",
+        "other": "Cualquier otra lista del módulo."
+      },
+      "Folder": "Importado",
+      "HubHint": "Comparte un mundo con un código o pasa toda tu configuración a otro grupo con un archivo.",
+      "ExportHint": "Elige qué quieres incluir. El archivo se puede importar en cualquier mundo con este módulo.",
+      "Author": "Autoría",
+      "DescPlaceholder": "Para qué sirve, sistema, notas…",
+      "Export": "Exportar paquete",
+      "Exported": "Paquete exportado.",
+      "NothingSelected": "Elige al menos una categoría.",
+      "ImportHint": "Abre un paquete para ver qué trae y elegir qué importar.",
+      "Unnamed": "Paquete sin nombre",
+      "By": "de {name}",
+      "OtherSystem": "Se hizo para {system}. Los objetos y rutas de datos pueden necesitar ajustes.",
+      "Mode": "Cómo importar",
+      "Merge": "Fusionar: añade lo nuevo y actualiza lo que tenga el mismo id",
+      "Replace": "Reemplazar: sustituye las listas enteras",
+      "OtherFile": "Otro archivo",
+      "Import": "Importar",
+      "ImportEmpty": "Ningún paquete abierto.",
+      "PickFile": "Abrir paquete",
+      "ReplaceWarn": "Se sustituirán las listas de las categorías elegidas. ¿Seguir?",
+      "Imported": "Importado: {keys} listas o ajustes, {actors} actores y {quests} misiones."
+    },
+    "Phase": {
+      "Name": {
+        "free": "Libre",
+        "exploration": "Exploración",
+        "travel": "Viaje",
+        "town": "Ciudad",
+        "downtime": "Entre aventuras",
+        "combat": "Combate",
+        "rest": "Descanso"
+      },
+      "Hint": {
+        "free": "Todo abierto.",
+        "exploration": "Mapa, misiones y Taller para recolectar; sin tiendas ni taberna.",
+        "travel": "En camino: correo, fabricación y Taller.",
+        "town": "En la ciudad: tiendas, taberna, banco y correo.",
+        "downtime": "Entre aventuras: todo abierto.",
+        "combat": "Combate: solo misiones.",
+        "rest": "Descanso: Taller, correo y fabricación."
+      },
+      "Panel": {
+        "quests": "Misiones",
+        "map": "Mapa",
+        "calendar": "Calendario",
+        "family": "Familia",
+        "mail": "Correo",
+        "workshop": "Taller",
+        "crafting": "Fabricación",
+        "shops": "Tiendas",
+        "tavern": "Taberna",
+        "trade": "Comerciar",
+        "bank": "Banco",
+        "downtime": "Entre aventuras",
+        "realms": "Reinos",
+        "ships": "Barcos"
+      },
+      "Label": "Momento de la partida",
+      "Announce": "Momento de la partida: {phase}.",
+      "Locked": "No disponible ahora ({phase}).",
+      "Closed": "Cerrado ahora",
+      "CloseNow": "Cerrar en esta fase",
+      "OpenNow": "Abrir en esta fase",
+      "Matrix": "Paneles por momento de la partida",
+      "MatrixHint": "Marca qué pueden usar los jugadores en cada momento. Cambia el momento desde «Mi aventura».",
+      "PanelCol": "Panel"
+    },
+    "PlayerHub": {
+      "Title": "Mi aventura",
+      "Short": "Mi aventura",
+      "Active": "Activas: {n}",
+      "NoneActive": "Sin misiones activas",
+      "Unread": "Sin leer: {n}",
+      "NoMail": "Sin cartas nuevas",
+      "FamilyAlerts": "Avisos: {n}",
+      "FamilyCount": "Parientes: {n}",
+      "NoFamily": "Sin familia",
+      "Projects": "Proyectos: {n}",
+      "ShopsHere": "Tiendas en esta escena",
+      "NoShops": "No hay tiendas en esta escena.",
+      "NoActor": "No tienes ningún personaje. Pide al GM que te asigne uno."
+    },
+    "Herbs": {
+      "LoadPack": "Cargar hierbas medicinales",
+      "Loaded": "Fuentes de recolección: {n}."
     }
   }
 }

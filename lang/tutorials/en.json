@@ -130,6 +130,37 @@
       ]
     },
     {
+      "id": "playerHub",
+      "group": "basics",
+      "icon": "fa-compass",
+      "title": "My adventure and game moments",
+      "intro": "Each player's window, and how the GM opens or closes panels by moment.",
+      "steps": [
+        {
+          "title": "Open My adventure",
+          "text": "The {fa-compass} button in scene controls or in the diary. It shows the character, money, status and one tile per thing they can do.",
+          "action": {
+            "open": "playerHub"
+          }
+        },
+        {
+          "title": "Pick the moment",
+          "text": "The GM presses *Exploration*, *Travel*, *Town*, *Downtime*, *Combat*, *Rest* or *Free*. It's announced in chat and closed panels show a lock."
+        },
+        {
+          "title": "Tune what's open",
+          "text": "The lock on each tile opens or closes that panel for the current moment. The full table is in the configuration.",
+          "action": {
+            "open": "config"
+          }
+        }
+      ],
+      "tips": [
+        "With *Game moments* off, everything is open.",
+        "The GM never has closed panels."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",
@@ -437,6 +468,72 @@
       ]
     },
     {
+      "id": "family",
+      "group": "adventure",
+      "icon": "fa-people-roof",
+      "feature": "families",
+      "title": "Family",
+      "intro": "Relatives who age, live through events and write to the character.",
+      "steps": [
+        {
+          "title": "Generate a family",
+          "text": "In *Mail → Family*, pick the character and size and press **Generate**. A seed always gives the same one.",
+          "action": {
+            "open": "mail"
+          }
+        },
+        {
+          "title": "Edit and link",
+          "text": "Change relation, age, status, occupation, place, attitude, notes and secret. Drop an actor on a relative to link them."
+        },
+        {
+          "title": "Time passes",
+          "text": "Over the days they age and things happen: weddings, births, illness, moves, trouble. Each event can arrive as a letter."
+        },
+        {
+          "title": "Tree",
+          "text": "**Show tree** builds a family network with every relative."
+        }
+      ],
+      "tips": [
+        "Event chance is set in the module settings.",
+        "Ageing, events and letters can be turned off separately."
+      ]
+    },
+    {
+      "id": "mail",
+      "group": "adventure",
+      "icon": "fa-envelope",
+      "feature": "mail",
+      "title": "Mail",
+      "intro": "Letters and parcels that take time by distance and courier.",
+      "steps": [
+        {
+          "title": "Write",
+          "text": "In *Mail → Write* pick the recipient and courier. You'll see days, cost and risk worked out from the map.",
+          "action": {
+            "open": "mail"
+          }
+        },
+        {
+          "title": "Attach",
+          "text": "Drag items from your sheet to the attachments area and add money. They're removed when sent."
+        },
+        {
+          "title": "Receive",
+          "text": "The letter arrives as time passes and you're notified. Open it and press **Collect attachments**."
+        },
+        {
+          "title": "The GM replies",
+          "text": "Letters to relatives and NPCs land in the *GM mailbox*. *Sign as* lets the GM answer in their name."
+        }
+      ],
+      "tips": [
+        "Birds and magic messages carry letters only.",
+        "Threats on the road may make a letter go missing."
+      ]
+    },
+    {
       "id": "factions",
       "group": "world",
       "icon": "fa-people-group",
@@ -701,6 +798,39 @@
       "tips": [
         "Wages and upgrades can be turned off separately in the configuration.",
         "The `ships` API lets a naval combat macro damage the ship."
+      ]
+    },
+    {
+      "id": "seeds",
+      "group": "world",
+      "icon": "fa-seedling",
+      "feature": "realms",
+      "title": "Seeds and sharing",
+      "intro": "A code to repeat a world and a file to hand your setup to another group.",
+      "steps": [
+        {
+          "title": "Try a seed",
+          "text": "In *Hub → Data → Seed*, paste a code or type a phrase and press **Preview**. The same code always gives the same world.",
+          "action": {
+            "open": "hub:data"
+          }
+        },
+        {
+          "title": "Generate",
+          "text": "**Generate world** builds map, realms, threats, places, rumours, factions and shops. Copy the code to share it."
+        },
+        {
+          "title": "Export",
+          "text": "In *Export*, tick the categories and download the package."
+        },
+        {
+          "title": "Import",
+          "text": "In *Import*, open a package, choose what to bring and whether to merge or replace."
+        }
+      ],
+      "tips": [
+        "The code has a check letter: a bad copy is flagged.",
+        "Packages from another system may need data paths adjusted."
       ]
     },
     {

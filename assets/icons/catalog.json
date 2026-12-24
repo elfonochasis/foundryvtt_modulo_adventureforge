@@ -237,7 +237,19 @@
   "tavern",
   "festival",
   "clock",
-  "vassal"
+  "vassal",
+  "pockets",
+  "search",
+  "overheard",
+  "oddjob",
+  "notice",
+  "chase",
+  "family",
+  "mail",
+  "seed",
+  "share",
+  "phase",
+  "herbs"
  ],
  "companions": [
   "companion",

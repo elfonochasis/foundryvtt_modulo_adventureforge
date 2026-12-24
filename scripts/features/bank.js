@@ -91,6 +91,7 @@ export async function bankTick() {
 }
 
 export async function clientBank(action, actor, amount, loanId = null) {
+  { const { guard } = await import("./phases.js"); if (!guard("bank")) return null; }
   const map = { deposit: "bankDeposit", withdraw: "bankWithdraw", repay: "bankRepay" };
   return call(map[action], { actorUuid: actor.uuid, amount, loanId });
 }

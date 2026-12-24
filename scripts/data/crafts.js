@@ -342,3 +342,23 @@ export const SHIP_UPGRADES = {
   glass: { points: 1, cost: 3500 },
   ward: { points: 2, cost: 6000, threshold: 5 }
 };
+
+/**
+ * Hierbas medicinales para el oficio de forrajeo: [nombre es/en, terrenos, CD, cantidad, nivel, valor, uso es/en].
+ * Lo recolectado lleva la categoría «planta» y se estropea con los días si está activa la caducidad.
+ */
+const HERBS = [
+  [["Árnica", "Arnica"], "mountains,hills", 12, "1d3", 1, 3, ["Cataplasma para golpes y moratones.", "Poultice for bruises and knocks."]],
+  [["Manzanilla", "Chamomile"], "plains,farmland", 9, "1d6", 1, 1, ["Infusión que calma los nervios y el estómago.", "Tea that settles nerves and stomach."]],
+  [["Milenrama", "Yarrow"], "plains,hills,farmland", 10, "1d4", 1, 2, ["Corta las hemorragias de los cortes.", "Staunches bleeding from cuts."]],
+  [["Valeriana", "Valerian"], "forest,swamp", 12, "1d3", 1, 3, ["Ayuda a dormir; en exceso, atonta.", "Helps sleep; too much dulls the mind."]],
+  [["Corteza de sauce", "Willow bark"], "lake,swamp,coast", 10, "1d4", 1, 2, ["Baja la fiebre y alivia el dolor.", "Lowers fever and eases pain."]],
+  [["Tomillo", "Thyme"], "hills,mountains", 9, "1d6", 1, 1, ["Jarabe para la tos y el pecho cargado.", "Syrup for coughs and chest colds."]],
+  [["Consuelda", "Comfrey"], "forest,lake", 13, "1d3", 2, 4, ["Ayuda a soldar huesos y esguinces.", "Helps mend bones and sprains."]],
+  [["Belladona", "Belladonna"], "forest,ruins", 15, "1d2", 2, 6, ["Veneno en dosis pequeñas; los alquimistas la pagan bien.", "Poisonous in small doses; alchemists pay well."]],
+  [["Mandrágora", "Mandrake"], "swamp,ruins", 16, "1", 3, 12, ["Raíz sedante y muy cotizada para pociones.", "A sedative root prized for potions."]],
+  [["Hierba de san Juan", "St John's wort"], "forest,plains", 11, "1d4", 1, 2, ["Levanta el ánimo y cura quemaduras leves.", "Lifts the spirits and soothes minor burns."]],
+  [["Ortiga", "Nettle"], "farmland,forest,plains", 8, "2d4", 1, 0.5, ["Caldo que da fuerzas a los convalecientes.", "A broth that strengthens the convalescent."]],
+  [["Liquen de roca", "Rock lichen"], "mountains,tundra", 14, "1d3", 2, 5, ["Antiséptico para heridas en el frío.", "Antiseptic for wounds in the cold."]]
+];
+export const herbsPack = lang => HERBS.map(([name, terrains, dc, qty, level, value, use]) => ({ professionKey: "foraging", name: L(lang, name), terrains, dc, qty, level, value, notes: L(lang, use), tag: "plant", rare: "", rareChance: 0 }));

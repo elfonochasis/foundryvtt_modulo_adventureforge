@@ -168,8 +168,18 @@ export const GENERATORS = {
   bounty: { icon: "fa-sack-dollar", img: "war/bounty", create: "bounty" },
   castle: { icon: "fa-chess-rook", img: "war/castle", create: "journal" },
   monster: { icon: "fa-dragon", img: "war/monster", create: "journal" },
-  artifact: { icon: "fa-ring", img: "war/artifact", create: "journal" }
+  artifact: { icon: "fa-ring", img: "war/artifact", create: "journal" },
+  pockets: { icon: "fa-sack-xmark", img: "gens/pockets", create: "container" },
+  search: { icon: "fa-magnifying-glass", img: "gens/search", create: "container" },
+  overheard: { icon: "fa-comment-dots", img: "gens/overheard", create: "rumor" },
+  oddjob: { icon: "fa-person-digging", img: "gens/oddjob", create: "quest" },
+  notice: { icon: "fa-thumbtack", img: "gens/notice", create: "rumor" },
+  chase: { icon: "fa-person-running", img: "gens/chase", create: null }
 };
+
+/** Lugares que se pueden registrar con el generador «search». */
+export const SEARCH_PLACES = ["wizard", "alchemist", "cottage", "hideout", "office", "warehouse", "tomb", "bedchamber", "captain", "kitchen", "camp", "corpse"];
+export const POCKET_CLASSES = ["poor", "modest", "rich", "noble"];
 
 /**
  * Ejecuta un generador. Devuelve { kind, title, img, fields: [{label, value}], text, data }.
@@ -186,12 +196,12 @@ export async function generate(kind, opts = {}) {
     case "npc": {
       const gender = opts.gender ?? (rng() < 0.5 ? "m" : "f");
       const name = `${personName(rng, gender)} ${roll("name.surname", rng)}`;
-      out = { title: name, fields: [F("role", cap(roll("npc.role", rng))), F("look", cap(roll("npc.look", rng))), F("trait", cap(roll("npc.trait", rng))), F("want", cap(roll("npc.want", rng))), F("secret", cap(roll("npc.secret", rng))), F("quirk", cap(roll("npc.quirk", rng)))] };
+      out = { title: name, fields: [F("role", cap(roll("npc.role", rng))), F("look", cap(roll("npc.look", rng))), F("trait", cap(roll("npc.trait", rng))), F("want", cap(roll("npc.want", rng))), F("secret", cap(roll("npc.secret", rng))), F("quirk", cap(roll("npc.quirk", rng))), F("archetype", `${cap(roll("npc.archetype", rng))} · ${roll("npc.rank", rng)}`)] };
       break;
     }
     case "settlement": {
       const name = roll("place", rng);
-      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng)))] };
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng)))] };
       break;
     }
     case "hook": {
@@ -333,6 +343,43 @@ export async function generate(kind, opts = {}) {
         fields: [F("creature", cap(e.text)), F("part", `${qty} × ${part}`), F("condition", cap(roll("bounty.condition", rng))), F("reward", String(pay))],
         data: { tier, part, creature: e.text, qty, pay }
       };
+      break;
+    }
+    case "pockets": {
+      // Bolsillos según la clase social: objetos de poco valor mezclados con alguno curioso
+      const cls = POCKET_CLASSES.includes(opts.wealth) ? opts.wealth : POCKET_CLASSES[Math.min(3, Math.floor(rng() * rng() * 4.5))];
+      const n = 1 + Math.floor(rng() * 3);
+      const picks = []; for (let i = 0; i < n; i++) { const e = pickEntry(`pockets.${cls}`, rng); if (e && !picks.some(p => p.text === e.text)) picks.push(e); }
+      out = { title: t("Gen.PocketsTitle", { cls: t(`Gen.Wealth.${cls}`) }), fields: [F("wealth", t(`Gen.Wealth.${cls}`)), F("items", picks.map(p => cap(p.text)).join(", "))], data: { wealth: cls, items: picks.map(p => ({ name: cap(p.text), value: Number(p.effects.value) || 0 })) } };
+      break;
+    }
+    case "search": {
+      const place = SEARCH_PLACES.includes(opts.place) ? opts.place : SEARCH_PLACES[Math.floor(rng() * SEARCH_PLACES.length)];
+      const n = 2 + Math.floor(rng() * 3);
+      const picks = []; for (let i = 0; i < n * 2 && picks.length < n; i++) { const e = pickEntry(`search.${place}`, rng); if (e && !picks.some(p => p.text === e.text)) picks.push(e); }
+      out = { title: t("Gen.SearchTitle", { place: t(`Gen.Place.${place}`) }), fields: [F("place", t(`Gen.Place.${place}`)), F("items", picks.map(p => cap(p.text)).join(", "))], data: { place, items: picks.map(p => ({ name: cap(p.text), value: Number(p.effects.value) || 0 })) } };
+      break;
+    }
+    case "overheard": {
+      const text = roll("overheard", rng);
+      out = { title: t("Gen.Kind.overheard"), text, fields: [F("speaker", cap(roll("npc.role", rng))), F("truth", rng() < 0.5 ? t("Gen.True") : t("Gen.False"))] };
+      break;
+    }
+    case "oddjob": {
+      const text = cap(expand(pickEntry("oddjob", rng)?.text ?? "", rng, 0, { name: personName(rng, "f") }));
+      out = { title: cap(text.split(/[,.;]/)[0]).slice(0, 70), text, fields: [F("place", cap(roll("hook.place", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      break;
+    }
+    case "notice": {
+      const text = roll("notice", rng);
+      out = { title: text.split(":")[0], text, fields: [F("detail", cap(roll("hook.twist", rng)))] };
+      break;
+    }
+    case "chase": {
+      const urban = opts.terrain ? ["city", "ruins"].includes(opts.terrain) : rng() < 0.5;
+      const list = urban ? "chase.urban" : "chase.wild";
+      const picks = []; for (let i = 0; i < 8 && picks.length < 3; i++) { const v = roll(list, rng); if (!picks.includes(v)) picks.push(v); }
+      out = { title: t(urban ? "Gen.ChaseUrban" : "Gen.ChaseWild"), fields: picks.map((v, i) => ({ key: `c${i}`, label: t("Gen.Field.complication", { n: i + 1 }), value: cap(v) })) };
       break;
     }
     case "castle": {
@@ -696,6 +743,12 @@ export async function createFromResult(res, { territoryId = null } = {}) {
     }
     case "container": {
       const { createForgeActor } = await import("./forge.js");
+      if (res.kind === "pockets" || res.kind === "search") {
+        const { materialItemData } = await import("./professions.js");
+        const { makeEntry } = await import("./forge.js");
+        const entries = (res.data?.items ?? []).map(i => makeEntry(materialItemData(i.name, { value: i.value }), { qty: 1 }));
+        return createForgeActor("container", { name: res.title, data: { entries, currency: 0 } });
+      }
       const { materialItemData } = await import("./professions.js");
       const { makeEntry } = await import("./forge.js");
       const d = res.data ?? {};
@@ -733,7 +786,7 @@ export async function createFromResult(res, { territoryId = null } = {}) {
     case "rumor": {
       const { newRumor } = await import("./rumors.js");
       const list = getList("rumors");
-      const r = { ...newRumor(), text: res.text, truth: field("truth") === t("Gen.True") ? "true" : "false" };
+      const r = { ...newRumor(), text: res.text, truth: res.kind === "notice" ? "true" : field("truth") === t("Gen.True") ? "true" : "false", public: res.kind === "notice" };
       list.push(r); await saveList("rumors", list); return r;
     }
     case "faction": {

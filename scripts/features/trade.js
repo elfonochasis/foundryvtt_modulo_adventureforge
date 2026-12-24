@@ -111,6 +111,7 @@ registerBroadcast("tradeClose", ({ id, declined, done }) => {
 /* ================= Inicio ================= */
 
 export async function startTrade() {
+  { const { guard } = await import("./phases.js"); if (!guard("trade")) return null; }
   const mine = candidateActors();
   const others = partyActors().filter(a => !a.isOwner && ownersOf(a).some(u => u.active));
   if (!mine.length || !others.length) return ui.notifications.warn(t("Trade.NoPartner"));

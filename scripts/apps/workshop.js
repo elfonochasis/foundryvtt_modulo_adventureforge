@@ -5,7 +5,8 @@
  *  - Despiece: criaturas derrotadas de la escena; tasar, elegir cómo murió y despiezar.
  *  - Equipo: durabilidad del equipo del personaje, reparar (GM) y desguazar objetos.
  */
-import { t, tpl, MODULE_ID } from "../core/utils.js";
+import { panelAllowed, currentPhase } from "../features/phases.js";
+import { t, tpl, MODULE_ID, getDragData } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
@@ -36,6 +37,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       healInjury: async function (event, target) { await healInjury(this.actor, target.dataset.injury); this.render(); },
       curse: Workshop.#curse,
       eat: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { await eatMeal(this.actor, it); this.render(); } },
+      preserve: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { try { const { clientPreserve } = await import("../features/timeflow.js"); await clientPreserve(it); } catch (err) { ui.notifications.warn(err.message); } this.render(); } },
       learn: async function (event, target) { const it = this.actor?.items.get(target.closest("[data-item]").dataset.item); if (it) { try { await clientLearnSchematic(this.actor, it); } catch (err) { ui.notifications.warn(err.message); } this.render(); } }
     }
   };
@@ -49,6 +51,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   _appraised = {};
 
   static open({ tab, corpse } = {}) {
+    if (!panelAllowed("workshop")) { ui.notifications.warn(t("Phase.Locked", { phase: t(`Phase.Name.${currentPhase()}`) })); return null; }
     const app = foundry.applications.instances.get("af-workshop") ?? new Workshop();
     if (tab) app._tab = tab;
     if (corpse) app._corpse = corpse;
@@ -83,6 +86,10 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       ctx.place = ter?.name ?? "";
       ctx.nodes = (await nodesAt(terId, { actor })).map(n => ({ ...n, disabled: n.locked || n.noUses }));
       ctx.depletion = opt("professions.depletion") && terId ? depletionView(terId) : null;
+      if (opt("professions.spoilage")) {
+        const { spoilState } = await import("../features/timeflow.js");
+        ctx.perishables = actor.items.map(i => ({ i, s: spoilState(i) })).filter(x => x.s).map(({ i, s }) => ({ id: i.id, name: i.name, img: i.img, ...s })).sort((a, b) => a.days - b.days).slice(0, 20);
+      }
       if (opt("professions.meals")) {
         const fed = wellFedOf(actor);
         ctx.mealsOn = true;
@@ -136,7 +143,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         return { uuid: i.uuid, name: i.name, img: i.img, cursed: !!c, revealed: !!c?.revealed, effect: c && (isGM || c.revealed) ? `${c.effect} (${c.trigger}) · ${c.removal}` : "" };
       }).filter(i => isGM ? true : i.cursed);
       ctx.upgradesOn = enabled("upgrades") && getUpgrades().length > 0;
-      if (ctx.upgradesOn) ctx.upgradable = upgradeView(actor);
+      if (ctx.upgradesOn) ctx.upgradable = upgradeView(actor).map(u => ({ ...u, focus: !!this._focus && u.uuid.endsWith(`.${this._focus}`) }));
       ctx.durabilityOn = enabled("durability");
       ctx.gear = durabilityView([actor])[0]?.items ?? [];
       ctx.salvageable = enabled("crafting") ? actor.items.filter(i => adapter().isLootable?.(i) ?? true).slice(0, 60).map(i => ({ uuid: i.uuid, name: i.name, img: i.img, crafted: !!i.getFlag(MODULE_ID, "crafted") })) : [];
@@ -148,6 +155,30 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     super._onRender(context, options);
     this.element.querySelector("[data-ws-actor]")?.addEventListener("change", ev => { this._actorId = ev.currentTarget.value; this.render(); });
     this.element.querySelector("[data-workplace]")?.addEventListener("change", ev => game.settings.set(MODULE_ID, "workplace", ev.currentTarget.value));
+    // Arrastrar y soltar objetos del sistema: esquema → aprender, comida → comer, perecedero → conservar, zona de desguace → desguazar
+    this.element.addEventListener("dragover", ev => ev.preventDefault());
+    this.element.addEventListener("drop", ev => this.#onDrop(ev));
+  }
+
+  async #onDrop(event) {
+    event.preventDefault();
+    const data = getDragData(event);
+    if (data?.type !== "Item") return;
+    const item = await fromUuid(data.uuid);
+    const actor = this.actor;
+    if (!item || !actor) return;
+    if (item.parent?.id !== actor.id) return ui.notifications.warn(t("Errors.DropOwnItem"));
+    const F = k => item.getFlag?.(MODULE_ID, k);
+    try {
+      if (event.target.closest?.("[data-ws-drop=salvage]")) {
+        if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` })) await clientSalvage(item, actor);
+      } else if (F("schematic") && opt("crafting.schematics")) await clientLearnSchematic(actor, item);
+      else if (F("meal") && opt("professions.meals")) await eatMeal(actor, item);
+      else if (F("spoilsAt") && !F("preserved") && opt("professions.spoilage")) { const { clientPreserve } = await import("../features/timeflow.js"); await clientPreserve(item); }
+      else if (enabled("upgrades")) { this._tab = "equipment"; this._focus = item.id; }
+      else return ui.notifications.info(t("Workshop.DropNothing"));
+    } catch (err) { ui.notifications.warn(err.message); }
+    this.render();
   }
 
   static #tab(event, target) { this._tab = target.dataset.tab; this.render(); }

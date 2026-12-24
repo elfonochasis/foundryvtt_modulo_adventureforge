@@ -84,7 +84,7 @@ export function registerSettings() {
   for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
-  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships"]) {
+  for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); refreshApps("simulation"); } });
   }
   const calChanged = () => { refreshApps("calendar"); refreshApps("time"); Hooks.callAll(`${MODULE_ID}.calendarChanged`); };
@@ -148,6 +148,17 @@ export function registerSettings() {
   reg("workplace", { ...hidden, scope: "client", type: String, default: "workshop", onChange: () => refreshApps("workshop") });
   reg("schematicConsumed", { type: Boolean, default: true });
   reg("climateWearChance", { type: Number, default: 25 });
+  // Familia, correo, tiempo, semillas y fases (v2.15)
+  reg("pcBirth", { ...hidden, type: Object, default: {} });
+  reg("familyEventChance", { type: Number, default: 15 });
+  reg("mailBaseCost", { type: Number, default: 1 });
+  reg("mailDefaultHexes", { type: Number, default: 5 });
+  reg("spoilDays", { type: Number, default: 1 });
+  reg("rumorLifetime", { type: Number, default: 60 });
+  reg("worldSeed", { ...hidden, type: Object, default: {} });
+  reg("phase", { ...hidden, type: String, default: "free", onChange: () => { refreshApps("phase"); refreshApps("playerHub"); } });
+  reg("phaseRules", { ...hidden, type: Object, default: {}, onChange: () => { refreshApps("phase"); refreshApps("playerHub"); } });
+  reg("playerHubButton", { scope: "client", type: Boolean, default: true, requiresReload: true });
   reg("activeShip", { ...hidden, type: String, default: "", onChange: () => { refreshApps("ships"); refreshApps("exploration"); } });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial

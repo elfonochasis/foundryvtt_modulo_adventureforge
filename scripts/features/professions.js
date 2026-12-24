@@ -16,7 +16,7 @@ import { getOwnedActor, giveItem, countByName } from "./forge.js";
 import { grantGains } from "./resources.js";
 import { gatherWeatherMod } from "./exploration.js";
 import { enabled, opt } from "../core/features.js";
-import { professionsPack, nodesPack, PROF_TIERS, alchemyPack, PROFESSION_TAG, smithingPack, cookingPack } from "../data/crafts.js";
+import { herbsPack, professionsPack, nodesPack, PROF_TIERS, alchemyPack, PROFESSION_TAG, smithingPack, cookingPack } from "../data/crafts.js";
 
 const n0 = v => Number(v) || 0;
 const lang = () => (String(game.i18n?.lang ?? "es").startsWith("es") ? "es" : "en");
@@ -269,6 +269,21 @@ export async function addCraftsPack() {
   }
   await saveList("gatherNodes", nodes);
   return { professions: profs.length, nodes: nodes.length };
+}
+
+/** Hierbas medicinales como fuentes del forrajeo, con su uso en las notas y en la descripción del objeto. */
+export async function addHerbsPack() {
+  if (!getList("professions").some(p => p.key === "foraging")) await addCraftsPack();
+  const prof = getList("professions").find(p => p.key === "foraging");
+  const nodes = getList("gatherNodes");
+  for (const n of herbsPack(lang())) {
+    if (nodes.some(x => x.name === n.name)) continue;
+    const { professionKey, ...rest } = n;
+    nodes.push(newNode({ ...rest, terrains: String(rest.terrains).split(",").map(x => x.trim()), img: ICON("gens/herbs"), professionId: prof?.id ?? "",
+      item: { name: n.name, img: ICON("gens/herbs"), data: materialItemData(n.name, { img: ICON("gens/herbs"), value: n.value, description: n.notes, flags: { tag: "plant", gathered: prof?.id ?? "" } }) } }));
+  }
+  await saveList("gatherNodes", nodes);
+  return nodes.length;
 }
 
 /** Recetas de fundición y forja (herrería) y de cocina, enlazadas a sus oficios y a las fuentes de recolección. */

@@ -146,6 +146,9 @@ export async function runTutorialAction(a) {
     case "quickFind": return (await import("./quick-find.js")).QuickFind.open();
     case "workshop": return (await import("./workshop.js")).Workshop.open();
     case "tavern": return (await import("./tavern.js")).Tavern.open();
+    case "playerHub": return (await import("./player-hub.js")).PlayerHub.open();
+    case "mail": return (await import("./mailbox.js")).Mailbox.open();
+    case "share": return (await import("./share.js")).ShareWindow.open();
     case "config": { const { ForgeConfig } = await import("./config.js"); return new ForgeConfig().render({ force: true }); }
   }
 }

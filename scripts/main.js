@@ -282,6 +282,46 @@ Hooks.once("init", () => {
       set: async key => game.settings.set(MODULE_ID, "workplace", key)
     },
     depletion: async terId => (await import("./features/professions.js")).depletionView(terId),
+    families: {
+      generate: async (actor, opts) => (await import("./features/families.js")).generateFamily(actor, opts),
+      of: async actorId => (await import("./features/families.js")).familyView(actorId),
+      toNetwork: async actor => (await import("./features/families.js")).familyToNetwork(actor),
+      tick: async days => (await import("./features/families.js")).familiesTick(days)
+    },
+    mail: {
+      open: async opts => (await import("./apps/mailbox.js")).Mailbox.open(opts),
+      send: async payload => (await import("./features/mail.js")).clientSendMail(payload),
+      letter: async opts => (await import("./features/mail.js")).sendSystemLetter(opts),
+      quote: async (from, to, courier) => (await import("./features/mail.js")).quote(from, to, courier),
+      deliver: async () => (await import("./features/mail.js")).mailTick()
+    },
+    seeds: {
+      encode: async opts => (await import("./features/seeds.js")).encodeSeed(opts),
+      decode: async code => (await import("./features/seeds.js")).decodeSeed(code),
+      generate: async (code, opts) => (await import("./features/seeds.js")).generateFromSeed(code, opts),
+      current: async () => (await import("./features/seeds.js")).currentSeed(),
+      open: async () => (await import("./apps/share.js")).ShareWindow.open("seed")
+    },
+    share: {
+      build: async (categories, meta) => (await import("./features/share.js")).buildPackage(categories, meta),
+      export: async (categories, meta) => (await import("./features/share.js")).exportPackage(categories, meta),
+      apply: async (pkg, opts) => (await import("./features/share.js")).applyPackage(pkg, opts),
+      read: async text => (await import("./features/share.js")).readPackage(text),
+      open: async tab => (await import("./apps/share.js")).ShareWindow.open(tab)
+    },
+    phases: {
+      current: async () => (await import("./features/phases.js")).currentPhase(),
+      set: async (phase, opts) => (await import("./features/phases.js")).setPhase(phase, opts),
+      allowed: async panel => (await import("./features/phases.js")).panelAllowed(panel),
+      openPlayerHub: async () => (await import("./apps/player-hub.js")).PlayerHub.open()
+    },
+    time: {
+      drink: async (actor, opts) => (await import("./features/timeflow.js")).drink(actor, opts),
+      drunk: async actor => (await import("./features/timeflow.js")).drunkOf(actor),
+      preserve: async item => (await import("./features/timeflow.js")).clientPreserve(item),
+      spoilage: async () => (await import("./features/timeflow.js")).spoilageTick()
+    },
+    herbs: { loadPack: async () => (await import("./features/professions.js")).addHerbsPack() },
     festivals: {
       loadPack: async () => (await import("./features/festivals.js")).addFestivalsPack(),
       start: async ev => (await import("./features/festivals.js")).startFestival(ev)
@@ -385,6 +425,8 @@ Hooks.once("ready", async () => {
     const [{ setTravelProviders }, { setHealingProvider }, wp, sh] = await Promise.all([import("./features/exploration.js"), import("./features/injuries.js"), import("./features/workplace.js"), import("./features/ships.js")]);
     setTravelProviders({ perks: wp.partyPerks, ship: sh.activeShip });
     setHealingProvider(() => wp.partyPerks().has("healing"));
+    const [{ setYearProvider }, cal] = await Promise.all([import("./features/families.js"), import("./features/calendar.js")]);
+    setYearProvider(() => { try { const c = cal.activeCalendar(); return c ? cal.daysInYear(c, cal.decompose(c).year) : 365; } catch { return 365; } });
   } catch (err) { console.warn("Adventure Forge | proveedores", err); }
   if (game.user.isGM) {
     try { await migrate(); } catch (err) { console.error("Adventure Forge | migración", err); }
@@ -438,6 +480,8 @@ Hooks.on("getSceneControlButtons", controls => {
   add("afQuickFind", "AF.QuickFind.Title", "fa-solid fa-magnifying-glass-arrow-right", true, () => QuickFind.open());
   if (enabled("realms")) add("afRealmMap", "AF.Realm.MapTitle", "fa-solid fa-map", true, () => RealmMap.open());
   add("afTutorials", "AF.Tutorial.Title", "fa-solid fa-graduation-cap", true, () => Tutorials.open());
+  if (game.settings.get(MODULE_ID, "playerHubButton") !== false) add("afPlayerHub", "AF.PlayerHub.Title", "fa-solid fa-compass", true, async () => (await import("./apps/player-hub.js")).PlayerHub.open());
+  if (enabled("mail") || enabled("families")) add("afMail", "AF.Mail.Title", "fa-solid fa-envelope", true, async () => (await import("./apps/mailbox.js")).Mailbox.open());
   if (enabled("tavern")) add("afTavern", "AF.Tavern.Title", "fa-solid fa-beer-mug-empty", true, async () => (await import("./apps/tavern.js")).Tavern.open());
   if (enabled("professions") || enabled("harvest") || enabled("crafting") || enabled("companions") || enabled("upgrades")) add("afWorkshop", "AF.Workshop.Title", "fa-solid fa-screwdriver-wrench", true, async () => (await import("./apps/workshop.js")).Workshop.open());
   if (enabled("calendar")) add("afCalendar", "AF.Calendar.Title", "fa-solid fa-calendar-days", true, () => CalendarView.open());

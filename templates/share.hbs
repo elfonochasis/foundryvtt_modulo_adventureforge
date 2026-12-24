@@ -1,0 +1,72 @@
+<div class="af-share-body">
+  <nav class="af-ws-tabs af-share-tabs" role="tablist">
+    {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+  </nav>
+
+  {{#if (eq tab "seed")}}
+  <section class="af-seed">
+    <p class="af-hint">{{localize "AF.Seed.Hint"}}</p>
+    {{#if current}}<p class="af-seed-current"><i class="fa-solid fa-earth-europe"></i> {{localize "AF.Seed.Current"}} <code>{{current}}</code>{{#if currentText}} · «{{currentText}}»{{/if}}</p>{{/if}}
+    <div class="af-seed-input">
+      <input type="text" name="seedCode" value="{{code}}" placeholder="{{localize 'AF.Seed.Placeholder'}}" aria-label="{{localize 'AF.Seed.Label'}}" spellcheck="false" autocomplete="off">
+      <button type="button" data-action="seedRandom" data-tooltip="AF.Seed.Random"><i class="fa-solid fa-dice"></i></button>
+      <button type="button" data-action="seedPreview"><i class="fa-solid fa-eye"></i> {{localize "AF.Seed.Preview"}}</button>
+      <button type="button" data-action="seedCopy" data-tooltip="AF.Seed.Copy"><i class="fa-solid fa-copy"></i></button>
+    </div>
+    {{#if preview.error}}<p class="af-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{preview.error}}</p>{{/if}}
+    {{#if preview.svg}}
+    <div class="af-seed-preview">
+      <figure>{{{preview.svg}}}{{#if preview.text}}<figcaption>{{localize "AF.Seed.FromText" text=preview.text}}</figcaption>{{/if}}</figure>
+      <div>
+        <dl class="af-seed-params">{{#each params}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
+        {{#if preview.realms.length}}<p><strong>{{localize "AF.Seed.Realms"}}</strong> {{#each preview.realms}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+      </div>
+    </div>
+    <div class="af-row af-row-end">
+      <label class="af-check"><input type="checkbox" name="seedReplace" checked> {{localize "AF.Seed.Replace"}}</label>
+      <button type="button" class="af-primary" data-action="seedGenerate"><i class="fa-solid fa-seedling"></i> {{localize "AF.Seed.Generate"}}</button>
+    </div>
+    {{else}}{{#unless preview.error}}<div class="af-coll-empty"><p>{{localize "AF.Seed.Empty"}}</p><button type="button" class="af-primary" data-action="seedRandom"><i class="fa-solid fa-dice"></i> {{localize "AF.Seed.Random"}}</button></div>{{/unless}}{{/if}}
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "export")}}
+  <section class="af-share-export">
+    <p class="af-hint">{{localize "AF.Share.ExportHint"}}</p>
+    <div class="af-share-meta">
+      <label>{{localize "AF.Common.Name"}} <input type="text" name="pkgName" value="{{worldTitle}}"></label>
+      <label>{{localize "AF.Share.Author"}} <input type="text" name="pkgAuthor" value="{{user}}"></label>
+      <label class="af-wide">{{localize "AF.Common.Description"}} <input type="text" name="pkgDesc" placeholder="{{localize 'AF.Share.DescPlaceholder'}}"></label>
+    </div>
+    <ul class="af-share-cats">
+      {{#each cats}}<li><label class="af-check"><input type="checkbox" name="cat.{{key}}" {{checked on}} {{#unless count}}disabled{{/unless}}> <strong>{{label}}</strong> <span class="af-count">{{count}}</span></label><small>{{hint}}</small></li>{{/each}}
+    </ul>
+    <div class="af-row af-row-end"><button type="button" class="af-primary" data-action="exportPkg"><i class="fa-solid fa-download"></i> {{localize "AF.Share.Export"}}</button></div>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "import")}}
+  <section class="af-share-import">
+    <p class="af-hint">{{localize "AF.Share.ImportHint"}}</p>
+    {{#if imp}}
+    <div class="af-share-pkg">
+      <h3>{{#if imp.meta.name}}{{imp.meta.name}}{{else}}{{localize "AF.Share.Unnamed"}}{{/if}}</h3>
+      <p class="af-hint">{{#if imp.meta.author}}{{localize "AF.Share.By" name=imp.meta.author}} · {{/if}}{{imp.system}}{{#if imp.version}} · v{{imp.version}}{{/if}}</p>
+      {{#if imp.meta.description}}<p>{{imp.meta.description}}</p>{{/if}}
+      {{#unless imp.sameSystem}}<p class="af-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "AF.Share.OtherSystem" system=imp.system}}</p>{{/unless}}
+    </div>
+    <ul class="af-share-cats">{{#each imp.cats}}<li><label class="af-check"><input type="checkbox" name="imp.{{cat}}" {{checked on}}> <strong>{{label}}</strong> <span class="af-count">{{count}}</span></label></li>{{/each}}</ul>
+    <fieldset class="af-share-mode"><legend>{{localize "AF.Share.Mode"}}</legend>
+      <label class="af-check"><input type="radio" name="impMode" value="merge" checked> {{localize "AF.Share.Merge"}}</label>
+      <label class="af-check"><input type="radio" name="impMode" value="replace"> {{localize "AF.Share.Replace"}}</label>
+    </fieldset>
+    <div class="af-row af-row-end">
+      <button type="button" data-action="pickImport"><i class="fa-solid fa-folder-open"></i> {{localize "AF.Share.OtherFile"}}</button>
+      <button type="button" class="af-primary" data-action="applyImport"><i class="fa-solid fa-file-import"></i> {{localize "AF.Share.Import"}}</button>
+    </div>
+    {{else}}
+    <div class="af-coll-empty"><p>{{localize "AF.Share.ImportEmpty"}}</p><button type="button" class="af-primary" data-action="pickImport"><i class="fa-solid fa-folder-open"></i> {{localize "AF.Share.PickFile"}}</button></div>
+    {{/if}}
+  </section>
+  {{/if}}
+</div>

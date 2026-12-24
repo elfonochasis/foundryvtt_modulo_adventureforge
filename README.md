@@ -564,13 +564,70 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 
 ![Barcos](docs/screenshots/ships.webp)
 
-### 33. Comerciar entre jugadores
+### 33. Mi aventura y los momentos de la partida
+
+![Mi aventura](docs/screenshots/player-hub.webp)
+
+- **Mi aventura** es la ventana de cada jugador (botón en los controles de escena y en el diario): retrato, fecha, dinero, estado del día (bien alimentado, embriaguez, lesiones, perecederos a punto de estropearse) y una baldosa por cada cosa que puede hacer, con avisos (cartas sin leer, parientes en apuros, proyectos en curso) y las tiendas de la escena.
+- **Momentos de la partida:** el GM elige *libre, exploración, viaje, ciudad, entre aventuras, combate* o *descanso* desde la misma ventana; el cambio se anuncia en el chat. Cada momento abre o cierra paneles (tiendas, taberna, banco, Taller, correo, comercio…) y las acciones de los jugadores lo respetan.
+- La tabla momento × panel se edita en la configuración; el candado de cada baldosa la cambia al vuelo para el momento actual.
+
+![Paneles por momento](docs/screenshots/phase-matrix.webp)
+
+### 34. Familia
+
+![Familia de un personaje](docs/screenshots/family.webp)
+
+1. En *Correo → Familia* el GM genera la familia de un personaje (pequeña, normal o grande; con semilla para repetirla) o añade parientes a mano.
+2. Cada pariente tiene parentesco, edad, estado (vivo, enfermo, desaparecido, distanciado, fallecido), oficio, dónde vive (texto o territorio), actitud, notas y un secreto que solo ve el GM. Soltar un actor sobre un pariente lo enlaza.
+3. Con el paso del tiempo **envejecen** (los mayores pueden morir) y les pasan cosas: bodas, nacimientos, enfermedades, mudanzas, problemas, buena suerte, reconciliaciones. Cada suceso puede llegar como **carta** al buzón del personaje.
+4. **Ver árbol** vuelca la familia en una red familiar. Los jugadores ven a sus parientes, escriben sus notas y les mandan cartas.
+
+### 35. Correo
+
+![Buzón](docs/screenshots/mail-inbox.webp)
+
+- Cartas entre personajes, a la familia, a PNJ y al GM. El GM contesta como cualquier PNJ o pariente desde el *buzón del GM*.
+- Cinco mensajeros: posta, mensajero a caballo, ave, caravana y mensaje mágico. La **distancia** sale del mapa (camino más corto entre territorios) y fija los días y el coste; las **amenazas** del camino aumentan el riesgo de pérdida.
+- **Paquetes:** arrastra objetos de tu ficha a la carta y añade dinero; se quitan al enviar y se recogen al recibir.
+- La entrega va con el reloj del mundo y avisa al destinatario con una notificación.
+
+![Escribir una carta](docs/screenshots/mail-compose.webp)
+
+### 36. El tiempo pasa
+
+- **Perecederos:** la carne, el pescado, las plantas y las comidas caducan (se ven en *Taller → Oficios*); se pueden salar o secar una vez. Lo estropeado cambia de nombre.
+- **Rumores viejos:** pasados unos días dejan de mostrarse a los jugadores.
+- **Embriaguez:** en la taberna, cada bebida suma según su fuerza y la cantidad; seis fases con sus efectos que se pasan con las horas.
+- **Edad:** personajes y parientes cumplen años según el calendario activo.
+- Se suma a lo que ya avanzaba con los días: economía, edificios, relojes, reinos, ejércitos, asedios, fiestas, lesiones, barcos, gremios y plazos de misión.
+
+![Beber en la taberna](docs/screenshots/tavern-drink.webp)
+
+### 37. Semillas de mundo y compartir
+
+![Semilla de mundo](docs/screenshots/world-seed.webp)
+
+- **Semillas:** un código como `AF-10002-N9C06-45364-39490-4016` guarda la semilla y todos los parámetros del generador. El mismo código genera siempre el mismo mapa, reinos, amenazas, lugares, rumores, facciones y tiendas. También vale una frase («dragones del norte»). Lleva una letra de control que detecta errores al copiarlo.
+- **Compartir:** exporta un paquete con lo que elijas (ajustes y funciones, mundo, economía, tiendas y cofres con sus objetos, oficios, historia, misiones, edificios, guerra, calendario, listas de generadores…). Al importar se ve qué trae, se eligen las categorías y si se fusiona (por id) o se reemplaza.
+
+![Exportar un paquete](docs/screenshots/share-export.webp)
+
+### 38. Arrastrar y soltar con objetos del sistema
+
+- **Tiendas y cofres:** el GM suelta objetos, carpetas o tablas; los jugadores sueltan objetos de su ficha para vender o guardar (ya existía).
+- **Taller:** suelta un objeto de tu ficha: un esquema se aprende, una comida se come, un perecedero se conserva, la zona de desguace lo desguaza y el resto se marca en *Mejoras*.
+- **Correo:** suelta objetos en la carta para enviarlos; en *Mi aventura*, soltar un objeto en *Correo* abre una carta con él y en *Taller* lo lleva a mejoras.
+- **Panel del GM:** soltar un objeto en el fondo de *Recetas*, *Oficios* o *Materiales* crea una receta, una fuente o un material con él; en los campos de objeto e ingredientes, lo enlaza.
+- Todo usa los objetos del sistema del mundo: precios, cantidades y tipos los lee el adaptador.
+
+### 39. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 34. Guardar, migrar y resumir sesiones
+### 40. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -656,7 +713,7 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Veintisiete generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader y tesoro. El de asentamientos añade industria y ambiente de las calles. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Treinta y siete generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (doce lugares), se oye en la taberna, trabajo menor, aviso del tablón y complicaciones de persecución. El de asentamientos añade industria, ambiente, fama, institución, centro, ley, saber y poder local. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
 - **Listas editables** con pesos, plantillas anidadas, dados y efectos.
 - **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 
@@ -879,6 +936,13 @@ await af.rooms.loadPack(); await af.rooms.add(holdingId, roomId); const perks = 
 await af.meals.loadPack(); await af.meals.eat(actor, item);
 const data = await af.schematics.item(recipe); await af.workplace.set("camp");
 const { load, mod } = await af.depletion(territoryId);
+// v2.15: familia, correo, semillas, compartir, momentos y tiempo
+await af.families.generate(actor, { seed: 42, size: "large" }); await af.families.toNetwork(actor);
+await af.mail.letter({ toActorId: actor.id, fromName: "La alcaldesa", subject: "Un encargo", body: "…", days: 2 });
+const code = await af.seeds.encode({ seed: 1234, realms: 4 }); await af.seeds.generate(code, { replace: true });
+const pkg = await af.share.build(["world", "crafts"], { name: "Mi campaña" }); await af.share.apply(pkg, { mode: "merge" });
+await af.phases.set("town"); const ok = await af.phases.allowed("shops");
+await af.time.drink(actor, { drink: "wine", serving: "jug" }); await af.herbs.loadPack();
 ```
 
 ### Hooks públicos
@@ -974,7 +1038,7 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 
 ### Créditos
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
-- **Iconos del módulo** (`assets/icons`, 261 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Iconos del módulo** (`assets/icons`, 273 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

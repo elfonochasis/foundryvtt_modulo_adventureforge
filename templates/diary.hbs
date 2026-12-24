@@ -5,6 +5,8 @@
     {{/each}}
     {{#if canCalendar}}<a class="af-tabs-right" data-action="openCalendar" data-tooltip="{{gameDate}}"><i class="fa-solid fa-calendar-days"></i> <span>{{gameDate}}</span></a>{{/if}}
     {{#if canWorkshop}}<a class="af-tabs-right" data-action="workshop" data-tooltip="AF.Workshop.Title"><i class="fa-solid fa-screwdriver-wrench"></i> <span>{{localize "AF.Workshop.Title"}}</span></a>{{/if}}
+    {{#if canMail}}<a class="af-tabs-right" data-action="mailbox" data-tooltip="AF.Mail.Title"><i class="fa-solid fa-envelope"></i> <span>{{localize "AF.Mail.Title"}}</span></a>{{/if}}
+    <a class="af-tabs-right" data-action="playerHub" data-tooltip="AF.PlayerHub.Title"><i class="fa-solid fa-compass"></i> <span>{{localize "AF.PlayerHub.Short"}}</span></a>
     {{#if canTrade}}<a class="af-tabs-right" data-action="trade" data-tooltip="AF.Trade.Title"><i class="fa-solid fa-handshake"></i> <span>{{localize "AF.Trade.Title"}}</span></a>{{/if}}
   </nav>
 

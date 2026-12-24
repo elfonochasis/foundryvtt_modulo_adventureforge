@@ -78,6 +78,11 @@ export async function giveItem(actor, itemData, qty = 1) {
   qty = Math.max(1, Math.floor(qty) || 1);
   const data = deepClone(itemData);
   delete data._id;
+  // Perecederos: la carne, el pescado, las plantas y las comidas caducan (opción «professions.spoilage»)
+  const f = data.flags?.["adventure-forge"];
+  if (f && !f.spoilsAt && !f.rotten && (f.meal || ["meat", "fish", "plant", "essence"].includes(f.tag))) {
+    try { const { spoilFlags } = await import("./timeflow.js"); Object.assign(f, spoilFlags(f.tag, { meal: !!f.meal })); } catch { /* sin caducidad */ }
+  }
   const qp = adapter().quantityPath(data);
   if (qp && hasProp(data, qp)) {
     const existing = actor.items.find(i => i.name === data.name && i.type === data.type && hasProp(i, qp));

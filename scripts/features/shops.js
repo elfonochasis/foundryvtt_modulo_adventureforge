@@ -265,12 +265,14 @@ export async function deliverOrders() {
 /* ================= Cliente ================= */
 
 export async function clientCheckout(shopActor, actor, cart, barter = []) {
+  { const { guard } = await import("./phases.js"); if (!guard("shops")) return null; }
   const items = [...cart.entries()].map(([entryId, qty]) => ({ entryId, qty }));
   if (!items.length) return null;
   return call("checkout", { shopUuid: shopActor.uuid, actorUuid: actor.uuid, items, barter });
 }
 
 export async function clientHaggle(shopActor, actor) {
+  { const { guard } = await import("./phases.js"); if (!guard("shops")) return null; }
   const shop = forgeData(shopActor);
   const r = await adapter().rollCheck(actor, shop.haggle.check, { dc: shop.haggle.dc, flavor: t("Shop.HaggleFlavor", { shop: shopActor.name }), purpose: "haggle" });
   if (!r) return null;
@@ -278,6 +280,7 @@ export async function clientHaggle(shopActor, actor) {
 }
 
 export async function clientSell(shopActor, item) {
+  { const { guard } = await import("./phases.js"); if (!guard("shops")) return null; }
   const A = adapter();
   const shop = forgeData(shopActor);
   if (!shop.acceptsSales) return ui.notifications.warn(t("Errors.NoSales"));

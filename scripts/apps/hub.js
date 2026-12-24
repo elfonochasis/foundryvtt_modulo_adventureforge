@@ -246,6 +246,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       loadMaterialsPack: async () => { const n = await addMaterialsPack(); ui.notifications.info(t("Material.PackLoaded", { n })); },
       loadUpgradesPack: async () => { const n = await addUpgradesPack(); ui.notifications.info(t("Upgrade.PackLoaded", { n })); },
       loadAlchemyPack: async () => { const n = await addAlchemyPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
+      openShare: async (event, target) => { const { ShareWindow } = await import("./share.js"); ShareWindow.open(target.dataset.tab); },
+      loadHerbsPack: async () => { const { addHerbsPack } = await import("../features/professions.js"); const n = await addHerbsPack(); ui.notifications.info(t("Herbs.Loaded", { n })); },
       loadSmithCookPack: async () => { const n = await addSmithingCookingPack(); ui.notifications.info(t("Alchemy.PackLoaded", { n })); },
       makeSchematics: async () => {
         const { schematicItemData } = await import("../features/crafting.js");
@@ -511,7 +513,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           ...g, result: g.result, canCreate: !!(g.result && GENERATORS[g.result.kind]?.create && GENERATORS[g.result.kind].create !== "poi"),
           createLabel: g.result ? t(`Gen.Create.${GENERATORS[g.result.kind]?.create ?? "none"}`) : "",
           history: g.history.map((h, index) => ({ index, title: h.title, label: h.label, img: h.img })),
-          needsTerrain: ["encounter", "poi", "scene"].includes(g.kind), needsSeason: g.kind === "weather",
+          needsTerrain: ["encounter", "poi", "scene", "chase"].includes(g.kind), needsSeason: g.kind === "weather", needsWealth: g.kind === "pockets", needsPlace: g.kind === "search",
+          wealths: [{ value: "", label: t("Gen.AnyWealth") }, ...["poor", "modest", "rich", "noble"].map(k => ({ value: k, label: t(`Gen.Wealth.${k}`), selected: k === g.wealth }))],
+          places: [{ value: "", label: t("Gen.AnyPlace") }, ...["wizard", "alchemist", "cottage", "hideout", "office", "warehouse", "tomb", "bedchamber", "captain", "kitchen", "camp", "corpse"].map(k => ({ value: k, label: t(`Gen.Place.${k}`), selected: k === g.place }))],
           terrains: [{ value: "", label: t("Gen.AnyTerrain") }, ...["plains", "farmland", "forest", "jungle", "hills", "mountains", "tundra", "swamp", "desert", "volcano", "coast", "lake", "city", "ruins"].map(k => ({ value: k, label: t(`Realm.TerrainName.${k}`), selected: k === g.terrain }))],
           seasons: [0, 1, 2, 3].map(i => ({ value: i, label: t(`Weather.Season.${i}`), selected: i === Number(g.season) })),
           lists: listKeys().map(k => ({ value: k, label: k, selected: k === g.listKey })),
@@ -925,6 +929,17 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         else entry[field] = { uuid: item.uuid, name: item.name, img: item.img, data: cleanItemData(item) };
         if (!isPairs && field === "result" && (!entry.img || entry.img.startsWith("icons/svg/"))) entry.img = item.img;
       });
+      return;
+    }
+    // Soltar un objeto del sistema en el fondo de una pestaña crea una entrada nueva con él
+    if (data.type === "Item" && ["recipes", "professions", "materials"].includes(this._tab)) {
+      const item = await fromUuid(data.uuid);
+      if (!item) return;
+      const ref = { uuid: item.uuid, name: item.name, img: item.img, data: cleanItemData(item) };
+      if (this._tab === "recipes") { const { newRecipe } = await import("../features/crafting.js"); await saveList("recipes", [...getList("recipes"), { ...newRecipe(), name: item.name, img: item.img, result: ref }]); }
+      else if (this._tab === "professions") { const { newNode } = await import("../features/professions.js"); await saveList("gatherNodes", [...getList("gatherNodes"), { ...newNode(), name: item.name, img: item.img, item: ref }]); }
+      else { const { newMaterial } = await import("../features/projects.js"); await saveList("materials", [...getList("materials"), { ...newMaterial(), name: item.name, img: item.img }]); }
+      ui.notifications.info(t("Hub.DropCreated", { name: item.name }));
     }
   }
 
@@ -1217,7 +1232,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #genRoll(event, target) {
     const g = this._gen;
     if (target.dataset.kind) g.kind = target.dataset.kind;
-    const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0 });
+    const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0, wealth: g.wealth || undefined, place: g.place || undefined });
     g.result = res;
     g.history = [res, ...g.history].slice(0, 8);
     this.render();

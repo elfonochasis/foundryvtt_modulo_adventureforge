@@ -194,6 +194,18 @@
       "ships": {
         "Name": "Ships",
         "Hint": "Ships with hull, crew and upgrades that speed up water travel."
+      },
+      "families": {
+        "Name": "Families",
+        "Hint": "Each character's relatives, who age, live through events and write."
+      },
+      "mail": {
+        "Name": "Mail",
+        "Hint": "Letters and parcels that take time by distance and courier."
+      },
+      "phases": {
+        "Name": "Game moments",
+        "Hint": "The GM picks the moment and that opens or closes the players' panels."
       }
     },
     "Checks": {
@@ -279,7 +291,10 @@
       "Create": "Create",
       "Notes": "Notes",
       "Yes": "Yes",
-      "EmptyColl": "None yet. Add the first one to get started."
+      "EmptyColl": "None yet. Add the first one to get started.",
+      "No": "No",
+      "Actor": "Character",
+      "Status": "Status"
     },
     "Rarity": {
       "Label": "Rarity",
@@ -641,7 +656,8 @@
         "system": "System",
         "domain": "Domains",
         "crafts": "Crafts"
-      }
+      },
+      "DropCreated": "Created from {name}."
     },
     "Log": {
       "Title": "Adventure log",
@@ -788,7 +804,8 @@
       "TruthTrue": "True",
       "TruthPartial": "Half-true",
       "TruthFalse": "False",
-      "Unknown": "Someone knows something interesting…"
+      "Unknown": "Someone knows something interesting…",
+      "Stale": "Nobody talks about this any more: {text}"
     },
     "Craft": {
       "ConsumeOnFail": "Consume ingredients on failure",
@@ -1388,6 +1405,30 @@
       "climateWearChance": {
         "Name": "Climate wear chance (%)",
         "Hint": "Per trip that crosses damp terrain."
+      },
+      "familyEventChance": {
+        "Name": "Family event chance per month (%)",
+        "Hint": "Per relative and game month."
+      },
+      "mailBaseCost": {
+        "Name": "Base mail cost",
+        "Hint": "In system currency; multiplied by courier and distance."
+      },
+      "mailDefaultHexes": {
+        "Name": "Default mail distance (hexes)",
+        "Hint": "When the recipient's territory is unknown."
+      },
+      "spoilDays": {
+        "Name": "Spoilage multiplier",
+        "Hint": "1 = normal; 2 = perishables last twice as long."
+      },
+      "rumorLifetime": {
+        "Name": "Rumour lifetime (days)",
+        "Hint": "0 = never expire."
+      },
+      "playerHubButton": {
+        "Name": "“My adventure” button",
+        "Hint": "Show the button in scene controls."
       }
     },
     "Sim": {
@@ -2532,7 +2573,13 @@
         "bounty": "Hunting bounty",
         "castle": "Castle",
         "monster": "Monster",
-        "artifact": "Artifact"
+        "artifact": "Artifact",
+        "pockets": "Pockets",
+        "search": "Search a place",
+        "overheard": "Overheard at the tavern",
+        "oddjob": "Odd job",
+        "notice": "Notice board",
+        "chase": "Chase complications"
       },
       "Field": {
         "role": "Trade",
@@ -2608,7 +2655,15 @@
         "motive": "Motive",
         "power": "Power",
         "drawback": "Price",
-        "origin": "Origin"
+        "origin": "Origin",
+        "archetype": "Archetype",
+        "center": "Centre",
+        "law": "Law",
+        "learning": "Learning",
+        "bases": "Local power",
+        "wealth": "Social class",
+        "speaker": "Who says it",
+        "complication": "Complication {n}"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2649,7 +2704,33 @@
       "HoardItemHint": "Replace it with an item from your system.",
       "BountyTitle": "Wanted: {creature} {part}",
       "BountyText": "{patron} pays for {qty} × {part} of a {creature}, {why}.",
-      "BountyObjective": "Deliver {qty} × {part} ({creature})"
+      "BountyObjective": "Deliver {qty} × {part} ({creature})",
+      "Wealth": {
+        "poor": "Poor",
+        "modest": "Modest",
+        "rich": "Well-off",
+        "noble": "Noble"
+      },
+      "Place": {
+        "wizard": "a wizard's study",
+        "alchemist": "an alchemist's lab",
+        "cottage": "a cottage",
+        "hideout": "a bandit hideout",
+        "office": "an office",
+        "warehouse": "a warehouse",
+        "tomb": "a tomb",
+        "bedchamber": "a noble's bedchamber",
+        "captain": "a captain's cabin",
+        "kitchen": "an inn's kitchen",
+        "camp": "a hunters' camp",
+        "corpse": "a dead adventurer"
+      },
+      "PocketsTitle": "Pockets of someone {cls}",
+      "SearchTitle": "Search: {place}",
+      "ChaseUrban": "Chase through the city",
+      "ChaseWild": "Chase through the wilds",
+      "AnyWealth": "Any class",
+      "AnyPlace": "Any place"
     },
     "Poi": {
       "Kind": {
@@ -3064,7 +3145,10 @@
         "companions": "Companions"
       },
       "Character": "Character",
-      "NoActor": "You have no character."
+      "NoActor": "You have no character.",
+      "DropHint": "Drop an item from your sheet here: a schematic is learned, a meal is eaten, a perishable is preserved and anything else goes to upgrades.",
+      "DropSalvage": "Drop an item here to salvage it",
+      "DropNothing": "Nothing can be done with this item here."
     },
     "Strat": {
       "Label": "Stratagem",
@@ -3411,7 +3495,9 @@
         "depletion": "Overharvesting",
         "depletionHint": "Gathering a lot in one territory raises the DC for a few days.",
         "meals": "Meals",
-        "mealsHint": "Cooked dishes give an effect until the next day."
+        "mealsHint": "Cooked dishes give an effect until the next day.",
+        "spoilage": "Spoilage",
+        "spoilageHint": "Meat, fish, plants and meals spoil over the days."
       },
       "harvest": {
         "appraise": "Appraisal",
@@ -3503,7 +3589,9 @@
         "performance": "Performances",
         "gamblingHint": "Bones and Three crowns.",
         "contestsHint": "Arm-wrestling, drinking contest and bluffing.",
-        "performanceHint": "Perform for tips."
+        "performanceHint": "Perform for tips.",
+        "drinking": "Drinking",
+        "drinkingHint": "Staged drunkenness that wears off over the hours."
       },
       "curses": {
         "lootCurses": "Cursed loot",
@@ -3514,6 +3602,26 @@
         "crewWagesHint": "The crew is paid per period; unpaid, morale and speed drop.",
         "upgrades": "Ship upgrades",
         "upgradesHint": "Upgrades take hull points."
+      },
+      "families": {
+        "aging": "Ageing",
+        "agingHint": "Relatives grow older and the elderly may die.",
+        "events": "Events",
+        "eventsHint": "Weddings, births, illness, moves and trouble as time passes.",
+        "letters": "Letters",
+        "lettersHint": "Events arrive as letters in the character's mailbox."
+      },
+      "mail": {
+        "postage": "Postage",
+        "postageHint": "Sending costs money by courier and distance.",
+        "loss": "Losses",
+        "lossHint": "Letters may be lost, more so with threats on the road.",
+        "attachments": "Parcels",
+        "attachmentsHint": "Letters can carry items and money."
+      },
+      "rumors": {
+        "expire": "Old rumours",
+        "expireHint": "Rumours stop showing to players after some days."
       }
     },
     "Injury": {
@@ -3589,7 +3697,8 @@
         "armwrestle": "A strength roll against the rival's difficulty.",
         "drinking": "Ever harder endurance rolls; whoever lasts more rounds wins.",
         "bluff": "A deception roll against the rival's difficulty; pays one and a half times.",
-        "perform": "A performance roll; the better the venue and the result, the more tips."
+        "perform": "A performance roll; the better the venue and the result, the more tips.",
+        "drink": "Each drink adds alcohol by strength and amount. It wears off over the hours."
       },
       "Rival": {
         "easy": "weak",
@@ -3755,6 +3864,393 @@
         "glass": "Fine spyglass",
         "ward": "Warding runes"
       }
+    },
+    "Family": {
+      "NewName": "New relative",
+      "Rel": {
+        "grandfather": "grandfather",
+        "grandmother": "grandmother",
+        "father": "father",
+        "mother": "mother",
+        "uncle": "uncle",
+        "aunt": "aunt",
+        "brother": "brother",
+        "sister": "sister",
+        "spouse": "spouse",
+        "cousin": "cousin",
+        "son": "son",
+        "daughter": "daughter",
+        "nephew": "nephew",
+        "niece": "niece",
+        "mentor": "mentor",
+        "ward": "ward"
+      },
+      "Status": {
+        "alive": "Alive",
+        "ill": "Ill",
+        "missing": "Missing",
+        "estranged": "Estranged",
+        "dead": "Deceased"
+      },
+      "Attitude": {
+        "-2": "Hates you",
+        "-1": "Resentful",
+        "0": "Indifferent",
+        "1": "Loves you",
+        "2": "Adores you"
+      },
+      "Event": {
+        "died": "{name}, {actor}'s {rel}, has died.",
+        "ill": "{name}, {actor}'s {rel}, has fallen ill.",
+        "recovered": "{name} has recovered.",
+        "worse": "{name} has taken a turn for the worse.",
+        "news": "{name} sends news to {actor}.",
+        "moved": "{name} has moved away.",
+        "trouble": "{name} is in trouble and needs help.",
+        "fortune": "Fortune has smiled on {name}.",
+        "married": "{name} has married.",
+        "child": "{name} has had a baby.",
+        "found": "{name} has turned up safe and sound.",
+        "reconcile": "{name} wants to make peace with {actor}."
+      },
+      "Subject": {
+        "died": "Bad news about {name}",
+        "ill": "{name} is ill",
+        "recovered": "{name} is well again",
+        "worse": "{name} is worse",
+        "news": "News from home",
+        "moved": "{name}'s new address",
+        "trouble": "{name} needs help",
+        "fortune": "Good news!",
+        "married": "A wedding!",
+        "child": "A baby is born",
+        "found": "{name} is back",
+        "reconcile": "A letter from {name}"
+      },
+      "Letter": {
+        "died": "Dear {actor},\nI'm sorry to be the one to tell you. {name}, your {rel}, passed away a few days ago, peacefully. Come and say goodbye if you can.\nA neighbour.",
+        "ill": "Dear {actor},\nI don't want to worry you, but I've been in bed for days. The healer says it isn't serious. I wish you were here.\n{name}",
+        "recovered": "Dear {actor},\nI'm back on my feet. Don't worry about me any more.\n{name}",
+        "worse": "Dear {actor},\nThings are not going well. Come soon if you can.\n{name}",
+        "news": "Dear {actor},\nAll is the same here: the harvest, the neighbours, the usual complaints. Tell me of your adventures.\n{name}",
+        "moved": "Dear {actor},\nI've moved. I'll write with my new address once I'm settled.\n{name}",
+        "trouble": "Dear {actor},\nI've got myself into trouble and don't know who else to turn to. I can't put it in a letter. Can you come?\n{name}",
+        "fortune": "Dear {actor},\nYou won't believe it! Things are going very well. I'll tell you all about it.\n{name}",
+        "married": "Dear {actor},\nI'm married! Sorry you couldn't be there. We'll drink to it when you're back.\n{name}",
+        "child": "Dear {actor},\nThere's one more of us in the family. You must come and meet them.\n{name}",
+        "found": "Dear {actor},\nI know you thought me lost. I'm fine. I'll tell you what happened.\n{name}",
+        "reconcile": "Dear {actor},\nWe haven't spoken in a long time and I'm sorry. I'd like to make it right.\n{name}"
+      },
+      "Neighbour": "A neighbour",
+      "ChildOf": "Child of {name}.",
+      "MarriedNote": "Recently married.",
+      "NetworkName": "{name}'s family",
+      "Generate": "Generate family",
+      "GenerateShort": "Generate",
+      "Size": "Size",
+      "SizeSmall": "Small",
+      "SizeNormal": "Normal",
+      "SizeLarge": "Large",
+      "Replace": "Replace the current one",
+      "Add": "Add relative",
+      "Tree": "Show tree",
+      "Relation": "Relation",
+      "Age": "Age",
+      "AttitudeLabel": "Attitude",
+      "Occupation": "Occupation",
+      "Place": "Lives in",
+      "Territory": "Territory",
+      "NoTerritory": "No territory",
+      "Secret": "Secret (GM only)",
+      "Years": "{n} years old",
+      "MyNotes": "My notes",
+      "None": "Your character has no family on record. Ask the GM to create one.",
+      "NoneGM": "No family. Generate one or add relatives by hand.",
+      "DropHint": "Drop an actor on a relative to link them. Events are rolled as time passes.",
+      "PcAge": "{name} is {n} years old."
+    },
+    "Mail": {
+      "Title": "Mail",
+      "GM": "The GM",
+      "GMBox": "GM mailbox",
+      "Tab": {
+        "inbox": "Inbox",
+        "sent": "Sent",
+        "compose": "Write",
+        "transit": "In transit",
+        "family": "Family"
+      },
+      "Courier": {
+        "Label": "Courier",
+        "post": "Post",
+        "messenger": "Rider",
+        "bird": "Messenger bird",
+        "caravan": "Caravan",
+        "magic": "Magic message"
+      },
+      "NoSubject": "(no subject)",
+      "NoAttach": "This courier carries no parcels.",
+      "NoAttachHint": "This courier only carries letters.",
+      "SentLog": "{from} sends a letter to {to}.",
+      "LostLog": "The letter from {from} to {to} was lost on the way.",
+      "DeliveredLog": "Letter from {from} delivered to {to}.",
+      "Arrived": "New letter from {from}: {subject}",
+      "ToPlayers": "Characters",
+      "ToFamily": "Family",
+      "ToNpcs": "NPCs",
+      "ToOthers": "Others",
+      "Re": "Re:",
+      "Free": "Free",
+      "Days": "{n} days",
+      "Instant": "Instant",
+      "InDays": "in {n} d",
+      "Lost": "Lost",
+      "Attachments": "Attachments",
+      "EmptyInbox": "No letters. Write to someone and they may answer.",
+      "EmptySent": "You haven't sent any letters yet.",
+      "EmptyTransit": "No letters on the road.",
+      "Write": "Write",
+      "FromTo": "From {from} to {to}",
+      "Claim": "Collect attachments",
+      "Claimed": "Collected",
+      "Archive": "Archive",
+      "Reply": "Reply",
+      "Pick": "Pick a letter to read it.",
+      "DeliverNow": "Deliver everything now",
+      "As": "Sign as",
+      "To": "To",
+      "Risk": "Risk {n}%",
+      "Hexes": "{n} hexes",
+      "Subject": "Subject",
+      "Body": "Letter",
+      "DropHere": "Drag items from your character here to send them.",
+      "Money": "Money",
+      "Send": "Send",
+      "Empty": "The letter is empty.",
+      "SentIn": "Letter sent; it will arrive in about {n} days.",
+      "SentNow": "Letter delivered."
+    },
+    "Spoil": {
+      "RottenName": "{name} (spoiled)",
+      "Rotted": "{actor}'s {item} has spoiled.",
+      "CantPreserve": "This can't be preserved.",
+      "Title": "Perishables",
+      "Rotten": "Spoiled",
+      "DaysLeft": "Keeps {n} days",
+      "Preserved": "preserved",
+      "Preserve": "Salt or dry",
+      "Soon": "Perishables about to spoil: {n}"
+    },
+    "Drunk": {
+      "Tab": "Drink",
+      "Now": "{actor} is {stage}: {effect}",
+      "Stage": {
+        "sober": "Sober",
+        "tipsy": "Tipsy",
+        "merry": "Merry",
+        "drunk": "Drunk",
+        "smashed": "Smashed",
+        "out": "Out cold"
+      },
+      "Effect": {
+        "sober": "No effects.",
+        "tipsy": "Disadvantage on concentration; braver.",
+        "merry": "Disadvantage on perception; a little temporary vigour.",
+        "drunk": "Disadvantage on dexterity and intelligence rolls.",
+        "smashed": "Disadvantage on almost everything; talks too much.",
+        "out": "Falls asleep until it wears off."
+      },
+      "Drink": "Drink",
+      "Serving": {
+        "sip": "A sip",
+        "cup": "A cup",
+        "mug": "A mug",
+        "jug": "A jug",
+        "pitcher": "A pitcher"
+      },
+      "Size": {
+        "tiny": "Tiny",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "huge": "Huge"
+      },
+      "DrinkLabel": "Drink",
+      "ServingLabel": "Amount",
+      "SizeLabel": "Size",
+      "SizeHint": "Bigger creatures hold more.",
+      "Points": "Alcohol in the body: {n} (drops 1 per hour)",
+      "Sober": "Sober up",
+      "Bev": {
+        "water": "Water",
+        "smallBeer": "Small beer",
+        "ale": "Ale",
+        "cider": "Cider",
+        "wine": "Wine",
+        "strongWine": "Strong wine",
+        "spirits": "Spirits",
+        "dwarvenSpirits": "Dwarven spirits"
+      }
+    },
+    "Seed": {
+      "Title": "World seed",
+      "Label": "Code or phrase",
+      "Random": "Random",
+      "Hint": "A code always builds the same world: map, realms, threats, places, rumours, factions and shops. Paste a code you were given or type any phrase.",
+      "Current": "Current world:",
+      "Placeholder": "AF-XXXXX-XXXXX-… or a phrase",
+      "Preview": "Preview",
+      "Copy": "Copy code",
+      "Copied": "Code copied.",
+      "FromText": "Generated from “{text}”",
+      "Realms": "Realms:",
+      "Replace": "Replace the current map",
+      "Generate": "Generate world",
+      "Empty": "Type or paste a code to see the world.",
+      "Bad": "The code isn't valid.",
+      "Done": "World generated: {territories} territories, {realms} realms, {threats} threats, {shops} shops. Code {code}.",
+      "Error": {
+        "checksum": "The code has a typo (the check letter doesn't match). Make sure it was copied correctly.",
+        "format": "That isn't an Adventure Forge code."
+      },
+      "Param": {
+        "shape": "Shape",
+        "cols": "Columns",
+        "rows": "Rows",
+        "water": "Water %",
+        "mountains": "Mountains %",
+        "forest": "Forest %",
+        "ruins": "Ruins %",
+        "realms": "Realms",
+        "realmShare": "Realm land %",
+        "threats": "Threats",
+        "poiDensity": "Places %",
+        "rumors": "Rumours",
+        "factions": "Extra factions",
+        "fog": "Fog",
+        "shops": "Shops in cities"
+      }
+    },
+    "Share": {
+      "Title": "Seeds and sharing",
+      "Tab": {
+        "seed": "Seed",
+        "export": "Export",
+        "import": "Import"
+      },
+      "Cat": {
+        "settings": "Settings and features",
+        "world": "World and map",
+        "economy": "Economy",
+        "actors": "Shops, chests and boards",
+        "crafts": "Professions and crafting",
+        "story": "Story",
+        "quests": "Quests",
+        "buildings": "Buildings",
+        "war": "War and ships",
+        "calendar": "Calendar",
+        "generators": "Generator lists",
+        "other": "Other data"
+      },
+      "CatHint": {
+        "settings": "Enabled features, options, checks, data paths and parameters.",
+        "world": "Realms, territories, terrains, traits, threats, court and seed.",
+        "economy": "Markets, events, resources, bank and orders.",
+        "actors": "Forge actors with their items and configuration.",
+        "crafts": "Professions, nodes, harvesting, materials, recipes, upgrades, rooms, guilds and companions.",
+        "story": "Factions, rumours, relations, achievements, clocks, networks, families and mail.",
+        "quests": "Quests with objectives and rewards.",
+        "buildings": "Blueprints and buildings.",
+        "war": "Units, armies, sieges and ships.",
+        "calendar": "Calendars and the active one.",
+        "generators": "Custom generator lists.",
+        "other": "Any other module list."
+      },
+      "Folder": "Imported",
+      "HubHint": "Share a world with a code, or hand your whole setup to another group with a file.",
+      "ExportHint": "Choose what to include. The file can be imported into any world with this module.",
+      "Author": "Author",
+      "DescPlaceholder": "What it's for, system, notes…",
+      "Export": "Export package",
+      "Exported": "Package exported.",
+      "NothingSelected": "Choose at least one category.",
+      "ImportHint": "Open a package to see what it holds and choose what to import.",
+      "Unnamed": "Unnamed package",
+      "By": "by {name}",
+      "OtherSystem": "Made for {system}. Items and data paths may need adjusting.",
+      "Mode": "How to import",
+      "Merge": "Merge: add new entries and update those with the same id",
+      "Replace": "Replace: swap whole lists",
+      "OtherFile": "Another file",
+      "Import": "Import",
+      "ImportEmpty": "No package open.",
+      "PickFile": "Open package",
+      "ReplaceWarn": "The lists in the chosen categories will be replaced. Continue?",
+      "Imported": "Imported: {keys} lists or settings, {actors} actors and {quests} quests."
+    },
+    "Phase": {
+      "Name": {
+        "free": "Free",
+        "exploration": "Exploration",
+        "travel": "Travel",
+        "town": "Town",
+        "downtime": "Downtime",
+        "combat": "Combat",
+        "rest": "Rest"
+      },
+      "Hint": {
+        "free": "Everything open.",
+        "exploration": "Map, quests and the Workshop for gathering; no shops or tavern.",
+        "travel": "On the road: mail, crafting and Workshop.",
+        "town": "In town: shops, tavern, bank and mail.",
+        "downtime": "Downtime: everything open.",
+        "combat": "Combat: quests only.",
+        "rest": "Resting: Workshop, mail and crafting."
+      },
+      "Panel": {
+        "quests": "Quests",
+        "map": "Map",
+        "calendar": "Calendar",
+        "family": "Family",
+        "mail": "Mail",
+        "workshop": "Workshop",
+        "crafting": "Crafting",
+        "shops": "Shops",
+        "tavern": "Tavern",
+        "trade": "Trade",
+        "bank": "Bank",
+        "downtime": "Downtime",
+        "realms": "Realms",
+        "ships": "Ships"
+      },
+      "Label": "Game moment",
+      "Announce": "Game moment: {phase}.",
+      "Locked": "Not available right now ({phase}).",
+      "Closed": "Closed now",
+      "CloseNow": "Close in this moment",
+      "OpenNow": "Open in this moment",
+      "Matrix": "Panels by game moment",
+      "MatrixHint": "Tick what players can use in each moment. Change the moment from “My adventure”.",
+      "PanelCol": "Panel"
+    },
+    "PlayerHub": {
+      "Title": "My adventure",
+      "Short": "My adventure",
+      "Active": "Active: {n}",
+      "NoneActive": "No active quests",
+      "Unread": "Unread: {n}",
+      "NoMail": "No new letters",
+      "FamilyAlerts": "Alerts: {n}",
+      "FamilyCount": "Relatives: {n}",
+      "NoFamily": "No family",
+      "Projects": "Projects: {n}",
+      "ShopsHere": "Shops in this scene",
+      "NoShops": "No shops in this scene.",
+      "NoActor": "You have no character. Ask the GM to assign one."
+    },
+    "Herbs": {
+      "LoadPack": "Load medicinal herbs",
+      "Loaded": "Gathering nodes: {n}."
     }
   }
 }

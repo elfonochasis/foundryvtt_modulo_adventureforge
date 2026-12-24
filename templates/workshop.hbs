@@ -10,6 +10,7 @@
   {{#unless actor}}<div class="af-coll-empty"><p>{{localize "AF.Workshop.NoActor"}}</p></div>{{/unless}}
 
   {{#if actor}}
+  <p class="af-ws-drophint"><i class="fa-solid fa-hand-pointer"></i> {{localize "AF.Workshop.DropHint"}}</p>
   {{#if (eq tab "professions")}}
   <section class="af-ws-section">
     <div class="af-prof-cards">
@@ -25,6 +26,10 @@
       </article>
       {{else}}<div class="af-coll-empty"><p>{{localize "AF.Prof.None"}}</p></div>{{/each}}
     </div>
+    {{#if perishables.length}}
+    <h3 class="af-section-title"><i class="fa-solid fa-hourglass-half"></i> {{localize "AF.Spoil.Title"}}</h3>
+    <ul class="af-nodes">{{#each perishables}}<li data-item="{{id}}"><img src="{{img}}" alt=""><div class="af-grow"><strong>{{name}}</strong><small>{{#if rotten}}{{localize "AF.Spoil.Rotten"}}{{else}}{{localize "AF.Spoil.DaysLeft" n=days}}{{#if preserved}} · {{localize "AF.Spoil.Preserved"}}{{/if}}{{/if}}</small></div>{{#unless rotten}}{{#unless preserved}}<button type="button" data-action="preserve"><i class="fa-solid fa-jar"></i> {{localize "AF.Spoil.Preserve"}}</button>{{/unless}}{{/unless}}</li>{{/each}}</ul>
+    {{/if}}
     {{#if mealsOn}}
     <h3 class="af-section-title"><i class="fa-solid fa-utensils"></i> {{localize "AF.Meal.Title"}}</h3>
     {{#if wellFed}}<p class="af-wellfed"><span class="af-badge good">{{localize "AF.Meal.WellFed"}}</span> <strong>{{wellFed.name}}</strong> · {{wellFed.effect}}</p>{{/if}}
@@ -116,7 +121,7 @@
     <h3 class="af-section-title"><i class="fa-solid fa-arrow-up-right-dots"></i> {{localize "AF.Upgrade.Title"}}</h3>
     <p class="af-hint">{{localize "AF.Upgrade.Hint"}}</p>
     <ul class="af-upgrades">
-      {{#each upgradable}}<li data-item-uuid="{{uuid}}" data-cost="{{costText}}">
+      {{#each upgradable}}<li data-item-uuid="{{uuid}}" data-cost="{{costText}}" class="{{#if focus}}af-focus{{/if}}">
         <img src="{{img}}" alt="">
         <div class="af-grow"><strong>{{name}}</strong><small>{{kindLabel}}{{#each applied}} · {{name}} {{rank}}{{/each}}</small></div>
         {{#if options.length}}
@@ -147,6 +152,7 @@
     {{#if salvageable.length}}
     <h3 class="af-section-title"><i class="fa-solid fa-recycle"></i> {{localize "AF.Salvage.Title"}}</h3>
     <p class="af-hint">{{localize "AF.Salvage.Hint"}}</p>
+    <div class="af-dropzone" data-ws-drop="salvage"><i class="fa-solid fa-recycle"></i> {{localize "AF.Workshop.DropSalvage"}}</div>
     <ul class="af-salvage">{{#each salvageable}}<li data-item-uuid="{{uuid}}"><img src="{{img}}" alt=""><span class="af-grow">{{name}}{{#if crafted}} <i class="fa-solid fa-hammer" data-tooltip="AF.Salvage.Crafted"></i>{{/if}}</span><button type="button" data-action="salvage" data-tooltip="AF.Salvage.Title" aria-label="{{localize 'AF.Salvage.Title'}}"><i class="fa-solid fa-recycle"></i></button></li>{{/each}}</ul>
     {{/if}}
   </section>

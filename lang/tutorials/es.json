@@ -130,6 +130,37 @@
       ]
     },
     {
+      "id": "playerHub",
+      "group": "basics",
+      "icon": "fa-compass",
+      "title": "Mi aventura y los momentos",
+      "intro": "La ventana de cada jugador y cómo el GM abre o cierra paneles según el momento.",
+      "steps": [
+        {
+          "title": "Abrir Mi aventura",
+          "text": "Botón {fa-compass} en los controles de escena o en el diario. Muestra el personaje, su dinero, su estado y una baldosa por cada cosa que puede hacer.",
+          "action": {
+            "open": "playerHub"
+          }
+        },
+        {
+          "title": "Elegir el momento",
+          "text": "El GM pulsa *Exploración*, *Viaje*, *Ciudad*, *Entre aventuras*, *Combate*, *Descanso* o *Libre*. Se anuncia en el chat y los paneles cerrados aparecen con un candado."
+        },
+        {
+          "title": "Ajustar qué se abre",
+          "text": "El candado de cada baldosa abre o cierra ese panel en el momento actual. La tabla completa está en la configuración.",
+          "action": {
+            "open": "config"
+          }
+        }
+      ],
+      "tips": [
+        "Con la función *Momentos de la partida* apagada, todo queda abierto.",
+        "El GM nunca tiene paneles cerrados."
+      ]
+    },
+    {
       "id": "quests",
       "group": "adventure",
       "icon": "fa-scroll",
@@ -437,6 +468,72 @@
       ]
     },
     {
+      "id": "family",
+      "group": "adventure",
+      "icon": "fa-people-roof",
+      "feature": "families",
+      "title": "Familia",
+      "intro": "Parientes que envejecen, viven sucesos y escriben al personaje.",
+      "steps": [
+        {
+          "title": "Generar una familia",
+          "text": "En *Correo → Familia*, elige el personaje, el tamaño y pulsa **Generar**. Con una semilla sale siempre la misma.",
+          "action": {
+            "open": "mail"
+          }
+        },
+        {
+          "title": "Editar y enlazar",
+          "text": "Cambia parentesco, edad, estado, oficio, lugar, actitud, notas y secreto. Suelta un actor sobre un pariente para enlazarlo."
+        },
+        {
+          "title": "El tiempo pasa",
+          "text": "Con los días envejecen y les pasan cosas: bodas, nacimientos, enfermedades, mudanzas, problemas. Cada suceso puede llegar como carta."
+        },
+        {
+          "title": "Árbol",
+          "text": "**Ver árbol** crea una red familiar con todos los parientes."
+        }
+      ],
+      "tips": [
+        "La probabilidad de sucesos se ajusta en los ajustes del módulo.",
+        "Envejecer, sucesos y cartas se apagan por separado."
+      ]
+    },
+    {
+      "id": "mail",
+      "group": "adventure",
+      "icon": "fa-envelope",
+      "feature": "mail",
+      "title": "Correo",
+      "intro": "Cartas y paquetes que tardan según la distancia y el mensajero.",
+      "steps": [
+        {
+          "title": "Escribir",
+          "text": "En *Correo → Escribir* elige destinatario y mensajero. Verás días, coste y riesgo calculados con el mapa.",
+          "action": {
+            "open": "mail"
+          }
+        },
+        {
+          "title": "Adjuntar",
+          "text": "Arrastra objetos de tu ficha a la zona de adjuntos y añade dinero. Se quitan al enviar."
+        },
+        {
+          "title": "Recibir",
+          "text": "La carta llega con el paso del tiempo y avisa. Ábrela y pulsa **Recoger adjuntos**."
+        },
+        {
+          "title": "El GM contesta",
+          "text": "En el *buzón del GM* llegan las cartas a parientes y PNJ. *Firmar como* permite responder en su nombre."
+        }
+      ],
+      "tips": [
+        "El ave y el mensaje mágico solo llevan cartas.",
+        "Las amenazas del camino pueden hacer que una carta se pierda."
+      ]
+    },
+    {
       "id": "factions",
       "group": "world",
       "icon": "fa-people-group",
@@ -701,6 +798,39 @@
       "tips": [
         "Los sueldos y las mejoras se apagan por separado en la configuración.",
         "La API `ships` permite dañar el barco desde una macro de combate naval."
+      ]
+    },
+    {
+      "id": "seeds",
+      "group": "world",
+      "icon": "fa-seedling",
+      "feature": "realms",
+      "title": "Semillas y compartir",
+      "intro": "Un código para repetir un mundo y un archivo para pasar tu configuración a otro grupo.",
+      "steps": [
+        {
+          "title": "Probar una semilla",
+          "text": "En *Panel → Datos → Semilla*, pega un código o escribe una frase y pulsa **Ver**. El mismo código da siempre el mismo mundo.",
+          "action": {
+            "open": "hub:data"
+          }
+        },
+        {
+          "title": "Generar",
+          "text": "**Generar mundo** crea mapa, reinos, amenazas, lugares, rumores, facciones y tiendas. Copia el código para compartirlo."
+        },
+        {
+          "title": "Exportar",
+          "text": "En *Exportar*, marca las categorías y descarga el paquete."
+        },
+        {
+          "title": "Importar",
+          "text": "En *Importar*, abre un paquete, elige qué traer y si fusionar o reemplazar."
+        }
+      ],
+      "tips": [
+        "El código lleva una letra de control: si se copia mal, avisa.",
+        "Los paquetes de otro sistema pueden necesitar ajustar rutas de datos."
       ]
     },
     {

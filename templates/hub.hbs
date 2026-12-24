@@ -58,6 +58,8 @@
         <div class="af-gen-result">
           <div class="af-gen-opts">
             {{#if gen.needsTerrain}}<label>{{localize "AF.Realm.Terrain"}} <select data-gen-opt="terrain">{{#each gen.terrains}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            {{#if gen.needsWealth}}<label>{{localize "AF.Gen.Field.wealth"}} <select data-gen-opt="wealth">{{#each gen.wealths}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            {{#if gen.needsPlace}}<label>{{localize "AF.Gen.Field.place"}} <select data-gen-opt="place">{{#each gen.places}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsSeason}}<label>{{localize "AF.Gen.Field.season"}} <select data-gen-opt="season">{{#each gen.seasons}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             <button type="button" class="af-primary" data-action="genRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Gen.Roll"}}</button>
           </div>
@@ -173,7 +175,7 @@
       </div>
       {{/if}}{{/if}}
       <details data-remember="hub-prof-coll" open><summary><h3><i class="fa-solid fa-screwdriver-wrench"></i> {{localize "AF.Prof.Professions"}}</h3></summary>{{> af-collection collection}}</details>
-      <details data-remember="hub-nodes-coll"><summary><h3><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Nodes"}}</h3></summary><p class="af-hint">{{localize "AF.Gather.NodesHint"}}</p>{{> af-collection collNodes}}</details>
+      <details data-remember="hub-nodes-coll"><summary><h3><i class="fa-solid fa-leaf"></i> {{localize "AF.Gather.Nodes"}}</h3></summary><p class="af-hint">{{localize "AF.Gather.NodesHint"}}</p><div class="af-hub-actions"><button type="button" data-action="loadHerbsPack"><i class="fa-solid fa-leaf"></i> {{localize "AF.Herbs.LoadPack"}}</button></div>{{> af-collection collNodes}}</details>
     {{/if}}
 
     {{#if (eq tab "harvest")}}
@@ -902,6 +904,13 @@
         <button type="button" data-action="importData"><i class="fa-solid fa-upload"></i> {{localize "AF.IO.Import"}}</button>
         <button type="button" data-action="migrate"><i class="fa-solid fa-arrows-rotate"></i> {{localize "AF.IO.Remigrate"}}</button>
         <button type="button" data-action="modernizeIcons" data-tooltip="AF.IO.ModernizeHint"><i class="fa-solid fa-icons"></i> {{localize "AF.IO.Modernize"}}</button>
+      </fieldset>
+      <fieldset class="af-data-grid">
+        <legend><i class="fa-solid fa-share-nodes"></i> {{localize "AF.Share.Title"}}</legend>
+        <p class="af-hint af-wide">{{localize "AF.Share.HubHint"}}</p>
+        <button type="button" class="af-primary" data-action="openShare" data-tab="seed"><i class="fa-solid fa-seedling"></i> {{localize "AF.Share.Tab.seed"}}</button>
+        <button type="button" data-action="openShare" data-tab="export"><i class="fa-solid fa-file-export"></i> {{localize "AF.Share.Tab.export"}}</button>
+        <button type="button" data-action="openShare" data-tab="import"><i class="fa-solid fa-file-import"></i> {{localize "AF.Share.Tab.import"}}</button>
       </fieldset>
       <fieldset class="af-data-grid">
         <legend><i class="fa-solid fa-clock-rotate-left"></i> {{localize "AF.Recap.Title2"}}</legend>

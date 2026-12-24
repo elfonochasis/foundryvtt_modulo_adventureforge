@@ -7,16 +7,17 @@ import { adapter } from "../adapters/index.js";
 import { getOwnedActor } from "./forge.js";
 
 export function newRumor() {
-  return { id: randomId(), text: "", truth: "true", price: 0, check: "", dc: 12, source: "", location: "", public: false, revealedTo: [] };
+  return { id: randomId(), text: "", truth: "true", price: 0, check: "", dc: 12, source: "", location: "", public: false, revealedTo: [], createdAt: globalThis.game?.time?.worldTime ?? 0 };
 }
 
 export function knownRumors(actorIds) {
-  return getList("rumors").filter(r => r.public || r.revealedTo?.some(id => actorIds.includes(id)));
+  // Los rumores viejos (opción «rumors.expire») solo los ve el GM
+  return getList("rumors").filter(r => (r.public || r.revealedTo?.some(id => actorIds.includes(id))) && (game.user.isGM || !r.stale));
 }
 
 /** Rumores disponibles en una tienda que el actor todavía no conoce. */
 export function shopRumors(shopActor, actor) {
-  return getList("rumors").filter(r => r.source === shopActor.id && !r.public && !(actor && r.revealedTo?.includes(actor.id)));
+  return getList("rumors").filter(r => r.source === shopActor.id && !r.public && !r.stale && !(actor && r.revealedTo?.includes(actor.id)));
 }
 
 async function reveal(rumorId, actor) {

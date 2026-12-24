@@ -1,0 +1,118 @@
+<div class="af-mailbox-body">
+  <header class="af-ws-head">
+    {{#if actor}}<img src="{{actor.img}}" alt="" class="af-ws-portrait">{{else}}<span class="af-ws-portrait af-mb-gm"><i class="fa-solid fa-crown"></i></span>{{/if}}
+    <select data-mb-actor aria-label="{{localize 'AF.Common.Actor'}}">
+      {{#if isGM}}<option value="gm" {{#if gmBox}}selected{{/if}}>{{localize "AF.Mail.GMBox"}}</option>{{/if}}
+      {{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+    </select>
+    <nav class="af-ws-tabs" role="tablist">
+      {{#each tabs}}<button type="button" role="tab" aria-selected="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="tab" data-tab="{{id}}"><i class="fa-solid {{icon}}"></i> {{label}}{{#if badge}} <span class="af-count">{{badge}}</span>{{/if}}</button>{{/each}}
+    </nav>
+  </header>
+
+  {{#if (or (eq tab "inbox") (eq tab "sent") (eq tab "transit"))}}
+  <div class="af-mb-split">
+    <ul class="af-mb-list">
+      {{#each (lookup this tab)}}
+      <li data-mail="{{id}}" class="{{#if unread}}unread{{/if}} {{#if (eq id ../open.id)}}active{{/if}}">
+        <a data-action="openMail">
+          <i class="fa-solid {{courierIcon}}" aria-hidden="true"></i>
+          <span class="af-grow"><strong>{{#if (eq ../tab "sent")}}{{toName}}{{else}}{{fromName}}{{/if}}</strong><small>{{subject}}</small></span>
+          <span class="af-mb-meta">{{#if transit}}<span class="af-badge">{{localize "AF.Mail.InDays" n=eta}}</span>{{else if lostLabel}}<span class="af-badge bad">{{localize "AF.Mail.Lost"}}</span>{{/if}}{{#if hasAttach}} <i class="fa-solid fa-paperclip" aria-label="{{localize 'AF.Mail.Attachments'}}"></i>{{/if}}</span>
+        </a>
+      </li>
+      {{else}}
+      <li class="af-coll-empty"><p>{{#if (eq tab "inbox")}}{{localize "AF.Mail.EmptyInbox"}}{{else if (eq tab "sent")}}{{localize "AF.Mail.EmptySent"}}{{else}}{{localize "AF.Mail.EmptyTransit"}}{{/if}}</p>
+        {{#unless (eq tab "transit")}}<button type="button" class="af-primary" data-action="tab" data-tab="compose"><i class="fa-solid fa-pen-nib"></i> {{localize "AF.Mail.Write"}}</button>{{/unless}}</li>
+      {{/each}}
+    </ul>
+    <article class="af-mb-read">
+      {{#if open}}
+      <header><h3>{{open.subject}}</h3>
+        <p class="af-hint">{{localize "AF.Mail.FromTo" from=open.fromName to=open.toName}} · {{open.sentDate}} · {{open.courierLabel}}</p></header>
+      <div class="af-mb-letter">{{{open.bodyHTML}}}</div>
+      {{#if open.hasAttach}}<div class="af-mb-attach"><i class="fa-solid fa-paperclip"></i> {{open.attachNames}}{{#if open.currency}} · {{open.currency}}{{/if}}
+        {{#if open.canClaim}}<button type="button" class="af-primary" data-action="claim"><i class="fa-solid fa-hand-holding"></i> {{localize "AF.Mail.Claim"}}</button>{{else if open.claimed}}<span class="af-badge good">{{localize "AF.Mail.Claimed"}}</span>{{/if}}</div>{{/if}}
+      <div class="af-row af-row-end">
+        <button type="button" data-action="archive"><i class="fa-solid fa-box-archive"></i> {{#if isGM}}{{localize "AF.Common.Delete"}}{{else}}{{localize "AF.Mail.Archive"}}{{/if}}</button>
+        {{#if open.canReply}}<button type="button" data-action="reply"><i class="fa-solid fa-reply"></i> {{localize "AF.Mail.Reply"}}</button>{{/if}}
+      </div>
+      {{else}}<p class="af-hint af-mb-pick">{{localize "AF.Mail.Pick"}}</p>{{/if}}
+    </article>
+  </div>
+  {{#if (and isGM (eq tab "transit") transit.length)}}<div class="af-row af-row-end"><button type="button" data-action="deliverNow"><i class="fa-solid fa-forward-fast"></i> {{localize "AF.Mail.DeliverNow"}}</button></div>{{/if}}
+  {{/if}}
+
+  {{#if (eq tab "compose")}}
+  <form class="af-mb-compose" onsubmit="return false">
+    {{#if draft.asOptions}}<label>{{localize "AF.Mail.As"}} <select data-draft="as">{{#each draft.asOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+    <label>{{localize "AF.Mail.To"}} <select data-draft="to">{{#each draft.groups}}<optgroup label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}</select></label>
+    <label>{{localize "AF.Mail.Courier.Label"}} <select data-draft="courier">{{#each draft.couriers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <p class="af-mb-quote"><span><i class="fa-solid fa-clock"></i> {{draft.quote.daysText}}</span><span><i class="fa-solid fa-coins"></i> {{draft.quote.costText}}</span>{{#if draft.quote.loss}}<span class="{{#if (gt draft.quote.loss 9)}}af-warn{{/if}}"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "AF.Mail.Risk" n=draft.quote.loss}}</span>{{/if}}{{#if draft.quote.hexes}}<span><i class="fa-solid fa-route"></i> {{localize "AF.Mail.Hexes" n=draft.quote.hexes}}</span>{{/if}}</p>
+    <label class="af-wide">{{localize "AF.Mail.Subject"}} <input type="text" data-draft="subject" value="{{draft.subject}}" maxlength="160"></label>
+    <label class="af-wide">{{localize "AF.Mail.Body"}} <textarea data-draft="body" rows="9">{{draft.body}}</textarea></label>
+    {{#if draft.attachOk}}
+    <div class="af-wide af-mb-dropzone" data-attach-drop>
+      <i class="fa-solid fa-paperclip"></i> {{localize "AF.Mail.DropHere"}}
+      <ul>{{#each draft.items}}<li><img src="{{img}}" alt=""> {{name}} <a data-action="removeAttach" data-index="{{@index}}" aria-label="{{localize 'AF.Common.Delete'}}"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}</ul>
+      <label>{{localize "AF.Mail.Money"}} <input type="number" min="0" step="0.01" data-draft="currency" value="{{draft.currency}}" class="af-num"></label>
+    </div>
+    {{else}}<p class="af-hint af-wide">{{localize "AF.Mail.NoAttachHint"}}</p>{{/if}}
+    <div class="af-row af-row-end af-wide"><button type="button" class="af-primary" data-action="send"><i class="fa-solid fa-paper-plane"></i> {{localize "AF.Mail.Send"}}</button></div>
+  </form>
+  {{/if}}
+
+  {{#if (eq tab "family")}}
+  <section class="af-fam">
+    {{#if isGM}}
+    <fieldset class="af-fam-gen"><legend><i class="fa-solid fa-dice"></i> {{localize "AF.Family.Generate"}}</legend>
+      <label>{{localize "AF.Family.Size"}} <select name="famSize"><option value="small">{{localize "AF.Family.SizeSmall"}}</option><option value="normal" selected>{{localize "AF.Family.SizeNormal"}}</option><option value="large">{{localize "AF.Family.SizeLarge"}}</option></select></label>
+      <label>{{localize "AF.Seed.Label"}} <input type="number" name="famSeed" placeholder="{{localize 'AF.Seed.Random'}}" class="af-num"></label>
+      <label class="af-check"><input type="checkbox" name="famReplace"> {{localize "AF.Family.Replace"}}</label>
+      <button type="button" class="af-primary" data-action="famGenerate"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Family.GenerateShort"}}</button>
+      <button type="button" data-action="famAdd"><i class="fa-solid fa-plus"></i> {{localize "AF.Family.Add"}}</button>
+      {{#if family.length}}<button type="button" data-action="famTree"><i class="fa-solid fa-sitemap"></i> {{localize "AF.Family.Tree"}}</button>{{/if}}
+    </fieldset>
+    {{/if}}
+    {{#if pcAge}}<p class="af-hint"><i class="fa-solid fa-cake-candles"></i> {{localize "AF.Family.PcAge" name=actor.name n=pcAge}}</p>{{/if}}
+    <ul class="af-fam-list">
+      {{#each family}}
+      <li data-fam="{{id}}" class="{{#if dead}}dead{{/if}} {{#if alert}}alert{{/if}}">
+        <div class="af-fam-main">
+          {{#if ../isGM}}
+          <input type="text" value="{{name}}" data-fam-field="name" class="af-title-input" aria-label="{{localize 'AF.Common.Name'}}">
+          <div class="af-fam-fields">
+            <select data-fam-field="relation" aria-label="{{localize 'AF.Family.Relation'}}">{{#each ../relOptions}}<option value="{{value}}" {{#if (eq value ../relation)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <label>{{localize "AF.Family.Age"}} <input type="number" min="0" value="{{age}}" data-fam-field="age" class="af-num"></label>
+            <select data-fam-field="status" aria-label="{{localize 'AF.Common.Status'}}">{{#each ../statusOptions}}<option value="{{value}}" {{#if (eq value ../status)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <select data-fam-field="attitude" aria-label="{{localize 'AF.Family.AttitudeLabel'}}">{{#each ../attitudeOptions}}<option value="{{value}}" {{#if (eq value ../attitude)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <input type="text" value="{{occupation}}" data-fam-field="occupation" placeholder="{{localize 'AF.Family.Occupation'}}">
+            <input type="text" value="{{place}}" data-fam-field="place" placeholder="{{localize 'AF.Family.Place'}}">
+            <select data-fam-field="territoryId" aria-label="{{localize 'AF.Family.Territory'}}"><option value="">{{localize "AF.Family.NoTerritory"}}</option>{{#each ../territories}}<option value="{{value}}" {{#if (eq value ../territoryId)}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <label class="af-check"><input type="checkbox" data-fam-field="hidden" {{#if hidden}}checked{{/if}}> {{localize "AF.Common.HiddenFromPlayers"}}</label>
+          </div>
+          <input type="text" value="{{notes}}" data-fam-field="notes" placeholder="{{localize 'AF.Common.Notes'}}" class="af-wide">
+          <input type="text" value="{{secret}}" data-fam-field="secret" placeholder="{{localize 'AF.Family.Secret'}}" class="af-wide">
+          {{else}}
+          <strong>{{name}}</strong>
+          <p class="af-hint">{{relLabel}}{{#if age}} · {{localize "AF.Family.Years" n=age}}{{/if}}{{#if occupation}} · {{occupation}}{{/if}}{{#if where}} · <i class="fa-solid fa-location-dot"></i> {{where}}{{/if}}</p>
+          {{#if notes}}<p>{{notes}}</p>{{/if}}
+          <input type="text" value="{{playerNotes}}" data-fam-note placeholder="{{localize 'AF.Family.MyNotes'}}" class="af-wide">
+          {{/if}}
+          {{#if lastEvent}}<p class="af-fam-event"><i class="fa-solid fa-feather"></i> {{lastEvent}}</p>{{/if}}
+        </div>
+        <div class="af-fam-side">
+          <span class="af-badge {{#if dead}}{{else if alert}}warn{{else}}good{{/if}}">{{statusLabel}}</span>
+          <small>{{attitudeLabel}}</small>
+          {{#if (and ../mailOn canWrite)}}<button type="button" data-action="write" data-to="family:{{id}}"><i class="fa-solid fa-pen-nib"></i> {{localize "AF.Mail.Write"}}</button>{{/if}}
+          {{#if ../isGM}}<a data-action="famDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>{{/if}}
+        </div>
+      </li>
+      {{else}}
+      <li class="af-coll-empty"><p>{{#if isGM}}{{localize "AF.Family.NoneGM"}}{{else}}{{localize "AF.Family.None"}}{{/if}}</p></li>
+      {{/each}}
+    </ul>
+    {{#if isGM}}<p class="af-hint">{{localize "AF.Family.DropHint"}}</p>{{/if}}
+  </section>
+  {{/if}}
+</div>

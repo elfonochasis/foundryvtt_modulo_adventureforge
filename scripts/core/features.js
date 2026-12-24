@@ -41,7 +41,10 @@ export const FEATURES = {
   sieges: ["armies"],
   tavern: [],
   curses: [],
-  ships: ["travel"]
+  ships: ["travel"],
+  families: [],
+  mail: [],
+  phases: []
 };
 
 /**
@@ -49,7 +52,7 @@ export const FEATURES = {
  * Clave «función.característica»; todas empiezan activas.
  */
 export const FEATURE_OPTIONS = {
-  professions: ["usesPerDay", "tools", "rareFinds", "weatherMods", "depletion", "meals"],
+  professions: ["usesPerDay", "tools", "rareFinds", "weatherMods", "depletion", "meals", "spoilage"],
   harvest: ["appraise", "decay", "venom", "scaleByLevel"],
   crafting: ["quality", "materials", "setbacks", "categories", "schematics", "workplace"],
   durability: ["renameItems", "climateWear"],
@@ -59,9 +62,12 @@ export const FEATURE_OPTIONS = {
   calendar: ["festivals"],
   buildings: ["staff", "rooms"],
   companions: ["sacrifice", "trainCost"],
-  tavern: ["gambling", "contests", "performance"],
+  tavern: ["gambling", "contests", "performance", "drinking"],
   curses: ["lootCurses"],
-  ships: ["crewWages", "upgrades"]
+  ships: ["crewWages", "upgrades"],
+  families: ["aging", "events", "letters"],
+  mail: ["postage", "loss", "attachments"],
+  rumors: ["expire"]
 };
 
 export function registerFeatureSettings() {

@@ -91,6 +91,7 @@ registerHandler("craft", async ({ recipeId, actorUuid, success }, user) => {
 });
 
 export async function clientCraft(recipe, actor) {
+  { const { guard } = await import("./phases.js"); if (!guard("crafting")) return null; }
   const st = recipeStatus(recipe, actor);
   if (!st.ready) return ui.notifications.warn(t("Errors.MissingIngredients"));
   const { workplaceMod, currentWorkplace } = await import("./workplace.js");
@@ -148,6 +149,7 @@ export function activityStatus(act, actor) {
 }
 
 export async function clientDowntime(activity, actor) {
+  { const { guard } = await import("./phases.js"); if (!guard("downtime")) return null; }
   if (!activityStatus(activity, actor).ready) return ui.notifications.warn(t("Resource.Missing"));
   const r = await adapter().rollCheck(actor, activity.check, { dc: activity.dc, flavor: activity.name, purpose: "downtime" });
   if (!r) return null;

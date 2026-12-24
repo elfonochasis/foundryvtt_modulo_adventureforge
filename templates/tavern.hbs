@@ -11,7 +11,20 @@
   {{#if actor}}
   <section class="af-tv-table">
     <p class="af-hint">{{hint}}</p>
-    {{#if (eq game "perform")}}
+    {{#if (eq game "drink")}}
+      <div class="af-row af-tv-controls">
+        <label>{{localize "AF.Drunk.DrinkLabel"}} <select name="drink">{{#each drinks}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label>{{localize "AF.Drunk.ServingLabel"}} <select name="serving">{{#each servings}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label data-tooltip="AF.Drunk.SizeHint">{{localize "AF.Drunk.SizeLabel"}} <select name="size">{{#each sizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <button type="button" class="af-primary" data-action="drink"><i class="fa-solid fa-wine-glass"></i> {{localize "AF.Drunk.Drink"}}</button>
+      </div>
+      <div class="af-drunk">
+        <p><strong>{{drunk.label}}</strong> · {{drunk.effect}}</p>
+        <span class="af-bar {{#if (gt drunk.idx 2)}}bad{{/if}}"><span style="width: {{drunk.pct}}%"></span></span>
+        <small class="af-hint">{{localize "AF.Drunk.Points" n=drunk.points}}</small>
+        {{#if isGM}}{{#if drunk.idx}}<button type="button" data-action="sober"><i class="fa-solid fa-mug-hot"></i> {{localize "AF.Drunk.Sober"}}</button>{{/if}}{{/if}}
+      </div>
+    {{else if (eq game "perform")}}
       <div class="af-row af-tv-controls">
         <label>{{localize "AF.Tavern.VenueLabel"}} <select name="venue">{{#each venues}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <button type="button" class="af-primary" data-action="perform"><i class="fa-solid fa-music"></i> {{localize "AF.Tavern.Perform"}}</button>

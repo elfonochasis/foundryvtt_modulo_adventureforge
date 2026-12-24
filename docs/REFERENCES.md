@@ -2,7 +2,7 @@
 
 Adventure Forge toma **ideas de mecánica** de manuales de distintos sistemas y las reescribe para que funcionen con cualquiera. No se copia ningún texto ni ninguna tabla: los nombres, listas, números y descripciones del módulo son propios. Todo lo que sale de aquí se puede configurar y apagar desde **Configurar ajustes → Funciones y características**.
 
-Esta tabla recoge la revisión de la versión 2.14. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
+Estas tablas recogen las revisiones de las versiones 2.14 y 2.15. Las ideas de versiones anteriores están en el [CHANGELOG](../CHANGELOG.md).
 
 | Documento (tema) | Idea de mecánica | Dónde está en el módulo | Interruptor |
 |---|---|---|---|
@@ -17,6 +17,24 @@ Esta tabla recoge la revisión de la versión 2.14. Las ideas de versiones anter
 | Encuentros de selva y costa | La humedad estropea el equipo | Desgaste por clima en los viajes | `durability.climateWear` |
 | Guía del director de un juego de supervivencia (castillos, monstruos, artefactos, aldeas) | Generadores por piezas: forma, rasgo, habilidad, debilidad; artefactos con precio; fama e instituciones de las aldeas | Generadores *Castillo*, *Monstruo*, *Artefacto*; campos nuevos de *Asentamiento* | Función *Generadores* |
 
+## Versión 2.15
+
+| Documento (tema) | Idea de mecánica | Dónde está en el módulo | Interruptor |
+|---|---|---|---|
+| Profesiones avanzadas de jugador (mensajero, botánica, rangos de aprendiz y maestro) | Mensajeros que llevan cartas por distancia; plantas medicinales con usos | Correo con cinco mensajeros; paquete de hierbas medicinales | Función `mail`; `mail.postage` |
+| Guía de ciudad y naturaleza (supervivencia, tiempo de deterioro de la carne, tabernas por categoría) | Los alimentos se estropean en días; salar o secar los conserva | Perecederos en el Taller | `professions.spoilage` |
+| Aventuras de una feria ambulante (sistema de bebida y embriaguez, juegos de feria, persecuciones, botín por clase social) | Fuerza de la bebida × cantidad contra el aguante por tamaño; fases de embriaguez; bolsillos según la clase; complicaciones de persecución | Pestaña *Beber* de la taberna; generadores *Bolsillos* y *Persecución* | `tavern.drinking` |
+| Tablas de objetos en bolsillos y de objetos cotidianos | Lo que se encuentra al registrar a alguien o un sitio | Generadores *Bolsillos* y *Registrar un lugar* (crean un cofre) | Función *Generadores* |
+| Libro de tablas aleatorias (objetos por lugar, rumores y trabajos) | Objetos según el tipo de habitación; rumores y trabajos menores | *Registrar un lugar* (doce lugares), *Trabajo menor* | Función *Generadores* |
+| Cosas que se oyen en una taberna; rumores y trabajos | Frases sueltas que dan pistas | Generador *Se oye en la taberna* (crea un rumor) | Función *Generadores* |
+| Tablón de anuncios con trasfondo | Avisos públicos que se convierten en aventuras | Generador *Aviso del tablón* (rumor público) | Función *Generadores* |
+| Asentamientos fáciles y constructor de ciudades (centro, ley, saber, bases de poder, distritos) | Perfil de un asentamiento por tiradas | Campos nuevos del generador de asentamientos | Función *Generadores* |
+| PNJ adaptables (arquetipos con varios rangos) | El mismo PNJ en distintos niveles de poder | Arquetipo y rango en el generador de PNJ | Función *Generadores* |
+| Bosques y montañas (descripciones y folclore) | Ambiente y peligros por terreno | Hierbas por terreno y escenas de viaje existentes | `professions.rareFinds` |
+| Ingredientes de pociones e hierbas medicinales | Componentes de alquimia y curación | Paquete de 12 hierbas medicinales con su uso | Función *Oficios* |
+
+Las peticiones de la versión 2.15 que no salen de un documento (familia, semillas de mundo, compartir configuración, momentos de la partida y arrastrar y soltar) son diseño propio; la idea de la semilla compartible viene de los juegos de supervivencia y construcción.
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.
@@ -24,3 +42,8 @@ Esta tabla recoge la revisión de la versión 2.14. Las ideas de versiones anter
 - **Edificios → mundo:** establos (viajes), enfermería (lesiones), cuarteles (reclutas), biblioteca (esquemas), escenario (propinas en la taberna) y muelles (barcos).
 - **Barcos → exploración:** el barco a bordo cambia los días por hexágono de agua; los sueldos se cobran en la simulación de días.
 - **Generadores → misiones:** el encargo de caza crea una misión con un objetivo de objeto que avanza solo al recibir la pieza.
+- **Familia → correo:** los sucesos familiares llegan como cartas; desde la familia se escribe a cada pariente.
+- **Mapa → correo:** la distancia entre territorios fija los días y el coste; las amenazas del camino, el riesgo.
+- **Tiempo → todo:** cartas, perecederos, embriaguez, edades, rumores y sucesos se resuelven con el reloj del mundo.
+- **Momentos → paneles:** la fase que marca el GM abre o cierra tiendas, taberna, banco, Taller, correo y comercio.
+- **Semilla → mundo:** mapa, reinos, amenazas, lugares, rumores, facciones y tiendas salen del mismo código.

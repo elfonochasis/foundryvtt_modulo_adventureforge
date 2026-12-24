@@ -16,6 +16,9 @@ import { siegesTick } from "./sieges.js";
 import { festivalsTick } from "./festivals.js";
 import { injuriesTick } from "./injuries.js";
 import { shipsTick } from "./ships.js";
+import { familiesTick } from "./families.js";
+import { mailTick } from "./mail.js";
+import { spoilageTick, rumorsTick } from "./timeflow.js";
 import { armiesTick } from "./armies.js";
 import { threatsTick } from "./threats.js";
 import { refreshApps, setting, setSetting, worldTime, secondsPerDay, t, escapeHTML, formatGameDate, promptForm } from "../core/utils.js";
@@ -42,6 +45,10 @@ export async function processTime() {
     }
     if (enabled("bank")) await bankTick();
     if (enabled("quests")) await checkDeadlines();
+    // Correo y perecederos: se comprueban con cada cambio de hora
+    await mailTick();
+    const rotted = await spoilageTick();
+    if (rotted.length) await chat(`<ul>${rotted.map(l => `<li>${l}</li>`).join("")}</ul>`, { whisperGM: true });
 
     // Simulación por días completos desde la última vez
     const state = setting("simState") ?? {};
@@ -81,6 +88,8 @@ export async function runSimulation(days) {
   lines.push(...(await festivalsTick(days)));
   lines.push(...(await injuriesTick(days)));
   lines.push(...(await shipsTick(days)));
+  lines.push(...(await familiesTick(days)));
+  lines.push(...(await rumorsTick(days)));
   refreshApps("simulation");
   return lines;
 }

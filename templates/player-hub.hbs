@@ -1,0 +1,46 @@
+<div class="af-ph">
+  <header class="af-ph-head">
+    {{#if actor}}<img src="{{actor.img}}" alt="" class="af-ph-portrait">{{/if}}
+    <div class="af-grow">
+      {{#if (gt choices.length 1)}}<select data-ph-actor class="af-ph-name" aria-label="{{localize 'AF.Common.Actor'}}">{{#each choices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+      {{else}}<h2 class="af-ph-name">{{actor.name}}</h2>{{/if}}
+      <p class="af-hint">{{date}}{{#if actor}} · <i class="fa-solid fa-coins"></i> {{actor.funds}}{{/if}}</p>
+    </div>
+    {{#if phasesOn}}<span class="af-ph-phase" data-tooltip="{{phaseHint}}"><i class="fa-solid {{phaseIcon}}"></i> {{phaseLabel}}</span>{{/if}}
+  </header>
+
+  {{#if (and isGM phasesOn)}}
+  <nav class="af-ph-phases" aria-label="{{localize 'AF.Phase.Label'}}">
+    {{#each phases}}<button type="button" class="{{#if active}}active{{/if}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}" data-action="phase" data-phase="{{key}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}
+  </nav>
+  {{/if}}
+
+  {{#if status.length}}
+  <ul class="af-ph-status">{{#each status}}<li class="{{kind}}" data-tooltip="{{tip}}"><i class="fa-solid {{icon}}"></i> {{label}}</li>{{/each}}</ul>
+  {{/if}}
+
+  {{#if actor}}
+  <div class="af-ph-tiles">
+    {{#each tiles}}
+    <div class="af-ph-tile {{#unless allowed}}locked{{/unless}}">
+      <button type="button" data-action="open" data-panel="{{key}}" {{#unless allowed}}{{#unless ../isGM}}disabled{{/unless}}{{/unless}}>
+        <i class="fa-solid {{icon}} af-ph-icon" aria-hidden="true"></i>
+        <span class="af-ph-label">{{label}}{{#if badge}} <span class="af-count">{{badge}}</span>{{/if}}</span>
+        <small>{{#if allowed}}{{info}}{{else}}<i class="fa-solid fa-lock"></i> {{localize "AF.Phase.Closed"}}{{/if}}</small>
+      </button>
+      {{#if ../isGM}}<a class="af-ph-toggle" data-action="toggleRule" data-panel="{{key}}" data-tooltip="{{#if allowed}}AF.Phase.CloseNow{{else}}AF.Phase.OpenNow{{/if}}"><i class="fa-solid {{#if allowed}}fa-lock-open{{else}}fa-lock{{/if}}"></i></a>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+
+  {{#if shopsOn}}
+  <h3 class="af-section-title"><i class="fa-solid fa-store"></i> {{localize "AF.PlayerHub.ShopsHere"}}{{#unless shopsAllowed}} <span class="af-badge">{{localize "AF.Phase.Closed"}}</span>{{/unless}}</h3>
+  <ul class="af-ph-shops">
+    {{#each shops}}<li><button type="button" data-action="open" data-panel="shops" data-shop="{{id}}" {{#unless ../shopsAllowed}}{{#unless ../isGM}}disabled{{/unless}}{{/unless}}><img src="{{img}}" alt=""> {{name}}</button></li>
+    {{else}}<li class="af-hint">{{localize "AF.PlayerHub.NoShops"}}</li>{{/each}}
+  </ul>
+  {{/if}}
+  {{else}}
+  <div class="af-coll-empty"><p>{{localize "AF.PlayerHub.NoActor"}}</p></div>
+  {{/if}}
+</div>
