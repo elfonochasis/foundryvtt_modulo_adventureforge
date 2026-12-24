@@ -101,6 +101,18 @@ export function registerSettings() {
   reg("armyPeriodDays", { type: Number, default: 7 });
   reg("influenceAnnex", { type: Number, default: 50 });
   reg("tutorialsSeen", { ...hidden, type: Object, default: {}, scope: "client" });
+  // Exploración, generadores y gestión de reinos (v2.10)
+  const exploreChanged = () => { refreshApps("territories"); refreshApps("exploration"); };
+  reg("fogOfWar", { type: Boolean, default: false, onChange: exploreChanged });
+  reg("partyHexesPerDay", { type: Number, default: 2 });
+  reg("encounterChance", { type: Number, default: 25 });
+  reg("travelAdvancesTime", { type: Boolean, default: true });
+  reg("travelFoodResource", { ...hidden, type: String, default: "" });
+  reg("party", { ...hidden, type: Object, default: {}, onChange: exploreChanged });
+  reg("weather", { ...hidden, type: Object, default: {}, onChange: exploreChanged });
+  reg("generatorLists", { ...hidden, type: Object, default: {}, onChange: () => refreshApps("generators") });
+  reg("realmEventChance", { type: Number, default: 25 });
+  reg("kingdomState", { ...hidden, type: Object, default: {} });
   reg("meanwhileSummary", { type: Boolean, default: true });
   // Recursos personalizados: definiciones (colección), valores compartidos e historial
   const resChanged = () => { refreshApps("resources"); refreshApps("collections"); Hooks.callAll(`${MODULE_ID}.resourcesChanged`); };

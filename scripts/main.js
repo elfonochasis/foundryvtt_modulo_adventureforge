@@ -190,6 +190,27 @@ Hooks.once("init", () => {
       open: territoryId => RealmMap.open({ cityId: territoryId })
     },
     tutorials: { open: topic => Tutorials.open(topic) },
+    generators: {
+      generate: async (kind, opts) => (await import("./features/generators.js")).generate(kind, opts),
+      post: async res => (await import("./features/generators.js")).postResult(res),
+      create: async (res, opts) => (await import("./features/generators.js")).createFromResult(res, opts),
+      roll: async key => { const g = await import("./features/generators.js"); await g.loadDefaults(); return g.roll(key); },
+      planWorld: async opts => (await import("./features/generators.js")).planWorld(opts),
+      applyWorld: async (plan, opts) => (await import("./features/generators.js")).applyWorldPlan(plan, opts)
+    },
+    wizards: { open: async (kind, data) => (await import("./apps/wizard.js")).Wizard.open(kind, data) },
+    exploration: {
+      travel: async (territoryId, opts) => (await import("./features/exploration.js")).travelParty(territoryId, opts),
+      place: async territoryId => (await import("./features/exploration.js")).placeParty(territoryId),
+      setWeather: async kind => (await import("./features/exploration.js")).setWeather(kind),
+      setExplored: async (ids, state) => (await import("./features/exploration.js")).setExplored(ids, state),
+      party: async () => (await import("./features/exploration.js")).getParty()
+    },
+    kingdom: {
+      setRole: async (realmId, role, actorId) => (await import("./features/kingdom.js")).setCourtRole(realmId, role, actorId),
+      setUnrest: async (realmId, v) => (await import("./features/kingdom.js")).setUnrest(realmId, v),
+      event: async (realmId, effects, text) => (await import("./features/kingdom.js")).applyRealmEvent(realmId, effects, text)
+    },
     examples: { load: id => loadExample(id), remove: () => removeExamples(), list: Object.keys(EXAMPLES) },
     armies: {
       getAll: () => Armies.getArmies(),

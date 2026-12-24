@@ -17,6 +17,11 @@
       <select data-brush-realm aria-label="{{localize 'AF.Realm.Realm'}}">{{#each realmsBrush}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
     {{/if}}
+    {{#if (eq mode "fog")}}
+    <div class="af-seg af-rm-fogbrush" role="radiogroup" aria-label="{{localize 'AF.Explore.Fog'}}">
+      {{#each fogBrushes}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="setFogBrush" data-state="{{state}}">{{label}}</button>{{/each}}
+    </div>
+    {{/if}}
     {{#if (eq mode "cell")}}
     <div class="af-rm-cellbrush" role="group" aria-label="{{localize 'AF.City.CellBrush'}}">
       {{#each cellBrushes}}<button type="button" class="af-cell-swatch cell-{{#if id}}{{id}}{{else}}clear{{/if}} {{#if selected}}active{{/if}}" data-action="setBrush" data-brush="{{id}}" data-tooltip="{{label}}"></button>{{/each}}
@@ -24,6 +29,7 @@
     {{/if}}
     {{/if}}
     <span class="af-rm-spacer"></span>
+    {{#unless isCity}}<button type="button" class="af-rm-weather" data-action="selectParty" data-tooltip="{{weather.weatherLabel}}" aria-label="{{localize 'AF.Explore.Weather'}}: {{weather.weatherLabel}}"><img src="{{weather.weatherImg}}" alt=""></button>{{/unless}}
     {{#if date}}<span class="af-rm-date" data-tooltip="AF.Realm.CurrentDate"><i class="fa-solid fa-calendar-day"></i> {{date}}</span>{{/if}}
     {{#if isGM}}<button type="button" class="af-rm-turn af-primary" data-action="nextTurn" data-tooltip="AF.Realm.NextTurnHint"><i class="fa-solid fa-hourglass-end"></i> {{localize "AF.Realm.NextTurn" n=turnDays}}</button>{{/if}}
     {{#unless isCity}}
@@ -34,6 +40,9 @@
       <button type="button" class="{{#if show.threats}}active{{/if}}" data-action="toggle" data-key="threats" data-tooltip="AF.Realm.ShowThreats"><i class="fa-solid fa-skull"></i></button>
       <button type="button" class="{{#if show.armies}}active{{/if}}" data-action="toggle" data-key="armies" data-tooltip="AF.Realm.ShowArmies"><i class="fa-solid fa-chess-knight"></i></button>
       <button type="button" class="{{#if show.buildings}}active{{/if}}" data-action="toggle" data-key="buildings" data-tooltip="AF.Realm.ShowBuildings"><i class="fa-solid fa-house"></i></button>
+      <button type="button" class="{{#if show.pois}}active{{/if}}" data-action="toggle" data-key="pois" data-tooltip="AF.Explore.ShowPois"><i class="fa-solid fa-location-dot"></i></button>
+      <button type="button" class="{{#if show.party}}active{{/if}}" data-action="toggle" data-key="party" data-tooltip="AF.Explore.ShowParty"><i class="fa-solid fa-person-hiking"></i></button>
+      {{#if showFogToggle}}<button type="button" class="{{#if show.fog}}active{{/if}}" data-action="toggle" data-key="fog" data-tooltip="AF.Explore.ShowFog"><i class="fa-solid fa-cloud"></i></button>{{/if}}
       {{#if isGM}}<button type="button" class="{{#if show.grid}}active{{/if}}" data-action="toggle" data-key="grid" data-tooltip="AF.Realm.ShowGrid"><i class="fa-solid fa-border-all"></i></button>{{/if}}
     </div>
     {{/unless}}
@@ -155,6 +164,31 @@
       {{#if ter.influenceText}}<p class="af-rm-yield"><i class="fa-solid fa-bullseye"></i> {{localize "AF.Realm.InfluenceHere"}}: {{ter.influenceText}}</p>{{/if}}
       {{#if ter.traits.length}}<div class="af-rm-traits">{{#each ter.traits}}<span class="af-chip" style="--af-chip: {{color}}" title="{{description}}"><i class="fa-solid {{icon}}"></i> {{name}}</span>{{/each}}</div>{{/if}}
 
+      <h4><i class="fa-solid fa-compass"></i> {{localize "AF.Explore.Title"}} {{#if ter.explore.fog}}<small class="af-explore-state s{{ter.explore.state}}">{{ter.explore.stateLabel}}</small>{{/if}}</h4>
+      {{#if ter.explore.pois.length}}
+      <ul class="af-rm-pois-list">
+        {{#each ter.explore.pois}}<li data-poi="{{id}}" data-discovered="{{discovered}}" class="{{#unless discovered}}undiscovered{{/unless}}">
+          <img src="{{img}}" alt="">
+          <div class="af-grow"><strong>{{name}}</strong><small>{{kindLabel}}{{#if ../isGM}}{{#if detail}} · {{detail}}{{/if}}{{/if}}</small>{{#if ../isGM}}<small class="af-hint">{{danger}} · {{loot}}</small>{{/if}}</div>
+          {{#if ../isGM}}<a data-action="poiToggle" data-tooltip="{{#if discovered}}AF.Explore.Hide{{else}}AF.Explore.Reveal{{/if}}"><i class="fa-solid {{#if discovered}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></a><a data-action="poiDelete" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></a>{{/if}}
+        </li>{{/each}}
+      </ul>
+      {{else}}<p class="af-hint">{{localize "AF.Explore.NoPois"}}</p>{{/if}}
+      {{#if isGM}}
+      <div class="af-row af-rm-actions">
+        {{#if ter.explore.fog}}<select data-explore-state aria-label="{{localize 'AF.Explore.Title'}}"><option value="0" {{#if (eq ter.explore.state 0)}}selected{{/if}}>{{localize "AF.Explore.State.0"}}</option><option value="1" {{#if (eq ter.explore.state 1)}}selected{{/if}}>{{localize "AF.Explore.State.1"}}</option><option value="2" {{#if (eq ter.explore.state 2)}}selected{{/if}}>{{localize "AF.Explore.State.2"}}</option></select>{{/if}}
+        <button type="button" data-action="poiAdd"><i class="fa-solid fa-dice"></i> {{localize "AF.Explore.AddPoi"}}</button>
+        <button type="button" data-action="encounterHere"><i class="fa-solid fa-dragon"></i> {{localize "AF.Explore.RollEncounter"}}</button>
+      </div>
+      <div class="af-row af-rm-actions">
+        {{#if ter.explore.partyHere}}<span class="af-hint"><i class="fa-solid fa-person-hiking"></i> {{localize "AF.Explore.PartyHere"}}</span>
+        {{else}}
+        {{#if ter.explore.tripDays}}<button type="button" data-action="travelHere"><i class="fa-solid fa-person-hiking"></i> {{localize "AF.Explore.TravelHere" days=ter.explore.tripDays}}</button>{{/if}}
+        <button type="button" data-action="partyHere"><i class="fa-solid fa-location-crosshairs"></i> {{localize "AF.Explore.PlaceParty"}}</button>
+        {{/if}}
+      </div>
+      {{/if}}
+
       {{#if ter.threatsList.length}}
       <h4><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Threats"}}</h4>
       <ul class="af-rm-list">{{#each ter.threatsList}}<li data-action="selectThreat" data-threat-id="{{id}}" style="--af-chip: {{color}}"><img src="{{img}}" alt="" class="af-rm-mini"> <span class="af-grow">{{name}} <small>{{kindLabel}}</small></span> <span class="af-pips">{{#each pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></li>{{/each}}</ul>
@@ -197,6 +231,30 @@
         {{#if isGM}}<button type="button" data-action="threatHere"><i class="fa-solid fa-skull"></i> {{localize "AF.Threat.Add"}}</button>{{/if}}
         {{#if isGM}}<button type="button" data-action="deleteTer" data-tooltip="AF.Common.Delete"><i class="fa-solid fa-trash"></i></button>{{/if}}
       </div>
+
+    {{else if party}}
+      {{!-- ================= Grupo ================= --}}
+      <div class="af-rm-head">
+        <img src="modules/adventure-forge/assets/icons/presets/party.svg" alt="" class="af-rm-army-img">
+        <div class="af-grow"><h3>{{localize "AF.Explore.Party"}}</h3><small>{{#if party.placed}}<i class="fa-solid fa-location-dot"></i> {{party.territoryName}}{{else}}{{localize "AF.Explore.NotPlaced"}}{{/if}}</small></div>
+        <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+      <div class="af-rm-weathercard"><img src="{{party.weatherImg}}" alt=""><div><strong>{{party.weatherLabel}}</strong><small>{{localize "AF.Explore.WeatherSpeed" speed=party.weatherSpeed}}</small></div></div>
+      {{#if isGM}}
+      <p class="af-rm-label">{{localize "AF.Explore.PaceLabel"}}</p>
+      <div class="af-seg af-seg-wide" role="radiogroup" aria-label="{{localize 'AF.Explore.PaceLabel'}}">{{#each party.paces}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="partyPace" data-pace="{{key}}">{{label}}</button>{{/each}}</div>
+      {{/if}}
+      <h4><i class="fa-solid fa-users"></i> {{localize "AF.Explore.Roles"}}</h4>
+      <ul class="af-roles af-roles-compact">
+        {{#each party.roles}}
+        <li class="{{#unless actorId}}vacant{{/unless}}">
+          {{#if actorImg}}<img src="{{actorImg}}" alt="" class="af-role-actor">{{else}}<img src="{{img}}" alt="">{{/if}}
+          <div><strong>{{label}}</strong><small>{{hint}}</small></div>
+          {{#if ../isGM}}<select data-travel-role="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<span>{{actorName}}</span>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{#if isGM}}<p class="af-hint">{{localize "AF.Explore.DragHint"}}</p>{{/if}}
 
     {{else if army}}
       {{!-- ================= Ejército ================= --}}
@@ -264,6 +322,29 @@
         <span data-tooltip="AF.Realm.Influence"><i class="fa-solid fa-bullseye"></i> {{realmPanel.influence}}</span>
         <span data-tooltip="AF.Realm.Defense"><i class="fa-solid fa-shield-halved"></i> +{{realmPanel.avgDefense}}%</span>
       </div>
+      <div class="af-pillars">
+        {{#each realmPanel.pillars}}<div class="af-pillar {{#if low}}low{{/if}}"><span><i class="fa-solid {{icon}}"></i> {{label}}</span><span class="af-pillar-bar"><span style="width: {{value}}%"></span></span><strong>{{value}}</strong></div>{{/each}}
+      </div>
+      <div class="af-unrest {{#if realmPanel.court.unrestBad}}bad{{/if}}">
+        <span><i class="fa-solid fa-fire"></i> {{localize "AF.Kingdom.Unrest"}}</span>
+        <span class="af-unrest-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="{{realmPanel.court.unrest}}"><span style="width: {{realmPanel.court.unrestPct}}%"></span></span>
+        {{#if isGM}}<input type="number" min="0" max="20" value="{{realmPanel.court.unrest}}" data-unrest class="af-num" aria-label="{{localize 'AF.Kingdom.Unrest'}}">{{else}}<strong>{{realmPanel.court.unrest}}</strong>{{/if}}
+      </div>
+      <h4><i class="fa-solid fa-crown"></i> {{localize "AF.Kingdom.Court"}}</h4>
+      <ul class="af-court">
+        {{#each realmPanel.court.roles}}
+        <li class="{{#if vacant}}vacant{{/if}} {{#if penalty}}penalty{{/if}}" data-tooltip="{{effect}}">
+          <span class="af-court-portrait">{{#if actorImg}}<img src="{{actorImg}}" alt="">{{else}}<img src="{{img}}" alt="" class="af-court-role">{{/if}}</span>
+          <span class="af-court-label">{{label}}</span>
+          {{#if ../isGM}}<select data-court-role="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<small>{{#if actorName}}{{actorName}}{{else}}{{localize "AF.Kingdom.Vacant"}}{{/if}}</small>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{#if realmPanel.court.log.length}}
+      <h4><i class="fa-solid fa-book"></i> {{localize "AF.Kingdom.Events"}}</h4>
+      <ul class="af-rm-list af-realm-log">{{#each realmPanel.court.log}}<li><span class="af-grow">{{text}} <small>{{effects}}</small></span>{{#if date}}<small>{{date}}</small>{{/if}}</li>{{/each}}</ul>
+      {{/if}}
+      {{#if isGM}}<div class="af-row af-rm-actions"><button type="button" data-action="realmEvent"><i class="fa-solid fa-bolt"></i> {{localize "AF.Kingdom.RollEvent"}}</button></div>{{/if}}
       {{#if realmPanel.treasury.length}}<h4><i class="fa-solid fa-sack-dollar"></i> {{localize "AF.Realm.Treasury"}}</h4><ul class="af-realm-treasury">{{#each realmPanel.treasury}}<li style="--af-res: {{color}}"><img src="{{img}}" alt=""> {{text}}</li>{{/each}}</ul>{{/if}}
       {{#if realmPanel.incomeText}}<p class="af-good"><i class="fa-solid fa-arrow-trend-up"></i> {{realmPanel.incomeText}} <small>{{localize "AF.Realm.PerPeriod"}}</small></p>{{/if}}
       <h4><i class="fa-solid fa-map-location-dot"></i> {{localize "AF.Realm.Territories"}}</h4>
@@ -292,7 +373,7 @@
       <h3><i class="fa-solid fa-mountain-sun"></i> {{localize "AF.Realm.Terrains"}}</h3>
       <ul class="af-rm-legend af-rm-legend-terrain">{{#each terrains}}<li><span class="af-rm-flag" style="background: {{color}}"></span> {{name}}</li>{{/each}}</ul>
       <p class="af-hint">{{localize "AF.Realm.NavHint"}}</p>
-      {{#if empty}}{{#if isGM}}<p class="af-hint">{{localize "AF.Realm.EmptyHint"}}</p><button type="button" data-action="openTutorial"><i class="fa-solid fa-graduation-cap"></i> {{localize "AF.Tutorial.Open"}}</button>{{/if}}{{/if}}
+      {{#if empty}}{{#if isGM}}<p class="af-hint">{{localize "AF.Realm.EmptyHint"}}</p><button type="button" class="af-primary" data-action="openWizard" data-wizard="world"><i class="fa-solid fa-earth-europe"></i> {{localize "AF.Wizard.World.Title"}}</button><button type="button" data-action="openTutorial"><i class="fa-solid fa-graduation-cap"></i> {{localize "AF.Tutorial.Open"}}</button>{{/if}}{{/if}}
     {{/if}}
     </aside>
   </div>

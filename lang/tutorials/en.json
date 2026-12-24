@@ -86,6 +86,49 @@
    "tips": []
   },
   {
+   "id": "create",
+   "group": "basics",
+   "icon": "fa-wand-magic-sparkles",
+   "feature": null,
+   "title": "Wizards and generators",
+   "intro": "Create content in seconds: worlds, realms, settlements, NPCs, quests and shops step by step, or single results with one click.",
+   "steps": [
+    {
+     "title": "Open the Create tab",
+     "text": "*Hub → Create* gathers the **wizards** (top) and the **generators** (bottom). They are also in quick find (`Shift+K`).",
+     "action": {
+      "open": "hub:create"
+     }
+    },
+    {
+     "title": "Use a wizard",
+     "text": "Every step has fields with their own die {fa-dice-d20} and a **Roll all** button. The preview updates when any value changes. **Create** is available from the first step.",
+     "action": {
+      "open": "wizard:npc"
+     }
+    },
+    {
+     "title": "Generate a whole world",
+     "text": "The **New world** wizard creates a hex map with terrain, realms, threats and points of interest. Note the **seed** to repeat a map you like.",
+     "action": {
+      "open": "wizard:world"
+     }
+    },
+    {
+     "title": "Roll a generator",
+     "text": "Pick a generator on the left and press **Roll**. You can **Post to chat** or create the actor, quest, rumour or faction. Recent results stay below."
+    },
+    {
+     "title": "Customise the lists",
+     "text": "In **Generator lists** you replace any list: one entry per line, `3|text` for more weight, `{key}` to insert another list and `{d:2d6}` to roll dice. **Restore the original** undoes changes."
+    }
+   ],
+   "example": null,
+   "tips": [
+    "Realm events accept effects: `text => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`."
+   ]
+  },
+  {
    "id": "quests",
    "group": "adventure",
    "icon": "fa-scroll",
@@ -747,6 +790,77 @@
     {
      "title": "Use them in the story",
      "text": "Tie a threat to a quest (for example, the players find the camp) and give it a resource **reward**."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "exploration",
+   "group": "domains",
+   "icon": "fa-person-hiking",
+   "feature": "realms",
+   "title": "Exploration and travel",
+   "intro": "Fog of war, hex-by-hex travel with weather and roles, encounters and places to discover.",
+   "steps": [
+    {
+     "title": "Turn on fog",
+     "text": "*Hub → Exploration* → **Fog of war**. Players only see sighted or explored land; you see the fog dimmed. Paint the state by hand with the {fa-cloud} map tool.",
+     "action": {
+      "open": "hub:exploration"
+     }
+    },
+    {
+     "title": "Place the party",
+     "text": "Select a territory on the map → **Place party here**. The party token appears and neighbouring hexes are revealed.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Assign roles",
+     "text": "**Guide** (discovers more), **Lookout** (no surprises), **Forager** and **Hunter** (food) and **Scout** (sees two hexes). Click the party token or the weather in the toolbar to see them."
+    },
+    {
+     "title": "Travel",
+     "text": "Drag the party token to another territory: you see the route and days. On release each hex is explored, encounters and discoveries may happen, the weather changes daily and the clock advances. The travel journal goes to chat."
+    },
+    {
+     "title": "Points of interest",
+     "text": "Each territory can hold ruins, caves, shrines… Add a random one with **Random place** and decide whether players see it {fa-eye}."
+    }
+   ],
+   "example": null,
+   "tips": [
+    "Choose a food resource in *Exploration → Travel rules* to deduct rations per day and add what is foraged."
+   ]
+  },
+  {
+   "id": "kingdom",
+   "group": "domains",
+   "icon": "fa-crown",
+   "feature": "realms",
+   "title": "Court, unrest and events",
+   "intro": "Each realm has offices, an unrest level and events that arrive with turns.",
+   "steps": [
+    {
+     "title": "Assign the court",
+     "text": "Enter a realm on the map: the panel shows the **Court** with nine offices. Each filled office gives an advantage (hover to see it); without a ruler, unrest rises each turn.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Watch unrest",
+     "text": "It rises with unstable territories and vacant offices and falls with a counselor. It lowers stability and production; at 15 a **revolt** breaks out."
+    },
+    {
+     "title": "Events",
+     "text": "Each turn each realm may get an event (setting *Realm event chance*). It applies itself and stays in the realm's log. **Random event** triggers one by hand."
+    },
+    {
+     "title": "Pillars",
+     "text": "Economy, Loyalty, Defence and Culture summarise the realm from its buildings, stability and defence."
     }
    ],
    "example": "realms",

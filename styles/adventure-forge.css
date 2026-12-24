@@ -1267,3 +1267,188 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 .af-log { container-type: inline-size; }
 .adventure-forge .af-ter-table .af-num-col { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0.8rem; }
 .af-battle-sim .af-title-input { font-size: 1.25rem; text-overflow: ellipsis; }
+
+/* ================= v2.10: asistentes, generadores, exploración y corte ================= */
+
+/* Asistente */
+.af-wizard .window-content { padding: 0; }
+.af-wiz { display: flex; flex-direction: column; min-height: 100%; }
+.af-wiz-head { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem 1rem 0.6rem; border-bottom: 1px solid var(--af-border); }
+.af-wiz-head img { width: 52px; height: 52px; border: 0; flex: none; }
+.af-wiz-head h2 { margin: 0; border: 0; font-size: 1.35rem; }
+.af-wiz-head p { margin: 0.15rem 0 0; opacity: 0.8; max-width: 60ch; }
+.af-wiz-steps { display: flex; gap: 0.25rem; margin: 0; padding: 0.5rem 1rem; list-style: none; border-bottom: 1px solid var(--af-border); }
+.af-wiz-steps li { flex: 1; }
+.af-wiz-steps button { width: 100%; justify-content: flex-start; gap: 0.45rem; background: transparent; border: 1px solid transparent; }
+.af-wiz-steps li.active button { border-color: var(--af-accent); background: var(--af-soft); }
+.af-wiz-num { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--af-border); font-variant-numeric: tabular-nums; flex: none; }
+.af-wiz-steps li.active .af-wiz-num { background: var(--af-accent); border-color: var(--af-accent); color: #fff; }
+.af-wiz-steps li.done .af-wiz-num { color: var(--af-ok); border-color: var(--af-ok); }
+.af-wiz-body { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 0.8rem 1rem; flex: 1; }
+.af-wiz-body.has-preview { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
+.af-wiz-formhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.af-wiz-formhead h3 { margin: 0; border: 0; }
+.af-wiz-formhead button { width: auto; flex: none; }
+.af-wiz-field { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: start; margin-bottom: 0.45rem; }
+.af-wiz-field > label { padding-top: 0.35rem; }
+.af-wiz-field > label { font-weight: 600; }
+.af-wiz-field .af-hint { grid-column: 2; margin: 0; font-size: 0.85em; }
+.af-wiz-control { display: flex; gap: 0.35rem; align-items: center; min-width: 0; }
+.af-wiz-control > input[type="text"], .af-wiz-control > input[type="number"], .af-wiz-control > select, .af-wiz-control > textarea { flex: 1; min-width: 0; }
+.af-wiz-control > input[type="range"] { flex: 1; }
+.af-wiz-control output { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
+.af-wiz-control input[type="color"] { width: 3rem; height: 1.8rem; padding: 0; flex: none; }
+.af-wiz-dice { width: 2rem; height: 2rem; flex: none; padding: 0; }
+.af-wiz-choices { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.af-wiz-choices button { width: auto; flex: none; gap: 0.35rem; padding: 0.3rem 0.65rem; }
+.af-wiz-choices button img { width: 28px; height: 28px; border: 0; }
+.af-wiz-choices button.active, .af-wiz-banners button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.af-wiz-banners { display: flex; flex-wrap: wrap; gap: 0.3rem; flex: 1; }
+.af-wizard .af-wiz-banners button { width: 2.7rem; min-width: 2.7rem; max-width: 2.7rem; height: 2.7rem; flex: none; padding: 0.2rem; background: #3a3128; overflow: hidden; }
+.af-wizard .af-wiz-banners img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border: 0; }
+.af-wiz-multi { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; max-height: 9rem; overflow-y: auto; }
+.af-wiz-multi label { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: normal; }
+.af-wiz-multi img { width: 20px; height: 20px; border: 0; background: #5a4a3a; border-radius: 3px; }
+.af-wiz-preview { border: 1px solid var(--af-border); border-radius: var(--af-radius); padding: 0.5rem; background: var(--af-softer); align-self: start; position: sticky; top: 0; }
+.af-world-preview { width: 100%; height: auto; display: block; background: #1d2a3a; border-radius: 4px; }
+.af-wiz-stats { margin: 0.4rem 0 0.2rem; font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.af-wiz-realms { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.af-wiz-realms li { display: flex; align-items: center; gap: 0.35rem; }
+.af-wiz-realms img { width: 22px; height: 22px; border: 0; background: #3a3a3a; border-radius: 3px; }
+.af-wiz-banner { display: grid; justify-items: center; gap: 0.3rem; padding: 0.8rem; border-radius: 4px; background: color-mix(in srgb, var(--af-realm) 80%, #111); color: #fff; text-align: center; }
+.af-wiz-banner img { width: 96px; height: 96px; border: 0; }
+.af-wiz-banner strong { font-size: 1.15rem; text-wrap: balance; }
+.af-wiz-card h4 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+.af-wiz-card p { margin: 0.2rem 0; }
+.af-wiz-gm { opacity: 0.75; }
+.af-wiz-shop { display: flex; gap: 0.6rem; }
+.af-wiz-shop img { width: 64px; height: 64px; border: 0; }
+.af-wiz-foot { flex: none; display: flex; gap: 0.4rem; justify-content: flex-end; padding: 0.6rem 1rem; border-top: 1px solid var(--af-border); }
+.af-wiz-foot button { width: auto; flex: none; }
+.af-wiz-foot button:first-child { margin-right: auto; }
+
+/* Lanzadores de asistentes y generadores (panel «Crear») */
+.adventure-forge .af-section-title { margin: 0.9rem 0 0.4rem; border: 0; font-size: 1.05rem; }
+.adventure-forge .af-wiz-launchers { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.4rem; }
+.adventure-forge .af-wiz-launch { justify-content: flex-start; text-align: left; gap: 0.6rem; padding: 0.45rem 0.6rem; height: auto; line-height: 1.25; white-space: normal; min-width: 0; }
+.adventure-forge .af-wiz-launch img { width: 40px; height: 40px; border: 0; flex: none; }
+.adventure-forge .af-wiz-launch span { display: grid; min-width: 0; }
+.adventure-forge .af-wiz-launch small { opacity: 0.75; font-weight: normal; }
+.adventure-forge .af-gen { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+.adventure-forge .af-gen-kinds { display: grid; gap: 0.2rem; }
+.adventure-forge .af-gen-kinds button { justify-content: flex-start; gap: 0.5rem; padding: 0.2rem 0.4rem; background: transparent; border: 1px solid transparent; }
+.adventure-forge .af-gen-kinds button img { width: 26px; height: 26px; border: 0; }
+.adventure-forge .af-gen-kinds button.active { border-color: var(--af-accent); background: var(--af-soft); }
+.adventure-forge .af-gen-opts { display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.adventure-forge .af-gen-opts label { display: inline-flex; gap: 0.35rem; align-items: center; }
+.adventure-forge .af-gen-opts button { width: auto; flex: none; }
+.af-gen-card { border: 1px solid var(--af-border, #7a7971); border-radius: 6px; padding: 0.6rem 0.75rem; background: var(--af-softer, transparent); }
+.af-gen-card header { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.4rem; }
+.af-gen-card header img { width: 48px; height: 48px; border: 0; flex: none; }
+.af-gen-card header small { opacity: 0.7; }
+.af-gen-card h3 { margin: 0; border: 0; font-size: 1.2rem; text-wrap: balance; }
+.af-gen-card > p { margin: 0 0 0.4rem; }
+.af-gen-card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.7rem; margin: 0; }
+.af-gen-card dt { font-weight: 600; opacity: 0.8; }
+.af-gen-card dd { margin: 0; overflow-wrap: anywhere; }
+.af-gen-card footer { display: flex; gap: 0.4rem; justify-content: flex-end; margin-top: 0.6rem; }
+.af-gen-card footer button { width: auto; flex: none; }
+.adventure-forge .af-gen-history { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.adventure-forge .af-gen-history button { width: auto; gap: 0.3rem; padding: 0.1rem 0.45rem; height: auto; font-size: 0.85em; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adventure-forge .af-gen-history img { width: 18px; height: 18px; border: 0; }
+.adventure-forge .af-gen-lists { margin-top: 0.9rem; }
+.adventure-forge .af-gen-lists textarea { width: 100%; font-family: var(--font-mono, monospace); font-size: 0.85em; margin: 0.3rem 0; }
+.adventure-forge .af-row-end { justify-content: flex-end; }
+.adventure-forge .af-row-end button { width: auto; flex: none; }
+
+/* Exploración (panel) */
+.adventure-forge .af-ov-card h3 img { width: 22px; height: 22px; border: 0; vertical-align: middle; }
+.adventure-forge .af-explore-party { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.adventure-forge .af-explore-party label { display: inline-flex; gap: 0.4rem; align-items: center; }
+.adventure-forge .af-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.adventure-forge .af-roles li { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(8rem, 12rem); gap: 0.55rem; align-items: center; padding: 0.3rem 0.4rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.adventure-forge .af-roles li.vacant { border-style: dashed; }
+.adventure-forge .af-roles img { width: 36px; height: 36px; border: 0; border-radius: 4px; object-fit: cover; }
+.adventure-forge .af-roles div { display: grid; min-width: 0; }
+.adventure-forge .af-roles small { opacity: 0.75; }
+.adventure-forge .af-roles-compact li { grid-template-columns: 30px minmax(0, 1fr); }
+.adventure-forge .af-roles-compact li select, .adventure-forge .af-roles-compact li > span { grid-column: 1 / -1; }
+.adventure-forge .af-roles-compact img { width: 30px; height: 30px; }
+.adventure-forge .af-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.4rem 1rem; }
+.adventure-forge .af-form-grid label { display: flex; gap: 0.4rem; align-items: center; justify-content: space-between; }
+.adventure-forge .af-form-grid select { max-width: 11rem; }
+.adventure-forge .af-seg-wide { display: flex; }
+.adventure-forge .af-seg-wide button { flex: 1; }
+
+/* Mapa: niebla, lugares, grupo y clima */
+.af-rm-fogbase { fill: #c9ced4; stroke: #aab1b9; stroke-width: 1; }
+.af-rm-fog { pointer-events: none; }
+.af-rm-fog.s0 { opacity: 1; }
+.af-rm-fog.s1 { opacity: 0.45; }
+.af-rm-fog.gm.s0 { opacity: 0.6; }
+.af-rm-fog.gm.s1 { opacity: 0.28; }
+.af-rm-fogpaint-0 .af-rm-hex { filter: grayscale(1) brightness(1.4); }
+.af-rm-fogpaint-1 .af-rm-hex { filter: grayscale(0.6) brightness(1.15); }
+.af-rm-fogpaint-2 .af-rm-hex { filter: none; }
+.af-mm-fog { fill: #9aa3ad; }
+.af-rm-poi { cursor: pointer; }
+.af-rm-poi-ring { fill: #1d1a16; stroke: #f4ead2; stroke-width: 1.4; }
+.af-rm-poi.undiscovered { opacity: 0.55; }
+.af-rm-poi.undiscovered .af-rm-poi-ring { stroke-dasharray: 2 2; }
+.af-rm-trail { fill: none; stroke: #f8f1de; stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0.9; pointer-events: none; }
+.af-rm-party { cursor: grab; }
+.af-rm-party-pin { fill: #2a5a4a; stroke: #f8f1de; stroke-width: 2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
+.af-rm-party.selected .af-rm-party-pin { stroke: #ffd76a; stroke-width: 3; }
+.af-rm-trip { fill: none; stroke: #f8f1de; stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; }
+.af-rm-weather { width: auto; flex: none; gap: 0.35rem; padding: 0.1rem 0.35rem; background: transparent; white-space: nowrap; }
+.af-rm-weather img { width: 22px; height: 22px; border: 0; }
+.af-rm-weathercard { display: flex; gap: 0.5rem; align-items: center; padding: 0.4rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); margin: 0.4rem 0; }
+.af-rm-weathercard img { width: 40px; height: 40px; border: 0; }
+.af-rm-weathercard div { display: grid; }
+.af-rm-weathercard small { opacity: 0.75; }
+.af-rm-pois-list { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.25rem; }
+.af-rm-pois-list li { display: flex; gap: 0.45rem; align-items: center; padding: 0.25rem 0.35rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-rm-pois-list li.undiscovered { border-style: dashed; opacity: 0.8; }
+.af-rm-pois-list img { width: 30px; height: 30px; border: 0; flex: none; }
+.af-rm-pois-list .af-grow { display: grid; min-width: 0; }
+.af-rm-pois-list small { opacity: 0.8; overflow-wrap: anywhere; }
+.af-rm-pois-list a { flex: none; padding: 0.2rem; }
+.af-explore-state { font-weight: normal; padding: 0 0.35rem; border-radius: 999px; border: 1px solid var(--af-border); }
+.af-explore-state.s0 { color: var(--af-bad); border-color: currentColor; }
+.af-explore-state.s1 { color: #c08a2a; border-color: currentColor; }
+.af-explore-state.s2 { color: var(--af-ok); border-color: currentColor; }
+
+/* Corte, pilares y malestar */
+.af-pillars { display: grid; gap: 0.2rem; margin: 0.5rem 0; }
+.af-pillar { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 2rem; gap: 0.4rem; align-items: center; }
+.af-pillar strong { text-align: right; font-variant-numeric: tabular-nums; }
+.af-pillar-bar, .af-unrest-bar { display: block; height: 0.5rem; border-radius: 999px; background: rgba(127, 127, 127, 0.25); overflow: hidden; }
+.af-pillar-bar > span { display: block; height: 100%; background: #6a9a5a; transition: width 0.3s ease; }
+.af-pillar.low .af-pillar-bar > span { background: var(--af-bad); }
+.af-unrest { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.2rem; gap: 0.4rem; align-items: center; margin-bottom: 0.4rem; }
+.af-unrest-bar > span { display: block; height: 100%; background: #c08a2a; transition: width 0.3s ease; }
+.af-unrest.bad .af-unrest-bar > span { background: var(--af-bad); }
+.af-unrest input { width: 3.2rem; min-width: 0; }
+.af-court { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+.af-court li { display: grid; justify-items: center; gap: 0.15rem; padding: 0.3rem 0.2rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); text-align: center; min-width: 0; }
+.af-court li.vacant { border-style: dashed; }
+.af-court li.penalty { border-color: color-mix(in srgb, var(--af-bad) 60%, transparent); }
+.af-court-portrait img { width: 40px; height: 40px; border: 0; border-radius: 50%; object-fit: cover; }
+.af-court-portrait img.af-court-role { border-radius: 6px; opacity: 0.7; }
+.af-court li:not(.vacant) .af-court-portrait img { box-shadow: 0 0 0 2px var(--af-realm, #888); }
+.af-court-label { font-size: 0.8em; font-weight: 600; line-height: 1.15; }
+.af-court select { width: 100%; font-size: 0.8em; height: 1.6rem; }
+.af-court small { font-size: 0.8em; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.af-realm-log small { opacity: 0.75; }
+
+/* Tarjetas de chat */
+.chat-message .af-gen-card dl { font-size: 0.9em; }
+.chat-message .af-journey h3 { margin: 0 0 0.3rem; }
+.chat-message .af-journey ol { margin: 0; padding-left: 1.2rem; }
+.chat-message .af-journey li ul { margin: 0.15rem 0 0.3rem; padding-left: 0.6rem; list-style: none; }
+.chat-message .af-journey small { opacity: 0.75; }
+.chat-message .af-journey > p { margin: 0.4rem 0 0; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .af-pillar-bar > span, .af-unrest-bar > span { transition: none; } }
+.af-rm-side > * { flex-shrink: 0; }
+.af-rm-date { white-space: nowrap; }

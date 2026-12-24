@@ -557,7 +557,9 @@
         "resources": "Recursos",
         "overview": "Inicio",
         "realms": "Reinos",
-        "armies": "Ejércitos"
+        "armies": "Ejércitos",
+        "create": "Crear",
+        "exploration": "Exploración"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -1191,6 +1193,26 @@
       "influenceAnnex": {
         "Name": "Anexión por influencia",
         "Hint": "Un territorio libre se une al reino con influencia dominante igual o mayor durante tres periodos. 0 desactiva la expansión cultural."
+      },
+      "fogOfWar": {
+        "Name": "Niebla de guerra en el mapa",
+        "Hint": "Los jugadores sólo ven los territorios avistados o explorados."
+      },
+      "partyHexesPerDay": {
+        "Name": "Hexágonos por día",
+        "Hint": "Hexágonos de terreno llano que recorre el grupo en un día a ritmo normal."
+      },
+      "encounterChance": {
+        "Name": "Probabilidad de encuentro (%)",
+        "Hint": "Por hexágono recorrido, antes de aplicar el clima, el ritmo y las amenazas."
+      },
+      "travelAdvancesTime": {
+        "Name": "Los viajes avanzan el reloj",
+        "Hint": "Al viajar con el grupo, el tiempo del mundo avanza los días del viaje."
+      },
+      "realmEventChance": {
+        "Name": "Probabilidad de suceso de reino (%)",
+        "Hint": "Por reino y turno."
       }
     },
     "Sim": {
@@ -1617,7 +1639,18 @@
         "search": "Buscar a mi alrededor",
         "realmMap": "Abrir el mapa del reino",
         "battle": "Simulador de batallas",
-        "tutorials": "Tutoriales"
+        "tutorials": "Tutoriales",
+        "wizard_world": "Asistente: nuevo mundo",
+        "wizard_realm": "Asistente: nuevo reino",
+        "wizard_settlement": "Asistente: nuevo asentamiento",
+        "wizard_npc": "Asistente: nuevo PNJ",
+        "wizard_quest": "Asistente: nueva misión",
+        "wizard_shop": "Asistente: nueva tienda",
+        "gen_npc": "Generar PNJ",
+        "gen_hook": "Generar gancho de aventura",
+        "gen_encounter": "Generar encuentro",
+        "gen_rumor": "Generar rumor",
+        "gen_site": "Generar lugar de aventura"
       }
     },
     "ChatCmd": {
@@ -1664,7 +1697,8 @@
         "paint": "Pintar terreno",
         "realm": "Asignar reino",
         "erase": "Borrar territorios",
-        "cell": "Pintar casillas"
+        "cell": "Pintar casillas",
+        "fog": "Niebla"
       },
       "ModeHint": {
         "select": "Pulsa un territorio para ver y editar sus datos; pulsa una casilla vacía para crear uno. Arrastra el fondo para moverte, la rueda hace zoom y puedes arrastrar los ejércitos (con Mayús llegan al instante).",
@@ -1672,7 +1706,8 @@
         "realm": "Pinta arrastrando para asignar territorios a un reino (o quitarlos con «Sin reino»).",
         "erase": "Arrastra sobre los territorios que quieras borrar.",
         "city_select": "Arrastra planos de la paleta a una casilla libre para construir (Mayús: gratis). Pulsa un edificio para verlo; arrástralo para moverlo.",
-        "city_cell": "Elige un tipo de casilla arriba y pinta arrastrando: calles, plazas, agua, murallas, jardines o bloqueadas."
+        "city_cell": "Elige un tipo de casilla arriba y pinta arrastrando: calles, plazas, agua, murallas, jardines o bloqueadas.",
+        "fog": "Pinta el estado de exploración: sin explorar, avistado o explorado."
       },
       "ShowLabels": "Mostrar nombres",
       "ShowArmies": "Mostrar ejércitos",
@@ -2044,6 +2079,395 @@
       "Remove": "Quitar ejemplos",
       "RemoveConfirm": "Se borrarán los datos marcados como ejemplo (las misiones de ejemplo se borran a mano). ¿Seguir?",
       "Removed": "{n} elementos de ejemplo borrados."
+    },
+    "Wizard": {
+      "Title": "Asistente",
+      "Section": "Asistentes",
+      "Steps": "Pasos",
+      "RollAll": "Tirar todo",
+      "Roll": "Tirar al azar",
+      "Back": "Atrás",
+      "Next": "Siguiente",
+      "Create": "Crear",
+      "NoOptions": "No hay opciones todavía.",
+      "Created": "Creado: {name}",
+      "World": {
+        "Title": "Nuevo mundo",
+        "Short": "Mapa de hexágonos con terrenos, reinos, amenazas y lugares.",
+        "Intro": "Genera un mapa completo. Cambia los valores y mira la vista previa; la misma semilla da el mismo mapa.",
+        "Step": {
+          "shape": "Forma",
+          "terrain": "Terreno",
+          "realms": "Reinos y peligros"
+        },
+        "Field": {
+          "shape": "Forma del mundo",
+          "cols": "Columnas",
+          "rows": "Filas",
+          "seed": "Semilla",
+          "water": "Agua",
+          "mountains": "Montañas",
+          "forest": "Bosques",
+          "ruins": "Ruinas",
+          "realms": "Reinos",
+          "realmShare": "Tierra con dueño",
+          "threats": "Amenazas",
+          "poiDensity": "Lugares de interés",
+          "fog": "Empezar con niebla de guerra",
+          "replace": "Sustituir el mapa actual"
+        },
+        "Choice": {
+          "continent": "Continente",
+          "open": "Tierra abierta",
+          "coast": "Costa"
+        },
+        "Hint": {
+          "seed": "Apunta la semilla si quieres repetir este mapa.",
+          "realmShare": "Parte de la tierra que se reparten los reinos.",
+          "poiDensity": "Probabilidad de que un hexágono tenga algo que descubrir.",
+          "fog": "Cada reino conoce su territorio y lo que lo rodea; el resto queda por explorar.",
+          "replace": "Si no lo marcas, el mapa nuevo se añade a la derecha del actual."
+        },
+        "Preview": "Vista previa del mapa",
+        "Stats": "{land} hexágonos de tierra · {realms} reinos · {threats} amenazas · {pois} lugares",
+        "ReplaceWarn": "Se borrarán los territorios, reinos y amenazas actuales. ¿Continuar?",
+        "Done": "Mundo creado: {territories} territorios, {realms} reinos y {threats} amenazas."
+      },
+      "Realm": {
+        "Title": "Nuevo reino",
+        "Short": "Nombre, estandarte, capital y corte.",
+        "Intro": "Crea un reino con su facción, su capital y los cargos de la corte.",
+        "Step": {
+          "identity": "Identidad",
+          "capital": "Capital",
+          "court": "Corte"
+        },
+        "Field": {
+          "name": "Nombre",
+          "banner": "Estandarte",
+          "color": "Color",
+          "capitalId": "Capital",
+          "capitalName": "Nombre de la capital",
+          "claimRadius": "Territorios reclamados alrededor"
+        },
+        "NewCapital": "Crear una capital nueva",
+        "Hint": {
+          "claimRadius": "Los territorios libres a esta distancia de la capital pasan al reino.",
+          "capitalName": "Déjalo vacío para conservar el nombre del territorio."
+        }
+      },
+      "Settlement": {
+        "Title": "Nuevo asentamiento",
+        "Short": "Aldea, pueblo o ciudad con sus edificios.",
+        "Intro": "Da forma a un asentamiento y colócalo en un territorio del mapa.",
+        "Step": {
+          "concept": "Concepto",
+          "place": "Ubicación"
+        },
+        "Field": {
+          "name": "Nombre",
+          "size": "Tamaño",
+          "gov": "Gobierno",
+          "feature": "Rasgo notable",
+          "problem": "Problema actual",
+          "inn": "Posada",
+          "territoryId": "Territorio",
+          "buildings": "Edificios iniciales",
+          "journal": "Crear una entrada de diario"
+        },
+        "Choice": {
+          "hamlet": "Aldea",
+          "village": "Pueblo",
+          "town": "Villa",
+          "city": "Ciudad"
+        },
+        "Size": {
+          "hamlet": "Aldea",
+          "village": "Pueblo",
+          "town": "Villa",
+          "city": "Ciudad"
+        },
+        "NeedTerritory": "Elige un territorio. Si no hay ninguno, crea antes un mapa.",
+        "Hint": {
+          "buildings": "Se colocan ya construidos en las casillas centrales."
+        }
+      },
+      "Npc": {
+        "Title": "Nuevo PNJ",
+        "Short": "Nombre, oficio, rasgos, deseos y un secreto.",
+        "Intro": "Cada campo tiene su dado. Ajusta lo que quieras antes de crearlo.",
+        "Step": {
+          "who": "Personaje",
+          "create": "Crear"
+        },
+        "Field": {
+          "name": "Nombre",
+          "role": "Oficio",
+          "look": "Aspecto",
+          "trait": "Carácter",
+          "want": "Quiere",
+          "secret": "Secreto",
+          "quirk": "Manía",
+          "makeActor": "Crear actor y entrada de diario",
+          "post": "Enviar al chat (sólo GM)"
+        }
+      },
+      "Quest": {
+        "Title": "Nueva misión",
+        "Short": "Gancho, giro y recompensa.",
+        "Intro": "Genera un gancho de aventura y conviértelo en misión.",
+        "Step": {
+          "hook": "Gancho"
+        },
+        "Field": {
+          "title": "Título",
+          "text": "Planteamiento",
+          "patron": "Quién lo pide",
+          "place": "Dónde",
+          "twist": "Giro (sólo GM)",
+          "reward": "Recompensa"
+        }
+      },
+      "Shop": {
+        "Title": "Nueva tienda",
+        "Short": "Tipo, nombre y tendero.",
+        "Intro": "Crea una tienda a partir de una plantilla con nombre y tendero al azar.",
+        "Step": {
+          "shop": "Tienda"
+        },
+        "Field": {
+          "preset": "Tipo",
+          "name": "Nombre",
+          "keeper": "Tendero"
+        }
+      }
+    },
+    "Gen": {
+      "Title": "Generador",
+      "Section": "Generadores",
+      "Roll": "Tirar",
+      "Post": "Enviar al chat",
+      "Empty": "Elige un generador para ver un resultado.",
+      "History": "Resultados anteriores",
+      "Lists": "Listas de los generadores",
+      "ListsHint": "Una entrada por línea. «3|texto» pesa el triple. {clave} inserta otra lista y {d:2d6} tira dados. Los sucesos admiten efectos: «texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits».",
+      "Custom": "Personalizada",
+      "Reset": "Restaurar la original",
+      "ListSaved": "Lista guardada.",
+      "AnyTerrain": "Cualquier terreno",
+      "True": "Verdadero",
+      "False": "Falso",
+      "Kind": {
+        "npc": "PNJ",
+        "settlement": "Asentamiento",
+        "hook": "Gancho de aventura",
+        "site": "Lugar de aventura",
+        "poi": "Lugar de interés",
+        "encounter": "Encuentro",
+        "rumor": "Rumor",
+        "faction": "Facción",
+        "inn": "Posada",
+        "realmName": "Nombre de reino",
+        "weather": "Clima",
+        "realmEvent": "Suceso de reino"
+      },
+      "Field": {
+        "role": "Oficio",
+        "look": "Aspecto",
+        "trait": "Carácter",
+        "want": "Quiere",
+        "secret": "Secreto",
+        "quirk": "Manía",
+        "size": "Tamaño",
+        "gov": "Gobierno",
+        "feature": "Rasgo notable",
+        "problem": "Problema",
+        "goods": "Produce",
+        "inn": "Posada",
+        "notable": "Personaje notable",
+        "patron": "Quién lo pide",
+        "place": "Dónde",
+        "twist": "Giro",
+        "reward": "Recompensa",
+        "danger": "Peligro",
+        "loot": "Botín",
+        "kind": "Tipo",
+        "detail": "Detalle",
+        "terrain": "Terreno",
+        "attitude": "Actitud",
+        "distance": "Distancia",
+        "truth": "Es",
+        "goal": "Objetivo",
+        "method": "Método",
+        "leader": "Líder",
+        "owner": "Dueño",
+        "rumor": "Se rumorea",
+        "ruler": "Gobernante",
+        "travel": "Ritmo de marcha",
+        "season": "Estación",
+        "effects": "Efectos"
+      },
+      "Attitude": {
+        "hostile": "Hostil",
+        "wary": "Recelosa",
+        "neutral": "Neutral",
+        "friendly": "Amistosa"
+      },
+      "Distance": {
+        "close": "Cuerpo a cuerpo",
+        "near": "Cerca",
+        "far": "Lejos"
+      },
+      "Create": {
+        "actor": "Crear actor",
+        "journal": "Crear diario",
+        "quest": "Crear misión",
+        "rumor": "Añadir rumor",
+        "faction": "Crear facción",
+        "poi": "Añadir al mapa",
+        "none": ""
+      },
+      "LakeName": "Lago de {name}",
+      "CoastName": "Costa de {name}"
+    },
+    "Poi": {
+      "Kind": {
+        "ruin": "Ruina",
+        "cave": "Cueva",
+        "tower": "Torre",
+        "shrine": "Santuario",
+        "camp": "Campamento",
+        "dungeon": "Mazmorra",
+        "monolith": "Monolito",
+        "grave": "Tumba",
+        "village": "Aldea",
+        "battlefield": "Campo de batalla",
+        "lair": "Guarida",
+        "spring": "Manantial",
+        "bridge": "Puente",
+        "mine": "Mina",
+        "oddity": "Rareza"
+      }
+    },
+    "Weather": {
+      "clear": "Despejado",
+      "cloudy": "Nublado",
+      "rain": "Lluvia",
+      "storm": "Tormenta",
+      "fog": "Niebla",
+      "wind": "Viento",
+      "heat": "Calor",
+      "snow": "Nieve",
+      "blizzard": "Ventisca",
+      "Season": {
+        "0": "Primavera",
+        "1": "Verano",
+        "2": "Otoño",
+        "3": "Invierno"
+      }
+    },
+    "Explore": {
+      "Title": "Exploración",
+      "NoRoute": "No hay camino hasta ese territorio o el grupo no está en el mapa.",
+      "Explored": "Territorio explorado",
+      "Found": "Descubrís: {name}",
+      "Ambush": "¡Emboscada! {what}",
+      "Encounter": "Encuentro: {what}",
+      "Journal": "Diario de viaje",
+      "TotalDays": "{days} días de viaje",
+      "Foraged": "Comida conseguida: {n}",
+      "Stopped": "El viaje se detiene por el encuentro",
+      "Party": "Grupo",
+      "Role": {
+        "guide": "Guía",
+        "watch": "Vigía",
+        "forager": "Forrajeador",
+        "hunter": "Cazador",
+        "scout": "Explorador"
+      },
+      "RoleHint": {
+        "guide": "Más probabilidad de descubrir lugares al entrar en un hexágono.",
+        "watch": "El grupo nunca es sorprendido en un encuentro.",
+        "forager": "Consigue comida durante el viaje.",
+        "hunter": "Consigue más comida, con menos frecuencia.",
+        "scout": "Avista los hexágonos a dos pasos en vez de uno."
+      },
+      "Pace": {
+        "slow": "Lento",
+        "normal": "Normal",
+        "fast": "Rápido"
+      },
+      "PaceLabel": "Ritmo",
+      "Fog": "Niebla de guerra",
+      "FogCovered": "Todo el mapa queda sin explorar.",
+      "FogRevealed": "Todo el mapa queda explorado.",
+      "HubHint": "Coloca al grupo en el mapa y arrastra su ficha para viajar: cada hexágono cuesta días según terreno, clima y ritmo, y puede traer encuentros y descubrimientos.",
+      "Counts": "{unknown} sin explorar · {seen} avistados · {explored} explorados",
+      "CoverAll": "Cubrir todo",
+      "RevealAll": "Revelar todo",
+      "Weather": "Clima",
+      "RollWeather": "Tirar clima",
+      "WeatherSpeed": "Marcha ×{speed}",
+      "Location": "Ubicación del grupo",
+      "Rules": "Reglas del viaje",
+      "FoodResource": "Recurso de comida",
+      "NoFood": "No contar comida",
+      "State": {
+        "0": "Sin explorar",
+        "1": "Avistado",
+        "2": "Explorado"
+      },
+      "NoPois": "Nada conocido aquí.",
+      "AddPoi": "Lugar al azar",
+      "RollEncounter": "Tirar encuentro",
+      "PartyHere": "El grupo está aquí",
+      "TravelHere": "Viajar aquí ({days} d)",
+      "PlaceParty": "Poner al grupo aquí",
+      "Hide": "Ocultar a los jugadores",
+      "Reveal": "Mostrar a los jugadores",
+      "NotPlaced": "Sin colocar",
+      "Roles": "Cargos de viaje",
+      "DragHint": "Arrastra la ficha del grupo a un territorio para viajar. Con Mayús se coloca sin viajar.",
+      "DaysShort": "{days} d",
+      "ShowPois": "Lugares de interés",
+      "ShowParty": "Grupo",
+      "ShowFog": "Niebla (vista del GM)"
+    },
+    "Kingdom": {
+      "Unrest": "Malestar",
+      "Revolt": "Revuelta en {place} ({realm}): el malestar estalla.",
+      "Vacant": "Vacante",
+      "Court": "Corte",
+      "Events": "Sucesos",
+      "RollEvent": "Suceso al azar",
+      "Role": {
+        "ruler": "Gobernante",
+        "counselor": "Consejero",
+        "general": "General",
+        "treasurer": "Tesorero",
+        "diplomat": "Diplomático",
+        "priest": "Sumo sacerdote",
+        "marshal": "Mariscal",
+        "spymaster": "Jefe de espías",
+        "steward": "Mayordomo"
+      },
+      "RoleEffect": {
+        "ruler": "+1 estabilidad por turno. Vacante: +1 malestar por turno.",
+        "counselor": "−1 malestar por turno.",
+        "general": "+10 % defensa en todo el reino.",
+        "treasurer": "+10 % de producción.",
+        "diplomat": "+10 de influencia por territorio.",
+        "priest": "+1 estabilidad por turno.",
+        "marshal": "Las amenazas hacen la mitad de daño.",
+        "spymaster": "+5 influencia; repite los sucesos negativos una vez.",
+        "steward": "+0,5 % de crecimiento de población."
+      },
+      "Pillar": {
+        "economy": "Economía",
+        "loyalty": "Lealtad",
+        "defense": "Defensa",
+        "culture": "Cultura"
+      }
     }
   }
 }

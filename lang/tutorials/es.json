@@ -86,6 +86,49 @@
    "tips": []
   },
   {
+   "id": "create",
+   "group": "basics",
+   "icon": "fa-wand-magic-sparkles",
+   "feature": null,
+   "title": "Asistentes y generadores",
+   "intro": "Crea contenido en segundos: mundos, reinos, asentamientos, PNJ, misiones y tiendas paso a paso, o resultados sueltos con un clic.",
+   "steps": [
+    {
+     "title": "Abre la pestaña Crear",
+     "text": "*Panel → Crear* reúne los **asistentes** (arriba) y los **generadores** (abajo). También están en el buscador rápido (`Mayús+K`).",
+     "action": {
+      "open": "hub:create"
+     }
+    },
+    {
+     "title": "Usa un asistente",
+     "text": "Cada paso tiene campos con su dado {fa-dice-d20} y un botón **Tirar todo**. La vista previa se actualiza al cambiar cualquier valor. **Crear** está disponible desde el primer paso.",
+     "action": {
+      "open": "wizard:npc"
+     }
+    },
+    {
+     "title": "Genera un mundo entero",
+     "text": "El asistente **Nuevo mundo** crea un mapa de hexágonos con terrenos, reinos, amenazas y lugares de interés. Apunta la **semilla** para repetir un mapa que te guste.",
+     "action": {
+      "open": "wizard:world"
+     }
+    },
+    {
+     "title": "Tira en un generador",
+     "text": "Elige un generador a la izquierda y pulsa **Tirar**. Con el resultado puedes **Enviar al chat** o crear el actor, la misión, el rumor o la facción. Los últimos resultados quedan debajo."
+    },
+    {
+     "title": "Personaliza las listas",
+     "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista y `{d:2d6}` para tirar dados. **Restaurar la original** deshace los cambios."
+    }
+   ],
+   "example": null,
+   "tips": [
+    "Los sucesos de reino admiten efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`."
+   ]
+  },
+  {
    "id": "quests",
    "group": "adventure",
    "icon": "fa-scroll",
@@ -747,6 +790,77 @@
     {
      "title": "Úsalas en la historia",
      "text": "Enlaza una amenaza con una misión (por ejemplo, los jugadores encuentran el campamento) y dale una **recompensa** en recursos."
+    }
+   ],
+   "example": "realms",
+   "tips": []
+  },
+  {
+   "id": "exploration",
+   "group": "domains",
+   "icon": "fa-person-hiking",
+   "feature": "realms",
+   "title": "Exploración y viajes",
+   "intro": "Niebla de guerra, viajes hexágono a hexágono con clima y cargos, encuentros y lugares que descubrir.",
+   "steps": [
+    {
+     "title": "Activa la niebla",
+     "text": "*Panel → Exploración* → **Niebla de guerra**. Los jugadores sólo ven lo avistado o explorado; tú ves la niebla atenuada. Con la herramienta {fa-cloud} del mapa pintas el estado a mano.",
+     "action": {
+      "open": "hub:exploration"
+     }
+    },
+    {
+     "title": "Coloca al grupo",
+     "text": "Selecciona un territorio en el mapa → **Poner al grupo aquí**. Aparece la ficha del grupo y se revelan los hexágonos vecinos.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Reparte los cargos",
+     "text": "**Guía** (descubre más), **Vigía** (sin sorpresas), **Forrajeador** y **Cazador** (comida) y **Explorador** (ve dos hexágonos). Pulsa la ficha del grupo o el clima de la barra para verlos."
+    },
+    {
+     "title": "Viaja",
+     "text": "Arrastra la ficha del grupo a otro territorio: verás la ruta y los días. Al soltar, cada hexágono se explora, puede haber encuentros y lugares descubiertos, el clima cambia cada día y el reloj avanza. El diario de viaje llega al chat."
+    },
+    {
+     "title": "Lugares de interés",
+     "text": "Cada territorio puede tener ruinas, cuevas, santuarios… Añade uno al azar con **Lugar al azar** y decide si los jugadores lo ven {fa-eye}."
+    }
+   ],
+   "example": null,
+   "tips": [
+    "Elige un recurso de comida en *Exploración → Reglas del viaje* para descontar raciones por día y sumar lo forrajeado."
+   ]
+  },
+  {
+   "id": "kingdom",
+   "group": "domains",
+   "icon": "fa-crown",
+   "feature": "realms",
+   "title": "Corte, malestar y sucesos",
+   "intro": "Cada reino tiene cargos, un nivel de malestar y sucesos que llegan con los turnos.",
+   "steps": [
+    {
+     "title": "Asigna la corte",
+     "text": "Entra en un reino del mapa: el panel muestra la **Corte** con nueve cargos. Cada cargo ocupado da una ventaja (pasa el ratón para verla); sin gobernante, el malestar sube cada turno.",
+     "action": {
+      "open": "realmMap"
+     }
+    },
+    {
+     "title": "Vigila el malestar",
+     "text": "Sube con territorios inestables y cargos vacantes y baja con el consejero. Resta estabilidad y producción; a partir de 15 estalla una **revuelta**."
+    },
+    {
+     "title": "Sucesos",
+     "text": "Cada turno, cada reino puede tener un suceso (ajuste *Probabilidad de suceso de reino*). Se aplica solo y queda en el registro del reino. **Suceso al azar** lanza uno a mano."
+    },
+    {
+     "title": "Pilares",
+     "text": "Economía, Lealtad, Defensa y Cultura resumen el estado del reino según sus edificios, estabilidad y defensa."
     }
    ],
    "example": "realms",

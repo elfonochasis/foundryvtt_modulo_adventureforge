@@ -1,0 +1,131 @@
+/**
+ * Listas de los generadores aleatorios (español).
+ * Formato de cada entrada: «texto», «peso|texto» o «texto => efectos».
+ * Dentro de un texto, {clave} inserta una tirada de otra lista y {d:2d6} una tirada de dados.
+ * El GM puede sustituir cualquier lista desde Panel → Generadores → Listas.
+ */
+export default {
+  /* ---------- Nombres de persona ---------- */
+  "name.start": ["Al", "Bel", "Cor", "Dar", "El", "Fen", "Gar", "Hal", "Is", "Jor", "Ka", "Lu", "Mar", "Nor", "Os", "Per", "Ro", "Sel", "Tor", "Ul", "Val", "Yr", "Zar", "Brun", "Cas", "Dre", "Ev", "Gwen", "Ilm", "Mer"],
+  "name.mid": ["", "", "", "a", "e", "i", "o", "an", "en", "ar", "or", "il", "ad", "ur"],
+  "name.endM": ["ric", "dor", "mund", "win", "bert", "gar", "o", "ion", "ac", "ald", "an", "us", "ec", "im", "ol"],
+  "name.endF": ["a", "ia", "wen", "eth", "ina", "ra", "ela", "ys", "is", "ana", "ilde", "ea", "et", "aine", "ra"],
+  "name.surname": ["de {place}", "Piedrafría", "Tresríos", "Mano Firme", "el Tuerto", "Ventisca", "Hojanegra", "Garra de Oso", "del Molino", "Cuervo", "Valleoscuro", "Brasaviva", "la Vieja", "Rompehielos", "Barbagris", "Hijodelfango", "Altozano", "Martillo", "Cardo", "Sinpatria"],
+
+  /* ---------- Lugares ---------- */
+  "place.a": ["Roca", "Vado", "Monte", "Puente", "Torre", "Fuente", "Valle", "Cerro", "Peña", "Hoya", "Prado", "Robledal", "Castro", "Soto", "Cañada", "Atalaya", "Pozo", "Llano", "Sierra", "Hondo"],
+  "place.b": ["del Moro", "del Cuervo", "del Rey", "de Antaño", "de Ceniza", "del Hielo", "del Lobo", "de la Quiebra", "de Hierro", "del Abismo", "de Plata", "Gris", "de los Ahorcados", "de la Cima", "del Sauce", "de Ánimas", "del Oro", "del Fraile", "de los Perdidos", "de Sangre"],
+  "place.one": ["Brumal", "Ostravia", "Calderia", "Vallenor", "Hierrogrís", "Murcanda", "Ventoria", "Sablón", "Duramar", "Nevadia", "Carbonera", "Espinar", "Orvalle", "Torrequemada", "Lindaris", "Grajal", "Aldoria", "Saltamar", "Cuervaria", "Peñamora"],
+  place: ["3|{place.a} {place.b}", "2|{place.one}"],
+  realm: ["3|Reino de {place.one}", "2|Marca de {place.one}", "Principado de {place.one}", "Ducado de {place.a} {place.b}", "Señorío de {place.one}", "Liga de {place.one}", "Condado de {place.one}", "Tierras de {place.one}"],
+
+  /* ---------- PNJ ---------- */
+  "npc.role": ["herrera", "posadero", "guardia de la puerta", "sacerdotisa", "mercader de especias", "cazador furtivo", "contrabandista", "escriba", "curandera", "mercenario retirado", "alcalde", "juglar", "cartógrafa", "carbonero", "noble arruinado", "monje errante", "minera", "pescador", "boticaria", "capitán de la guardia", "bandolero arrepentido", "vidente", "maestro de obras", "pastora"],
+  "npc.look": ["una cicatriz que le cruza la ceja", "manos llenas de callos", "ropa cara pero remendada", "un ojo de cristal", "dientes de oro", "tatuajes rituales en el cuello", "el pelo blanco aunque es joven", "una cojera leve", "voz ronca", "olor a humo", "joyas baratas por todas partes", "una capa bordada con un escudo borrado", "manos temblorosas", "una sonrisa que no llega a los ojos"],
+  "npc.trait": ["desconfiado", "charlatán", "generoso", "codicioso", "valiente hasta la temeridad", "cobarde", "devoto", "cínico", "honrado", "rencoroso", "curioso", "melancólico", "orgulloso", "supersticioso", "leal", "mentiroso compulsivo"],
+  "npc.want": ["saldar una deuda", "vengar a un familiar", "salir del pueblo", "encontrar a su hermana desaparecida", "hacerse rico", "recuperar el honor de su casa", "proteger a su gente", "descubrir un secreto antiguo", "que le dejen en paz", "ganarse el favor del señor", "expiar un crimen", "conseguir una medicina rara"],
+  "npc.secret": ["trabaja para una facción rival", "es un noble exiliado", "mató a alguien hace años", "sabe dónde hay una tumba sin saquear", "le chantajean", "es un cambiaformas", "debe mucho dinero a la persona equivocada", "esconde a un fugitivo", "no es quien dice ser", "vio algo que no debía en el bosque", "adora a un dios prohibido", "tiene un mapa robado"],
+  "npc.quirk": ["habla de sí en tercera persona", "colecciona dientes", "nunca se sienta de espaldas a la puerta", "silba siempre la misma canción", "cuenta todo lo que ve", "regatea hasta por un saludo", "cita proverbios inventados", "se ríe en el peor momento", "lleva un amuleto que toca al mentir"],
+
+  /* ---------- Asentamientos ---------- */
+  "settlement.size": ["4|aldea", "3|pueblo", "2|villa", "1|ciudad"],
+  "settlement.gov": ["un alcalde electo", "un señor feudal", "un consejo de ancianos", "un gremio de mercaderes", "un templo", "una señora de la guerra", "una familia de bandidos", "nadie: cada cual a lo suyo", "un regente en nombre de un niño", "un capitán mercenario"],
+  "settlement.feature": ["un puente de piedra muy antiguo", "un molino que nunca se detiene", "una estatua sin cabeza en la plaza", "murallas de madera ennegrecidas", "un mercado semanal famoso", "un pozo que da agua tibia", "un árbol enorme en el centro", "casas excavadas en la roca", "una torre de vigía derruida", "un santuario lleno de ofrendas", "un puerto fluvial con barcazas"],
+  "settlement.problem": ["los lobos bajan del monte", "la cosecha se ha podrido", "desaparecen niños por la noche", "dos familias están en guerra", "el recaudador llega en tres días", "una enfermedad se extiende", "los bandidos exigen tributo", "el pozo se ha secado", "los muertos no descansan en el cementerio", "un dragón ha sido visto en las cumbres", "el señor ha muerto sin heredero"],
+  "settlement.goods": ["lana", "hierro", "vino", "sal", "madera", "pieles", "queso", "cerámica", "pescado seco", "plata", "miel", "caballos"],
+  "inn.noun": ["El Grifo", "La Jarra", "El Ciervo", "La Lanza", "El Jabalí", "La Corona", "El Puñal", "La Rueda", "El Cuervo", "La Olla", "El Yunque", "La Herradura", "El Dragón", "La Vela"],
+  "inn.of": ["de Plata", "del Herrero", "Errante", "Tuerto", "de Hierro", "del Viajero", "sin Cabeza", "de Bronce", "del Ahorcado", "de las Ánimas", "del Rey", "Borracho"],
+  inn: ["{inn.noun} {inn.of}"],
+
+  /* ---------- Ganchos de aventura ---------- */
+  "hook.patron": ["un sacerdote anciano", "la hija del alcalde", "un mercader asustado", "una bruja del pantano", "el capitán de la guardia", "un fantasma", "un niño huérfano", "una noble con prisas", "un enano exiliado", "el gremio de ladrones", "un caballero herido", "una cofradía de cazadores"],
+  "hook.task": ["recuperar", "escoltar", "destruir", "investigar", "rescatar", "robar", "entregar", "proteger", "encontrar", "sellar"],
+  "hook.target": ["una reliquia sagrada", "una caravana de sal", "un nido de arañas gigantes", "la desaparición de unos leñadores", "a un prisionero", "un libro de conjuros", "un mensaje sellado", "un pozo maldito", "el cuerpo de un héroe", "la llave de una cripta", "un carro de grano", "una espada rota"],
+  "hook.place": ["las ruinas de {place}", "el paso de {place}", "la torre abandonada de {place}", "las minas de {place}", "el bosque de {place}", "el monasterio de {place}", "una cueva junto al río", "el cementerio viejo", "la isla del lago", "el castillo en ruinas de {place}"],
+  "hook.twist": ["el cliente miente", "otro grupo busca lo mismo", "el objetivo no quiere ser rescatado", "hay un traidor entre los aliados", "el lugar está maldito", "el objeto está vivo", "la recompensa es falsa", "la facción rival ya llegó", "todo es una trampa para el grupo", "nada es lo que parece: es un ritual"],
+  "hook.reward": ["{d:4d10} monedas de oro", "un favor del señor", "una propiedad en ruinas", "un mapa del tesoro", "un arma antigua", "el perdón de sus crímenes", "un título menor", "información valiosa", "{d:2d6} caballos", "un lugar en el gremio"],
+  hook: ["{hook.patron} pide {hook.task} {hook.target} en {hook.place}."],
+
+  /* ---------- Rumores ---------- */
+  rumor: ["Dicen que en {place} han visto luces en la torre vieja.", "Un buhonero jura que {npc.role} de {place} {npc.secret}.", "El camino a {place} ya no es seguro: hay {threat.word}.", "En las minas de {place} encontraron plata, y ahora nadie vuelve.", "Pagan bien por pieles en {place}.", "El señor de {place} busca espadas para una guerra.", "Hay un tesoro bajo el altar del santuario de {place}.", "Una caravana desapareció cerca de {place} sin dejar rastro.", "En {place} los muertos caminan cuando no hay luna."],
+  "threat.word": ["bandidos", "lobos", "trasgos", "un ogro", "no muertos", "una manada de huargos", "desertores", "un culto"],
+
+  /* ---------- Facciones ---------- */
+  "faction.a": ["Hermandad", "Orden", "Compañía", "Liga", "Círculo", "Casa", "Cofradía", "Mano", "Guardia", "Llama"],
+  "faction.b": ["del Alba", "de la Rosa Negra", "de Hierro", "del Cuervo Blanco", "de las Siete Llaves", "del Sol Velado", "de la Ceniza", "del Lobo", "de la Moneda", "Silente"],
+  faction: ["{faction.a} {faction.b}"],
+  "faction.goal": ["controlar el comercio de sal", "derrocar al rey", "despertar a un dios dormido", "proteger los caminos", "acumular reliquias", "vengar una masacre antigua", "fundar un reino propio", "erradicar la magia", "monopolizar las minas", "mantener el statu quo"],
+  "faction.method": ["sobornos", "asesinatos", "comercio", "fe y sermones", "chantaje", "mercenarios", "espionaje", "caridad", "magia prohibida", "alianzas matrimoniales"],
+
+  /* ---------- Lugares de interés (exploración) ---------- */
+  "poi.kind": ["4|ruin", "3|cave", "2|tower", "3|shrine", "3|camp", "2|dungeon", "2|monolith", "2|grave", "3|village", "1|battlefield", "2|lair", "2|spring", "1|bridge", "2|mine", "1|oddity"],
+  "poi.ruin": ["Ruinas de {place.one}", "La Villa Quemada", "Muros de {place.a} {place.b}", "El Fuerte Caído"],
+  "poi.cave": ["Cueva del {poi.beast}", "La Boca Negra", "Gruta de {place.one}", "Sima Honda"],
+  "poi.tower": ["Torre del Brujo", "Atalaya de {place.one}", "La Torre Hueca", "Faro sin Luz"],
+  "poi.shrine": ["Santuario del Dios Olvidado", "Ermita de {place.one}", "Altar de Piedra", "Capilla de los Votos"],
+  "poi.camp": ["Campamento de cazadores", "Refugio de pastores", "Campamento de bandidos", "Vivac abandonado"],
+  "poi.dungeon": ["Cripta de {place.one}", "Las Catacumbas", "Bóveda del Rey Sin Nombre", "Laberinto de {place.one}"],
+  "poi.monolith": ["Círculo de piedras", "El Menhir Cantor", "Obelisco Rúnico", "La Piedra del Juramento"],
+  "poi.grave": ["Túmulo del Caudillo", "Cementerio de {place.one}", "Fosa Común", "Mausoleo Hundido"],
+  "poi.village": ["Aldea de {place.one}", "Granjas de {place.a}", "Caserío {place.b}", "Poblado de leñadores"],
+  "poi.battlefield": ["Campo de los Mil Huesos", "Llanura de la Derrota", "La Colina Roja"],
+  "poi.lair": ["Cubil del {poi.beast}", "Nido en las Rocas", "Madriguera Profunda"],
+  "poi.spring": ["Fuente Clara", "Manantial de {place.one}", "Pozas Termales", "Ojo de Agua"],
+  "poi.bridge": ["Puente del Troll", "Puente Roto de {place.one}", "Vado de Piedra"],
+  "poi.mine": ["Mina de {place.one}", "Pozos del Enano", "Cantera Abandonada"],
+  "poi.oddity": ["Árbol de los Ahorcados", "Cráter Humeante", "Estatua que Llora", "Niebla Perpetua"],
+  "poi.beast": ["Oso", "Huargo", "Basilisco", "Wyvern", "Ogro", "Troll", "Lobo Blanco", "Gusano"],
+  "poi.detail": ["huellas recientes en el barro", "restos de una hoguera aún caliente", "símbolos pintados con sangre", "un silencio antinatural", "cuervos por todas partes", "una puerta sellada con plomo", "huesos ordenados en espiral", "un diario medio quemado", "un viejo que vigila y no habla", "agua que fluye hacia arriba"],
+  "poi.danger": ["3|nada a la vista", "2|{threat.word}", "una trampa antigua", "un derrumbe inminente", "gases venenosos", "un guardián de piedra", "una maldición menor"],
+  "poi.loot": ["3|nada de valor", "{d:3d6} monedas", "una gema tallada", "un arma bien conservada", "un pergamino", "provisiones para {d:1d6} días", "un mapa de la zona", "una reliquia menor"],
+
+  /* ---------- Lugar de aventura (castillo, ruina, mazmorra) ---------- */
+  "site.age": ["construido hace un siglo", "de la época del Imperio", "anterior a los humanos", "levantado hace una generación", "tan viejo que nadie lo recuerda"],
+  "site.purpose": ["fortaleza fronteriza", "templo", "tumba real", "prisión", "mina", "laboratorio de un hechicero", "palacio de verano", "monasterio", "guarida de contrabandistas"],
+  "site.condition": ["casi intacto", "medio derruido", "inundado", "invadido por la vegetación", "quemado", "reconstruido a medias por los nuevos ocupantes"],
+  "site.inhabitants": ["trasgos que lo han convertido en su hogar", "un culto que realiza rituales", "los fantasmas de sus antiguos dueños", "bandidos y sus prisioneros", "una bestia solitaria", "nadie... por ahora", "una colonia de murciélagos gigantes", "desertores de un ejército"],
+  "site.secret": ["un pasadizo que lleva a otra región", "un tesoro escondido tras una pared falsa", "el verdadero dueño aún vive en los sótanos", "una puerta a otro plano", "un pacto escrito en piedra", "el lugar se mueve de noche"],
+  site: ["{site.purpose} {site.age}, {site.condition}. Ahora lo ocupan {site.inhabitants}. Secreto: {site.secret}."],
+
+  /* ---------- Encuentros por terreno ---------- */
+  "enc.common": ["un buhonero con una mula coja", "una patrulla del señor", "peregrinos camino de un santuario", "un jinete herido", "un grupo de aventureros rivales", "un carro volcado", "un niño perdido", "un ermitaño que ofrece consejo", "cuervos que siguen al grupo", "un cadáver con una carta"],
+  "enc.plains": ["una manada de caballos salvajes", "bandidos a caballo", "una caravana de mercaderes", "un toro enfurecido", "pastores con su rebaño"],
+  "enc.farmland": ["campesinos que piden ayuda", "un espantapájaros que se mueve", "recaudadores de impuestos", "una boda en la granja", "un perro rabioso"],
+  "enc.forest": ["lobos", "un oso", "leñadores asustados", "duendes traviesos", "una araña gigante", "un druida desconfiado", "cazadores furtivos"],
+  "enc.jungle": ["serpientes", "una tribu recelosa", "plantas carnívoras", "un jaguar", "ruinas cubiertas de lianas", "fiebre de los pantanos"],
+  "enc.hills": ["trasgos de las colinas", "un gigante dormido", "un pastor con noticias", "un desprendimiento", "un águila gigante"],
+  "enc.mountains": ["un desprendimiento de rocas", "un troll de las cuevas", "enanos exploradores", "una ventisca repentina", "un wyvern", "cabras monteses"],
+  "enc.tundra": ["un oso blanco", "un mamut", "cazadores de focas", "huellas de algo enorme", "un lobo blanco solitario"],
+  "enc.swamp": ["sanguijuelas gigantes", "fuegos fatuos", "un hombre lagarto", "una bruja en su cabaña", "arenas movedizas", "un cocodrilo"],
+  "enc.desert": ["una tormenta de arena", "nómadas", "escorpiones gigantes", "un espejismo", "un oasis ocupado", "buitres sobre un cadáver"],
+  "enc.volcano": ["elementales de fuego", "gases tóxicos", "un culto del fuego", "una salamandra", "un río de lava que corta el paso"],
+  "enc.coast": ["piratas desembarcando", "un naufragio", "contrabandistas", "sirenas", "cangrejos gigantes", "un pescador con noticias"],
+  "enc.lake": ["una barca a la deriva", "un monstruo del lago", "pescadores", "niebla espesa sobre el agua"],
+  "enc.city": ["carteristas", "una procesión", "la guardia buscando a alguien", "un pregonero con un bando", "un duelo en la plaza", "un incendio"],
+  "enc.ruins": ["esqueletos que se alzan", "saqueadores", "un fantasma", "una trampa", "ratas gigantes", "un tesoro mal escondido"],
+
+  /* ---------- Sucesos de reino (por turno) ---------- */
+  "event.realm": [
+    "3|Cosecha abundante en todo el reino. => stab:+3, treasury:+10",
+    "2|Un festival une a la población. => stab:+4, unrest:-1",
+    "2|Llegan colonos buscando tierras. => pop:+5",
+    "2|Un mercader rico se instala en la capital. => treasury:+15",
+    "1|Se descubre una veta de mineral. => treasury:+20",
+    "2|Peregrinos traen donativos al templo. => stab:+2, treasury:+5",
+    "3|Bandidos asaltan los caminos. => threat:bandits, stab:-2",
+    "2|Una plaga afecta al ganado. => treasury:-10, stab:-2",
+    "2|Rumores de traición en la corte. => unrest:+2",
+    "1|Una epidemia se extiende por los barrios pobres. => threat:plague, pop:-5",
+    "2|Lluvias torrenciales arruinan caminos. => treasury:-5",
+    "1|Un noble se rebela contra la corona. => threat:rebels, unrest:+3",
+    "1|Monstruos bajan de las montañas. => threat:monsters",
+    "2|Una sequía amenaza las cosechas. => stab:-3, treasury:-5",
+    "2|El pueblo celebra a sus gobernantes. => unrest:-2",
+    "1|Un incendio destruye parte de la capital. => stab:-4, treasury:-15",
+    "1|Un embajador extranjero ofrece una alianza. => stab:+2, unrest:-1",
+    "1|Un culto secreto gana adeptos. => threat:cult, unrest:+1"
+  ],
+
+  /* ---------- Nombres de tiendas ---------- */
+  shop: ["{inn.noun} {inn.of}", "Bazar de {name}", "Almacén {place.b}", "Tienda de {name}", "Casa {name.surname}"]
+};

@@ -19,15 +19,19 @@ import { costFor, clientBuild, clientUpgrade, clientDemolish } from "../features
 import { getDefs, getValue, formatValue, checkCosts, describeEntries } from "../features/resources.js";
 import { adapter } from "../adapters/index.js";
 import { MAP_DEFS, hexDecor, shade, cellArt } from "./map-art.js";
+import { exploreState, fogOn, playerSees, getParty, planTrip, travelParty, placeParty, explorationView, addPoi, patchPoi, rollEncounterAt, setRole, saveParty } from "../features/exploration.js";
+import { courtView, setCourtRole, setUnrest, applyRealmEvent } from "../features/kingdom.js";
 import { AFMixin } from "./base.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const SIZE = 48;
 const CELL = 44;
 const NS = "http://www.w3.org/2000/svg";
-const MAP_MODES = { select: "fa-arrow-pointer", paint: "fa-paintbrush", realm: "fa-flag", erase: "fa-eraser" };
+const MAP_MODES = { select: "fa-arrow-pointer", paint: "fa-paintbrush", realm: "fa-flag", fog: "fa-cloud", erase: "fa-eraser" };
 const CITY_MODES = { select: "fa-arrow-pointer", cell: "fa-road" };
 const REACH_DAYS = 7;
+/** Niebla: nubes suaves en mosaico (se ve igual en cualquier zoom). */
+const FOG_DEFS = `<pattern id="af-fog" width="60" height="52" patternUnits="userSpaceOnUse"><rect width="60" height="52" fill="#d9dde2"/><g fill="#f3f5f7" opacity=".9"><circle cx="12" cy="16" r="11"/><circle cx="26" cy="12" r="12"/><circle cx="40" cy="18" r="10"/><circle cx="50" cy="40" r="12"/><circle cx="34" cy="42" r="10"/><circle cx="8" cy="44" r="9"/></g><g fill="none" stroke="#b9c0c8" stroke-width="1.2" opacity=".8"><path d="M4 26 q8 -6 16 0 t16 0"/><path d="M30 30 q8 -6 16 0 t14 0"/></g></pattern>`;
 const n0 = v => Number(v) || 0;
 
 /** «culture:+10, plaza:+10» → «Cultura +10 %, Plaza +10 %» (categorías y casillas traducidas; nombres de plano tal cual). */
@@ -76,6 +80,17 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       openTutorial: async () => { const { Tutorials } = await import("./tutorials.js"); Tutorials.open("realmMap"); },
       openHubTab: RealmMap.#openHubTab,
       nextTurn: RealmMap.#nextTurn,
+      selectParty: function () { this._sel = { type: "party" }; this.render(); },
+      partyHere: async function () { await placeParty(this._sel?.id); this.render(); },
+      travelHere: RealmMap.#travelHere,
+      poiAdd: async function () { await addPoi(this._sel?.id); },
+      poiToggle: async function (event, target) { const li = target.closest("[data-poi]"); await patchPoi(this._sel?.id, li.dataset.poi, { discovered: li.dataset.discovered !== "true" }); },
+      poiDelete: async function (event, target) { await patchPoi(this._sel?.id, target.closest("[data-poi]").dataset.poi, null); },
+      encounterHere: async function () { await rollEncounterAt(this._sel?.id); },
+      setFogBrush: function (event, target) { this._brushFog = Number(target.dataset.state); this._mode = "fog"; this.render(); },
+      partyPace: async (event, target) => saveParty({ pace: target.dataset.pace }),
+      realmEvent: RealmMap.#realmEvent,
+      openWizard: async (event, target) => { const { Wizard } = await import("./wizard.js"); Wizard.open(target.dataset.wizard); },
       addTerrainPack: async () => { const { addTerrainPack } = await import("../features/realms.js"); const n = await addTerrainPack(); ui.notifications.info(n ? t("Realm.PackAdded", { n }) : t("Resource.PackNothing")); }
     }
   };
@@ -89,6 +104,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (options.threatId) app._sel = { type: "threat", id: options.threatId };
     if (options.realmId) app.#enterRealm(options.realmId);
     if (options.cityId) app.#enterCity(options.cityId);
+    if (options.party) app._sel = { type: "party" };
+    if (options.fit) app._view = null;
     return app.render({ force: true });
   }
 
@@ -101,7 +118,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   _cellBrush = "road";
   _sel = null;
   _citySel = null;
-  _show = { labels: true, armies: true, buildings: true, grid: true, decor: true, influence: false, threats: true };
+  _show = { labels: true, armies: true, buildings: true, grid: true, decor: true, influence: false, threats: true, fog: true, pois: true, party: true };
+  _brushFog = 2;
   _view = null;
   _cityView = null;
 
@@ -152,7 +170,10 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       hint: t(`Realm.ModeHint.${scale === "city" ? `city_${this._mode}` : this._mode}`),
       crumbs: [{ action: "goWorld", icon: "fa-earth-europe", label: t("Realm.World"), active: scale === "world" }],
       date: (() => { try { return formatGameDate(worldTime()); } catch { return ""; } })(),
-      turnDays: Math.max(1, Number(setting("realmPeriodDays")) || 7)
+      turnDays: Math.max(1, Number(setting("realmPeriodDays")) || 7),
+      weather: explorationView(), fogOn: fogOn(),
+      fogBrushes: [0, 1, 2].map(s => ({ state: s, label: t(`Explore.State.${s}`), active: s === this._brushFog })),
+      showFogToggle: isGM && fogOn()
     };
     if (realm && scale !== "world") ctx.crumbs.push({ action: "goRealm", icon: "fa-chess-rook", label: realm.name, color: realm.color, active: scale === "realm", id: realm.id });
     if (city) ctx.crumbs.push({ action: "goCity", icon: "fa-city", label: city.name, active: true, id: city.id });
@@ -162,7 +183,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // Panel lateral del mapa
     if (this._sel?.type === "ter") {
       const ter = getTerritories().find(x => x.id === this._sel.id);
-      if (ter && (isGM || ter.visible)) {
+      if (ter && (isGM || playerSees(ter))) {
         const v = territoryView(ter);
         const armies = armiesView().filter(a => a.territoryId === ter.id && (isGM || a.visible));
         const infl = influenceMap().get(ter.id);
@@ -176,20 +197,43 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           traitOptions: getTraits().map(x => ({ id: x.id, name: x.name, icon: x.icon, color: x.color, checked: (ter.traitIds ?? []).includes(x.id), description: x.description })),
           stabilityClass: ter.stability < 25 ? "af-bad" : ter.stability > 70 ? "af-good" : "",
           canBuild: isGM && enabled("buildings") && v.slotsFree > 0, canArmy: isGM && enabled("armies"),
-          effectsText: effectsText(v.effects)
+          effectsText: effectsText(v.effects),
+          explore: (() => {
+            const st = exploreState(ter);
+            const party = getParty();
+            const trip = party.territoryId && party.territoryId !== ter.id ? planTrip(ter.id) : null;
+            return {
+              state: st, stateLabel: t(`Explore.State.${st}`), fog: fogOn(),
+              pois: (ter.pois ?? []).filter(x => isGM || (x.discovered && st === 2)).map(x => ({ ...x, img: `modules/adventure-forge/assets/icons/pois/${x.kind}.svg`, kindLabel: t(`Poi.Kind.${x.kind}`) })),
+              partyHere: party.territoryId === ter.id, tripDays: trip?.days ?? null, tripSteps: trip?.steps.length ?? 0
+            };
+          })()
         };
+        if (!isGM && ctx.ter.explore.state < 2) { ctx.ter.threatsList = []; ctx.ter.armies = []; }
       } else this._sel = null;
     } else if (this._sel?.type === "army") {
       const a = armiesView().find(x => x.id === this._sel.id);
       if (a && (isGM || a.visible)) ctx.army = a;
       else this._sel = null;
+    } else if (this._sel?.type === "party") {
+      const ex = explorationView();
+      const actors = game.actors.filter(a => !a.getFlag("adventure-forge", "kind"));
+      ctx.party = { ...ex, roles: ex.roles.map(r => ({ ...r, options: [{ value: "", label: "—" }, ...actors.map(a => ({ value: a.id, label: a.name, selected: a.id === r.actorId }))] })) };
     } else if (this._sel?.type === "threat") {
       const th = threatsView({ isGM }).find(x => x.id === this._sel.id);
       if (th) ctx.threat = { ...th, canFight: armiesView().some(a => a.territoryId === th.territoryId && a.size > 0) };
       else this._sel = null;
     }
-    if (!ctx.ter && !ctx.army && !ctx.threat && scale === "realm" && realm) ctx.realmPanel = this.#realmContext(realm);
-    if (!ctx.ter && !ctx.army && !ctx.threat && scale === "world") ctx.threatsAll = threatsView({ isGM }).slice(0, 8);
+    const noSel = !ctx.ter && !ctx.army && !ctx.threat && !ctx.party;
+    if (noSel && scale === "realm" && realm) ctx.realmPanel = this.#realmContext(realm);
+    if (noSel && scale === "world") {
+      const terMap = new Map(getTerritories().map(x => [x.id, x]));
+      ctx.threatsAll = threatsView({ isGM }).filter(th => isGM || !fogOn() || exploreState(terMap.get(th.territoryId)) === 2).slice(0, 8);
+    }
+    if (!isGM && fogOn()) {
+      const known = new Set(getTerritories().filter(x => playerSees(x)).map(x => x.realmId).filter(Boolean));
+      ctx.realms = ctx.realms.filter(r => known.has(r.id));
+    }
     return ctx;
   }
 
@@ -216,7 +260,26 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       incomeText: enabled("resources") ? describeEntries([...agg.values()]) : "",
       territoriesList: ters.map(x => { const v = territoryView(x, { holdings }); return { id: v.id, name: v.name, terrainIcon: v.terrainIcon, terrainColor: v.terrainColor, stability: v.stability, slotsUsed: v.slotsUsed, slotsTotal: v.slotsTotal, capital: v.capital, threats: v.threats.length }; }),
       armies: armiesView().filter(a => a.realmId === realm.id && (isGM || a.visible)),
-      threats, slotsUsed, slotsTotal, influence, avgDefense: ters.length ? Math.round(defense / ters.length) : 0
+      threats, slotsUsed, slotsTotal, influence, avgDefense: ters.length ? Math.round(defense / ters.length) : 0,
+      court: (() => {
+        const c = courtView(getRealms().find(r => r.id === realm.id) ?? realm);
+        const actors = game.actors.filter(a => !a.getFlag("adventure-forge", "kind"));
+        c.roles = c.roles.map(r => ({ ...r, options: [{ value: "", label: t("Kingdom.Vacant") }, ...actors.map(a => ({ value: a.id, label: a.name, selected: a.id === r.actorId }))] }));
+        c.log = c.log.map(e => ({ ...e, date: (() => { try { return formatGameDate(e.at); } catch { return ""; } })() }));
+        return c;
+      })(),
+      pillars: (() => {
+        const cats = {};
+        for (const h of holdings) if (ters.some(x => x.id === h.territoryId) && h.status === "active") { const bp = getList("blueprints").find(b => b.id === h.blueprintId); const k = bp?.category || "economy"; cats[k] = (cats[k] ?? 0) + Math.max(1, n0(h.level)); }
+        const avgStab = ters.length ? ters.reduce((a, x) => a + n0(x.stability), 0) / ters.length : 0;
+        const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+        return [
+          { key: "economy", icon: "fa-coins", value: clamp(((cats.economy ?? 0) + (cats.food ?? 0) + (cats.infrastructure ?? 0)) * 12) },
+          { key: "loyalty", icon: "fa-heart", value: clamp(avgStab) },
+          { key: "defense", icon: "fa-shield-halved", value: clamp(ters.length ? defense / ters.length : 0) },
+          { key: "culture", icon: "fa-masks-theater", value: clamp(((cats.culture ?? 0) + (cats.religion ?? 0) + (cats.science ?? 0)) * 15) }
+        ].map(x => ({ ...x, label: t(`Kingdom.Pillar.${x.key}`), low: x.value < 25 }));
+      })()
     };
   }
 
@@ -292,6 +355,10 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     this.element.querySelector("[data-brush-realm]")?.addEventListener("change", ev => { this._brushRealm = ev.target.value; });
     for (const el of this.element.querySelectorAll("[data-ter-field]")) el.addEventListener("change", ev => this.#patchTer(ev.currentTarget));
     for (const el of this.element.querySelectorAll("[data-city-size]")) el.addEventListener("change", () => this.#resizeCity());
+    for (const el of this.element.querySelectorAll("[data-court-role]")) el.addEventListener("change", ev => setCourtRole(this._realmId, ev.currentTarget.dataset.courtRole, ev.currentTarget.value));
+    for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
+    this.element.querySelector("[data-unrest]")?.addEventListener("change", ev => setUnrest(this._realmId, ev.currentTarget.value));
+    this.element.querySelector("[data-explore-state]")?.addEventListener("change", async ev => { const { setExplored } = await import("../features/exploration.js"); await setExplored([this._sel?.id], Number(ev.currentTarget.value)); });
     // Paleta: arrastrar un plano a una casilla
     for (const el of this.element.querySelectorAll("[data-bp-drag]")) {
       el.addEventListener("dragstart", ev => { ev.dataTransfer.setData("text/plain", JSON.stringify({ afBlueprint: el.dataset.bpDrag })); ev.dataTransfer.effectAllowed = "copy"; });
@@ -346,7 +413,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   #draw(svg) {
     svg.replaceChildren();
     const defs = this.#el("defs", {}, svg);
-    defs.innerHTML = MAP_DEFS;
+    defs.innerHTML = MAP_DEFS + FOG_DEFS;
     if (this._scale === "city") this.#drawCity(svg, defs);
     else this.#drawWorld(svg, defs);
     this.#bind(svg);
@@ -380,8 +447,19 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // Terreno con relieve y decoración
     const gTer = this.#el("g", { class: "af-rm-ters" }, root);
     const gTop = this.#el("g", { class: "af-rm-top" }, root);
+    const fog = fogOn();
+    const stOf = ter => (fog ? exploreState(ter) : 2);
+    // Para los jugadores, lo no explorado se ve como niebla y lo avistado sin detalles
+    const hiddenDetail = new Set(!isGM && fog ? list.filter(x => stOf(x) < 2).map(x => x.id) : []);
     for (const ter of list) {
       const p = hexToPixel(ter.q, ter.r, SIZE);
+      const st = stOf(ter);
+      if (!isGM && st === 0) {
+        const fg = this.#el("g", { class: "af-rm-fogtile" }, gTer);
+        this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), class: "af-rm-fogbase" }, fg);
+        this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: "url(#af-fog)" }, fg);
+        continue;
+      }
       const terrain = terrains.get(ter.terrainId);
       const realm = realms.get(ter.realmId);
       const dim = focus && ter.realmId !== focus;
@@ -394,6 +472,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         deco.innerHTML = hexDecor(patternOf(terrain), p.x, p.y, SIZE, ter.q, ter.r);
       }
       if (realm) this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 4), fill: realm.color, stroke: realm.color, class: "af-rm-realmfill" }, g);
+      if (st < 2 && (!isGM || this._show.fog)) this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: "url(#af-fog)", class: `af-rm-fog s${st} ${isGM ? "gm" : ""}` }, g);
       // Capa superior (iconos y nombres): por encima de las fronteras
       const top = this.#el("g", { class: `af-rm-ter-top ${dim ? "af-rm-dim" : ""}`, "data-ter": ter.id }, gTop);
       if (Number(ter.stability) <= 20) this.#el("circle", { cx: p.x + SIZE * 0.5, cy: p.y - SIZE * 0.45, r: 7, class: "af-rm-unrest" }, top);
@@ -404,8 +483,10 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         for (let i = 0; i < Math.min(n, 5); i++) this.#el("rect", { x: p.x - (Math.min(n, 5) * 7 - 2) / 2 + i * 7, y: p.y + SIZE * 0.55, width: 5, height: 5, class: "af-rm-bld" }, top);
       }
       if (this._show.labels) {
+        // Los nombres largos se estrechan para no salirse del hexágono
         const txt = this.#el("text", { x: p.x, y: p.y + SIZE * 0.42, class: "af-rm-label" }, top);
         txt.textContent = ter.name;
+        if (ter.name.length > 13) { txt.setAttribute("textLength", SIZE * 1.55); txt.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
       }
     }
 
@@ -448,7 +529,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const gT = this.#el("g", { class: "af-rm-threats" }, root);
       for (const th of threatsView({ isGM })) {
         const ter = terById.get(th.territoryId);
-        if (!ter) continue;
+        if (!ter || hiddenDetail.has(ter.id)) continue;
         const p = hexToPixel(ter.q, ter.r, SIZE);
         const g = this.#el("g", { class: `af-rm-threat ${this._sel?.type === "threat" && this._sel.id === th.id ? "selected" : ""}`, "data-threat": th.id, transform: `translate(${p.x + SIZE * 0.42},${p.y - SIZE * 0.05})` }, gT);
         this.#el("circle", { r: 10, fill: th.color ?? "#a02a2a", class: "af-rm-threat-ring" }, g);
@@ -478,7 +559,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // Ejércitos y rutas
     if (this._show.armies && enabled("armies")) {
       const gA = this.#el("g", { class: "af-rm-armies" }, root);
-      const armies = armiesView().filter(a => a.territoryId && terById.has(a.territoryId) && (isGM || a.visible));
+      const armies = armiesView().filter(a => a.territoryId && terById.has(a.territoryId) && (isGM || a.visible) && !hiddenDetail.has(a.territoryId));
       for (const a of armies) {
         if (!a.path?.length) continue;
         const pts = [a.territoryId, ...a.path].map(id => terById.get(id)).filter(Boolean).map(x => hexToPixel(x.q, x.r, SIZE));
@@ -514,13 +595,42 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         this.#el("line", { x1: 7, y1: -7, x2: -7, y2: 7 }, sw);
       }
     }
+    // Lugares de interés
+    if (this._show.pois) {
+      const gP = this.#el("g", { class: "af-rm-pois" }, root);
+      for (const ter of list) {
+        if (hiddenDetail.has(ter.id) || (!isGM && stOf(ter) < 2)) continue;
+        const pois = (ter.pois ?? []).filter(x => isGM || x.discovered).slice(0, 3);
+        if (!pois.length) continue;
+        const p = hexToPixel(ter.q, ter.r, SIZE);
+        pois.forEach((poi, i) => {
+          const g = this.#el("g", { class: `af-rm-poi ${poi.discovered ? "" : "undiscovered"}`, transform: `translate(${p.x - SIZE * 0.52 + i * 15},${p.y + SIZE * 0.08})`, "data-ter": ter.id }, gP);
+          this.#el("circle", { r: 7.5, class: "af-rm-poi-ring" }, g);
+          this.#el("image", { href: `modules/adventure-forge/assets/icons/pois/${poi.kind}.svg`, x: -6, y: -6, width: 12, height: 12 }, g);
+          const ti = this.#el("title", {}, g); ti.textContent = poi.name;
+        });
+      }
+    }
+    // Grupo de aventureros: rastro y ficha (el GM la arrastra para viajar)
+    const party = getParty();
+    const partyTer = this._show.party ? terById.get(party.territoryId) : null;
+    if (partyTer && (isGM || playerSees(partyTer))) {
+      const gG = this.#el("g", { class: "af-rm-partylayer" }, root);
+      const trail = (party.trail ?? []).slice(-14).map(id => terById.get(id)).filter(Boolean).map(x => hexToPixel(x.q, x.r, SIZE));
+      if (trail.length > 1) this.#el("polyline", { points: trail.map(p => `${p.x},${p.y}`).join(" "), class: "af-rm-trail" }, gG);
+      const c = hexToPixel(partyTer.q, partyTer.r, SIZE);
+      const g = this.#el("g", { class: `af-rm-party ${this._sel?.type === "party" ? "selected" : ""}`, "data-party": "1", transform: `translate(${c.x},${c.y - SIZE * 0.42})` }, gG);
+      this.#el("path", { d: "M0,12 L-9,-2 A10.5,10.5 0 1 1 9,-2 Z", class: "af-rm-party-pin" }, g);
+      this.#el("image", { href: "modules/adventure-forge/assets/icons/presets/party.svg", x: -7.5, y: -14, width: 15, height: 15 }, g);
+      const ti = this.#el("title", {}, g); ti.textContent = t("Explore.Party");
+    }
     // Nombres grandes de los reinos (clic para entrar)
     if (this._scale === "world" && this._show.labels) {
       const gN = this.#el("g", { class: "af-rm-realmnames" }, root);
       gTop.before(gN);
       for (const realm of getRealms()) {
         if (!isGM && !realm.visible) continue;
-        const mine = list.filter(x => x.realmId === realm.id);
+        const mine = list.filter(x => x.realmId === realm.id && !(hiddenDetail.has(x.id) && stOf(x) === 0));
         if (!mine.length) continue;
         const pts = mine.map(x => hexToPixel(x.q, x.r, SIZE));
         const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
@@ -532,6 +642,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // Los iconos y nombres van por debajo de amenazas y ejércitos
     const over = root.querySelector(".af-rm-threats, .af-rm-armies");
     if (over) over.before(gTop); else root.append(gTop);
+    const partyLayer = root.querySelector(".af-rm-partylayer");
+    if (partyLayer) root.append(partyLayer);
     this.#el("g", { class: "af-rm-preview" }, root);
     this.#drawMinimap(list, terrains, realms);
   }
@@ -545,9 +657,11 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     mm.classList.remove("is-empty");
     const b = this.#boundsView(list);
     mm.setAttribute("viewBox", `${b.x} ${b.y} ${b.w} ${b.h}`);
+    const hideUnknown = !this.#editable && fogOn();
     for (const ter of list) {
       const p = hexToPixel(ter.q, ter.r, SIZE);
       const realm = realms.get(ter.realmId);
+      if (hideUnknown && exploreState(ter) === 0) { this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE), class: "af-mm-fog" }, mm); continue; }
       this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE), fill: realm?.color ?? shade(terrains.get(ter.terrainId)?.color ?? "#666", -0.35), class: realm ? "" : "af-mm-free" }, mm);
     }
     const v = this._view;
@@ -666,11 +780,13 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const p = this.#toSvg(svg, ev.clientX, ev.clientY);
       const city = this._scale === "city";
       const armyEl = !city && ev.target.closest("[data-army]");
+      const partyEl = !city && ev.target.closest("[data-party]");
+      if (partyEl && this.#editable && this._mode === "select") { drag = { type: "party", el: partyEl, start: p, moved: false }; svg.setPointerCapture(ev.pointerId); return; }
       const bldEl = city && ev.target.closest("[data-holding]");
       if (armyEl && this.#editable) drag = { type: "army", id: armyEl.dataset.army, el: armyEl, start: p, moved: false };
       else if (bldEl && this.#editable && this._mode === "select") drag = { type: "bld", id: bldEl.dataset.holding, el: bldEl, start: p, moved: false };
       else if (this.#editable && city && this._mode === "cell" && ev.button === 0) { drag = { type: "cells", done: new Set() }; this.#paintCellAt(p, drag); }
-      else if (this.#editable && !city && ["paint", "realm", "erase"].includes(this._mode) && ev.button === 0) { drag = { type: "paint", changed: new Map(), deleted: new Set() }; this.#paintAt(svg, p, drag); }
+      else if (this.#editable && !city && ["paint", "realm", "erase", "fog"].includes(this._mode) && ev.button === 0) { drag = { type: "paint", changed: new Map(), deleted: new Set() }; this.#paintAt(svg, p, drag); }
       else drag = { type: "pan", sx: ev.clientX, sy: ev.clientY, view: { ...this.#getView() }, moved: false, target: ev.target };
       svg.setPointerCapture(ev.pointerId);
     });
@@ -686,6 +802,9 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       } else if (drag.type === "army") {
         if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 6) drag.moved = true;
         if (drag.moved) { drag.el.setAttribute("transform", `translate(${p.x},${p.y})`); this.#previewMarch(svg, drag, p); }
+      } else if (drag.type === "party") {
+        if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 6) drag.moved = true;
+        if (drag.moved) { drag.el.setAttribute("transform", `translate(${p.x},${p.y})`); this.#previewTrip(svg, drag, p); }
       } else if (drag.type === "bld") {
         if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 6) drag.moved = true;
         if (drag.moved) { drag.el.setAttribute("transform", `translate(${p.x - drag.start.x},${p.y - drag.start.y})`); this.#highlightCell(svg, this.#cellAt(p)); }
@@ -700,7 +819,16 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       try {
         if (d.type === "paint") await this.#commitPaint(d);
         else if (d.type === "cells") { if (d.pending) await d.pending; }
-        else if (d.type === "army") {
+        else if (d.type === "party") {
+          if (!d.moved) { this._sel = { type: "party" }; return this.render(); }
+          const { q, r } = pixelToHex(p.x, p.y, SIZE);
+          const target = getTerritories().find(x => x.q === q && x.r === r);
+          if (!target) return this.#draw(svg);
+          if (ev.shiftKey) await placeParty(target.id);
+          else await travelParty(target.id);
+          this._sel = { type: "party" };
+          this.render();
+        } else if (d.type === "army") {
           if (!d.moved) { this._sel = { type: "army", id: d.id }; return this.render(); }
           const { q, r } = pixelToHex(p.x, p.y, SIZE);
           const target = getTerritories().find(x => x.q === q && x.r === r);
@@ -770,6 +898,25 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     if (this._sel) { this._sel = null; this.render(); }
   }
 
+  /** Ruta y días del viaje del grupo mientras se arrastra su ficha. */
+  #previewTrip(svg, d, p) {
+    const { q, r } = pixelToHex(p.x, p.y, SIZE);
+    const key = hexKey(q, r);
+    if (d.lastKey === key) return;
+    d.lastKey = key;
+    const g = svg.querySelector(".af-rm-preview");
+    g?.replaceChildren();
+    const target = getTerritories().find(x => x.q === q && x.r === r);
+    const trip = target ? planTrip(target.id) : null;
+    if (!g || !trip) return;
+    const byId = new Map(getTerritories().map(x => [x.id, x]));
+    const pts = trip.path.map(id => byId.get(id)).filter(Boolean).map(x => hexToPixel(x.q, x.r, SIZE));
+    this.#el("polyline", { points: pts.map(p => `${p.x},${p.y}`).join(" "), class: "af-rm-trip" }, g);
+    const end = pts.at(-1);
+    const tx = this.#el("text", { x: end.x, y: end.y - SIZE * 0.55, class: "af-rm-eta af-rm-trip-days" }, g);
+    tx.textContent = t("Explore.DaysShort", { days: trip.days });
+  }
+
   /** Ruta provisional y días mientras se arrastra un ejército. */
   #previewMarch(svg, d, p) {
     const { q, r } = pixelToHex(p.x, p.y, SIZE);
@@ -822,6 +969,12 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       return;
     }
     if (d.changed.has(key)) return;
+    if (this._mode === "fog") {
+      if (!ter) return;
+      d.changed.set(key, { q, r, id: ter.id });
+      svg.querySelector(`[data-ter="${ter.id}"]`)?.classList.add(`af-rm-fogpaint-${this._brushFog}`);
+      return;
+    }
     d.changed.set(key, { q, r, id: ter?.id ?? null });
     if (!el) return;
     if (this._mode === "paint") { el.setAttribute("fill", terrainOf({ terrainId: this._brushTerrain }).color); el.classList.remove("af-rm-ghost"); el.classList.add("af-rm-hex"); }
@@ -838,6 +991,11 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       if (!d.deleted.size) return;
       await saveList("territories", list.filter(x => !d.deleted.has(x.id)));
       if (d.deleted.has(this._sel?.id)) this._sel = null;
+      return;
+    }
+    if (this._mode === "fog") {
+      for (const c of d.changed.values()) { const ter = list.find(x => x.id === c.id); if (ter) ter.explored = this._brushFog; }
+      if (d.changed.size) await saveList("territories", list);
       return;
     }
     let count = list.length;
@@ -987,6 +1145,17 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   }
 
   /** «Siguiente turno»: avanza el reloj del mundo un periodo de los territorios (todo se simula). */
+  static async #travelHere() {
+    try { await travelParty(this._sel?.id); this._sel = { type: "party" }; this.render(); }
+    catch (err) { ui.notifications.warn(err.message); }
+  }
+  static async #realmEvent() {
+    const { generate } = await import("../features/generators.js");
+    const ev = await generate("realmEvent");
+    const label = await applyRealmEvent(this._realmId, ev.data.effects, ev.title);
+    ui.notifications.info(`${ev.title} (${label})`);
+  }
+
   static async #nextTurn() {
     const { resolveBetweenSessions } = await import("../features/time.js");
     const days = Math.max(1, Number(setting("realmPeriodDays")) || 7);

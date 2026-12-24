@@ -6,7 +6,7 @@
 ![Foundry v13–v14](https://img.shields.io/badge/Foundry-v13%20%E2%80%93%20v14-orange)
 [![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_modulo_adventureforge/total?label=descargas)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases)
 
-**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, ejércitos con simulador de batallas, tutoriales y ejemplos integrados, redes de personajes y mucho más.
+**Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, exploración con niebla de guerra y viajes, corte y sucesos de reino, ejércitos con simulador de batallas, generadores aleatorios y asistentes paso a paso, tutoriales y ejemplos integrados, redes de personajes y mucho más.
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
@@ -362,19 +362,61 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 ![Tutoriales integrados](docs/screenshots/tutoriales.webp)
 
-- Abre los **Tutoriales** con el botón *Tutoriales* de los controles, desde *Panel → Inicio*, desde el mapa o con `Mayús+K` → *Tutoriales*. Hay 25 temas, de los primeros pasos a la API, en español e inglés.
+- Abre los **Tutoriales** con el botón *Tutoriales* de los controles, desde *Panel → Inicio*, desde el mapa o con `Mayús+K` → *Tutoriales*. Hay 28 temas, de los primeros pasos a la API, en español e inglés.
 - Cada paso tiene un botón **Muéstramelo** que abre la ventana correcta.
 - **Cargar ejemplo** crea datos de muestra: reinos 4X completos (77 territorios, dos reinos, ciudades con edificios, cadenas de mejoras, ejércitos y amenazas), misiones, tiendas y cofres, facciones y rumores, mercados, relojes enlazados, una red de la corte, un calendario y recursos.
 - **Quitar ejemplos** borra todo lo creado como ejemplo (las misiones de ejemplo se borran a mano).
 - Marca cada tema como **Hecho** para seguir tu progreso.
 
-### 16. Comerciar entre jugadores
+### 16. Crear contenido con asistentes y generadores
+
+![Panel → Crear: asistentes y generadores](docs/screenshots/panel-crear.webp)
+
+*Panel → Crear* reúne seis **asistentes** y doce **generadores**. También se abren desde el buscador rápido (`Mayús+K`).
+
+- **Asistentes:** *Nuevo mundo*, *Nuevo reino*, *Nuevo asentamiento*, *Nuevo PNJ*, *Nueva misión* y *Nueva tienda*. Cada campo tiene un dado que lo rellena al azar y cada paso un botón **Tirar todo**; la vista previa de la derecha cambia con cada valor. **Crear** está disponible desde el primer paso.
+- **Generadores:** PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro (por terreno), rumor, facción, posada, nombre de reino, clima (por estación) y suceso de reino. Cada resultado se puede **enviar al chat** (sólo al GM) o convertir en actor, diario, misión, rumor o facción.
+- **Listas propias:** en *Listas de los generadores* sustituyes cualquier lista. Una entrada por línea; `3|texto` pesa el triple, `{clave}` inserta otra lista (`{place}`, `{name}`, `{npc.role}`…) y `{d:2d6}` tira dados. Los sucesos de reino aceptan efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`.
+
+![Asistente Nuevo mundo con vista previa](docs/screenshots/asistente-mundo.webp)
+
+![Asistente Nuevo reino: estandarte y vista previa](docs/screenshots/asistente-reino.webp)
+
+El asistente **Nuevo mundo** genera un mapa de hexágonos con ruido de elevación y humedad: elige forma (continente, tierra abierta o costa), tamaño, porcentaje de agua, montañas, bosques y ruinas, número de reinos y la tierra que se reparten, amenazas y densidad de lugares de interés. La **semilla** repite el mismo mapa. Puede sustituir el mapa actual o añadirse a su derecha, y empezar con niebla de guerra.
+
+### 17. Explorar: niebla de guerra, viajes y lugares de interés
+
+![Vista del jugador con niebla de guerra](docs/screenshots/mapa-niebla-jugador.webp)
+
+1. **Activa la niebla** en *Panel → Exploración*. Cada territorio está *sin explorar*, *avistado* o *explorado*. Los jugadores ven la niebla y, en lo avistado, el terreno sin detalles; tú ves la niebla atenuada (se puede ocultar). Con la herramienta **Niebla** del mapa pintas el estado a mano.
+2. **Coloca al grupo:** selecciona un territorio → **Poner al grupo aquí**, o elige su ubicación en *Panel → Exploración*.
+
+![Panel → Exploración: niebla, clima, grupo y cargos](docs/screenshots/panel-exploracion.webp)
+
+3. **Reparte los cargos de viaje** (al estilo de *Forbidden Lands*): guía (más descubrimientos), vigía (sin emboscadas), forrajeador y cazador (comida) y explorador (avista a dos hexágonos).
+4. **Viaja arrastrando la ficha del grupo**: verás la ruta y los días. Cada hexágono cuesta días según el terreno, el clima del día y el ritmo (lento, normal o rápido). Al entrar se explora, se tira encuentro (más probable si hay una amenaza) y se pueden descubrir sus lugares de interés. El viaje se detiene en el primer encuentro y el **diario de viaje** llega al chat. Si quieres, el reloj del mundo avanza y se descuentan raciones de un recurso de comida.
+5. **Lugares de interés:** ruinas, cuevas, torres, santuarios, mazmorras, monolitos, tumbas, aldeas, guaridas, manantiales… Cada uno con detalle, peligro y botín. Añádelos al azar y decide cuáles ven los jugadores.
+
+![Territorio con sus lugares de interés y el viaje del grupo](docs/screenshots/mapa-exploracion.webp)
+
+### 18. La corte del reino: cargos, malestar y sucesos
+
+![Corte, pilares y sucesos de un reino](docs/screenshots/mapa-corte.webp)
+
+Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Zero*:
+
+- **Nueve cargos:** gobernante, consejero, general, tesorero, diplomático, sumo sacerdote, mariscal, jefe de espías y mayordomo. Asigna un actor a cada uno desde el panel del reino; cada cargo ocupado da una ventaja (estabilidad, defensa, producción, influencia, crecimiento, menos daño de amenazas…). Sin gobernante, el malestar sube cada turno.
+- **Malestar (0–20):** sube con territorios inestables y cargos vacantes, y baja con el consejero. Resta estabilidad y producción; a partir de 15 estalla una revuelta que crea rebeldes en el territorio más inestable.
+- **Sucesos:** cada turno, cada reino puede tener uno (ajuste *Probabilidad de suceso de reino*): cosechas, festivales, colonos, plagas, bandidos, traiciones, incendios… Se aplican solos y quedan en el registro del reino.
+- **Pilares:** Economía, Lealtad, Defensa y Cultura resumen el estado del reino en barras.
+
+### 19. Comerciar entre jugadores
 
 1. Un jugador pulsa **Comerciar** y elige con quién.
 2. Cada uno arrastra objetos y pone dinero en su lado. Cualquier cambio quita el «Listo» de los dos.
 3. Cuando los dos pulsan **Listo** con la misma oferta, el GM ejecuta el intercambio y lo anuncia en el chat.
 
-### 17. Guardar, migrar y resumir sesiones
+### 20. Guardar, migrar y resumir sesiones
 
 - *Panel → Datos → Exportar todo*: guarda en un JSON las misiones, tiendas, contenedores, tablones, colecciones, calendarios, recursos, relojes, redes, edificios, mercados y ajustes. Con **Importar** se recupera en otro mundo.
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
@@ -454,7 +496,14 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 - **Ejércitos** con reino, comandante, mando, moral y unidades; reclutamiento pagado, marcha por la ruta más barata con vista previa y días de llegada, alcance semanal, zona de control, mantenimiento con deserciones y detección de batallas pendientes.
 - **Simulador de batallas:** por rondas, con terreno, fortificación, defensor, ventajas entre tipos, moral, mando y fortuna; resultado con gráfica y registro de rondas; probabilidades con 400 simulaciones; aplicar bajas, retirada y conquista; parte en el chat.
 - **Diario del jugador:** pestaña *Reinos* con los reinos, territorios, beneficios para el grupo, amenazas y ejércitos visibles, y acceso al mapa y a las ciudades (solo lectura).
+- **Exploración:** niebla de guerra con tres estados, ficha del grupo que viaja arrastrándola, cargos de viaje, clima diario por estación, encuentros por terreno, lugares de interés que descubrir, rastro del viaje y diario en el chat.
+- **Corte del reino:** nueve cargos con efectos, malestar con revueltas, sucesos por turno con registro y pilares (economía, lealtad, defensa, cultura).
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
+
+### Generadores y asistentes
+- **Doce generadores** con listas en español e inglés: PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima y suceso de reino. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Listas editables** con pesos, plantillas anidadas, dados y efectos.
+- **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 
 ![Pestaña de reinos en el panel](docs/screenshots/panel-reinos.webp)
 
@@ -553,7 +602,7 @@ Hooks.on("adventure-forge.registerAdapters", ({ register, GenericAdapter }) => {
 
 ### Biblioteca de iconos
 
-El módulo trae **140 iconos** con aspecto de ficha de juego, organizados en `modules/adventure-forge/assets/icons/`: `units`, `buildings`, `threats`, `resources`, `banners` y `presets`. Son los iconos por defecto de unidades, amenazas, recursos, edificios de ejemplo, reinos, facciones, logros, misiones, tiendas y cofres. Al pulsar una imagen en el panel, el selector se abre directamente en esa biblioteca. *Panel → Datos → Modernizar iconos* cambia los iconos genéricos de Foundry que usaban versiones anteriores por los nuevos (sólo los que coinciden con los antiguos valores por defecto).
+El módulo trae **185 iconos** con aspecto de ficha de juego, organizados en `modules/adventure-forge/assets/icons/`: `units`, `buildings`, `threats`, `resources`, `banners`, `pois` (lugares de interés), `weather`, `roles` (cargos) y `presets`. Son los iconos por defecto de unidades, amenazas, recursos, edificios de ejemplo, reinos, facciones, logros, misiones, tiendas y cofres. Al pulsar una imagen en el panel, el selector se abre directamente en esa biblioteca. *Panel → Datos → Modernizar iconos* cambia los iconos genéricos de Foundry que usaban versiones anteriores por los nuevos (sólo los que coinciden con los antiguos valores por defecto).
 
 ### Temas, plantillas y campos propios
 - **Tema visual** (cada usuario elige el suyo): automático, pergamino, ciencia ficción, minimalista u oscuro. Todo usa variables CSS (`--af-accent`, `--af-soft`…).
@@ -615,6 +664,21 @@ await af.threats.spawn(territoryId, "bandits", { level: 2 });
 af.cities.grid(territoryId);                  // { cols, rows, cells: [...] }
 await af.cities.build(territoryId, blueprintId, "2,3");
 af.tutorials.open("cities");
+// Generadores y asistentes
+const pnj = await af.generators.generate("npc");     // también: settlement, hook, site, poi, encounter, rumor, faction, inn, realmName, weather, realmEvent
+await af.generators.post(pnj);                       // tarjeta al chat (GM)
+await af.generators.create(pnj);                     // actor + diario
+await af.generators.roll("hook");                    // tirada en una lista
+const plan = await af.generators.planWorld({ cols: 16, rows: 10, seed: 42, realms: 3 });
+await af.generators.applyWorld(plan, { replace: false });
+af.wizards.open("world");                            // world, realm, settlement, npc, quest, shop
+// Exploración y corte
+await af.exploration.place(territoryId);
+await af.exploration.travel(territoryId);           // devuelve el diario de viaje
+await af.exploration.setWeather("rain");
+await af.exploration.setExplored([territoryId], 0); // 0 sin explorar, 1 avistado, 2 explorado
+await af.kingdom.setRole(realmId, "general", actor.id);
+await af.kingdom.setUnrest(realmId, 5);
 await af.examples.load("realms");             // y af.examples.remove()
 ```
 
@@ -639,6 +703,7 @@ Los hooks `pre…` se pueden cancelar devolviendo `false`, y su `ctx` se puede m
 | `adventure-forge.battle` | `{ result, territoryId, conquer }` al aplicar una batalla |
 | `adventure-forge.realmsTick` | `{ periods }` tras cada periodo de territorios |
 | `adventure-forge.threatsTick` | `{ threats }` tras el crecimiento de las amenazas |
+| `adventure-forge.partyTravel` | `{ log, totalDays, at }` al terminar un viaje del grupo |
 | `adventure-forge.ready` | la API |
 
 Ejemplo: descuento para los enanos en una herrería.
@@ -698,7 +763,7 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Sin publicar:** añade `[skip release]` al mensaje del commit.
 
 ### Créditos
-- **Iconos del módulo** (`assets/icons`, 140 iconos de unidades, edificios, amenazas, recursos, estandartes y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
+- **Iconos del módulo** (`assets/icons`, 185 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

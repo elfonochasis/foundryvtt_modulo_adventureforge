@@ -39,6 +39,9 @@ import { BattleSim } from "./battle-sim.js";
 import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
+import { GENERATORS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
+import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES } from "../features/exploration.js";
+import { WIZARDS, Wizard } from "./wizard.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -100,6 +103,7 @@ function overviewContext() {
 /* Pestañas agrupadas por tema; el orden de esta lista es el del menú */
 const TABS = [
   { id: "overview", group: "home", icon: "fa-house", feature: null },
+  { id: "create", group: "home", icon: "fa-wand-magic-sparkles", feature: null },
   { id: "shops", group: "scene", icon: "fa-store", feature: "shops" },
   { id: "containers", group: "scene", icon: "fa-box-open", feature: "containers" },
   { id: "boards", group: "scene", icon: "fa-thumbtack", feature: "board" },
@@ -123,6 +127,7 @@ const TABS = [
   { id: "wallets", group: "economy", icon: "fa-coins", feature: "wallets" },
   { id: "realms", group: "domain", icon: "fa-chess-rook", feature: "realms" },
   { id: "armies", group: "domain", icon: "fa-chess-knight", feature: "armies" },
+  { id: "exploration", group: "domain", icon: "fa-person-hiking", feature: "realms" },
   { id: "customFields", group: "system", icon: "fa-sliders", feature: null },
   { id: "data", group: "system", icon: "fa-database", feature: null }
 ];
@@ -212,7 +217,19 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       resPack: ForgeHub.#resPack,
       resRevert: ForgeHub.#resRevert,
       resRemove: ForgeHub.#resRemove,
-      manageCalendars: () => CalendarManager.open()
+      manageCalendars: () => CalendarManager.open(),
+      openWizard: (event, target) => Wizard.open(target.dataset.wizard),
+      genRoll: ForgeHub.#genRoll,
+      genPost: async function () { if (this._gen?.result) await postResult(this._gen.result); },
+      genCreate: ForgeHub.#genCreate,
+      genHistory: function (event, target) { this._gen.result = this._gen.history[Number(target.dataset.index)]; this.render(); },
+      genListSave: ForgeHub.#genListSave,
+      genListReset: async function () { await saveListOverride(this._gen.listKey, null); this.render(); },
+      fogCover: async () => { await fogAll(0); ui.notifications.info(t("Explore.FogCovered")); },
+      fogReveal: async () => { await fogAll(2); ui.notifications.info(t("Explore.FogRevealed")); },
+      weatherRoll: async () => { await setWeather(rollWeather(await currentSeason())); },
+      partyPace: async (event, target) => saveParty({ pace: target.dataset.pace }),
+      openMapParty: () => RealmMap.open({ party: true })
     }
   };
 
@@ -338,6 +355,36 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.regions = getMarket().regions.map(r => ({ id: r.id, name: r.name }));
         ctx.stockpiles = forgeActors("container").map(a => ({ id: a.id, name: a.name }));
         break;
+      case "create": {
+        await loadDefaults();
+        this._gen ??= { kind: "npc", result: null, history: [], terrain: "", season: 0, listKey: "npc.role" };
+        const g = this._gen;
+        ctx.wizards = Object.entries(WIZARDS).map(([k, w]) => ({ key: k, icon: w.icon, img: `modules/adventure-forge/assets/icons/${w.img}.svg`, label: t(`Wizard.${k.charAt(0).toUpperCase() + k.slice(1)}.Title`), hint: t(`Wizard.${k.charAt(0).toUpperCase() + k.slice(1)}.Short`) }));
+        ctx.generators = Object.entries(GENERATORS).map(([k, x]) => ({ key: k, icon: x.icon, img: `modules/adventure-forge/assets/icons/${x.img}.svg`, label: t(`Gen.Kind.${k}`), active: k === g.kind }));
+        ctx.gen = {
+          ...g, result: g.result, canCreate: !!(g.result && GENERATORS[g.result.kind]?.create && GENERATORS[g.result.kind].create !== "poi"),
+          createLabel: g.result ? t(`Gen.Create.${GENERATORS[g.result.kind]?.create ?? "none"}`) : "",
+          history: g.history.map((h, index) => ({ index, title: h.title, label: h.label, img: h.img })),
+          needsTerrain: ["encounter", "poi"].includes(g.kind), needsSeason: g.kind === "weather",
+          terrains: [{ value: "", label: t("Gen.AnyTerrain") }, ...["plains", "farmland", "forest", "jungle", "hills", "mountains", "tundra", "swamp", "desert", "volcano", "coast", "lake", "city", "ruins"].map(k => ({ value: k, label: t(`Realm.TerrainName.${k}`), selected: k === g.terrain }))],
+          seasons: [0, 1, 2, 3].map(i => ({ value: i, label: t(`Weather.Season.${i}`), selected: i === Number(g.season) })),
+          lists: listKeys().map(k => ({ value: k, label: k, selected: k === g.listKey })),
+          listText: listEntries(g.listKey).join("\n"), listCustom: !!(setting("generatorLists") ?? {})[g.listKey]
+        };
+        break;
+      }
+      case "exploration": {
+        ctx.explore = explorationView();
+        ctx.explore.territories = [{ value: "", label: "—" }, ...getTerritories().map(x => ({ value: x.id, label: x.name, selected: x.id === ctx.explore.territoryId }))];
+        ctx.explore.actors = game.actors.filter(a => !a.getFlag(MODULE_ID, "kind"));
+        ctx.explore.roles = ctx.explore.roles.map(r => ({ ...r, options: [{ value: "", label: "—" }, ...ctx.explore.actors.map(a => ({ value: a.id, label: a.name, selected: a.id === r.actorId }))] }));
+        ctx.explore.foodOptions = [{ value: "", label: t("Explore.NoFood") }, ...(enabled("resources") ? getDefs().filter(d => d.scope === "party" || d.scope === "world").map(d => ({ value: d.id, label: d.name, selected: d.id === setting("travelFoodResource") })) : [])];
+        ctx.explore.perDay = setting("partyHexesPerDay");
+        ctx.explore.encounter = setting("encounterChance");
+        ctx.explore.advance = setting("travelAdvancesTime");
+        ctx.explore.counts = (() => { const ts = getTerritories(); const c = [0, 0, 0]; for (const x of ts) c[x.explored === undefined ? 2 : Number(x.explored) || 0]++; return { unknown: c[0], seen: c[1], explored: c[2] }; })();
+        break;
+      }
       case "overview":
         ctx.overview = overviewContext();
         break;
@@ -456,6 +503,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    for (const el of this.element.querySelectorAll("[data-gen-opt]")) el.addEventListener("change", ev => { this._gen[ev.currentTarget.dataset.genOpt] = ev.currentTarget.value; if (ev.currentTarget.dataset.genOpt === "listKey") this.render(); });
+    for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
+    this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
+    this.element.querySelector("[data-weather]")?.addEventListener("change", ev => setWeather(ev.currentTarget.value));
+    for (const el of this.element.querySelectorAll("[data-af-setting]")) el.addEventListener("change", ev => { const i = ev.currentTarget; game.settings.set(MODULE_ID, i.dataset.afSetting, i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value).then(() => this.render()); });
     const el = this.element;
     bindCheckPickers(el);
 
@@ -971,6 +1023,28 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   /* ---------------- Simulación ---------------- */
 
   static async #resolveTime() { await promptResolve(); }
+
+  static async #genRoll(event, target) {
+    const g = this._gen;
+    if (target.dataset.kind) g.kind = target.dataset.kind;
+    const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0 });
+    g.result = res;
+    g.history = [res, ...g.history].slice(0, 8);
+    this.render();
+  }
+  static async #genCreate() {
+    const r = this._gen?.result;
+    if (!r) return;
+    const doc = await createFromResult(r);
+    if (doc) ui.notifications.info(t("Wizard.Created", { name: r.title }));
+    doc?.sheet?.render?.(true);
+  }
+  static async #genListSave() {
+    const ta = this.element.querySelector("[data-gen-list]");
+    await saveListOverride(this._gen.listKey, ta?.value ?? "");
+    ui.notifications.info(t("Gen.ListSaved"));
+    this.render();
+  }
 
   static async #mktAdd(event, target) {
     const kind = target.dataset.kind;

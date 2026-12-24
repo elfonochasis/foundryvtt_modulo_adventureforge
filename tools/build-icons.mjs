@@ -80,7 +80,24 @@ const CATALOG = {
     supplies: ["barrel", "#6a4a2a"], stash: ["knapsack", "#4a4a3a"], hiddenCache: ["open-chest", "#3a3a4a"], mimic: ["mimic-chest", "#5a1a2a"],
     clock: ["sands-of-time", "#5a3a6a"], calendar: ["sundial", "#4a5a6a"], map: ["treasure-map", "#7a6a3a"], travel: ["compass", "#2a5a6a"],
     battle: ["sword-clash", CRIMSON], army: ["flag-objective", STEEL], realm: ["throne-king", "#6a3d8a"], recipe: ["cauldron", "#3a5a3a"],
-    downtime: ["campfire", "#8a4a1a"], bank: ["two-coins", "#8a6a1a"], board: ["hanging-sign", "#6a4a2a"], network: ["eagle-emblem", "#3a4a5a"]
+    downtime: ["campfire", "#8a4a1a"], bank: ["two-coins", "#8a6a1a"], board: ["hanging-sign", "#6a4a2a"], network: ["eagle-emblem", "#3a4a5a"],
+    npc: ["cowled", "#4a4a6a"], settlement: ["village", "#6a5a3a"], site: ["crypt-entrance", "#4a3a3a"], encounter: ["duel", CRIMSON],
+    inn: ["tavern-sign", "#8a5a2a"], event: ["burning-meteor", "#8a4a1a"], party: ["walking-scout", "#2a5a4a"]
+  } },
+  pois: { style: "badge", items: {
+    ruin: ["castle-ruins", "#6a6052"], cave: ["cave-entrance", "#4a4038"], tower: ["stone-tower", "#5a5a68"], shrine: ["greek-temple", "#7a6a3a"],
+    camp: ["camping-tent", "#7a5226"], dungeon: ["dungeon-gate", "#3a3240"], monolith: ["menhir", "#5a6a6a"], grave: ["tombstone", "#4a4a4a"],
+    village: ["huts-village", "#7a6a3a"], battlefield: ["crossed-swords", "#7a2a2a"], lair: ["animal-skull", "#5a3a2a"], spring: ["water-fountain", "#2a5f8e"],
+    bridge: ["stone-bridge", "#5a5a52"], mine: ["mining", "#5a4a3a"], oddity: ["eye-of-horus", "#5a2a6a"]
+  } },
+  weather: { style: "badge", items: {
+    clear: ["sun", "#c08a2a"], cloudy: ["sun-cloud", "#5a6a7a"], rain: ["heavy-rain", "#2a4a7a"], storm: ["lightning-storm", "#3a2a5a"], fog: ["fog", "#6a7078"],
+    wind: ["wind-slap", "#4a6a6a"], heat: ["heat-haze", "#a04a1a"], snow: ["snowing", "#5a7a9a"], blizzard: ["tornado", "#3a4a6a"]
+  } },
+  roles: { style: "badge", items: {
+    guide: ["compass", "#2a5a6a"], watch: ["eye-target", "#5a3a2a"], forager: ["basket", "#5a6a2a"], hunter: ["bow-arrow", "#6a4a2a"], scout: ["binoculars", "#3a4a5a"],
+    ruler: ["crown", "#8a6a1a"], counselor: ["scroll-quill", "#4a3a5a"], general: ["shield-reflect", STEEL], treasurer: ["coins", "#8a6a1a"],
+    diplomat: ["conversation", "#2a5a6a"], priest: ["prayer", "#6a5a3a"], marshal: ["horse-head", "#5a3a2a"], spymaster: ["hood", "#2a2a32"], steward: ["wheat", "#6a7a2a"]
   } }
 };
 

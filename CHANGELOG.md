@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.10.0
+### Exploración, generadores y asistentes
+Ideas tomadas de *Forbidden Lands*, *Mutant: Year Zero*, *Hexplora*, *Kingmaker*, *Strongholds & Followers* y los hexcrawls clásicos, adaptadas a un módulo que sirve para cualquier sistema.
+
+- **Pestaña Crear** en el panel, con seis asistentes y doce generadores.
+- **Asistentes paso a paso** con un dado por campo, *Tirar todo* y vista previa en vivo: *Nuevo mundo* (mapa procedural con semilla, forma, agua, montañas, bosques, ruinas, reinos, amenazas, lugares de interés y niebla), *Nuevo reino* (estandarte, color, capital, territorios reclamados y corte), *Nuevo asentamiento* (tamaño, gobierno, rasgo, problema, posada y edificios iniciales ya construidos), *Nuevo PNJ*, *Nueva misión* y *Nueva tienda*.
+- **Generadores:** PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima por estación y suceso de reino. Resultados con semilla, historial, envío al chat y conversión en actor, diario, misión, rumor o facción.
+- **Listas editables:** cualquier lista se puede sustituir desde el panel, con pesos (`3|texto`), plantillas anidadas (`{place}`), dados (`{d:2d6}`) y efectos para los sucesos.
+- **Niebla de guerra:** territorios sin explorar, avistados o explorados; los jugadores ven niebla y terreno sin detalles; herramienta *Niebla* para pintar el estado. Los mapas anteriores no cambian.
+- **Viajes del grupo:** ficha del grupo en el mapa que se arrastra para viajar, con ruta y días previstos. Cada hexágono cuesta días según terreno, clima y ritmo; se explora, puede traer encuentros y descubrimientos y se detiene en el primer encuentro. Diario de viaje en el chat, rastro en el mapa, avance del reloj y raciones opcionales.
+- **Cargos de viaje:** guía, vigía, forrajeador, cazador y explorador.
+- **Clima diario** por estación, con efecto en la marcha y en los encuentros; selector y tirada en el panel.
+- **Lugares de interés** en cada territorio (15 tipos) con detalle, peligro y botín; visibles en el mapa y ocultables a los jugadores.
+- **Corte del reino:** nueve cargos con efectos sobre estabilidad, defensa, producción, influencia, crecimiento y amenazas; malestar con revueltas; sucesos por turno con registro; pilares de economía, lealtad, defensa y cultura en el panel del reino.
+- **45 iconos nuevos** de game-icons.net: lugares de interés, clima, cargos y generadores.
+- Tres tutoriales nuevos (*Asistentes y generadores*, *Exploración y viajes*, *Corte, malestar y sucesos*), comandos en el buscador rápido y API (`generators`, `wizards`, `exploration`, `kingdom`) con el hook `adventure-forge.partyTravel`.
+- Los nombres largos de territorio se estrechan para no salirse del hexágono.
+
 ## 2.9.1
 ### Revisión de diseño (segunda pasada)
 Se aplican los mismos criterios al resto de ventanas: diario, editor de misiones, tiendas, panel, recursos, mercados, ejércitos, reinos, calendario, simulador y ciudad.

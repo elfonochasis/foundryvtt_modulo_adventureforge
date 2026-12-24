@@ -137,6 +137,7 @@ export async function runTutorialAction(a) {
     app._tab = open.slice(4);
     return app.render({ force: true });
   }
+  if (open.startsWith("wizard:")) return (await import("./wizard.js")).Wizard.open(open.slice(7));
   switch (open) {
     case "realmMap": return (await import("./realm-map.js")).RealmMap.open();
     case "battleSim": return (await import("./battle-sim.js")).BattleSim.open();

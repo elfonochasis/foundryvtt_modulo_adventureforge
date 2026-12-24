@@ -557,7 +557,9 @@
         "resources": "Resources",
         "overview": "Home",
         "realms": "Realms",
-        "armies": "Armies"
+        "armies": "Armies",
+        "create": "Create",
+        "exploration": "Exploration"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -1191,6 +1193,26 @@
       "influenceAnnex": {
         "Name": "Annexation by influence",
         "Hint": "A free territory joins the realm whose dominant influence is equal or higher for three periods. 0 disables cultural expansion."
+      },
+      "fogOfWar": {
+        "Name": "Fog of war on the map",
+        "Hint": "Players only see sighted or explored territories."
+      },
+      "partyHexesPerDay": {
+        "Name": "Hexes per day",
+        "Hint": "Flat-terrain hexes the party covers in a day at normal pace."
+      },
+      "encounterChance": {
+        "Name": "Encounter chance (%)",
+        "Hint": "Per hex travelled, before weather, pace and threats."
+      },
+      "travelAdvancesTime": {
+        "Name": "Travel advances the clock",
+        "Hint": "When the party travels, world time advances by the journey's days."
+      },
+      "realmEventChance": {
+        "Name": "Realm event chance (%)",
+        "Hint": "Per realm and turn."
       }
     },
     "Sim": {
@@ -1617,7 +1639,18 @@
         "search": "Search my surroundings",
         "realmMap": "Open the realm map",
         "battle": "Battle simulator",
-        "tutorials": "Tutorials"
+        "tutorials": "Tutorials",
+        "wizard_world": "Wizard: new world",
+        "wizard_realm": "Wizard: new realm",
+        "wizard_settlement": "Wizard: new settlement",
+        "wizard_npc": "Wizard: new NPC",
+        "wizard_quest": "Wizard: new quest",
+        "wizard_shop": "Wizard: new shop",
+        "gen_npc": "Generate NPC",
+        "gen_hook": "Generate adventure hook",
+        "gen_encounter": "Generate encounter",
+        "gen_rumor": "Generate rumour",
+        "gen_site": "Generate adventure site"
       }
     },
     "ChatCmd": {
@@ -1664,7 +1697,8 @@
         "paint": "Paint terrain",
         "realm": "Assign realm",
         "erase": "Erase territories",
-        "cell": "Paint cells"
+        "cell": "Paint cells",
+        "fog": "Fog"
       },
       "ModeHint": {
         "select": "Click a territory to view and edit it; click an empty cell to create one. Drag the background to pan, the wheel zooms, and you can drag armies (Shift: arrive instantly).",
@@ -1672,7 +1706,8 @@
         "realm": "Paint by dragging to assign territories to a realm (or remove them with \"No realm\").",
         "erase": "Drag over the territories you want to delete.",
         "city_select": "Drag blueprints from the palette onto a free cell to build (Shift: free). Click a building to see it; drag it to move it.",
-        "city_cell": "Pick a cell type above and paint by dragging: roads, plazas, water, walls, gardens or blocked."
+        "city_cell": "Pick a cell type above and paint by dragging: roads, plazas, water, walls, gardens or blocked.",
+        "fog": "Paint exploration state: unexplored, sighted or explored."
       },
       "ShowLabels": "Show names",
       "ShowArmies": "Show armies",
@@ -2044,6 +2079,395 @@
       "Remove": "Remove examples",
       "RemoveConfirm": "Data marked as example will be deleted (example quests are deleted manually). Continue?",
       "Removed": "{n} example items deleted."
+    },
+    "Wizard": {
+      "Title": "Wizard",
+      "Section": "Wizards",
+      "Steps": "Steps",
+      "RollAll": "Roll all",
+      "Roll": "Roll at random",
+      "Back": "Back",
+      "Next": "Next",
+      "Create": "Create",
+      "NoOptions": "No options yet.",
+      "Created": "Created: {name}",
+      "World": {
+        "Title": "New world",
+        "Short": "Hex map with terrain, realms, threats and places.",
+        "Intro": "Generate a full map. Change the values and watch the preview; the same seed gives the same map.",
+        "Step": {
+          "shape": "Shape",
+          "terrain": "Terrain",
+          "realms": "Realms and dangers"
+        },
+        "Field": {
+          "shape": "World shape",
+          "cols": "Columns",
+          "rows": "Rows",
+          "seed": "Seed",
+          "water": "Water",
+          "mountains": "Mountains",
+          "forest": "Forests",
+          "ruins": "Ruins",
+          "realms": "Realms",
+          "realmShare": "Claimed land",
+          "threats": "Threats",
+          "poiDensity": "Points of interest",
+          "fog": "Start with fog of war",
+          "replace": "Replace the current map"
+        },
+        "Choice": {
+          "continent": "Continent",
+          "open": "Open land",
+          "coast": "Coast"
+        },
+        "Hint": {
+          "seed": "Note the seed to repeat this map.",
+          "realmShare": "Share of the land divided among realms.",
+          "poiDensity": "Chance that a hex has something to discover.",
+          "fog": "Each realm knows its land and its surroundings; the rest is unexplored.",
+          "replace": "If unchecked, the new map is added to the right of the current one."
+        },
+        "Preview": "Map preview",
+        "Stats": "{land} land hexes · {realms} realms · {threats} threats · {pois} places",
+        "ReplaceWarn": "Current territories, realms and threats will be deleted. Continue?",
+        "Done": "World created: {territories} territories, {realms} realms and {threats} threats."
+      },
+      "Realm": {
+        "Title": "New realm",
+        "Short": "Name, banner, capital and court.",
+        "Intro": "Create a realm with its faction, capital and court offices.",
+        "Step": {
+          "identity": "Identity",
+          "capital": "Capital",
+          "court": "Court"
+        },
+        "Field": {
+          "name": "Name",
+          "banner": "Banner",
+          "color": "Colour",
+          "capitalId": "Capital",
+          "capitalName": "Capital name",
+          "claimRadius": "Territories claimed around it"
+        },
+        "NewCapital": "Create a new capital",
+        "Hint": {
+          "claimRadius": "Free territories within this distance of the capital join the realm.",
+          "capitalName": "Leave empty to keep the territory's name."
+        }
+      },
+      "Settlement": {
+        "Title": "New settlement",
+        "Short": "Hamlet, village or city with buildings.",
+        "Intro": "Shape a settlement and place it in a territory on the map.",
+        "Step": {
+          "concept": "Concept",
+          "place": "Location"
+        },
+        "Field": {
+          "name": "Name",
+          "size": "Size",
+          "gov": "Government",
+          "feature": "Notable feature",
+          "problem": "Current problem",
+          "inn": "Inn",
+          "territoryId": "Territory",
+          "buildings": "Starting buildings",
+          "journal": "Create a journal entry"
+        },
+        "Choice": {
+          "hamlet": "Hamlet",
+          "village": "Village",
+          "town": "Town",
+          "city": "City"
+        },
+        "Size": {
+          "hamlet": "Hamlet",
+          "village": "Village",
+          "town": "Town",
+          "city": "City"
+        },
+        "NeedTerritory": "Choose a territory. If there are none, create a map first.",
+        "Hint": {
+          "buildings": "They are placed already built on the central cells."
+        }
+      },
+      "Npc": {
+        "Title": "New NPC",
+        "Short": "Name, trade, traits, wants and a secret.",
+        "Intro": "Every field has its own die. Adjust anything before creating.",
+        "Step": {
+          "who": "Character",
+          "create": "Create"
+        },
+        "Field": {
+          "name": "Name",
+          "role": "Trade",
+          "look": "Look",
+          "trait": "Personality",
+          "want": "Wants",
+          "secret": "Secret",
+          "quirk": "Quirk",
+          "makeActor": "Create actor and journal entry",
+          "post": "Post to chat (GM only)"
+        }
+      },
+      "Quest": {
+        "Title": "New quest",
+        "Short": "Hook, twist and reward.",
+        "Intro": "Generate an adventure hook and turn it into a quest.",
+        "Step": {
+          "hook": "Hook"
+        },
+        "Field": {
+          "title": "Title",
+          "text": "Premise",
+          "patron": "Patron",
+          "place": "Where",
+          "twist": "Twist (GM only)",
+          "reward": "Reward"
+        }
+      },
+      "Shop": {
+        "Title": "New shop",
+        "Short": "Type, name and shopkeeper.",
+        "Intro": "Create a shop from a template with a random name and shopkeeper.",
+        "Step": {
+          "shop": "Shop"
+        },
+        "Field": {
+          "preset": "Type",
+          "name": "Name",
+          "keeper": "Shopkeeper"
+        }
+      }
+    },
+    "Gen": {
+      "Title": "Generator",
+      "Section": "Generators",
+      "Roll": "Roll",
+      "Post": "Post to chat",
+      "Empty": "Choose a generator to see a result.",
+      "History": "Previous results",
+      "Lists": "Generator lists",
+      "ListsHint": "One entry per line. \"3|text\" weighs triple. {key} inserts another list and {d:2d6} rolls dice. Events accept effects: \"text => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits\".",
+      "Custom": "Custom",
+      "Reset": "Restore the original",
+      "ListSaved": "List saved.",
+      "AnyTerrain": "Any terrain",
+      "True": "True",
+      "False": "False",
+      "Kind": {
+        "npc": "NPC",
+        "settlement": "Settlement",
+        "hook": "Adventure hook",
+        "site": "Adventure site",
+        "poi": "Point of interest",
+        "encounter": "Encounter",
+        "rumor": "Rumour",
+        "faction": "Faction",
+        "inn": "Inn",
+        "realmName": "Realm name",
+        "weather": "Weather",
+        "realmEvent": "Realm event"
+      },
+      "Field": {
+        "role": "Trade",
+        "look": "Look",
+        "trait": "Personality",
+        "want": "Wants",
+        "secret": "Secret",
+        "quirk": "Quirk",
+        "size": "Size",
+        "gov": "Government",
+        "feature": "Notable feature",
+        "problem": "Problem",
+        "goods": "Produces",
+        "inn": "Inn",
+        "notable": "Notable person",
+        "patron": "Patron",
+        "place": "Where",
+        "twist": "Twist",
+        "reward": "Reward",
+        "danger": "Danger",
+        "loot": "Loot",
+        "kind": "Type",
+        "detail": "Detail",
+        "terrain": "Terrain",
+        "attitude": "Attitude",
+        "distance": "Distance",
+        "truth": "It is",
+        "goal": "Goal",
+        "method": "Method",
+        "leader": "Leader",
+        "owner": "Owner",
+        "rumor": "Rumour has it",
+        "ruler": "Ruler",
+        "travel": "March pace",
+        "season": "Season",
+        "effects": "Effects"
+      },
+      "Attitude": {
+        "hostile": "Hostile",
+        "wary": "Wary",
+        "neutral": "Neutral",
+        "friendly": "Friendly"
+      },
+      "Distance": {
+        "close": "Close quarters",
+        "near": "Near",
+        "far": "Far"
+      },
+      "Create": {
+        "actor": "Create actor",
+        "journal": "Create journal",
+        "quest": "Create quest",
+        "rumor": "Add rumour",
+        "faction": "Create faction",
+        "poi": "Add to map",
+        "none": ""
+      },
+      "LakeName": "Lake {name}",
+      "CoastName": "{name} Coast"
+    },
+    "Poi": {
+      "Kind": {
+        "ruin": "Ruin",
+        "cave": "Cave",
+        "tower": "Tower",
+        "shrine": "Shrine",
+        "camp": "Camp",
+        "dungeon": "Dungeon",
+        "monolith": "Monolith",
+        "grave": "Grave",
+        "village": "Hamlet",
+        "battlefield": "Battlefield",
+        "lair": "Lair",
+        "spring": "Spring",
+        "bridge": "Bridge",
+        "mine": "Mine",
+        "oddity": "Oddity"
+      }
+    },
+    "Weather": {
+      "clear": "Clear",
+      "cloudy": "Cloudy",
+      "rain": "Rain",
+      "storm": "Storm",
+      "fog": "Fog",
+      "wind": "Wind",
+      "heat": "Heat",
+      "snow": "Snow",
+      "blizzard": "Blizzard",
+      "Season": {
+        "0": "Spring",
+        "1": "Summer",
+        "2": "Autumn",
+        "3": "Winter"
+      }
+    },
+    "Explore": {
+      "Title": "Exploration",
+      "NoRoute": "There is no route to that territory or the party is not on the map.",
+      "Explored": "Territory explored",
+      "Found": "You discover: {name}",
+      "Ambush": "Ambush! {what}",
+      "Encounter": "Encounter: {what}",
+      "Journal": "Travel journal",
+      "TotalDays": "{days} days of travel",
+      "Foraged": "Food gathered: {n}",
+      "Stopped": "The journey stops for the encounter",
+      "Party": "Party",
+      "Role": {
+        "guide": "Guide",
+        "watch": "Lookout",
+        "forager": "Forager",
+        "hunter": "Hunter",
+        "scout": "Scout"
+      },
+      "RoleHint": {
+        "guide": "Better chance to discover places when entering a hex.",
+        "watch": "The party is never surprised in an encounter.",
+        "forager": "Gathers food during the journey.",
+        "hunter": "Gathers more food, less often.",
+        "scout": "Sights hexes two steps away instead of one."
+      },
+      "Pace": {
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast"
+      },
+      "PaceLabel": "Pace",
+      "Fog": "Fog of war",
+      "FogCovered": "The whole map is now unexplored.",
+      "FogRevealed": "The whole map is now explored.",
+      "HubHint": "Place the party on the map and drag its token to travel: each hex costs days by terrain, weather and pace, and may bring encounters and discoveries.",
+      "Counts": "{unknown} unexplored · {seen} sighted · {explored} explored",
+      "CoverAll": "Cover all",
+      "RevealAll": "Reveal all",
+      "Weather": "Weather",
+      "RollWeather": "Roll weather",
+      "WeatherSpeed": "March ×{speed}",
+      "Location": "Party location",
+      "Rules": "Travel rules",
+      "FoodResource": "Food resource",
+      "NoFood": "Don't track food",
+      "State": {
+        "0": "Unexplored",
+        "1": "Sighted",
+        "2": "Explored"
+      },
+      "NoPois": "Nothing known here.",
+      "AddPoi": "Random place",
+      "RollEncounter": "Roll encounter",
+      "PartyHere": "The party is here",
+      "TravelHere": "Travel here ({days} d)",
+      "PlaceParty": "Place party here",
+      "Hide": "Hide from players",
+      "Reveal": "Show to players",
+      "NotPlaced": "Not placed",
+      "Roles": "Travel roles",
+      "DragHint": "Drag the party token to a territory to travel. Hold Shift to place it without travelling.",
+      "DaysShort": "{days} d",
+      "ShowPois": "Points of interest",
+      "ShowParty": "Party",
+      "ShowFog": "Fog (GM view)"
+    },
+    "Kingdom": {
+      "Unrest": "Unrest",
+      "Revolt": "Revolt in {place} ({realm}): unrest boils over.",
+      "Vacant": "Vacant",
+      "Court": "Court",
+      "Events": "Events",
+      "RollEvent": "Random event",
+      "Role": {
+        "ruler": "Ruler",
+        "counselor": "Counselor",
+        "general": "General",
+        "treasurer": "Treasurer",
+        "diplomat": "Diplomat",
+        "priest": "High priest",
+        "marshal": "Marshal",
+        "spymaster": "Spymaster",
+        "steward": "Steward"
+      },
+      "RoleEffect": {
+        "ruler": "+1 stability per turn. Vacant: +1 unrest per turn.",
+        "counselor": "−1 unrest per turn.",
+        "general": "+10% defence across the realm.",
+        "treasurer": "+10% production.",
+        "diplomat": "+10 influence per territory.",
+        "priest": "+1 stability per turn.",
+        "marshal": "Threats do half damage.",
+        "spymaster": "+5 influence; rerolls negative events once.",
+        "steward": "+0.5% population growth."
+      },
+      "Pillar": {
+        "economy": "Economy",
+        "loyalty": "Loyalty",
+        "defense": "Defence",
+        "culture": "Culture"
+      }
     }
   }
 }

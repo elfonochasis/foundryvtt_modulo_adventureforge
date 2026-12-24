@@ -1,0 +1,63 @@
+<div class="af-wiz">
+  <header class="af-wiz-head">
+    <img src="{{img}}" alt="">
+    <div>
+      <h2>{{title}}</h2>
+      <p>{{intro}}</p>
+    </div>
+  </header>
+  <ol class="af-wiz-steps" aria-label="{{localize 'AF.Wizard.Steps'}}">
+    {{#each steps}}
+    <li class="{{#if active}}active{{/if}} {{#if done}}done{{/if}}"><button type="button" data-action="goStep" data-step="{{index}}" {{#if active}}aria-current="step"{{/if}}><span class="af-wiz-num">{{#if done}}<i class="fa-solid fa-check"></i>{{else}}{{num}}{{/if}}</span> {{label}}</button></li>
+    {{/each}}
+  </ol>
+  <div class="af-wiz-body {{#if hasPreview}}has-preview{{/if}}">
+    <section class="af-wiz-form">
+      <div class="af-wiz-formhead">
+        <h3>{{stepLabel}}</h3>
+        {{#if hasDice}}<button type="button" data-action="rollStep"><i class="fa-solid fa-dice"></i> {{localize "AF.Wizard.RollAll"}}</button>{{/if}}
+      </div>
+      {{#each fields}}
+      <div class="af-wiz-field af-wiz-type-{{type}}">
+        <label {{#unless is_choice}}{{#unless is_banner}}{{#unless is_multi}}for="wiz-{{name}}"{{/unless}}{{/unless}}{{/unless}}>{{label}}</label>
+        <div class="af-wiz-control">
+          {{#if is_text}}<input id="wiz-{{name}}" type="text" value="{{value}}" data-wiz-field="{{name}}">{{/if}}
+          {{#if is_textarea}}<textarea id="wiz-{{name}}" rows="2" data-wiz-field="{{name}}">{{value}}</textarea>{{/if}}
+          {{#if is_number}}<input id="wiz-{{name}}" type="number" value="{{value}}" data-wiz-field="{{name}}">{{/if}}
+          {{#if is_color}}<input id="wiz-{{name}}" type="color" value="{{value}}" data-wiz-field="{{name}}">{{/if}}
+          {{#if is_range}}<input id="wiz-{{name}}" type="range" min="{{min}}" max="{{max}}" step="{{step}}" value="{{value}}" data-wiz-field="{{name}}" data-unit="{{unit}}"><output>{{value}}{{unit}}</output>{{/if}}
+          {{#if is_checkbox}}<input id="wiz-{{name}}" type="checkbox" {{checked value}} data-wiz-field="{{name}}">{{/if}}
+          {{#if is_select}}<select id="wiz-{{name}}" data-wiz-field="{{name}}">{{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+          {{#if is_choice}}
+          <div class="af-wiz-choices" role="radiogroup" aria-label="{{label}}">
+            {{#each choices}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="choose" data-field="{{../name}}" data-value="{{value}}">{{#if img}}<img src="{{img}}" alt="">{{else}}{{#if icon}}<i class="fa-solid {{icon}}"></i>{{/if}}{{/if}}<span>{{label}}</span></button>{{/each}}
+          </div>
+          {{/if}}
+          {{#if is_banner}}
+          <div class="af-wiz-banners" role="radiogroup" aria-label="{{label}}">
+            {{#each banners}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="banner" data-value="{{id}}" data-tooltip="{{id}}"><img src="{{img}}" alt="{{id}}"></button>{{/each}}
+          </div>
+          {{/if}}
+          {{#if is_multi}}
+          <div class="af-wiz-multi">
+            {{#each choices}}<label><input type="checkbox" value="{{value}}" {{checked checked}} data-wiz-field="{{../name}}" data-multi>{{#if img}}<img src="{{img}}" alt="">{{/if}} {{label}}</label>{{else}}<p class="af-hint">{{localize "AF.Wizard.NoOptions"}}</p>{{/each}}
+          </div>
+          {{/if}}
+          {{#if hasDice}}<button type="button" class="af-wiz-dice" data-action="dice" data-field="{{name}}" data-tooltip="AF.Wizard.Roll" aria-label="{{localize 'AF.Wizard.Roll'}}"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
+        </div>
+        {{#if hint}}<p class="af-hint">{{hint}}</p>{{/if}}
+      </div>
+      {{/each}}
+    </section>
+    {{#if hasPreview}}<aside class="af-wiz-preview" aria-live="polite"></aside>{{/if}}
+  </div>
+  <footer class="af-wiz-foot">
+    <button type="button" data-action="back" {{#if isFirst}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> {{localize "AF.Wizard.Back"}}</button>
+    {{#if isLast}}
+    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{localize "AF.Wizard.Create"}}</button>
+    {{else}}
+    <button type="button" data-action="next">{{localize "AF.Wizard.Next"}} <i class="fa-solid fa-arrow-right"></i></button>
+    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{localize "AF.Wizard.Create"}}</button>
+    {{/if}}
+  </footer>
+</div>

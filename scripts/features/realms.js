@@ -14,6 +14,7 @@ import { enabled } from "../core/features.js";
 import { logActivity, callPost } from "../core/events.js";
 import { periods } from "./sim-utils.js";
 import { grantGains, describeEntries } from "./resources.js";
+import { courtMods } from "./kingdom.js";
 
 /* ---------------- Modelos ---------------- */
 
@@ -201,21 +202,22 @@ export function territoryStats(ter, holdings = getList("holdings")) {
   const buildings = holdings.filter(h => h.territoryId === ter.id);
   const battleMods = parseMods([terrain.battleMods, ...traits.map(x => x.battleMods)].filter(Boolean).join(","));
   // Amenazas: restan estabilidad y producción según su nivel
-  const threatStab = threats.reduce((a, x) => a + n0(x.stability ?? -2) * Math.max(1, n0(x.level)), 0);
+  const threatStabRaw = threats.reduce((a, x) => a + n0(x.stability ?? -2) * Math.max(1, n0(x.level)), 0);
   const threatYield = threats.reduce((a, x) => a + n0(x.yieldPct ?? -10) * Math.max(1, n0(x.level)), 0);
   const realm = realmOf(ter);
   const capital = realm?.capitalId === ter.id;
+  const court = courtMods(realm);
   return {
     terrain, traits, realm, effects: eff, threats, capital,
-    defense: n0(terrain.defense) + sum("defense") + n0(ter.fort) * 15 + eff.defense,
+    defense: n0(terrain.defense) + sum("defense") + n0(ter.fort) * 15 + eff.defense + court.defense, court,
     slotsTotal, slotsUsed: buildings.length, slotsFree: Math.max(0, slotsTotal - buildings.length), buildings,
-    stabilityDrift: sum("stability") + eff.stability + threatStab, growth: sum("growth") + eff.growth,
+    stabilityDrift: sum("stability") + eff.stability + threatStabRaw * court.threatFactor + court.stability, growth: sum("growth") + eff.growth + court.growth,
     yields: [...(terrain.yields ?? []), ...traits.flatMap(x => x.yields ?? []), ...(ter.yields ?? [])],
     battleMods,
     /** Fuerza de influencia que irradia el territorio (sólo si pertenece a un reino) */
-    influence: realm ? Math.round(10 + n0(ter.development) * 5 + n0(ter.fort) * 3 + (capital ? 20 : 0) + eff.influence + n0(ter.stability) / 10) : 0,
+    influence: realm ? Math.round(10 + n0(ter.development) * 5 + n0(ter.fort) * 3 + (capital ? 20 : 0) + eff.influence + court.influence + n0(ter.stability) / 10) : 0,
     /** La estabilidad escala la producción entre ×0,5 (0) y ×1,5 (100); las amenazas la reducen. */
-    yieldMult: Math.max(0, (0.5 + Math.max(0, Math.min(100, n0(ter.stability))) / 100) * (1 + threatYield / 100))
+    yieldMult: Math.max(0, (0.5 + Math.max(0, Math.min(100, n0(ter.stability))) / 100) * (1 + threatYield * court.threatFactor / 100) * (1 + court.yieldPct / 100))
   };
 }
 

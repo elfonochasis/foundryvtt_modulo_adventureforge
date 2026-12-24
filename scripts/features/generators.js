@@ -1,0 +1,518 @@
+/**
+ * Generadores aleatorios: PNJ, asentamientos, ganchos, rumores, facciones, lugares de interés,
+ * lugares de aventura, encuentros por terreno, sucesos de reino y mapas procedurales.
+ *
+ * Las listas vienen de scripts/data/gen-<idioma>.js y el GM puede sustituir cualquiera
+ * (ajuste «generatorLists»). Las tiradas aceptan semilla para poder repetir un resultado.
+ */
+import { t, randomId, escapeHTML, setting } from "../core/utils.js";
+import { getList, saveList } from "../core/store.js";
+import { TERRAIN_PACK, newTerritory, newRealm, hexKey, HEX_DIRS, REALM_BANNERS, addTerrainPack } from "./realms.js";
+
+/* ---------------- Azar con semilla ---------------- */
+
+/** Generador pseudoaleatorio mulberry32: la misma semilla da la misma secuencia. */
+export function makeRng(seed = Date.now()) {
+  let a = typeof seed === "number" ? seed >>> 0 : hashString(String(seed));
+  const rng = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let x = a;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  rng.int = (min, max) => min + Math.floor(rng() * (max - min + 1));
+  rng.pick = arr => arr[Math.floor(rng() * arr.length)];
+  return rng;
+}
+export function hashString(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+export const randomSeed = () => Math.floor(Math.random() * 1e9);
+
+/** Tira «2d6+1» con el generador dado (sin chat). */
+export function rollDice(formula, rng = Math.random) {
+  const m = String(formula).replace(/\s+/g, "").match(/^(\d*)d(\d+)([+-]\d+)?$/i);
+  if (!m) return Number(formula) || 0;
+  const n = Number(m[1] || 1), f = Number(m[2]);
+  let total = Number(m[3] || 0);
+  for (let i = 0; i < Math.min(n, 100); i++) total += 1 + Math.floor(rng() * f);
+  return total;
+}
+
+/* ---------------- Listas ---------------- */
+
+let DEFAULTS = null;
+let DEFAULTS_LANG = null;
+
+/** Carga las listas por defecto del idioma activo (es o en). */
+export async function loadDefaults() {
+  const lang = String(game.i18n?.lang ?? "es").startsWith("es") ? "es" : "en";
+  if (DEFAULTS && DEFAULTS_LANG === lang) return DEFAULTS;
+  DEFAULTS = (await import(`../data/gen-${lang}.js`)).default;
+  DEFAULTS_LANG = lang;
+  return DEFAULTS;
+}
+/** Para pruebas: fija las listas por defecto. */
+export function setDefaults(data, lang = "es") { DEFAULTS = data; DEFAULTS_LANG = lang; }
+
+/** Sustituciones del GM: { clave: "una entrada por línea" }. */
+export const listOverrides = () => setting("generatorLists") ?? {};
+
+/** Entradas de una lista, ya con las sustituciones del GM. */
+export function listEntries(key) {
+  const over = listOverrides()[key];
+  if (typeof over === "string" && over.trim()) return over.split("\n").map(s => s.trim()).filter(Boolean);
+  return DEFAULTS?.[key] ?? [];
+}
+/** Claves de todas las listas (por defecto + creadas por el GM), ordenadas. */
+export function listKeys() {
+  return [...new Set([...Object.keys(DEFAULTS ?? {}), ...Object.keys(listOverrides())])].sort();
+}
+export async function saveListOverride(key, text) {
+  const all = { ...listOverrides() };
+  if (text === null || text === undefined || !String(text).trim()) delete all[key];
+  else all[key] = String(text);
+  await game.settings.set("adventure-forge", "generatorLists", all);
+}
+
+/** «3|texto => stab:+2» → { weight: 3, text: "texto", effects: {stab: 2} } */
+export function parseEntry(raw) {
+  let s = String(raw), weight = 1, effects = {};
+  const w = s.match(/^(\d+(?:\.\d+)?)\|(.*)$/s);
+  if (w) { weight = Number(w[1]); s = w[2]; }
+  const e = s.split("=>");
+  if (e.length > 1) {
+    s = e[0];
+    for (const part of e.slice(1).join("=>").split(",")) {
+      const [k, v] = part.split(":").map(x => x?.trim());
+      if (!k) continue;
+      effects[k] = v !== undefined && /^[+-]?\d+(\.\d+)?$/.test(v) ? Number(v) : (v ?? true);
+    }
+  }
+  return { weight, text: s.trim(), effects };
+}
+
+/** Elige una entrada ponderada de una lista. */
+export function pickEntry(key, rng = Math.random) {
+  const entries = listEntries(key).map(parseEntry);
+  if (!entries.length) return null;
+  const total = entries.reduce((a, e) => a + e.weight, 0);
+  let r = rng() * total;
+  for (const e of entries) { r -= e.weight; if (r <= 0) return e; }
+  return entries.at(-1);
+}
+
+/** Expande {clave}, {d:2d6}, {name}, {nameM}, {nameF} recursivamente. */
+export function expand(text, rng = Math.random, depth = 0, vars = {}) {
+  if (depth > 8) return String(text);
+  return String(text).replace(/\{([^{}]+)\}/g, (all, key) => {
+    key = key.trim();
+    if (key in vars) return vars[key];
+    if (key.startsWith("d:")) return String(rollDice(key.slice(2), rng));
+    if (key === "name") return personName(rng);
+    if (key === "nameM") return personName(rng, "m");
+    if (key === "nameF") return personName(rng, "f");
+    const e = pickEntry(key, rng);
+    return e ? expand(e.text, rng, depth + 1, vars) : all;
+  });
+}
+/** Tira en una lista y expande el resultado. */
+export function roll(key, rng = Math.random) {
+  const e = pickEntry(key, rng);
+  return e ? expand(e.text, rng) : "";
+}
+
+/** Nombre de persona por sílabas. */
+export function personName(rng = Math.random, gender = rng() < 0.5 ? "m" : "f") {
+  const s = roll("name.start", rng) + roll("name.mid", rng) + roll(gender === "f" ? "name.endF" : "name.endM", rng);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* ---------------- Generadores con resultado estructurado ---------------- */
+
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+/** Catálogo de generadores (icono, campos y forma de crear algo con el resultado). */
+export const GENERATORS = {
+  npc: { icon: "fa-user", img: "presets/npc", create: "actor" },
+  settlement: { icon: "fa-house-chimney", img: "presets/settlement", create: "journal" },
+  hook: { icon: "fa-scroll", img: "presets/quest", create: "quest" },
+  site: { icon: "fa-dungeon", img: "presets/site", create: "journal" },
+  poi: { icon: "fa-location-dot", img: "pois/ruin", create: "poi" },
+  encounter: { icon: "fa-dragon", img: "presets/encounter", create: null },
+  rumor: { icon: "fa-ear-listen", img: "presets/rumor", create: "rumor" },
+  faction: { icon: "fa-people-group", img: "presets/faction", create: "faction" },
+  inn: { icon: "fa-beer-mug-empty", img: "presets/inn", create: null },
+  realmName: { icon: "fa-chess-rook", img: "banners/castle", create: null },
+  weather: { icon: "fa-cloud-sun", img: "weather/clear", create: null },
+  realmEvent: { icon: "fa-bolt", img: "presets/event", create: null }
+};
+
+/**
+ * Ejecuta un generador. Devuelve { kind, title, img, fields: [{label, value}], text, data }.
+ * opts.terrain: clave de terreno para encuentros y lugares; opts.season para el clima.
+ */
+export async function generate(kind, opts = {}) {
+  await loadDefaults();
+  const seed = opts.seed ?? randomSeed();
+  const rng = makeRng(seed);
+  const F = (k, v) => ({ key: k, label: t(`Gen.Field.${k}`), value: v });
+  const imgOf = p => `modules/adventure-forge/assets/icons/${p}.svg`;
+  let out;
+  switch (kind) {
+    case "npc": {
+      const gender = opts.gender ?? (rng() < 0.5 ? "m" : "f");
+      const name = `${personName(rng, gender)} ${roll("name.surname", rng)}`;
+      out = { title: name, fields: [F("role", cap(roll("npc.role", rng))), F("look", cap(roll("npc.look", rng))), F("trait", cap(roll("npc.trait", rng))), F("want", cap(roll("npc.want", rng))), F("secret", cap(roll("npc.secret", rng))), F("quirk", cap(roll("npc.quirk", rng)))] };
+      break;
+    }
+    case "settlement": {
+      const name = roll("place", rng);
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`)] };
+      break;
+    }
+    case "hook": {
+      const patron = roll("hook.patron", rng), task = roll("hook.task", rng), target = roll("hook.target", rng), place = roll("hook.place", rng);
+      const text = expand(pickEntry("hook", rng)?.text ?? "{hook.patron}: {hook.task} {hook.target}, {hook.place}.", rng, 0, { "hook.patron": patron, "hook.task": task, "hook.target": target, "hook.place": place });
+      out = { title: cap(target.replace(/^(a|the)\s+/i, "")), text: cap(text), fields: [F("patron", cap(patron)), F("place", cap(place)), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      break;
+    }
+    case "site": {
+      const text = roll("site", rng);
+      out = { title: roll("poi.dungeon", rng), text, fields: [F("danger", cap(roll("poi.danger", rng))), F("loot", cap(roll("poi.loot", rng)))] };
+      break;
+    }
+    case "poi": {
+      const p = poiFor(opts.terrain, rng);
+      out = { title: p.name, img: imgOf(`pois/${p.kind}`), data: p, fields: [F("kind", t(`Poi.Kind.${p.kind}`)), F("detail", cap(p.detail)), F("danger", cap(p.danger)), F("loot", cap(p.loot))] };
+      break;
+    }
+    case "encounter": {
+      const e = encounterFor(opts.terrain, rng);
+      out = { title: cap(e), fields: [F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain")), F("attitude", t(`Gen.Attitude.${rng.pick(["hostile", "wary", "neutral", "friendly"])}`)), F("distance", t(`Gen.Distance.${rng.pick(["close", "near", "far"])}`))] };
+      break;
+    }
+    case "rumor": out = { title: t("Gen.Kind.rumor"), text: roll("rumor", rng), fields: [F("truth", t(rng() < 0.6 ? "Gen.True" : "Gen.False"))] }; break;
+    case "faction": out = { title: roll("faction", rng), fields: [F("goal", cap(roll("faction.goal", rng))), F("method", cap(roll("faction.method", rng))), F("leader", `${personName(rng)} ${roll("name.surname", rng)}`)] }; break;
+    case "inn": out = { title: roll("inn", rng), fields: [F("owner", `${personName(rng)} (${roll("npc.trait", rng)})`), F("feature", cap(roll("settlement.feature", rng))), F("rumor", roll("rumor", rng))] }; break;
+    case "realmName": out = { title: roll("realm", rng), fields: [F("ruler", `${personName(rng)} ${roll("name.surname", rng)}`), F("goods", cap(roll("settlement.goods", rng)))] }; break;
+    case "weather": {
+      const { rollWeather, WEATHER } = await import("./exploration.js");
+      const w = rollWeather(opts.season ?? 0, rng);
+      out = { title: t(`Weather.${w}`), img: imgOf(`weather/${w}`), data: { weather: w }, fields: [F("travel", `×${WEATHER[w].speed}`), F("season", t(`Weather.Season.${opts.season ?? 0}`))] };
+      break;
+    }
+    case "realmEvent": {
+      const e = pickEntry("event.realm", rng);
+      out = { title: expand(e?.text ?? "", rng), data: { effects: e?.effects ?? {} }, fields: [F("effects", effectsLabel(e?.effects ?? {}))] };
+      break;
+    }
+    default: throw new Error(`Generador desconocido: ${kind}`);
+  }
+  return { kind, seed, img: out.img ?? imgOf(GENERATORS[kind]?.img ?? "presets/quest"), icon: GENERATORS[kind]?.icon, label: t(`Gen.Kind.${kind}`), text: "", ...out };
+}
+
+/** Texto de efectos de un suceso: «+3 estabilidad, +10 % tesoro, amenaza: bandidos». */
+export function effectsLabel(fx = {}) {
+  const parts = [];
+  const sign = v => (v > 0 ? `+${v}` : `${v}`);
+  if (fx.stab) parts.push(`${sign(fx.stab)} ${t("Realm.Stability").toLowerCase()}`);
+  if (fx.unrest) parts.push(`${sign(fx.unrest)} ${t("Kingdom.Unrest").toLowerCase()}`);
+  if (fx.treasury) parts.push(`${sign(fx.treasury)} % ${t("Realm.Treasury").toLowerCase()}`);
+  if (fx.pop) parts.push(`${sign(fx.pop)} % ${t("Realm.Population").toLowerCase()}`);
+  if (fx.threat) parts.push(`${t("Threat.Threat")}: ${t(`Threat.Kind.${fx.threat}`)}`);
+  return parts.join(", ") || "—";
+}
+
+/* ---------------- Exploración: lugares y encuentros ---------------- */
+
+/** Pesos de tipos de lugar por terreno (se multiplican por los de la lista «poi.kind»). */
+const POI_TERRAIN = {
+  forest: { lair: 2, camp: 2, shrine: 1.5 }, jungle: { ruin: 2, lair: 2 }, hills: { mine: 2, grave: 2, tower: 1.5 },
+  mountains: { mine: 3, cave: 3, lair: 2, village: 0.3 }, swamp: { oddity: 3, shrine: 1.5, village: 0.5 },
+  desert: { ruin: 3, spring: 2, village: 0.3 }, tundra: { monolith: 3, lair: 2, village: 0.3 }, coast: { village: 2, cave: 1.5 },
+  plains: { village: 2, battlefield: 2, camp: 1.5 }, farmland: { village: 3, mill: 1 }, ruins: { ruin: 3, dungeon: 3 },
+  volcano: { oddity: 3, lair: 2, village: 0 }, lake: { bridge: 3, spring: 2 }, city: { village: 0, shrine: 2 }
+};
+export const POI_KINDS = ["ruin", "cave", "tower", "shrine", "camp", "dungeon", "monolith", "grave", "village", "battlefield", "lair", "spring", "bridge", "mine", "oddity"];
+
+export function poiFor(terrainKey, rng = Math.random) {
+  const mods = POI_TERRAIN[terrainKey] ?? {};
+  const entries = listEntries("poi.kind").map(parseEntry).filter(e => POI_KINDS.includes(e.text)).map(e => ({ ...e, weight: e.weight * (mods[e.text] ?? 1) })).filter(e => e.weight > 0);
+  const total = entries.reduce((a, e) => a + e.weight, 0);
+  let r = rng() * total, kind = entries.at(-1)?.text ?? "ruin";
+  for (const e of entries) { r -= e.weight; if (r <= 0) { kind = e.text; break; } }
+  return {
+    id: randomId(), kind, name: roll(`poi.${kind}`, rng) || t(`Poi.Kind.${kind}`), detail: roll("poi.detail", rng),
+    danger: roll("poi.danger", rng), loot: roll("poi.loot", rng), discovered: false, visited: false, notes: ""
+  };
+}
+export function encounterFor(terrainKey, rng = Math.random) {
+  const own = terrainKey ? listEntries(`enc.${terrainKey}`) : [];
+  return own.length && rng() < 0.65 ? roll(`enc.${terrainKey}`, rng) : roll("enc.common", rng);
+}
+
+/* ---------------- Mapa procedural ---------------- */
+
+/** Ruido de valor 2D suavizado con varias octavas, con semilla. */
+function noise2D(seed) {
+  const h = (x, y) => { const n = hashString(`${seed}:${x}:${y}`); return n / 4294967296; };
+  const sm = v => v * v * (3 - 2 * v);
+  const val = (x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0);
+    const a = h(x0, y0), b = h(x0 + 1, y0), c = h(x0, y0 + 1), d = h(x0 + 1, y0 + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+  return (x, y) => (val(x, y) * 0.55 + val(x * 2.1, y * 2.1) * 0.3 + val(x * 4.3, y * 4.3) * 0.15);
+}
+
+export const WORLD_DEFAULTS = { cols: 14, rows: 10, seed: 0, shape: "continent", water: 25, mountains: 15, forest: 30, realms: 3, realmShare: 45, threats: 4, poiDensity: 18, fog: false, ruins: 4 };
+
+/**
+ * Plan de mundo sin guardar: territorios, reinos, amenazas y lugares de interés.
+ * Los terrenos se identifican por clave (plains, forest…) y se enlazan al aplicarlo.
+ */
+export async function planWorld(opts = {}) {
+  await loadDefaults();
+  const o = { ...WORLD_DEFAULTS, ...opts };
+  const cols = Math.max(4, Math.min(40, Number(o.cols) || 14)), rows = Math.max(4, Math.min(30, Number(o.rows) || 10));
+  const seed = Number(o.seed) || randomSeed();
+  const rng = makeRng(seed);
+  const elev = noise2D(`${seed}e`), moist = noise2D(`${seed}m`);
+  const scale = 4.2 / Math.max(cols, rows);
+  const cells = [];
+  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+    const q = col - (row - (row & 1)) / 2, r = row;
+    let e = elev(col * scale * 1.7, row * scale * 1.7);
+    if (o.shape === "continent") {
+      const dx = (col + 0.5) / cols - 0.5, dy = (row + 0.5) / rows - 0.5;
+      e = e * 0.75 + (0.5 - Math.sqrt(dx * dx + dy * dy)) * 0.9;
+    } else if (o.shape === "coast") e = e * 0.8 + ((col + 0.5) / cols) * 0.45 - 0.1;
+    const m = moist(col * scale * 2 + 7, row * scale * 2 + 3);
+    const temp = 1 - row / Math.max(1, rows - 1) * 0.8 - Math.max(0, e - 0.6) * 0.6;
+    cells.push({ q, r, col, row, e, m, temp });
+  }
+  // Umbrales por percentil para respetar los porcentajes pedidos
+  const sortedE = cells.map(c => c.e).sort((a, b) => a - b);
+  const pct = p => sortedE[Math.max(0, Math.min(sortedE.length - 1, Math.floor(sortedE.length * p)))];
+  const sea = pct(Math.max(0, Math.min(0.7, Number(o.water) / 100)));
+  const mount = pct(Math.max(0.3, 1 - Math.max(0, Math.min(0.5, Number(o.mountains) / 100))));
+  const hill = pct(Math.max(0.3, 1 - Math.max(0, Math.min(0.6, Number(o.mountains) / 100 * 1.8))));
+  const land = cells.filter(c => c.e >= sea);
+  const sortedM = land.map(c => c.m).sort((a, b) => a - b);
+  const forestAt = sortedM[Math.floor(sortedM.length * Math.max(0, 1 - Number(o.forest) / 100))] ?? 1;
+  const byKey = new Map(cells.map(c => [hexKey(c.q, c.r), c]));
+  const nbs = c => HEX_DIRS.map(([dq, dr]) => byKey.get(hexKey(c.q + dq, c.r + dr))).filter(Boolean);
+  for (const c of cells) {
+    if (c.e < sea) c.terrain = nbs(c).some(n => n.e >= sea) ? "coast" : "lake";
+    else if (c.e >= mount) c.terrain = rng() < 0.06 ? "volcano" : (c.temp < 0.25 ? "tundra" : "mountains");
+    else if (c.e >= hill) c.terrain = "hills";
+    else if (c.temp < 0.2) c.terrain = "tundra";
+    else if (c.m >= forestAt) c.terrain = c.temp > 0.85 && c.m > 0.7 ? "jungle" : (c.e < sea + 0.04 && c.m > 0.65 ? "swamp" : "forest");
+    else if (c.m < 0.3 && c.temp > 0.6) c.terrain = "desert";
+    else if (c.e < sea + 0.03 && c.m > 0.55) c.terrain = "swamp";
+    else c.terrain = "plains";
+  }
+  // La costa sólo junto a tierra; el agua interior que no toca el borde es lago
+  const isWater = c => c.terrain === "lake" || c.terrain === "coast";
+  // Ruinas sueltas
+  const landCells = cells.filter(c => !isWater(c));
+  for (const c of landCells) if (c.terrain !== "mountains" && rng() < Number(o.ruins) / 100) c.terrain = "ruins";
+
+  // Reinos: capitales lejos entre sí (muestreo del punto más lejano) y crecimiento por coste de marcha
+  const moveCost = Object.fromEntries(TERRAIN_PACK.map(x => [x.key, x.moveCost]));
+  const nRealms = Math.max(0, Math.min(10, Number(o.realms) || 0));
+  const candidates = landCells.filter(c => ["plains", "hills", "forest", "farmland"].includes(c.terrain));
+  const dist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r)) / 2;
+  const capitals = [];
+  if (nRealms && candidates.length) {
+    capitals.push(candidates[Math.floor(rng() * candidates.length)]);
+    while (capitals.length < Math.min(nRealms, candidates.length)) {
+      let best = null, bestD = -1;
+      for (const c of candidates) { const d = Math.min(...capitals.map(k => dist(c, k))) + rng() * 0.8; if (d > bestD) { bestD = d; best = c; } }
+      capitals.push(best);
+    }
+  }
+  const realms = capitals.map((c, i) => ({ idx: i, name: roll("realm", rng), capital: c, banner: REALM_BANNERS[(i * 7 + seed) % REALM_BANNERS.length] }));
+  const target = Math.floor(landCells.length * Math.max(0, Math.min(90, Number(o.realmShare))) / 100 / Math.max(1, realms.length));
+  const owner = new Map();
+  const cost = new Map();
+  const queue = [];
+  for (const rl of realms) { owner.set(rl.capital, rl.idx); cost.set(rl.capital, 0); queue.push([0, rl.capital]); rl.size = 1; rl.capital.terrain = "city"; }
+  while (queue.length) {
+    queue.sort((a, b) => a[0] - b[0]);
+    const [d, c] = queue.shift();
+    const rl = realms[owner.get(c)];
+    for (const n of nbs(c)) {
+      if (owner.has(n) || isWater(n) || rl.size >= target) continue;
+      owner.set(n, rl.idx); rl.size++;
+      const nd = d + (moveCost[n.terrain] ?? 1) + rng() * 0.5;
+      cost.set(n, nd); queue.push([nd, n]);
+    }
+  }
+  // Tierras de cultivo alrededor de las capitales
+  for (const rl of realms) for (const n of nbs(rl.capital)) if (owner.get(n) === rl.idx && n.terrain === "plains" && rng() < 0.7) n.terrain = "farmland";
+  // Nombres de territorio
+  const used = new Set();
+  const uniqueName = () => { for (let i = 0; i < 20; i++) { const s = roll("place", rng); if (!used.has(s)) { used.add(s); return s; } } return roll("place", rng); };
+  for (const c of cells) {
+    c.name = isWater(c) ? t(c.terrain === "lake" ? "Gen.LakeName" : "Gen.CoastName", { name: roll("place.one", rng) }) : uniqueName();
+    c.realmIdx = owner.has(c) ? owner.get(c) : -1;
+    c.population = isWater(c) ? 0 : Math.round((c.terrain === "city" ? 4000 : c.terrain === "farmland" ? 1800 : 600 + rng() * 1200) / 50) * 50;
+    c.stability = c.realmIdx >= 0 ? 50 + Math.floor(rng() * 25) : 40;
+    c.development = c.terrain === "city" ? 3 : 1;
+  }
+  // Amenazas en tierra libre, lejos de las capitales
+  const kinds = ["bandits", "monsters", "undead", "cult", "rebels"];
+  const free = landCells.filter(c => c.realmIdx < 0 && c.terrain !== "city");
+  const threats = [];
+  for (let i = 0; i < Math.min(Number(o.threats) || 0, free.length); i++) {
+    const c = free.splice(Math.floor(rng() * free.length), 1)[0];
+    threats.push({ cell: c, kind: rng.pick(kinds), level: 1 + Math.floor(rng() * 2) });
+  }
+  // Lugares de interés
+  for (const c of landCells) if (rng() < Number(o.poiDensity) / 100) c.pois = [poiFor(c.terrain, rng)];
+  return { seed, cols, rows, cells, realms, threats, fog: !!o.fog, opts: o };
+}
+
+/** SVG pequeño con la vista previa de un plan (para el asistente). */
+export function planPreviewSVG(plan, { size = 12 } = {}) {
+  const colors = Object.fromEntries(TERRAIN_PACK.map(x => [x.key, x.color]));
+  const realmColors = ["#3a7bd5", "#c0392b", "#2e9e5b", "#8e44ad", "#d4a017", "#16a0a0", "#d35400", "#5d6d7e", "#b03a6e", "#6b8e23"];
+  const pts = plan.cells.map(c => ({ c, x: size * Math.sqrt(3) * (c.q + c.r / 2), y: size * 1.5 * c.r }));
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs) - size, minY = Math.min(...ys) - size, w = Math.max(...xs) - minX + size, h = Math.max(...ys) - minY + size;
+  const hex = (x, y, s) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(x + s * Math.cos(a)).toFixed(1)},${(y + s * Math.sin(a)).toFixed(1)}`; }).join(" ");
+  let body = "";
+  for (const { c, x, y } of pts) {
+    body += `<polygon points="${hex(x, y, size)}" fill="${colors[c.terrain] ?? "#777"}" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>`;
+    if (c.realmIdx >= 0) body += `<polygon points="${hex(x, y, size - 2.5)}" fill="${realmColors[c.realmIdx % realmColors.length]}" fill-opacity="0.35"/>`;
+    if (c.pois?.length) body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff" stroke="#000" stroke-width="0.6"/>`;
+  }
+  for (const th of plan.threats) {
+    const p = pts.find(p => p.c === th.cell);
+    if (p) body += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#a02a2a" stroke="#fff" stroke-width="0.8"/>`;
+  }
+  for (const rl of plan.realms) {
+    const p = pts.find(p => p.c === rl.capital);
+    if (p) body += `<path d="M${p.x - 4},${p.y + 3} l1.3,-6 l2.7,3 l2.7,-3 l1.3,6 z" fill="#ffd35a" stroke="#000" stroke-width="0.7"/>`;
+  }
+  return `<svg class="af-world-preview" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" role="img" aria-label="${escapeHTML(t("Wizard.World.Preview"))}">${body}</svg>`;
+}
+
+/**
+ * Guarda un plan: añade los terrenos que falten, crea facciones, reinos, territorios y amenazas.
+ * replace: borra antes los territorios, reinos y amenazas existentes.
+ */
+export async function applyWorldPlan(plan, { replace = false, offset = { q: 0, r: 0 } } = {}) {
+  if (!game.user.isGM) return null;
+  await addTerrainPack();
+  const terrains = getList("terrains");
+  const terrainId = key => terrains.find(x => x.pattern === key)?.id ?? terrains.find(x => x.name === t(`Realm.TerrainName.${key}`))?.id ?? "";
+  const factions = getList("factions");
+  const realms = replace ? [] : getList("realms");
+  const territories = replace ? [] : getList("territories");
+  // Si se añade a un mapa existente, se desplaza a la derecha del todo
+  if (!replace && territories.length) offset = { q: Math.max(...territories.map(x => x.q + x.r / 2)) + 3, r: 0 };
+  const { newFaction } = await import("./social.js");
+  const realmIds = [];
+  const COLORS = ["#3a7bd5", "#c0392b", "#2e9e5b", "#8e44ad", "#d4a017", "#16a0a0", "#d35400", "#5d6d7e", "#b03a6e", "#6b8e23"];
+  for (const rl of plan.realms) {
+    const f = { ...newFaction(), name: rl.name };
+    factions.push(f);
+    const r = { ...newRealm(), name: rl.name, factionId: f.id, color: COLORS[(realms.length) % COLORS.length], img: `modules/adventure-forge/assets/icons/banners/${rl.banner}.svg` };
+    realms.push(r); realmIds.push(r);
+  }
+  const cellIds = new Map();
+  for (const c of plan.cells) {
+    const realm = c.realmIdx >= 0 ? realmIds[c.realmIdx] : null;
+    const ter = newTerritory({
+      name: c.name, q: c.q + Math.round(offset.q - offset.r / 2), r: c.r + offset.r, terrainId: terrainId(c.terrain), realmId: realm?.id ?? "",
+      population: c.population, stability: c.stability, development: c.development, pois: c.pois ?? [], visible: true,
+      ...(plan.fog ? { explored: 0 } : {})
+    });
+    if (realm && c === plan.realms[c.realmIdx].capital) realm.capitalId = ter.id;
+    cellIds.set(c, ter.id);
+    territories.push(ter);
+  }
+  // Con niebla, cada reino conoce su territorio y lo que lo rodea
+  if (plan.fog) {
+    const byKey = new Map(territories.map(x => [hexKey(x.q, x.r), x]));
+    for (const ter of territories) if (ter.realmId && ter.explored === 0) {
+      ter.explored = 2;
+      for (const [dq, dr] of HEX_DIRS) { const n = byKey.get(hexKey(ter.q + dq, ter.r + dr)); if (n && n.explored === 0) n.explored = 1; }
+    }
+  }
+  await saveList("factions", factions);
+  await saveList("realms", realms);
+  await saveList("territories", territories);
+  const { newThreat, defaultThreatUnits } = await import("./threats.js");
+  const threats = replace ? [] : getList("threats");
+  for (const th of plan.threats) threats.push(newThreat({ kind: th.kind, territoryId: cellIds.get(th.cell), level: th.level, units: defaultThreatUnits(th.kind) }));
+  await saveList("threats", threats);
+  if (plan.fog) await game.settings.set("adventure-forge", "fogOfWar", true);
+  return { territories: plan.cells.length, realms: plan.realms.length, threats: plan.threats.length };
+}
+
+/* ---------------- Chat y creación a partir de un resultado ---------------- */
+
+export function resultHTML(res) {
+  const rows = res.fields.map(f => `<dt>${escapeHTML(f.label)}</dt><dd>${escapeHTML(f.value)}</dd>`).join("");
+  return `<div class="af-gen-card"><header><img src="${res.img}" alt=""><div><small>${escapeHTML(res.label)}</small><h3>${escapeHTML(res.title)}</h3></div></header>${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<dl>${rows}</dl></div>`;
+}
+
+export async function postResult(res, { whisper = true } = {}) {
+  return ChatMessage.create({
+    content: resultHTML(res), speaker: ChatMessage.getSpeaker({ alias: t("Gen.Title") }),
+    whisper: whisper ? ChatMessage.getWhisperRecipients("GM").map(u => u.id) : []
+  });
+}
+
+/** Crea algo útil con un resultado: actor, diario, misión, rumor, facción o lugar en el mapa. */
+export async function createFromResult(res, { territoryId = null } = {}) {
+  const field = k => res.fields.find(f => f.key === k)?.value ?? "";
+  const bio = `${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<ul>${res.fields.map(f => `<li><strong>${escapeHTML(f.label)}:</strong> ${escapeHTML(f.value)}</li>`).join("")}</ul>`;
+  switch (GENERATORS[res.kind]?.create) {
+    case "actor": {
+      const types = game.documents?.Actor?.TYPES ?? Object.keys(CONFIG.Actor?.dataModels ?? {});
+      const type = ["npc", "character"].find(x => types.includes(x)) ?? types.find(x => x !== "base") ?? "base";
+      const actor = await Actor.create({ name: res.title, type, img: res.img, flags: { "adventure-forge": { generated: true } } });
+      await JournalEntry.create({ name: res.title, pages: [{ name: res.title, type: "text", text: { content: bio } }], flags: { "adventure-forge": { generated: true, actorId: actor?.id } } });
+      return actor;
+    }
+    case "journal":
+      return JournalEntry.create({ name: res.title, pages: [{ name: res.title, type: "text", text: { content: bio } }], flags: { "adventure-forge": { generated: true } } });
+    case "quest": {
+      const { newQuest, upsertQuest } = await import("./quests.js");
+      return upsertQuest(newQuest({
+        title: res.title, status: "available", location: field("place"),
+        description: `<p>${escapeHTML(res.text)}</p><p><strong>${escapeHTML(t("Gen.Field.reward"))}:</strong> ${escapeHTML(field("reward"))}</p>`,
+        gmNotes: `<p><strong>${escapeHTML(t("Gen.Field.twist"))}:</strong> ${escapeHTML(field("twist"))}</p>`
+      }));
+    }
+    case "rumor": {
+      const { newRumor } = await import("./rumors.js");
+      const list = getList("rumors");
+      const r = { ...newRumor(), text: res.text, truth: field("truth") === t("Gen.True") ? "true" : "false" };
+      list.push(r); await saveList("rumors", list); return r;
+    }
+    case "faction": {
+      const { newFaction } = await import("./social.js");
+      const list = getList("factions");
+      const f = { ...newFaction(), name: res.title, description: `${field("goal")}. ${field("method")}.` };
+      list.push(f); await saveList("factions", list); return f;
+    }
+    case "poi": {
+      if (!territoryId) return null;
+      const list = getList("territories");
+      const ter = list.find(x => x.id === territoryId);
+      if (!ter) return null;
+      (ter.pois ??= []).push({ ...res.data, discovered: true });
+      await saveList("territories", list); return ter;
+    }
+  }
+  return null;
+}

@@ -43,6 +43,97 @@
       </ul>
     {{/if}}
 
+    {{#if (eq tab "create")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.create"}}</h2>
+        <div class="af-hub-actions"><button type="button" data-action="openTutorial" data-topic="create" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button></div></div>
+      <h3 class="af-section-title">{{localize "AF.Wizard.Section"}}</h3>
+      <div class="af-wiz-launchers">
+        {{#each wizards}}<button type="button" class="af-wiz-launch" data-action="openWizard" data-wizard="{{key}}"><img src="{{img}}" alt=""><span><strong>{{label}}</strong><small>{{hint}}</small></span></button>{{/each}}
+      </div>
+      <h3 class="af-section-title">{{localize "AF.Gen.Section"}}</h3>
+      <div class="af-gen">
+        <div class="af-gen-kinds" role="radiogroup" aria-label="{{localize 'AF.Gen.Section'}}">
+          {{#each generators}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="genRoll" data-kind="{{key}}"><img src="{{img}}" alt=""><span>{{label}}</span></button>{{/each}}
+        </div>
+        <div class="af-gen-result">
+          <div class="af-gen-opts">
+            {{#if gen.needsTerrain}}<label>{{localize "AF.Realm.Terrain"}} <select data-gen-opt="terrain">{{#each gen.terrains}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            {{#if gen.needsSeason}}<label>{{localize "AF.Gen.Field.season"}} <select data-gen-opt="season">{{#each gen.seasons}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            <button type="button" class="af-primary" data-action="genRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Gen.Roll"}}</button>
+          </div>
+          {{#if gen.result}}
+          <article class="af-gen-card">
+            <header><img src="{{gen.result.img}}" alt=""><div><small>{{gen.result.label}}</small><h3>{{gen.result.title}}</h3></div></header>
+            {{#if gen.result.text}}<p>{{gen.result.text}}</p>{{/if}}
+            <dl>{{#each gen.result.fields}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
+            <footer>
+              <button type="button" data-action="genPost"><i class="fa-solid fa-comment"></i> {{localize "AF.Gen.Post"}}</button>
+              {{#if gen.canCreate}}<button type="button" data-action="genCreate"><i class="fa-solid fa-plus"></i> {{gen.createLabel}}</button>{{/if}}
+            </footer>
+          </article>
+          {{else}}
+          <div class="af-coll-empty"><p>{{localize "AF.Gen.Empty"}}</p></div>
+          {{/if}}
+          {{#if gen.history.length}}
+          <ul class="af-gen-history" aria-label="{{localize 'AF.Gen.History'}}">{{#each gen.history}}<li><button type="button" data-action="genHistory" data-index="{{index}}"><img src="{{img}}" alt=""> {{title}}</button></li>{{/each}}</ul>
+          {{/if}}
+        </div>
+      </div>
+      <details class="af-gen-lists" data-remember="gen-lists">
+        <summary><i class="fa-solid fa-list"></i> {{localize "AF.Gen.Lists"}}</summary>
+        <p class="af-hint">{{localize "AF.Gen.ListsHint"}}</p>
+        <div class="af-row"><select data-gen-opt="listKey" aria-label="{{localize 'AF.Gen.Lists'}}">{{#each gen.lists}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if gen.listCustom}}<span class="af-badge ok">{{localize "AF.Gen.Custom"}}</span>{{/if}}</div>
+        <textarea rows="10" data-gen-list aria-label="{{gen.listKey}}">{{gen.listText}}</textarea>
+        <div class="af-row af-row-end">
+          {{#if gen.listCustom}}<button type="button" data-action="genListReset"><i class="fa-solid fa-rotate-left"></i> {{localize "AF.Gen.Reset"}}</button>{{/if}}
+          <button type="button" data-action="genListSave"><i class="fa-solid fa-floppy-disk"></i> {{localize "AF.Common.Save"}}</button>
+        </div>
+      </details>
+    {{/if}}
+
+    {{#if (eq tab "exploration")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.exploration"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial" data-topic="exploration" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
+          <button type="button" class="af-primary" data-action="openMapParty"><i class="fa-solid fa-map"></i> {{localize "AF.Realm.OpenMap"}}</button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Explore.HubHint"}}</p>
+      <div class="af-ov-grid">
+        <section class="af-ov-card">
+          <h3><i class="fa-solid fa-cloud"></i> {{localize "AF.Explore.Fog"}}</h3>
+          <label class="af-check"><input type="checkbox" data-af-setting="fogOfWar" {{checked explore.fog}}> {{localize "AF.Settings.fogOfWar.Name"}}</label>
+          <p class="af-ov-stats">{{localize "AF.Explore.Counts" unknown=explore.counts.unknown seen=explore.counts.seen explored=explore.counts.explored}}</p>
+          <div class="af-row"><button type="button" data-action="fogCover"><i class="fa-solid fa-eye-slash"></i> {{localize "AF.Explore.CoverAll"}}</button><button type="button" data-action="fogReveal"><i class="fa-solid fa-eye"></i> {{localize "AF.Explore.RevealAll"}}</button></div>
+        </section>
+        <section class="af-ov-card">
+          <h3><img src="{{explore.weatherImg}}" alt=""> {{localize "AF.Explore.Weather"}}</h3>
+          <div class="af-row"><select data-weather aria-label="{{localize 'AF.Explore.Weather'}}">{{#each explore.weathers}}<option value="{{key}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}</select><button type="button" data-action="weatherRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Explore.RollWeather"}}</button></div>
+          <p class="af-hint">{{localize "AF.Explore.WeatherSpeed" speed=explore.weatherSpeed}}</p>
+        </section>
+      </div>
+      <h3 class="af-section-title">{{localize "AF.Explore.Party"}}</h3>
+      <div class="af-explore-party">
+        <label>{{localize "AF.Explore.Location"}} <select data-party-at>{{#each explore.territories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Explore.PaceLabel'}}">{{#each explore.paces}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="partyPace" data-pace="{{key}}">{{label}}</button>{{/each}}</div>
+      </div>
+      <ul class="af-roles">
+        {{#each explore.roles}}
+        <li class="{{#unless actorId}}vacant{{/unless}}">
+          <img src="{{img}}" alt="">
+          <div><strong>{{label}}</strong><small>{{hint}}</small></div>
+          <select data-travel-role="{{key}}" aria-label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </li>
+        {{/each}}
+      </ul>
+      <h3 class="af-section-title">{{localize "AF.Explore.Rules"}}</h3>
+      <div class="af-form-grid">
+        <label>{{localize "AF.Settings.partyHexesPerDay.Name"}} <input type="number" min="0.25" step="0.25" value="{{explore.perDay}}" data-af-setting="partyHexesPerDay" class="af-num"></label>
+        <label>{{localize "AF.Settings.encounterChance.Name"}} <input type="number" min="0" max="100" value="{{explore.encounter}}" data-af-setting="encounterChance" class="af-num"></label>
+        <label>{{localize "AF.Explore.FoodResource"}} <select data-af-setting="travelFoodResource">{{#each explore.foodOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="af-check"><input type="checkbox" data-af-setting="travelAdvancesTime" {{checked explore.advance}}> {{localize "AF.Settings.travelAdvancesTime.Name"}}</label>
+      </div>
+    {{/if}}
+
     {{#if (eq tab "quests")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.quests"}}</h2>
         <div class="af-hub-actions">

@@ -149,6 +149,57 @@
   "downtime",
   "bank",
   "board",
-  "network"
+  "network",
+  "npc",
+  "settlement",
+  "site",
+  "encounter",
+  "inn",
+  "event",
+  "party"
+ ],
+ "pois": [
+  "ruin",
+  "cave",
+  "tower",
+  "shrine",
+  "camp",
+  "dungeon",
+  "monolith",
+  "grave",
+  "village",
+  "battlefield",
+  "lair",
+  "spring",
+  "bridge",
+  "mine",
+  "oddity"
+ ],
+ "weather": [
+  "clear",
+  "cloudy",
+  "rain",
+  "storm",
+  "fog",
+  "wind",
+  "heat",
+  "snow",
+  "blizzard"
+ ],
+ "roles": [
+  "guide",
+  "watch",
+  "forager",
+  "hunter",
+  "scout",
+  "ruler",
+  "counselor",
+  "general",
+  "treasurer",
+  "diplomat",
+  "priest",
+  "marshal",
+  "spymaster",
+  "steward"
  ]
 }
