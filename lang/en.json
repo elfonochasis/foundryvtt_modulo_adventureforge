@@ -5169,7 +5169,6 @@
       "ChoiceN": "Choice {n}",
       "ChoiceLabel": "Choice text",
       "Check": "Check",
-      "CheckFormula": "Check or formula",
       "NoCheck": "No check",
       "DC": "Difficulty",
       "OnPick": "When chosen",
@@ -5210,7 +5209,7 @@
       "CountWorld": "{n} world and realm",
       "CountParty": "{n} party",
       "CountCharacter": "{n} personal",
-      "TabHint": "Each period: {world} world attempt(s), {party}% chance of something for the party and {char}% for each character. Tune it in the editor, together with the world intensity.",
+      "TabHint": "Per period: world attempts, {world}; chance something happens to the party, {party}%; to each character, {char}%. Tune it in the editor; it's multiplied by the world pace.",
       "Fx": {
         "MoneyUp": "{name} gains {n}",
         "MoneyDown": "{name} loses {n}",
@@ -5273,7 +5272,8 @@
         "weather": "",
         "threat": "",
         "message": "Text to show"
-      }
+      },
+      "CheckHint": "Type a roll (1d20+2) or pick a system check. Empty = no check."
     }
   }
 }

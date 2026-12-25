@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.24.0
+### Pulido de interfaz y código
+
+- **El foco ya no se pierde al editar:** al guardar un campo, la ventana se redibuja y el foco volvía al principio. Ahora vuelve al mismo control con el cursor en su sitio (en todas las ventanas del módulo).
+- **Sin dobles clics que dupliquen:** *Convertir en territorios*, *Avanzar un periodo* y *Probar* se desactivan mientras trabajan y vuelven si algo falla.
+- **Opciones de acontecimiento en el chat:** si la resolución falla, los botones vuelven a estar disponibles. El resultado muestra un icono de éxito, de fallo o de elección, y la cabecera dice el lugar o el reino en vez de repetir «el grupo».
+- **Editor de acontecimientos:** la prueba de cada opción es un solo campo con sugerencias del sistema (antes, un desplegable y un campo para lo mismo). Los efectos ya no van en cajas dentro de cajas. La casilla «Sólo dentro de un reino» y la frecuencia quedan alineadas.
+- **Mundo vivo:** cada parte se activa pulsando toda su tarjeta, que se tiñe cuando está activa. Los recuentos de acontecimientos son texto, no cápsulas. Desaparece el «intento(s)».
+- Casillas y deslizadores con el color de acento; el botón principal responde a la pulsación (sin movimiento si se pide reducirlo); títulos equilibrados.
+- DESIGN.md recoge las reglas nuevas.
+
 ## 2.23.0
 ### Correcciones y más catálogo
 

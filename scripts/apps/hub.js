@@ -18,7 +18,7 @@ import { exportData, importData, startSession, createRecap, migrate, PRESETS, cr
 import { QuestLog } from "./diary.js";
 import { QuestEditor } from "./quest-editor.js";
 import { TableBuilder } from "./table-builder.js";
-import { AFMixin } from "./base.js";
+import { AFMixin, withBusy } from "./base.js";
 import { COLLECTIONS } from "./collections.js";
 import { NetworkEditor } from "./network-editor.js";
 import { CalendarView } from "./calendar-view.js";
@@ -374,9 +374,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         await game.settings.set(MODULE_ID, "featureOptions", o);
         this.render();
       },
-      livingPulse: async function () {
+      livingPulse: async function (event, target) {
         const { livingPulse } = await import("../features/living.js");
-        const lines = await livingPulse();
+        const lines = await withBusy(target, livingPulse) ?? [];
         ui.notifications.info(lines.length ? t("Living.PulseDone", { n: lines.length }) : t("Living.PulseQuiet"));
         this.render();
       },

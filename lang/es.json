@@ -5169,7 +5169,6 @@
       "ChoiceN": "Opción {n}",
       "ChoiceLabel": "Texto de la opción",
       "Check": "Prueba",
-      "CheckFormula": "Prueba o fórmula",
       "NoCheck": "Sin prueba",
       "DC": "Dificultad",
       "OnPick": "Al elegirla",
@@ -5210,7 +5209,7 @@
       "CountWorld": "{n} del mundo y los reinos",
       "CountParty": "{n} del grupo",
       "CountCharacter": "{n} personales",
-      "TabHint": "Cada periodo: {world} intento(s) en el mundo, {party} % de que le pase algo al grupo y {char} % a cada personaje. Se ajusta en el editor, con la intensidad del mundo.",
+      "TabHint": "Por periodo: intentos en el mundo, {world}; probabilidad de que le pase algo al grupo, {party} %; a cada personaje, {char} %. Se ajusta en el editor y se multiplica por el ritmo del mundo.",
       "Fx": {
         "MoneyUp": "{name} gana {n}",
         "MoneyDown": "{name} pierde {n}",
@@ -5273,7 +5272,8 @@
         "weather": "",
         "threat": "",
         "message": "Texto que se muestra"
-      }
+      },
+      "CheckHint": "Escribe una tirada (1d20+2) o elige una prueba del sistema. Vacío = sin prueba."
     }
   }
 }

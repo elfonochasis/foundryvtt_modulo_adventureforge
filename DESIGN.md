@@ -21,3 +21,7 @@ Adventure Forge es una herramienta de trabajo dentro de Foundry VTT: el GM y los
 - **Sin sintaxis interna a la vista:** fórmulas como `culture:+10` se muestran traducidas («Cultura +10 %»).
 - **Cifras grandes con separador de miles** según el idioma, alineadas a la derecha en las tablas.
 - **Cabeceras de solo icono** con aviso y etiqueta accesible.
+- **Acciones en curso:** el botón se desactiva mientras trabaja (sin moverse ni cambiar de texto) y vuelve si algo falla; nada se ejecuta dos veces por un doble clic.
+- **El foco no se pierde:** al redibujar una ventana, el control que tenía el foco lo recupera con el cursor en su sitio.
+- **Controles nativos con el acento:** casillas, deslizadores y botones de opción usan `accent-color`.
+- **Una sola forma de introducir un dato:** nada de un desplegable y un campo de texto para el mismo valor; si hace falta sugerir, un campo con lista de sugerencias.

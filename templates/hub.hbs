@@ -172,7 +172,7 @@
         <h3 class="af-section-title">{{localize "AF.Living.Pace"}}</h3>
         <div class="af-row af-wrap">
           <div class="af-seg" role="radiogroup" aria-label="{{localize 'AF.Living.Pace'}}">{{#each living.presets}}<button type="button" role="radio" aria-checked="{{#if active}}true{{else}}false{{/if}}" class="{{#if active}}active{{/if}}" data-action="livingPreset" data-preset="{{key}}">{{label}}</button>{{/each}}</div>
-          <div class="af-living-int"><label for="af-living-int">{{localize "AF.Settings.livingIntensity.Name"}}</label> <input id="af-living-int" type="range" min="0" max="3" step="0.1" value="{{living.intensity}}" data-af-setting="livingIntensity"> <output>×{{living.intensity}}</output></div>
+          <div class="af-living-int"><label for="af-living-int">{{localize "AF.Settings.livingIntensity.Name"}}</label> <input id="af-living-int" type="range" min="0" max="3" step="0.1" value="{{living.intensity}}" data-af-setting="livingIntensity"> <output data-prefix="×">×{{living.intensity}}</output></div>
           <small class="af-hint">{{localize "AF.Living.Effective" n=living.effective}}</small>
         </div>
       </section>
@@ -180,16 +180,16 @@
         <h3 class="af-section-title">{{localize "AF.Living.Parts"}}</h3>
         <ul class="af-living-parts">
           {{#each living.parts}}
-          <li><label class="af-check"><input type="checkbox" data-action="livingPart" data-part="{{key}}" {{checked on}}> <strong>{{label}}</strong></label><small>{{hint}}</small></li>
+          <li><label class="af-living-part"><input type="checkbox" data-action="livingPart" data-part="{{key}}" {{checked on}}> <span><strong>{{label}}</strong><small>{{hint}}</small></span></label></li>
           {{/each}}
         </ul>
       </section>
       <section class="af-living-events">
         <h3 class="af-section-title">{{localize "AF.Events.Title"}}</h3>
-        <div class="af-row af-wrap">
-          <span class="af-chip"><i class="fa-solid fa-earth-europe"></i> {{localize "AF.Events.CountWorld" n=living.events.world}}</span>
-          <span class="af-chip"><i class="fa-solid fa-people-group"></i> {{localize "AF.Events.CountParty" n=living.events.party}}</span>
-          <span class="af-chip"><i class="fa-solid fa-user"></i> {{localize "AF.Events.CountCharacter" n=living.events.character}}</span>
+        <div class="af-row af-wrap af-living-counts">
+          <span><i class="fa-solid fa-earth-europe" aria-hidden="true"></i> {{localize "AF.Events.CountWorld" n=living.events.world}}</span>
+          <span><i class="fa-solid fa-people-group" aria-hidden="true"></i> {{localize "AF.Events.CountParty" n=living.events.party}}</span>
+          <span><i class="fa-solid fa-user" aria-hidden="true"></i> {{localize "AF.Events.CountCharacter" n=living.events.character}}</span>
           <span class="af-grow"></span>
           <button type="button" data-action="openEventEditor"><i class="fa-solid fa-bolt"></i> {{localize "AF.Events.Editor"}}</button>
         </div>

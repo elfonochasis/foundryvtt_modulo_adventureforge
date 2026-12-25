@@ -4,7 +4,7 @@
  */
 import { t, tpl, escapeHTML } from "../core/utils.js";
 import { getList } from "../core/store.js";
-import { AFMixin } from "./base.js";
+import { AFMixin, withBusy } from "./base.js";
 import { TERRAIN_PACK } from "../features/realms.js";
 import { CELL_TYPES } from "../features/cities.js";
 import { MAP_KINDS, clusterColors, readGrid, terrainGrid, guessTerrain, guessCells, createMapTerritories, applyCityLayout, hex } from "../features/map-import.js";
@@ -21,7 +21,7 @@ export class MapImport extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     window: { title: "AF.MapImport.Title", icon: "fa-solid fa-file-image", resizable: true },
     actions: {
       pickFile: MapImport.#pickFile,
-      convert: MapImport.#convert,
+      convert: function (event, target) { return withBusy(target, () => MapImport.#convert.call(this)); },
       reguess: function () { this.#guessAll(); this.render(); }
     }
   };

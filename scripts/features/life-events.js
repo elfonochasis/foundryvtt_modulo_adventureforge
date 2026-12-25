@@ -244,7 +244,8 @@ export async function fireEvent(def, ctx) {
   const outcome = def.effects?.length ? await applyEffects(def.effects, ctx) : [];
   const text = fmt(def.text, ctx);
   const choices = (def.choices ?? []).map((c, i) => `<button type="button" data-af-life-choice="${i}"><i class="fa-solid ${c.check ? "fa-dice-d20" : "fa-hand-pointer"}"></i> ${escapeHTML(fmt(c.label, ctx))}${c.check ? ` <small>${escapeHTML(adapter().checkLabel(c.check))}${n0(c.dc) ? ` · ${n0(c.dc)}` : ""}</small>` : ""}</button>`).join("");
-  const who = ctx.actor?.name ?? (ctx.scope === "party" ? t("Events.TheParty") : ctx.realm?.name ?? ctx.ter?.name ?? "");
+  // Quién o dónde: el personaje; el reino si es un suceso de reino; si no, el lugar
+  const who = ctx.actor?.name ?? (def.scope === "realm" ? ctx.realm?.name : null) ?? ctx.ter?.name ?? ctx.realm?.name ?? "";
   const content = `<div class="af-life-event" data-scope="${def.scope}"><h3><i class="fa-solid ${escapeHTML(def.icon || "fa-star")}"></i> ${escapeHTML(def.name)}</h3>
     <p class="af-life-meta">${escapeHTML(t(`Events.Scope.${def.scope}`))}${who ? ` · ${escapeHTML(who)}` : ""}</p><p>${escapeHTML(text)}</p>
     ${outcome.length ? `<ul class="af-life-out">${outcome.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
@@ -428,7 +429,8 @@ registerHandler("lifeEventResolve", async ({ messageId, choice, success }, user)
   const ok = success !== false;
   const lines = await applyEffects(ok ? c.effects : c.fail, ctx);
   const head = `${escapeHTML(fmt(c.label, ctx))}${c.check ? ` — ${escapeHTML(t(ok ? "Events.Success" : "Events.Failure"))}` : ""}`;
-  const res = `<p class="af-life-picked"><i class="fa-solid fa-check"></i> ${head}</p>${lines.length ? `<ul class="af-life-out">${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}`;
+  const icon = !c.check ? "fa-hand-pointer" : ok ? "fa-check" : "fa-xmark";
+  const res = `<p class="af-life-picked"><i class="fa-solid ${icon}" aria-hidden="true"></i> ${head}</p>${lines.length ? `<ul class="af-life-out">${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}`;
   const html = msg.content.replace(/<div class="af-life-choices">[\s\S]*?<\/div><div class="af-life-result"><\/div>/, `<div class="af-life-result">${res}</div>`);
   await msg.update({ content: html, [`flags.${MODULE_ID}.lifeEvent.resolved`]: true });
   await logActivity("event", `${escapeHTML(def.name)}: ${head}${lines.length ? ` — ${lines.join(" · ")}` : ""}`);
@@ -446,6 +448,7 @@ export function bindLifeEvent(message, html) {
     const ids = data.ctx.actorId ? [data.ctx.actorId] : data.ctx.partyIds ?? [];
     const mine = ids.map(id => game.actors.get(id)).filter(a => a?.isOwner);
     if (!game.user.isGM && !mine.length) return ui.notifications.warn(t("Errors.NotRecipient"));
+    if (btn.disabled) return;
     let success = true;
     if (c.check) {
       const actor = mine.find(a => a.id === game.user.character?.id) ?? mine[0] ?? game.actors.get(ids[0]);
@@ -453,8 +456,12 @@ export function bindLifeEvent(message, html) {
       if (!r) return;
       success = r.success ?? (n0(c.dc) ? n0(r.total) >= n0(c.dc) : true);
     }
-    html.querySelectorAll("[data-af-life-choice]").forEach(b => { b.disabled = true; });
-    await call("lifeEventResolve", { messageId: message.id, choice: Number(btn.dataset.afLifeChoice), success });
+    const all = html.querySelectorAll("[data-af-life-choice]");
+    all.forEach(b => { b.disabled = true; });
+    btn.setAttribute("aria-busy", "true");
+    // call() ya avisa del error; si falla, las opciones vuelven a estar disponibles
+    const ok = await call("lifeEventResolve", { messageId: message.id, choice: Number(btn.dataset.afLifeChoice), success });
+    if (!ok) { all.forEach(b => { b.disabled = false; }); btn.removeAttribute("aria-busy"); }
   }));
 }
 

@@ -3,7 +3,7 @@
  */
 import { t, tpl, setting, MODULE_ID } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { AFMixin } from "./base.js";
+import { AFMixin, withBusy } from "./base.js";
 import { adapter } from "../adapters/index.js";
 import { newEventDef, newEffect, newChoice, loadEventPack, testEvent, editorOptions, EFFECT_TARGETS } from "../features/life-events.js";
 
@@ -24,7 +24,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       add: EventEditor.#add,
       duplicate: EventEditor.#duplicate,
       remove: EventEditor.#remove,
-      test: async function () { if (this._sel) { const r = await testEvent(this._sel); ui.notifications.info(r ? t("Events.Tested") : t("Events.TestFailed")); } },
+      test: async function (event, target) { if (this._sel) { const r = await withBusy(target, () => testEvent(this._sel)); ui.notifications.info(r ? t("Events.Tested") : t("Events.TestFailed")); } },
       addEffect: function (event, target) { this.#edit(d => { const l = foundry.utils.getProperty(d, target.dataset.list) ?? []; l.push(newEffect("message")); foundry.utils.setProperty(d, target.dataset.list, l); }); },
       removeEffect: function (event, target) { this.#edit(d => { foundry.utils.getProperty(d, target.dataset.list).splice(Number(target.dataset.index), 1); }); },
       addChoice: function () { this.#edit(d => { (d.choices ??= []).push(newChoice()); }); },
@@ -114,10 +114,6 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       this.#edit(d => { const s = new Set((d.cond?.seasons ?? []).map(Number)); if (on) s.add(i); else s.delete(i); d.cond = { ...(d.cond ?? {}), seasons: [...s].sort() }; });
     });
     for (const inp of el.querySelectorAll("[data-ev-setting]")) inp.addEventListener("change", ev => game.settings.set(MODULE_ID, ev.currentTarget.dataset.evSetting, Number(ev.currentTarget.value) || 0));
-    for (const sel of el.querySelectorAll("[data-check-select]")) sel.addEventListener("change", ev => {
-      const box = ev.currentTarget.closest(".af-ev-choice")?.querySelector("[data-check-free]");
-      if (box) { box.value = ev.currentTarget.value; box.dispatchEvent(new Event("change")); }
-    });
   }
 
   async #edit(fn) {

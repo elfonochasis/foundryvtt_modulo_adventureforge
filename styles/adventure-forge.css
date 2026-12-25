@@ -2072,8 +2072,13 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-living-int input[type="range"] { width: 10rem; }
 .af-living-int output { font-variant-numeric: tabular-nums; min-width: 2.6rem; }
 .af-living-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.4rem 1rem; }
-.af-living-parts li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.55rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
-.af-living-parts small { opacity: 0.8; line-height: 1.3; }
+.af-living-parts li { border: 1px solid var(--af-border); border-radius: var(--af-radius); transition: border-color 0.15s, background-color 0.15s; }
+.af-living-parts li:has(input:checked) { border-color: color-mix(in srgb, var(--af-accent) 55%, var(--af-border)); background: color-mix(in srgb, var(--af-accent) 6%, transparent); }
+.af-living-parts li:has(input:focus-visible) { outline: 2px solid var(--af-accent); outline-offset: 1px; }
+.af-living-part { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: start; padding: 0.45rem 0.6rem; cursor: pointer; }
+.af-living-part input { margin: 0.15rem 0 0; }
+.af-living-part span { display: flex; flex-direction: column; gap: 0.1rem; }
+.af-living-parts small { opacity: 0.8; line-height: 1.3; text-wrap: pretty; }
 .af-living-realms td { vertical-align: middle; }
 .af-living-realms tr.af-dim td:first-child { opacity: 0.7; }
 .af-living-banner { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--af-realm, var(--af-border)); border-radius: 4px; vertical-align: middle; }
@@ -2084,7 +2089,8 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .adventure-forge .af-living-realms .af-living-banner img { width: 18px; height: 18px; }
 
 /* ---------- Acontecimientos (v2.21) ---------- */
-.af-living-events .af-chip { padding: 0.2rem 0.6rem; }
+.af-living-counts { gap: 1.1rem; align-items: center; }
+.af-living-counts i { opacity: 0.75; margin-right: 0.2rem; }
 .af-ev { display: grid; grid-template-columns: 300px 1fr; height: 100%; min-height: 0; }
 .af-ev-list { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem; border-right: 1px solid var(--af-border); min-height: 0; }
 .af-ev-scopes { flex-wrap: wrap; }
@@ -2100,7 +2106,7 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-ev-list li.off a { opacity: 0.5; }
 .af-ev-list-actions { gap: 0.35rem; }
 .af-ev-freq { border: 1px solid var(--af-border); border-radius: var(--af-radius); margin: 0; padding: 0.3rem 0.5rem 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
-.af-ev-freq label { display: flex; align-items: center; gap: 0.35rem; justify-content: space-between; }
+.af-ev-freq label { display: grid; grid-template-columns: 1fr 4.2rem 1ch; align-items: center; gap: 0.35rem; }
 .af-ev-form { overflow-y: auto; padding: 0.6rem 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .af-ev-head { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--af-border); }
 .af-ev-icon { font-size: 1.4rem; width: 1.8rem; text-align: center; color: var(--af-accent); }
@@ -2108,7 +2114,7 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-ev-form textarea { width: 100%; resize: vertical; }
 .af-ev-seasons { gap: 0.6rem; align-items: center; }
 .af-ev-effects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
-.af-ev-effect { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.3rem 0.4rem; border: 1px solid var(--af-border); border-radius: var(--af-radius); }
+.af-ev-effect { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .af-ev-effect select { width: auto; max-width: 12rem; }
 .af-ev-effect .af-ev-value { flex: 1; min-width: 10rem; }
 .af-ev-amount { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; }
@@ -2134,3 +2140,25 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-ev-effects:empty { display: none; }
 .af-ev-form > .af-row select { width: auto; }
 .af-ev-form .af-hint { margin: 0; }
+
+/* ---------- Pulido de interacción (v2.24) ---------- */
+.adventure-forge h2, .adventure-forge h3, .adventure-forge .af-section-title { text-wrap: balance; }
+.adventure-forge .af-hint, .adventure-forge .af-empty { text-wrap: pretty; }
+/* Acción en curso: el botón se queda quieto, sin pulsarse dos veces */
+.adventure-forge button[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+/* Pulsación del botón principal: leve, reversible y sin movimiento si se pide */
+@media (prefers-reduced-motion: no-preference) {
+  .adventure-forge button.af-primary { transition: background-color 0.15s, scale 0.15s ease-out; }
+  .adventure-forge button.af-primary:not(:disabled):active { scale: 0.97; }
+}
+/* Opciones de acontecimiento ya elegidas: se ve que no se pueden pulsar */
+.af-life-choices button:disabled { opacity: 0.55; }
+.af-ev-form .af-section-title { margin: 0.9rem 0 0.15rem; }
+.af-ev-form .af-section-title:first-of-type { margin-top: 0.3rem; }
+.af-ev-list li a:focus-visible { outline: 2px solid var(--af-accent); outline-offset: -2px; }
+.af-mi-file { line-height: 1; }
+.adventure-forge input[type=range], .adventure-forge input[type=checkbox], .adventure-forge input[type=radio] { accent-color: var(--af-accent); }
+.adventure-forge .af-ev-grid > label.af-check { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
+.adventure-forge .af-ev-grid > label.af-check input { flex: none; width: auto; margin: 0; }
+.af-ev-markers { grid-column: span 2; align-self: center; }
+.af-ev-check { width: 9rem; }
