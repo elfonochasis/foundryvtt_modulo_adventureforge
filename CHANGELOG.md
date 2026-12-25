@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.26.0
+### Generador de mazmorras rehecho
+
+- **Plano de casillas** con salas de tamaños distintos, pasillos, bucles y puertas de cinco tipos (normal, cerrada con llave, con trampa, secreta y arco). Cuevas y guaridas con paredes irregulares. Nunca dos puertas seguidas; todo el suelo queda conectado.
+- **Papeles por profundidad:** entrada, guardia, prueba, sala secreta, tesoro y jefe con escaleras.
+- **8 temas** (cripta, cuevas, mina, templo, fortaleza, guarida, cloacas, torre de mago) con sus salas, ocupantes, jefes y detalles; trampas, pruebas, secretos, tesoros, luz, sonidos, olores y monstruos errantes. Todo en listas editables.
+- **Plano con aspecto de mapa clásico** (papel, retícula azul, roca rayada) y leyenda.
+- **Crear escena y diario:** escena con el plano de fondo, muros, puertas (cerradas con llave y secretas incluidas) y una nota por sala enlazada a su página del diario.
+- Opciones de tamaño y tema en el panel; el papel de cada sala aparece junto a su nombre.
+
 ## 2.25.0
 ### Configurador guiado y generadores más cómodos
 

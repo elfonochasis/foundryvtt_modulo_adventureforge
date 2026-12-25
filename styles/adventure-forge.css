@@ -1591,12 +1591,9 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 
 /* Mazmorra generada */
 .af-gen-visual { margin: 0.3rem 0 0.5rem; }
-.af-dungeon-map { display: block; width: 100%; max-height: 320px; background: #1e1b17; border-radius: 4px; }
-.af-dg-corr { stroke: #8a7a62; stroke-width: 6; stroke-linecap: round; }
-.af-dg-room { fill: #e8dcc0; stroke: #4a3f30; stroke-width: 1.5; }
-.af-dg-room.entry { fill: #a8d08d; }
-.af-dg-room.occupied { fill: #e3b28a; }
-.af-dg-num { font-size: 11px; font-weight: 700; text-anchor: middle; fill: #2a2018; font-family: var(--font-primary, sans-serif); }
+.af-dungeon-map { display: block; width: 100%; height: auto; max-height: 460px; border: 1px solid var(--af-border); border-radius: 4px; }
+.af-dg-role { margin-left: 0.3rem; font-size: 0.78rem; font-weight: 600; color: var(--af-accent); }
+.af-dg-role[data-role="boss"] { color: #d0654f; }
 @media (max-width: 760px) { .adventure-forge .af-guild-body { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .af-project-bar > span { transition: none; } }
 .af-project-actors img { display: inline-block; vertical-align: middle; }

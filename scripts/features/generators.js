@@ -7,6 +7,7 @@
  */
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
+import { dungeonPlan, dungeonSVG, roomLines } from "./dungeon.js";
 import { TERRAIN_PACK, newTerritory, newRealm, hexKey, HEX_DIRS, REALM_BANNERS, addTerrainPack } from "./realms.js";
 const scaleDC = dc => Math.round((Number(dc) || 0) * (Number(setting("dcScale")) || 1) + (Number(setting("dcOffset")) || 0));
 
@@ -151,7 +152,7 @@ export const GENERATORS = {
   realmName: { group: "places", icon: "fa-chess-rook", img: "banners/castle", create: null },
   weather: { group: "world", icon: "fa-cloud-sun", img: "weather/clear", create: null },
   realmEvent: { group: "world", icon: "fa-bolt", img: "presets/event", create: null },
-  dungeon: { group: "places", icon: "fa-dungeon", img: "gens/dungeon", create: "journal" },
+  dungeon: { group: "places", icon: "fa-dungeon", img: "gens/dungeon", create: "dungeon" },
   scene: { group: "adventure", icon: "fa-eye", img: "gens/vignette", create: null },
   darkGift: { group: "danger", icon: "fa-hand-holding-droplet", img: "gens/darkGift", create: "journal" },
   stronghold: { group: "places", icon: "fa-chess-rook", img: "gens/stronghold", create: null },
@@ -242,11 +243,14 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "dungeon": {
-      const d = dungeonPlan(rng, opts.size);
+      const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme });
       out = {
-        title: roll("poi.dungeon", rng), text: t("Gen.DungeonText", { builder: d.builder, motive: d.motive, fate: d.fate, n: d.rooms.length }),
+        title: roll("poi.dungeon", rng), text: t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }),
         data: d, html: dungeonSVG(d),
-        fields: d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: [r.feature, r.occupant, r.loot].filter(x => x && !/^(nada|nothing|nada especial|nothing special|vacía|empty)$/i.test(x)).map(cap).join(" · ") || "—" }))
+        fields: [
+          F("theme", t(`Dungeon.ThemeName.${d.theme}`)), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
+          ...d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: roomLines(r).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v}`)).join(" · ") || "—", role: r.role === "entrance" ? "" : r.role }))
+        ]
       };
       break;
     }
@@ -425,49 +429,7 @@ export function effectsLabel(fx = {}) {
 
 /* ---------------- Mazmorras ---------------- */
 
-const DUNGEON_SIZES = { small: "1d4+2", average: "2d4+4", large: "3d4+8", huge: "4d4+14" };
-/** Plan de mazmorra: quién la hizo, por qué, qué pasó y sus salas conectadas en una cuadrícula. */
-export function dungeonPlan(rng = Math.random, size = null) {
-  const sizeKey = DUNGEON_SIZES[size] ? size : ["small", "average", "average", "large", "huge"][Math.floor(rng() * 5)];
-  const n = Math.min(30, Math.max(2, rollDice(DUNGEON_SIZES[sizeKey], rng)));
-  const rooms = [], used = new Map();
-  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  let x = 0, y = 0;
-  for (let i = 0; i < n; i++) {
-    if (i) {
-      // Crece desde una sala anterior (más a menudo la última, para que haya pasillos largos)
-      let placed = false;
-      for (let tries = 0; tries < 40 && !placed; tries++) {
-        const from = rng() < 0.6 ? rooms[rooms.length - 1] : rooms[Math.floor(rng() * rooms.length)];
-        const [dx, dy] = dirs[Math.floor(rng() * 4)];
-        const nx = from.x + dx, ny = from.y + dy;
-        if (!used.has(`${nx},${ny}`)) { x = nx; y = ny; placed = true; rooms.push({ x, y, parent: from.n }); }
-      }
-      if (!placed) break;
-    } else rooms.push({ x, y, parent: null });
-    const r = rooms.at(-1);
-    r.n = rooms.length;
-    used.set(`${r.x},${r.y}`, r);
-    r.type = i === 0 ? t("Gen.Entrance") : roll("dungeon.room", rng);
-    r.feature = roll("dungeon.feature", rng); r.occupant = i === 0 ? "" : roll("dungeon.occupant", rng); r.loot = i === 0 ? "" : roll("dungeon.loot", rng);
-  }
-  return { size: sizeKey, builder: roll("dungeon.builder", rng), motive: roll("dungeon.motive", rng), fate: roll("dungeon.fate", rng), rooms };
-}
-/** Plano esquemático de la mazmorra: salas numeradas y pasillos. */
-export function dungeonSVG(d, { cell = 34 } = {}) {
-  const xs = d.rooms.map(r => r.x), ys = d.rooms.map(r => r.y);
-  const minX = Math.min(...xs), minY = Math.min(...ys);
-  const w = (Math.max(...xs) - minX + 1) * cell + 16, h = (Math.max(...ys) - minY + 1) * cell + 16;
-  const P = r => ({ cx: 8 + (r.x - minX) * cell + cell / 2, cy: 8 + (r.y - minY) * cell + cell / 2 });
-  let s = "";
-  for (const r of d.rooms) if (r.parent) { const a = P(r), b = P(d.rooms[r.parent - 1]); s += `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" class="af-dg-corr"/>`; }
-  for (const r of d.rooms) {
-    const { cx, cy } = P(r), big = /cámara|sala|chamber|room|throne|trono|galer|biblio|library|capilla|chapel|cripta|crypt/i.test(r.type), sz = big ? cell * 0.78 : cell * 0.56;
-    const cls = r.n === 1 ? "entry" : /vacía|empty/i.test(r.occupant) || !r.occupant ? "" : "occupied";
-    s += `<rect x="${cx - sz / 2}" y="${cy - sz / 2}" width="${sz}" height="${sz}" rx="3" class="af-dg-room ${cls}"/><text x="${cx}" y="${cy + 4}" class="af-dg-num">${r.n}</text>`;
-  }
-  return `<svg class="af-dungeon-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHTML(t("Gen.DungeonMap"))}">${s}</svg>`;
-}
+export { dungeonPlan, dungeonSVG } from "./dungeon.js";
 
 /* ---------------- Exploración: lugares y encuentros ---------------- */
 
@@ -773,6 +735,12 @@ export async function createFromResult(res, { territoryId = null } = {}) {
       const actor = await Actor.create({ name: res.title, type, img: res.img, flags: { "adventure-forge": { generated: true } } });
       await JournalEntry.create({ name: res.title, pages: [{ name: res.title, type: "text", text: { content: bio } }], flags: { "adventure-forge": { generated: true, actorId: actor?.id } } });
       return actor;
+    }
+    case "dungeon": {
+      if (res.data?.v !== 2) break;
+      const { createDungeon } = await import("./dungeon.js");
+      const out = await createDungeon(res.data, res.title, { scene: game.user.isGM });
+      return out.scene ?? out.journal;
     }
     case "journal":
       return JournalEntry.create({ name: res.title, pages: [{ name: res.title, type: "text", text: { content: bio } }], flags: { "adventure-forge": { generated: true } } });

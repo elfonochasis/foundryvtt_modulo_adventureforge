@@ -83,6 +83,18 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
 
 ## Guías paso a paso
 
+### Generador de mazmorras
+
+![Mazmorras generadas](docs/screenshots/dungeons.webp)
+
+*Panel → Crear → Generadores → Mazmorra.* Elige el **tamaño** (pequeña, mediana, grande o enorme) y el **tema** (cripta, cuevas, mina, templo, fortaleza, guarida, cloacas o torre de mago), o deja que salgan al azar.
+
+- **Plano de verdad:** salas de distintos tamaños sobre una retícula, pasillos que las unen con algún bucle, y puertas normales, cerradas con llave, con trampa, secretas o arcos abiertos. Las cuevas y guaridas tienen paredes irregulares y casi no tienen puertas.
+- **Cada sala tiene un papel** según lo lejos que está de la entrada: guardia junto a la entrada, una prueba a media altura, una sala secreta escondida, el tesoro y el jefe al fondo (con escaleras hacia abajo).
+- **Contenido según el tema:** tipo de sala, detalle, ocupantes, trampas, pruebas, secretos y tesoros; además la historia (quién la hizo, por qué y qué pasó), luz, sonidos, olores y una tabla de monstruos errantes de 1d6.
+- **Crear escena y diario:** genera una escena de Foundry con el plano de fondo (una casilla por cuadro), **muros, puertas** (las cerradas, cerradas con llave y las secretas como puertas secretas) y una **nota en cada sala** enlazada a su página del diario. El diario trae el resumen, la leyenda y una página por sala.
+- Todas las listas se pueden cambiar en *Generadores → Listas* (`dungeon.crypt.room`, `dungeon.trap`…). La misma semilla da la misma mazmorra.
+
 ### Configurador guiado
 
 ![Configurador guiado](docs/screenshots/setup.webp)

@@ -2960,7 +2960,9 @@
         "bases": "Local power",
         "wealth": "Social class",
         "speaker": "Who says it",
-        "complication": "Complication {n}"
+        "complication": "Complication {n}",
+        "theme": "Theme",
+        "atmosphere": "Atmosphere"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -2985,13 +2987,11 @@
         "injury": "Apply to token",
         "shop": "Create shop",
         "container": "Create chest",
-        "bounty": "Create bounty"
+        "bounty": "Create bounty",
+        "dungeon": "Create scene and journal"
       },
       "LakeName": "Lake {name}",
       "CoastName": "{name} Coast",
-      "DungeonText": "Built by {builder} {motive}. Fate: {fate}. {n} rooms.",
-      "DungeonMap": "Dungeon map",
-      "Entrance": "entrance",
       "TrapTitle": "If you {trigger}, {effect}",
       "HistTitle": "{weapon} of {owner}",
       "HistDeed": "They say it {deed}.",
@@ -5338,6 +5338,53 @@
         "message": "Text to show"
       },
       "CheckHint": "Type a roll (1d20+2) or pick a system check. Empty = no check."
+    },
+    "Dungeon": {
+      "Map": "Dungeon map",
+      "Entrance": "Entrance",
+      "NothingComes": "Nothing: false alarm",
+      "Story": "Built by {builder} {motive}; later {fate}.",
+      "Theme": "Theme",
+      "SizeLabel": "Size",
+      "AnySize": "Any size",
+      "AnyTheme": "Any theme",
+      "Size": {
+        "small": "Small",
+        "average": "Medium",
+        "large": "Large",
+        "huge": "Huge"
+      },
+      "ThemeName": {
+        "crypt": "Crypt",
+        "cave": "Caves",
+        "mine": "Mine",
+        "temple": "Temple",
+        "fortress": "Fortress",
+        "lair": "Lair",
+        "sewer": "Sewers",
+        "tower": "Wizard's tower"
+      },
+      "Role": {
+        "entrance": "Entrance",
+        "guard": "Guard",
+        "puzzle": "Challenge",
+        "secret": "Secret",
+        "treasure": "Treasure",
+        "boss": "Boss"
+      },
+      "Feature": "Detail",
+      "Occupant": "Occupants",
+      "Trap": "Trap",
+      "Puzzle": "Challenge",
+      "Secret": "Secret",
+      "Treasure": "Treasure",
+      "Exits": "Exits",
+      "Light": "Light",
+      "Sound": "You hear",
+      "Smell": "It smells of",
+      "Wandering": "Wandering monsters (1d6)",
+      "Key": "Key",
+      "KeyText": "Door: rectangle. Locked: rectangle with a dot. Trapped: red rectangle. Secret: S (journal only; in the scene it's a secret door). Arch: open gap. Stairs: lines in the boss room."
     }
   }
 }

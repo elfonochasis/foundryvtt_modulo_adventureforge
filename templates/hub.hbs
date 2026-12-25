@@ -66,6 +66,8 @@
             {{#if gen.needsTerrain}}<label>{{localize "AF.Realm.Terrain"}} <select data-gen-opt="terrain">{{#each gen.terrains}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsWealth}}<label>{{localize "AF.Gen.Field.wealth"}} <select data-gen-opt="wealth">{{#each gen.wealths}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsPlace}}<label>{{localize "AF.Gen.Field.place"}} <select data-gen-opt="place">{{#each gen.places}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            {{#if gen.needsDungeon}}<label>{{localize "AF.Dungeon.SizeLabel"}} <select data-gen-opt="dsize">{{#each gen.dsizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>{{localize "AF.Dungeon.Theme"}} <select data-gen-opt="dtheme">{{#each gen.dthemes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsSeason}}<label>{{localize "AF.Gen.Field.season"}} <select data-gen-opt="season">{{#each gen.seasons}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             <button type="button" class="af-primary" data-action="genRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Gen.Roll"}}</button>
           </div>
@@ -74,7 +76,7 @@
             <header><img src="{{gen.result.img}}" alt=""><div><small>{{gen.result.label}}</small><h3>{{gen.result.title}}</h3></div></header>
             {{#if gen.result.text}}<p>{{gen.result.text}}</p>{{/if}}
             {{#if gen.result.html}}<div class="af-gen-visual">{{{gen.result.html}}}</div>{{/if}}
-            <dl>{{#each gen.result.fields}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
+            <dl>{{#each gen.result.fields}}<dt>{{label}}{{#if role}} <span class="af-dg-role" data-role="{{role}}">{{lookup ../gen.roleLabels role}}</span>{{/if}}</dt><dd>{{value}}</dd>{{/each}}</dl>
             <footer>
               <button type="button" data-action="genPost"><i class="fa-solid fa-comment"></i> {{localize "AF.Gen.Post"}}</button>
               {{#if gen.canCreate}}<button type="button" data-action="genCreate"><i class="fa-solid fa-plus"></i> {{gen.createLabel}}</button>{{/if}}

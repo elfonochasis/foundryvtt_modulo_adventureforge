@@ -2960,7 +2960,9 @@
         "bases": "Poder local",
         "wealth": "Clase social",
         "speaker": "Quién lo dice",
-        "complication": "Complicación {n}"
+        "complication": "Complicación {n}",
+        "theme": "Tema",
+        "atmosphere": "Ambiente"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -2985,13 +2987,11 @@
         "injury": "Aplicar al token",
         "shop": "Crear tienda",
         "container": "Crear cofre",
-        "bounty": "Crear encargo"
+        "bounty": "Crear encargo",
+        "dungeon": "Crear escena y diario"
       },
       "LakeName": "Lago de {name}",
       "CoastName": "Costa de {name}",
-      "DungeonText": "Obra de {builder}, {motive}. Destino: {fate}. {n} salas.",
-      "DungeonMap": "Plano de la mazmorra",
-      "Entrance": "entrada",
       "TrapTitle": "Al {trigger}, {effect}",
       "HistTitle": "{weapon} de {owner}",
       "HistDeed": "Dicen que {deed}.",
@@ -5338,6 +5338,53 @@
         "message": "Texto que se muestra"
       },
       "CheckHint": "Escribe una tirada (1d20+2) o elige una prueba del sistema. Vacío = sin prueba."
+    },
+    "Dungeon": {
+      "Map": "Plano de la mazmorra",
+      "Entrance": "Entrada",
+      "NothingComes": "Nada: falsa alarma",
+      "Story": "La construyó {builder} {motive}; después {fate}.",
+      "Theme": "Tema",
+      "SizeLabel": "Tamaño",
+      "AnySize": "Cualquier tamaño",
+      "AnyTheme": "Cualquier tema",
+      "Size": {
+        "small": "Pequeña",
+        "average": "Mediana",
+        "large": "Grande",
+        "huge": "Enorme"
+      },
+      "ThemeName": {
+        "crypt": "Cripta",
+        "cave": "Cuevas",
+        "mine": "Mina",
+        "temple": "Templo",
+        "fortress": "Fortaleza",
+        "lair": "Guarida",
+        "sewer": "Cloacas",
+        "tower": "Torre de mago"
+      },
+      "Role": {
+        "entrance": "Entrada",
+        "guard": "Guardia",
+        "puzzle": "Prueba",
+        "secret": "Secreta",
+        "treasure": "Tesoro",
+        "boss": "Jefe"
+      },
+      "Feature": "Detalle",
+      "Occupant": "Ocupantes",
+      "Trap": "Trampa",
+      "Puzzle": "Prueba",
+      "Secret": "Secreto",
+      "Treasure": "Tesoro",
+      "Exits": "Salidas",
+      "Light": "Luz",
+      "Sound": "Se oye",
+      "Smell": "Huele a",
+      "Wandering": "Monstruos errantes (1d6)",
+      "Key": "Leyenda",
+      "KeyText": "Puerta: rectángulo. Cerrada con llave: rectángulo con punto. Con trampa: rectángulo rojo. Secreta: S (sólo en el diario; en la escena es una puerta secreta). Arco: hueco sin puerta. Escaleras: rayas en la sala del jefe."
     }
   }
 }
