@@ -1345,7 +1345,12 @@ text.af-rm-realmname { font-family: "AF Cinzel", var(--font-primary, serif) !imp
 .adventure-forge .af-wiz-launch span { display: grid; min-width: 0; }
 .adventure-forge .af-wiz-launch small { opacity: 0.75; font-weight: normal; }
 .adventure-forge .af-gen { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
-.adventure-forge .af-gen-kinds { display: grid; gap: 0.2rem; }
+.adventure-forge .af-gen-kinds { display: grid; gap: 0.6rem; }
+.adventure-forge .af-gen-group { display: grid; gap: 0.15rem; }
+.adventure-forge .af-gen-group[hidden], .adventure-forge .af-gen-kinds button[hidden] { display: none; }
+.adventure-forge .af-gen-group h4 { margin: 0 0 0.1rem 0.4rem; border: 0; font-size: 0.85rem; opacity: 0.7; font-weight: 600; }
+/* El resultado acompaña al desplazarse por la lista */
+.adventure-forge .af-gen-result { position: sticky; top: 0.5rem; }
 .adventure-forge .af-gen-kinds button { justify-content: flex-start; gap: 0.5rem; padding: 0.2rem 0.4rem; background: transparent; border: 1px solid transparent; }
 .adventure-forge .af-gen-kinds button img { width: 26px; height: 26px; border: 0; }
 .adventure-forge .af-gen-kinds button.active { border-color: var(--af-accent); background: var(--af-soft); }
@@ -2162,3 +2167,8 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .adventure-forge .af-ev-grid > label.af-check input { flex: none; width: auto; margin: 0; }
 .af-ev-markers { grid-column: span 2; align-self: center; }
 .af-ev-check { width: 9rem; }
+/* Configurador guiado: resumen */
+.af-wiz-setup ul { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.3rem; }
+.af-wiz-setup li { display: grid; grid-template-columns: 1.3rem 1fr; gap: 0.3rem; align-items: baseline; }
+.af-wiz-setup li > i { opacity: 0.75; text-align: center; }
+.af-wiz-setup h4 { margin: 0 0 0.2rem; }

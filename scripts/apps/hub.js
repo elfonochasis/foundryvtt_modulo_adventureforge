@@ -39,7 +39,7 @@ import { BattleSim } from "./battle-sim.js";
 import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
-import { GENERATORS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
+import { GENERATORS, GEN_GROUPS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
 import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES, clockView, spendTime, addTimer, removeTimer } from "../features/exploration.js";
 import { WIZARDS, Wizard } from "./wizard.js";
 import { getProfessions, profView, addCraftsPack, setProfXP } from "../features/professions.js";
@@ -105,7 +105,9 @@ function overviewContext() {
       .map(x => ({ id: x.id, name: x.name, stability: x.stability }));
   }
   const seen = setting("tutorialsSeen") ?? {};
-  out.firstRun = game.user.isGM && !Object.keys(seen).length;
+  // Mundo recién estrenado: ofrece el configurador (y el tutorial si no se ha visto ninguno)
+  out.firstTutorial = !Object.keys(seen).length;
+  out.firstRun = game.user.isGM && !setting("setupDone") && out.firstTutorial;
   if (enabled("realms")) out.threats = threatsView().filter(x => Number(x.level) >= 3).slice(0, 5);
   out.empty = !(out.threats?.length || out.battles?.length || out.marching?.length || out.unrest?.length || out.quests?.active || out.quests?.soon?.length || out.clocks?.length || out.works?.length || out.orders?.length || out.lowRes?.length);
   return out;
@@ -580,7 +582,10 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         this._gen ??= { kind: "npc", result: null, history: [], terrain: "", season: 0, listKey: "npc.role" };
         const g = this._gen;
         ctx.wizards = Object.entries(WIZARDS).map(([k, w]) => ({ key: k, icon: w.icon, img: `modules/adventure-forge/assets/icons/${w.img}.svg`, label: t(`Wizard.${k.charAt(0).toUpperCase() + k.slice(1)}.Title`), hint: t(`Wizard.${k.charAt(0).toUpperCase() + k.slice(1)}.Short`) }));
-        ctx.generators = Object.entries(GENERATORS).map(([k, x]) => ({ key: k, icon: x.icon, img: `modules/adventure-forge/assets/icons/${x.img}.svg`, label: t(`Gen.Kind.${k}`), active: k === g.kind }));
+        ctx.genGroups = GEN_GROUPS.map(gr => ({
+          label: t(`Gen.Group.${gr}`),
+          items: Object.entries(GENERATORS).filter(([, x]) => x.group === gr).map(([k, x]) => ({ key: k, img: `modules/adventure-forge/assets/icons/${x.img}.svg`, label: t(`Gen.Kind.${k}`), active: k === g.kind }))
+        }));
         ctx.gen = {
           ...g, result: g.result, canCreate: !!(g.result && GENERATORS[g.result.kind]?.create && GENERATORS[g.result.kind].create !== "poi"),
           createLabel: g.result ? t(`Gen.Create.${GENERATORS[g.result.kind]?.create ?? "none"}`) : "",
@@ -770,6 +775,12 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const { setRealmLiving } = await import("../features/living.js");
       const i = ev.currentTarget;
       await setRealmLiving(i.dataset.livingRealm, { [i.dataset.field]: i.value });
+    });
+    // Filtro de generadores sin redibujar
+    this.element.querySelector("[data-gen-filter]")?.addEventListener("input", ev => {
+      const q = ev.currentTarget.value.trim().toLowerCase();
+      for (const b of this.element.querySelectorAll(".af-gen-kinds [data-kind]")) b.hidden = !!q && !b.textContent.toLowerCase().includes(q);
+      for (const grp of this.element.querySelectorAll(".af-gen-group")) grp.hidden = ![...grp.querySelectorAll("[data-kind]")].some(b => !b.hidden);
     });
     const chaseCard = this.element.querySelector(".af-chase-card");
     if (chaseCard) {

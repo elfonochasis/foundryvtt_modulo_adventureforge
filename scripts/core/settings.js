@@ -130,6 +130,7 @@ export function registerSettings() {
   reg("eventsPartyChance", { type: Number, default: 40, onChange: livingChanged });
   reg("eventsCharacterChance", { type: Number, default: 15, onChange: livingChanged });
   game.settings.register(MODULE_ID, "lifeEventState", { ...hidden, scope: "world", type: Object, default: {} });
+  game.settings.register(MODULE_ID, "setupDone", { ...hidden, scope: "world", type: Boolean, default: false });
   game.settings.register(MODULE_ID, "lifeEventsKnown", { ...hidden, scope: "world", type: Array, default: [] });
   game.settings.register(MODULE_ID, "lifeEventsSeeded", { ...hidden, scope: "world", type: Boolean, default: false });
   game.settings.register(MODULE_ID, "livingState", { ...hidden, scope: "world", type: Object, default: {} });

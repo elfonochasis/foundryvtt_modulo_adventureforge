@@ -2767,6 +2767,61 @@
           "name": "Nombre",
           "keeper": "Tendero"
         }
+      },
+      "Setup": {
+        "Title": "Configurador guiado",
+        "Short": "Qué usar, calendario, mapa, ritmo y contenido.",
+        "Intro": "Elige cómo vas a jugar y el módulo activa sólo lo que necesitas, con contenido de ejemplo para empezar. Puedes repetirlo cuando quieras.",
+        "Step": {
+          "campaign": "Tipo de campaña",
+          "world": "Mundo",
+          "content": "Contenido"
+        },
+        "Field": {
+          "style": "¿Cómo vais a jugar?",
+          "calendar": "Calendario",
+          "worldMap": "Mapa del mundo",
+          "living": "Ritmo del mundo",
+          "packs": "Cargar contenido de ejemplo"
+        },
+        "Hint": {
+          "style": "Sólo cambia qué funciones están activas; tus datos no se tocan. Todo se puede ajustar luego en la configuración.",
+          "living": "Cuánto se mueve el mundo solo entre sesiones.",
+          "packs": "Se añade lo que falte; nada se duplica ni se borra.",
+          "finish": "Aplicar"
+        },
+        "Choice": {
+          "oneshot": "Aventuras",
+          "sandbox": "Exploración",
+          "domains": "Dominios y guerra",
+          "off": "Quieto",
+          "calm": "Tranquilo",
+          "normal": "Normal",
+          "lively": "Animado",
+          "chaotic": "Caótico"
+        },
+        "Desc": {
+          "oneshot": "Misiones, tiendas, botín, tablas, rumores, oficios y vida del grupo. Sin mapa de reinos ni ejércitos.",
+          "sandbox": "Todo lo de aventuras más mapa de hexágonos, viajes, barcos, recursos, recolección, mercado y mundo vivo. Sin ejércitos ni asedios.",
+          "domains": "Todo el módulo: reinos, ejércitos, asedios, edificios, gremios, banca y mundo vivo."
+        },
+        "Keep": "Dejar el actual",
+        "NoMap": "Sin mapa (o el mío)",
+        "Pack": {
+          "terrains": "Terrenos",
+          "units": "Unidades",
+          "buildings": "Edificios",
+          "events": "Acontecimientos",
+          "resources": "Recursos del grupo (y del reino)",
+          "library": "Biblioteca de objetos, tiendas y misiones"
+        },
+        "Active": "Funciones activas: {n} de {total}",
+        "NoChanges": "Las funciones activas no cambian",
+        "ReloadNote": "Al aplicar habrá que recargar el mundo para activar o desactivar funciones.",
+        "Done": "Configuración aplicada.",
+        "Welcome": "Elige cómo vas a jugar y el módulo activa lo que necesitas, con contenido de ejemplo para empezar.",
+        "TurnOn": "Se activan: {list}",
+        "TurnOff": "Se desactivan: {list}"
       }
     },
     "Gen": {
@@ -2972,7 +3027,16 @@
       "ChaseUrban": "Persecución por la ciudad",
       "ChaseWild": "Persecución por el campo",
       "AnyWealth": "Cualquier clase",
-      "AnyPlace": "Cualquier lugar"
+      "AnyPlace": "Cualquier lugar",
+      "Filter": "Filtrar generadores",
+      "Group": {
+        "people": "Personas",
+        "places": "Lugares",
+        "adventure": "Aventura",
+        "danger": "Peligros",
+        "treasure": "Tesoros",
+        "world": "Mundo"
+      }
     },
     "Poi": {
       "Kind": {

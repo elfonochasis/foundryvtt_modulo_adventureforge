@@ -54,10 +54,10 @@
   <footer class="af-wiz-foot">
     <button type="button" data-action="back" {{#if isFirst}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> {{localize "AF.Wizard.Back"}}</button>
     {{#if isLast}}
-    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{localize "AF.Wizard.Create"}}</button>
+    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{finishLabel}}</button>
     {{else}}
     <button type="button" data-action="next">{{localize "AF.Wizard.Next"}} <i class="fa-solid fa-arrow-right"></i></button>
-    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{localize "AF.Wizard.Create"}}</button>
+    <button type="button" class="af-primary" data-action="finish"><i class="fa-solid fa-check"></i> {{finishLabel}}</button>
     {{/if}}
   </footer>
 </div>

@@ -3,7 +3,7 @@
  * Cada campo puede tener un dado que lo rellena con un generador; «Tirar todo» rellena el paso entero.
  * Algunos asistentes muestran una vista previa que se actualiza al cambiar cualquier valor.
  */
-import { t, tpl, escapeHTML, randomId } from "../core/utils.js";
+import { t, tpl, escapeHTML, randomId, setting, MODULE_ID } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
 import { AFMixin } from "./base.js";
@@ -12,6 +12,8 @@ import {
 } from "../features/generators.js";
 import { REALM_BANNERS, newRealm, newTerritory, hexKey, addTerrainPack } from "../features/realms.js";
 import { COURT_ROLES } from "../features/kingdom.js";
+import { FEATURES, enabled as featureOn, clearFeatureCache } from "../core/features.js";
+import { worldMapList } from "../features/worldmaps.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const ICON = p => `modules/adventure-forge/assets/icons/${p}.svg`;
@@ -20,7 +22,56 @@ const rngNow = () => makeRng(randomSeed());
 
 /* ---------------- Definiciones ---------------- */
 
+/** Configurador guiado: qué funciones usar, calendario, mapa, ritmo del mundo y contenido de ejemplo. */
+export const SETUP_OFF = {
+  oneshot: ["realms", "armies", "sieges", "living", "market", "buildings", "resources", "regions", "networks", "professions", "harvest", "guilds", "durability", "upgrades", "ships", "trade", "bank", "travel"],
+  sandbox: ["armies", "sieges", "guilds", "bank", "networks"],
+  domains: []
+};
+const SETUP_PACKS = ["terrains", "units", "buildings", "events", "resources", "library"];
+/** Funciones que quedarán activas con un estilo (las dependencias se respetan). */
+export function setupFeatures(style) {
+  const off = new Set(SETUP_OFF[style] ?? []);
+  const on = id => !off.has(id) && (FEATURES[id] ?? []).every(on);
+  return Object.keys(FEATURES).filter(on);
+}
+
+
 export const WIZARDS = {
+  setup: {
+    icon: "fa-sliders", img: "gens/seed",
+    steps: [
+      { id: "campaign", fields: [
+        { name: "style", type: "choice", options: ["oneshot", "sandbox", "domains"], icons: { oneshot: "fa-dice-d20", sandbox: "fa-compass", domains: "fa-chess-rook" } }
+      ] },
+      { id: "world", fields: () => [
+        { name: "calendar", type: "select", options: [{ value: "", label: t("Wizard.Setup.Keep") }, ...["gregorian", "fantasy", "lunar", "marca"].map(k => ({ value: k, label: t(`Calendar.Preset.${k}`) }))] },
+        { name: "worldMap", type: "select", options: [{ value: "", label: t("Wizard.Setup.NoMap") }, ...worldMapList().map(m => ({ value: m.id, label: m.label }))] },
+        { name: "living", type: "choice", options: ["off", "calm", "normal", "lively", "chaotic"], icons: { off: "fa-pause", calm: "fa-feather", normal: "fa-seedling", lively: "fa-fire", chaotic: "fa-tornado" } }
+      ] },
+      { id: "content", fields: () => [
+        { name: "packs", type: "multi", options: () => SETUP_PACKS.map(k => ({ value: k, label: t(`Wizard.Setup.Pack.${k}`) })) }
+      ] }
+    ],
+    defaults: () => ({ style: featureOn("armies") ? "domains" : featureOn("realms") ? "sandbox" : "oneshot", calendar: "", worldMap: "", living: featureOn("living") ? (setting("livingPreset") || "normal") : "off", packs: ["terrains", "events"] }),
+    preview: async d => {
+      const on = new Set(setupFeatures(d.style));
+      const living = d.living !== "off" && on.has("living");
+      const changes = Object.keys(FEATURES).filter(id => (id === "living" ? living : on.has(id)) !== featureOn(id));
+      const packs = d.packs ?? [];
+      const li = (icon, text) => `<li><i class="fa-solid ${icon}" aria-hidden="true"></i> ${text}</li>`;
+      return `<div class="af-wiz-card af-wiz-setup"><h4>${escapeHTML(t(`Wizard.Setup.Choice.${d.style}`))}</h4><p>${escapeHTML(t(`Wizard.Setup.Desc.${d.style}`))}</p><ul>
+        ${li("fa-list-check", escapeHTML(t("Wizard.Setup.Active", { n: [...on].filter(id => id !== "living" || living).length, total: Object.keys(FEATURES).length })))}
+        ${changes.length ? "" : li("fa-check", escapeHTML(t("Wizard.Setup.NoChanges")))}
+        ${[["fa-toggle-on", true, "TurnOn"], ["fa-toggle-off", false, "TurnOff"]].map(([icon, v, key]) => { const ids = changes.filter(id => !featureOn(id) === v); return ids.length ? li(icon, escapeHTML(t(`Wizard.Setup.${key}`, { list: ids.map(id => t(`Features.${id}.Name`)).join(", ") }))) : ""; }).join("")}
+        ${d.calendar ? li("fa-calendar", escapeHTML(t(`Calendar.Preset.${d.calendar}`))) : ""}
+        ${d.worldMap ? li("fa-map", escapeHTML(worldMapList().find(m => m.id === d.worldMap)?.label ?? d.worldMap)) : ""}
+        ${li("fa-seedling", escapeHTML(t(`Wizard.Setup.Choice.${living ? d.living : "off"}`)))}
+        ${packs.map(k => li("fa-box-open", escapeHTML(t(`Wizard.Setup.Pack.${k}`)))).join("")}
+      </ul>${changes.length ? `<p class="af-hint">${escapeHTML(t("Wizard.Setup.ReloadNote"))}</p>` : ""}</div>`;
+    },
+    finish: async d => runSetup(d)
+  },
   world: {
     icon: "fa-earth-europe", img: "presets/map",
     steps: [
@@ -265,7 +316,8 @@ export class Wizard extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     return {
       kind, title: t(`Wizard.${K}.Title`), intro: t(`Wizard.${K}.Intro`), img: ICON(def.img), steps, fields,
       stepLabel: steps[this._step].label, hasDice: fields.some(f => f.hasDice), hasPreview: !!def.preview,
-      isFirst: this._step === 0, isLast: this._step === def.steps.length - 1
+      isFirst: this._step === 0, isLast: this._step === def.steps.length - 1,
+      finishLabel: hintFor(K, "finish") || t("Wizard.Create")
     };
   }
 
@@ -326,4 +378,37 @@ function hintFor(K, name) {
   const key = `AF.Wizard.${K}.Hint.${name}`;
   const v = game.i18n.localize(key);
   return v === key ? "" : v;
+}
+
+/** Aplica el configurador. Devuelve true para cerrar el asistente. */
+export async function runSetup(d) {
+  const on = new Set(setupFeatures(d.style));
+  if (d.living === "off") on.delete("living");
+  let reload = false;
+  for (const id of Object.keys(FEATURES)) {
+    const v = on.has(id);
+    if ((setting(`feature.${id}`) !== false) !== v) { await game.settings.set(MODULE_ID, `feature.${id}`, v); reload = true; }
+  }
+  clearFeatureCache();
+  if (d.living !== "off") await game.settings.set(MODULE_ID, "livingPreset", d.living);
+  if (d.calendar) {
+    const { presetCalendar, getCalendars, saveCalendars } = await import("../features/calendar.js");
+    const cals = getCalendars();
+    let cal = cals.find(c => c.preset === d.calendar);
+    if (!cal) { cal = { ...presetCalendar(d.calendar), preset: d.calendar }; await saveCalendars([...cals, cal]); }
+    await game.settings.set(MODULE_ID, "activeCalendar", cal.id);
+  }
+  // Las partes del contenido se cargan aunque su función se active al recargar: los datos ya estarán
+  const packs = new Set(d.packs ?? []);
+  if (packs.has("terrains") || d.worldMap) await addTerrainPack();
+  if (d.worldMap) await (await import("../features/worldmaps.js")).loadWorldMap(d.worldMap, { replace: !getList("territories").length });
+  if (packs.has("units")) await (await import("../features/armies.js")).addUnitPack();
+  if (packs.has("buildings")) await (await import("../features/buildings.js")).addBlueprintPack();
+  if (packs.has("events")) await (await import("../features/life-events.js")).syncEventPack();
+  if (packs.has("resources")) { const { addResourcePack } = await import("../features/resources.js"); for (const id of d.style === "domains" ? ["survival", "kingdom"] : ["survival"]) await addResourcePack(id); }
+  if (packs.has("library")) await (await import("../features/library.js")).importLibrary();
+  await game.settings.set(MODULE_ID, "setupDone", true);
+  ui.notifications.info(t("Wizard.Setup.Done"));
+  if (reload) foundry.applications.settings?.SettingsConfig?.reloadConfirm?.({ world: true }) ?? ui.notifications.warn(t("Config.Reload"));
+  return true;
 }

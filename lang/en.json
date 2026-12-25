@@ -2767,6 +2767,61 @@
           "name": "Name",
           "keeper": "Shopkeeper"
         }
+      },
+      "Setup": {
+        "Title": "Guided setup",
+        "Short": "What to use, calendar, map, pace and content.",
+        "Intro": "Choose how you'll play and the module turns on only what you need, with example content to get started. You can run it again any time.",
+        "Step": {
+          "campaign": "Campaign type",
+          "world": "World",
+          "content": "Content"
+        },
+        "Field": {
+          "style": "How will you play?",
+          "calendar": "Calendar",
+          "worldMap": "World map",
+          "living": "World pace",
+          "packs": "Load example content"
+        },
+        "Hint": {
+          "style": "This only changes which features are active; your data is untouched. Everything can be tuned later in the settings.",
+          "living": "How much the world moves on its own between sessions.",
+          "packs": "Only missing entries are added; nothing is duplicated or deleted.",
+          "finish": "Apply"
+        },
+        "Choice": {
+          "oneshot": "Adventures",
+          "sandbox": "Exploration",
+          "domains": "Domains and war",
+          "off": "Still",
+          "calm": "Calm",
+          "normal": "Normal",
+          "lively": "Lively",
+          "chaotic": "Chaotic"
+        },
+        "Desc": {
+          "oneshot": "Quests, shops, loot, tables, rumours, crafting and party life. No realm map or armies.",
+          "sandbox": "Everything in adventures plus the hex map, travel, ships, resources, gathering, market and living world. No armies or sieges.",
+          "domains": "The whole module: realms, armies, sieges, buildings, guilds, banking and living world."
+        },
+        "Keep": "Keep the current one",
+        "NoMap": "No map (or my own)",
+        "Pack": {
+          "terrains": "Terrains",
+          "units": "Units",
+          "buildings": "Buildings",
+          "events": "Events",
+          "resources": "Party (and realm) resources",
+          "library": "Library of items, shops and quests"
+        },
+        "Active": "Active features: {n} of {total}",
+        "NoChanges": "Active features don't change",
+        "ReloadNote": "Applying will need a world reload to turn features on or off.",
+        "Done": "Setup applied.",
+        "Welcome": "Choose how you'll play and the module turns on what you need, with example content to get started.",
+        "TurnOn": "Turned on: {list}",
+        "TurnOff": "Turned off: {list}"
       }
     },
     "Gen": {
@@ -2972,7 +3027,16 @@
       "ChaseUrban": "Chase through the city",
       "ChaseWild": "Chase through the wilds",
       "AnyWealth": "Any class",
-      "AnyPlace": "Any place"
+      "AnyPlace": "Any place",
+      "Filter": "Filter generators",
+      "Group": {
+        "people": "People",
+        "places": "Places",
+        "adventure": "Adventure",
+        "danger": "Dangers",
+        "treasure": "Treasure",
+        "world": "World"
+      }
     },
     "Poi": {
       "Kind": {

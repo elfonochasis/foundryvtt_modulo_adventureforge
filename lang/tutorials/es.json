@@ -24,6 +24,13 @@
           }
         },
         {
+          "title": "Configurador guiado",
+          "text": "Si es tu primera vez, abre el **Configurador guiado**: eliges cómo vais a jugar y activa sólo lo necesario, con contenido de ejemplo.",
+          "action": {
+            "open": "wizard:setup"
+          }
+        },
+        {
           "title": "Elige qué partes usar",
           "text": "En *Configurar Adventure Forge* (ajustes del módulo) activas o desactivas cada función y eliges el adaptador del sistema. Lo que desactives desaparece de los menús.",
           "action": {

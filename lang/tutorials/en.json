@@ -24,6 +24,13 @@
           }
         },
         {
+          "title": "Guided setup",
+          "text": "If it's your first time, open the **Guided setup**: choose how you'll play and it turns on only what you need, with example content.",
+          "action": {
+            "open": "wizard:setup"
+          }
+        },
+        {
           "title": "Choose which parts to use",
           "text": "In *Configure Adventure Forge* (module settings) you switch each feature on or off and pick the system adapter. Anything disabled disappears from the menus.",
           "action": {

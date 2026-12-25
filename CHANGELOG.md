@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.25.0
+### Configurador guiado y generadores más cómodos
+
+- **Configurador guiado:** tres pasos (tipo de campaña, mundo y contenido) que activan sólo las funciones que necesitas, eligen calendario, mapa del mundo y ritmo del mundo vivo, y cargan el contenido de ejemplo. El resumen dice qué se activa y qué se desactiva antes de aplicar. Se ofrece en los mundos nuevos y está siempre en *Panel → Crear*.
+- **Generadores:** los 37 generadores van agrupados (personas, lugares, aventura, peligros, tesoros, mundo), con un filtro que no pierde el foco, y el resultado acompaña al desplazarse por la lista.
+- El botón final de cada asistente puede decir lo que hace («Aplicar» en el configurador).
+
 ## 2.24.0
 ### Pulido de interfaz y código
 
