@@ -93,6 +93,17 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Tablas de encuentros y sucesos de viaje (Forbidden Lands, Hexplora) | Sucesos del grupo según el lugar, el terreno y el tiempo | Acontecimientos del grupo | `living.partyEvents` |
 | Kingmaker (Pathfinder) | Sucesos del reino con efectos en estabilidad y malestar | Acontecimientos del mundo y de los reinos | `living.globalEvents` |
 
+## Versión 2.27
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Instant Traps | Trampas compuestas: acción, objeto y resultado | Generador de mazmorras | lista `dungeon.trap.action/object/result` |
+| DMG 5e (trampas leves, peligrosas y mortales) | Nivel de la trampa según la profundidad | Salas de la mazmorra y guía en el diario | — |
+| 200 Mundane Items | Objetos corrientes por el suelo | Salas de la mazmorra | lista `dungeon.junk` |
+| 36 Dramatic Situations (Polti) | Situación dramática de la trama | Generador de tramas y notas del GM de la misión | lista `plot.situation` |
+| Forests, Mountains (dicegeeks) | El terreno pone obstáculos, no sólo encuentros | Escena sin combate | listas `scene.hardship.*` |
+| Time Tracker, B/X | Monstruos errantes cada dos turnos de exploración | Resumen de la mazmorra | — |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

@@ -127,6 +127,10 @@
           "text": "Pick a generator on the left and press **Roll**. You can **Post to chat** or create the actor, quest, rumour or faction. Recent results stay below."
         },
         {
+          "title": "Prepare a dungeon",
+          "text": "In the **Dungeon** generator pick a size and theme. Each trap says whether it is a **setback, dangerous or deadly** (deadlier the deeper you go); adjust the difficulty to your system. **Create scene and journal** builds the map with walls, doors and notes."
+        },
+        {
           "title": "Customise the lists",
           "text": "In **Generator lists** you replace any list: one entry per line, `3|text` for more weight, `{key}` to insert another list and `{d:2d6}` to roll dice. **Restore the original** undoes changes."
         }

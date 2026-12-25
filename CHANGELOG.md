@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.27.0
+### Trampas, tramas y terreno (de los documentos compartidos)
+
+- **Trampas de mazmorra con nivel:** cada trampa dice si es leve, peligrosa o mortal; las mortales sólo aparecen en las salas más hondas. La mitad se componen al vuelo («si alguien pisa una losa suelta, se abre el suelo bajo sus pies»), al estilo de *Instant Traps*. El diario trae una guía de los tres niveles para ajustarla a cualquier sistema.
+- **Restos por el suelo:** objetos corrientes en un tercio de las salas (*200 Mundane Items*).
+- **Monstruos errantes con regla:** el resumen explica cuándo tirar (1d6 cada dos turnos de exploración).
+- **Situación dramática:** el generador de tramas añade una de las 36 situaciones de Polti (*36 Dramatic Situations*) y la guarda en las notas del GM de la misión creada.
+- **Dificultad del terreno:** la escena sin combate añade un obstáculo propio de bosque, selva, montaña, pantano, desierto o tundra (*Forests*, *Mountains*).
+- Corregido: la historia de la mazmorra podía decir «La construyó nadie: es una cueva natural por fe». En la lista de cada sala, lo que sigue a los dos puntos va en minúscula.
+
 ## 2.26.0
 ### Generador de mazmorras rehecho
 

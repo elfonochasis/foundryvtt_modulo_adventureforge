@@ -249,7 +249,7 @@ export async function generate(kind, opts = {}) {
         data: d, html: dungeonSVG(d),
         fields: [
           F("theme", t(`Dungeon.ThemeName.${d.theme}`)), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
-          ...d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: roomLines(r).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v}`)).join(" · ") || "—", role: r.role === "entrance" ? "" : r.role }))
+          ...d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: roomLines(r).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: r.role === "entrance" ? "" : r.role }))
         ]
       };
       break;
@@ -257,6 +257,8 @@ export async function generate(kind, opts = {}) {
     case "scene": {
       const own = opts.terrain ? listEntries(`scene.${opts.terrain}`) : [];
       out = { title: cap(own.length && rng() < 0.7 ? roll(`scene.${opts.terrain}`, rng) : roll("scene.common", rng)), fields: [F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain"))] };
+      // El terreno también pone obstáculos, no sólo encuentros
+      if (opts.terrain && listEntries(`scene.hardship.${opts.terrain}`).length) out.fields.push(F("hardship", cap(roll(`scene.hardship.${opts.terrain}`, rng))));
       break;
     }
     case "darkGift": {
@@ -313,7 +315,7 @@ export async function generate(kind, opts = {}) {
       let who2 = roll("plot.who", rng), guard = 0;
       while (who2 === who && guard++ < 5) who2 = roll("plot.who", rng);
       const text = expand(pickEntry("plot", rng)?.text ?? "", rng, 0, { "plot.who": who, "plot.who2": who2 });
-      out = { title: cap(text.split(/[,:.]/)[0]), text: cap(text), fields: [F("place", cap(roll("hook.place", rng))), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      out = { title: cap(text.split(/[,:.]/)[0]), text: cap(text), fields: [F("situation", roll("plot.situation", rng)), F("place", cap(roll("hook.place", rng))), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
       break;
     }
     case "merchant": {
@@ -749,7 +751,7 @@ export async function createFromResult(res, { territoryId = null } = {}) {
       return upsertQuest(newQuest({
         title: res.title, status: "available", location: field("place"),
         description: `<p>${escapeHTML(res.text)}</p><p><strong>${escapeHTML(t("Gen.Field.reward"))}:</strong> ${escapeHTML(field("reward"))}</p>`,
-        gmNotes: `<p><strong>${escapeHTML(t("Gen.Field.twist"))}:</strong> ${escapeHTML(field("twist"))}</p>`
+        gmNotes: `<p><strong>${escapeHTML(t("Gen.Field.twist"))}:</strong> ${escapeHTML(field("twist"))}</p>` + (field("situation") ? `<p><strong>${escapeHTML(t("Gen.Field.situation"))}:</strong> ${escapeHTML(field("situation"))}</p>` : "")
       }));
     }
     case "rumor": {

@@ -127,6 +127,10 @@
           "text": "Elige un generador a la izquierda y pulsa **Tirar**. Con el resultado puedes **Enviar al chat** o crear el actor, la misión, el rumor o la facción. Los últimos resultados quedan debajo."
         },
         {
+          "title": "Prepara una mazmorra",
+          "text": "En el generador **Mazmorra** elige tamaño y tema. Cada trampa indica si es **leve, peligrosa o mortal** (más mortales cuanto más hondo); ajusta la dificultad a tu sistema. **Crear escena y diario** monta el plano con muros, puertas y notas."
+        },
+        {
           "title": "Personaliza las listas",
           "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista y `{d:2d6}` para tirar dados. **Restaurar la original** deshace los cambios."
         }

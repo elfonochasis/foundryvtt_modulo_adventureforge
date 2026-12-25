@@ -2962,7 +2962,9 @@
         "speaker": "Quién lo dice",
         "complication": "Complicación {n}",
         "theme": "Tema",
-        "atmosphere": "Ambiente"
+        "atmosphere": "Ambiente",
+        "situation": "Situación dramática",
+        "hardship": "Dificultad del terreno"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -5384,7 +5386,17 @@
       "Smell": "Huele a",
       "Wandering": "Monstruos errantes (1d6)",
       "Key": "Leyenda",
-      "KeyText": "Puerta: rectángulo. Cerrada con llave: rectángulo con punto. Con trampa: rectángulo rojo. Secreta: S (sólo en el diario; en la escena es una puerta secreta). Arco: hueco sin puerta. Escaleras: rayas en la sala del jefe."
+      "KeyText": "Puerta: rectángulo. Cerrada con llave: rectángulo con punto. Con trampa: rectángulo rojo. Secreta: S (sólo en el diario; en la escena es una puerta secreta). Arco: hueco sin puerta. Escaleras: rayas en la sala del jefe.",
+      "TrapCombo": "si alguien {action} {object}, {result}",
+      "TrapLevel": {
+        "setback": "leve",
+        "dangerous": "peligrosa",
+        "deadly": "mortal"
+      },
+      "Junk": "Por el suelo",
+      "Traps": "Trampas",
+      "TrapGuide": "Leve: un susto o un rasguño, fácil de ver y de desactivar. Peligrosa: puede dejar a alguien fuera de combate; cuesta verla. Mortal: puede matar a un personaje de su nivel y casi no se ve. Ajusta la dificultad y el daño a tu sistema.",
+      "WanderingRule": "Cada dos turnos de exploración (unos 20 minutos), tira 1d6: con un 1, aparece lo que indique la tabla."
     }
   }
 }

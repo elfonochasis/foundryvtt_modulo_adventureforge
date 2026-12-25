@@ -134,13 +134,20 @@ export function dungeonPlan(rng = Math.random, { size = null, theme = null } = {
 
   // Contenido de cada sala
   const T = k => roll(`dungeon.${themeKey}.${k}`, rng);
+  const maxDepth = Math.max(...rooms.map(r => r.depth));
   for (const r of rooms) {
     r.role = role.get(r.id) ?? "";
     r.type = r.role === "entrance" ? t("Dungeon.Entrance") : T("room");
     r.feature = T("feature");
     r.occupant = r.role === "boss" ? T("boss") : r.role === "entrance" || r.role === "secret" ? "" : T("occupant");
     if (r.role === "guard" && EMPTY.test(r.occupant)) r.occupant = T("occupant");
-    r.trap = ["puzzle", "entrance"].includes(r.role) ? "" : rng() < 0.18 ? roll("dungeon.trap", rng) : "";
+    if (!["puzzle", "entrance"].includes(r.role) && rng() < 0.18) {
+      // Mitad clásicas, mitad compuestas (quién hace qué con qué y qué pasa); más mortales cuanto más hondo
+      r.trap = rng() < 0.5 ? roll("dungeon.trap", rng) : t("Dungeon.TrapCombo", { action: roll("dungeon.trap.action", rng), object: roll("dungeon.trap.object", rng), result: roll("dungeon.trap.result", rng) });
+      const deep = r.depth / Math.max(1, maxDepth);
+      r.trapLevel = deep > 0.7 && rng() < 0.6 ? "deadly" : deep > 0.3 || rng() < 0.3 ? "dangerous" : "setback";
+    } else r.trap = "";
+    r.junk = rng() < 0.35 ? roll("dungeon.junk", rng) : "";
     r.puzzle = r.role === "puzzle" ? roll("dungeon.puzzle", rng) : "";
     r.secret = r.role === "secret" ? roll("dungeon.secret", rng) : "";
     r.treasure = ["treasure", "boss"].includes(r.role) || rng() < 0.15 ? roll("dungeon.treasure", rng) : "";
@@ -232,10 +239,11 @@ export function roomLines(r) {
   if (r.role) out.push([t(`Dungeon.Role.${r.role}`), ""]);
   if (r.feature) out.push([t("Dungeon.Feature"), cap(r.feature)]);
   if (r.occupant && !EMPTY.test(r.occupant)) out.push([t("Dungeon.Occupant"), cap(r.occupant)]);
-  if (r.trap) out.push([t("Dungeon.Trap"), cap(r.trap)]);
+  if (r.trap) out.push([t("Dungeon.Trap"), `${cap(r.trap)} (${t(`Dungeon.TrapLevel.${r.trapLevel ?? "dangerous"}`)})`]);
   if (r.puzzle) out.push([t("Dungeon.Puzzle"), cap(r.puzzle)]);
   if (r.secret) out.push([t("Dungeon.Secret"), cap(r.secret)]);
   if (r.treasure) out.push([t("Dungeon.Treasure"), cap(r.treasure)]);
+  if (r.junk) out.push([t("Dungeon.Junk"), cap(r.junk)]);
   out.push([t("Dungeon.Exits"), String(r.exits)]);
   return out;
 }
@@ -247,7 +255,8 @@ export function overviewHTML(d, title, mapSrc = "") {
   return `${mapSrc ? `<p><img src="${mapSrc}" alt="${escapeHTML(title)}"></p>` : ""}<p>${escapeHTML(t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }))}</p>
 <ul><li><strong>${escapeHTML(t("Dungeon.Theme"))}:</strong> ${escapeHTML(t(`Dungeon.ThemeName.${d.theme}`))}</li><li><strong>${escapeHTML(t("Dungeon.Light"))}:</strong> ${escapeHTML(cap(d.light))}</li>
 <li><strong>${escapeHTML(t("Dungeon.Sound"))}:</strong> ${escapeHTML(cap(d.sound))}</li><li><strong>${escapeHTML(t("Dungeon.Smell"))}:</strong> ${escapeHTML(cap(d.smell))}</li></ul>
-<h3>${escapeHTML(t("Dungeon.Wandering"))}</h3><ol>${d.wandering.map(w => `<li>${escapeHTML(cap(w))}</li>`).join("")}</ol>
+<h3>${escapeHTML(t("Dungeon.Wandering"))}</h3><p>${escapeHTML(t("Dungeon.WanderingRule"))}</p><ol>${d.wandering.map(w => `<li>${escapeHTML(cap(w))}</li>`).join("")}</ol>
+<h3>${escapeHTML(t("Dungeon.Traps"))}</h3><p>${escapeHTML(t("Dungeon.TrapGuide"))}</p>
 <h3>${escapeHTML(t("Dungeon.Key"))}</h3><p>${escapeHTML(t("Dungeon.KeyText"))}</p>`;
 }
 

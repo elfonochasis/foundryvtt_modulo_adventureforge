@@ -93,7 +93,12 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
 - **Cada sala tiene un papel** según lo lejos que está de la entrada: guardia junto a la entrada, una prueba a media altura, una sala secreta escondida, el tesoro y el jefe al fondo (con escaleras hacia abajo).
 - **Contenido según el tema:** tipo de sala, detalle, ocupantes, trampas, pruebas, secretos y tesoros; además la historia (quién la hizo, por qué y qué pasó), luz, sonidos, olores y una tabla de monstruos errantes de 1d6.
 - **Crear escena y diario:** genera una escena de Foundry con el plano de fondo (una casilla por cuadro), **muros, puertas** (las cerradas, cerradas con llave y las secretas como puertas secretas) y una **nota en cada sala** enlazada a su página del diario. El diario trae el resumen, la leyenda y una página por sala.
-- Todas las listas se pueden cambiar en *Generadores → Listas* (`dungeon.crypt.room`, `dungeon.trap`…). La misma semilla da la misma mazmorra.
+- **Trampas con nivel:** leve, peligrosa o mortal (las mortales, sólo al fondo). La mitad se componen con tres listas: qué hace alguien, con qué y qué pasa. El diario incluye una guía para ajustar la dificultad y el daño a tu sistema, y la regla para los monstruos errantes.
+- **Restos por el suelo** en algunas salas: objetos corrientes que dan vida (y alguna pista).
+
+![Trampas y restos en la lista de salas](docs/screenshots/dungeon-traps.webp)
+
+- Todas las listas se pueden cambiar en *Generadores → Listas* (`dungeon.crypt.room`, `dungeon.trap`, `dungeon.trap.action`, `dungeon.junk`…). La misma semilla da la misma mazmorra.
 
 ### Configurador guiado
 
