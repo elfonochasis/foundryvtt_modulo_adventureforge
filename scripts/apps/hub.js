@@ -682,6 +682,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.activity = activitySince(setting("sessionStart") || 0).slice(-40).reverse().map(e => ({ ...e, when: new Date(e.t).toLocaleTimeString(game.i18n.lang), gameDate: e.wt !== undefined ? formatGameDate(e.wt) : "" }));
         ctx.sessionStart = setting("sessionStart") ? new Date(setting("sessionStart")).toLocaleString(game.i18n.lang) : null;
         ctx.adapterLabel = game.i18n.localize(adapter().constructor.label);
+        {
+          // Comprueba la integración con un personaje real: el del token elegido o el primero del grupo
+          const who = canvas?.tokens?.controlled?.[0]?.actor ?? partyActors()[0] ?? game.actors?.find?.(a => a.hasPlayerOwner) ?? null;
+          ctx.integration = { system: game.system.title ?? game.system.id, actor: who?.name ?? "", rows: adapter().diagnose(who).map(r => ({ ...r, label: t(`Integration.Row.${r.key}`) })) };
+        }
         ctx.version = game.modules.get(MODULE_ID)?.version;
         break;
       default:

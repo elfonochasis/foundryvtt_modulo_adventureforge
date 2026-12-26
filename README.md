@@ -8,7 +8,7 @@
 
 **Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, exploración con niebla de guerra y viajes, corte y sucesos de reino, ejércitos con simulador de batallas, generadores aleatorios y asistentes paso a paso, tutoriales y ejemplos integrados, redes de personajes y mucho más.
 
-Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
+Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 1e y 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
 ![Panel del GM: pestaña Inicio](docs/screenshots/panel-inicio.webp)
 
@@ -55,7 +55,7 @@ Después:
 3. **Ponla en la escena:** botón *Colocar token en la escena*. Los jugadores podrán hacer doble clic en el token para comprar.
 4. **Crea una misión:** *Misiones → Nueva misión*. Escribe título, objetivos y recompensas y guarda. Los jugadores la ven en su diario (`Mayús+J`).
 5. **Busca cualquier cosa** con `Mayús+K`: misiones, tiendas, recursos o acciones como *Resolver días*.
-6. **Importa la biblioteca:** *Panel → Inicio → Biblioteca de la Forja* crea objetos con los datos de tu sistema, tiendas, cofres, misiones, tablas, macros y los paquetes de oficios, terrenos y unidades. El módulo también trae **compendios** listos (objetos y tiendas para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos; guía, misiones, tablas y macros para cualquier sistema).
+6. **Importa la biblioteca:** *Panel → Inicio → Biblioteca de la Forja* crea objetos con los datos de tu sistema, tiendas, cofres, misiones, tablas, macros y los paquetes de oficios, terrenos y unidades. El módulo también trae **compendios** listos (objetos y tiendas para D&D 5e, Pathfinder 1e y 2e, La Marca del Este, Vieja Escuela e Hitos; guía, misiones, tablas y macros para cualquier sistema).
 7. **Aprende probando:** abre los **Tutoriales** (botón de los controles o *Panel → Inicio → Tutoriales*) y pulsa **Cargar ejemplo** en cualquier tema: crea reinos, ciudades, ejércitos, misiones, tiendas, relojes… listos para jugar.
 
 A partir de aquí, las [guías](#guías-paso-a-paso) explican cada sistema con calma.
@@ -681,7 +681,7 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 ![Biblioteca de la Forja](docs/screenshots/library.webp)
 
 - **Biblioteca de la Forja** (*Panel → Inicio* o *Datos*): importa objetos con los datos de tu sistema (armas, armaduras, consumibles, equipo, materiales con categoría y esencias, tesoros), cuatro tiendas con existencias, tres cofres, tres misiones, tablas aleatorias, macros y los paquetes de cada función. Puede copiar los objetos a un compendio del mundo.
-- **Compendios del módulo:** objetos y tiendas para D&D 5e, Pathfinder 2e, La Marca del Este, Vieja Escuela e Hitos (cada uno solo se ve en su sistema), y para cualquier sistema una guía con un capítulo por tutorial, misiones de ejemplo, tablas y macros. Todo en español y en inglés.
+- **Compendios del módulo:** objetos y tiendas para D&D 5e, Pathfinder 1e y 2e, La Marca del Este, Vieja Escuela e Hitos (cada uno solo se ve en su sistema), y para cualquier sistema una guía con un capítulo por tutorial, misiones de ejemplo, tablas y macros. Todo en español y en inglés.
 - En otros sistemas, la biblioteca usa un perfil genérico con las rutas de datos de la configuración.
 
 ### 43. Ventanas con menú lateral
@@ -980,11 +980,18 @@ El adaptador decide cómo se leen el dinero, los precios, las cantidades, los PG
 | Sistema | Dinero | Precio | Tiradas nativas |
 |---|---|---|---|
 | **dnd5e** | `system.currency.{pp,gp,ep,sp,cp}`, con cambio | `system.price` + denominación | `rollSkill`, `rollAbilityCheck`, `rollSavingThrow`, `rollToolCheck` con `target` |
+| **pf1** | `system.currency.{pp,gp,sp,cp}`, con cambio (la moneda sin peso no se toca) | `system.price` (oro) | `rollSkill`, `rollAbilityTest`, `rollSavingThrow` sin diálogo |
 | **pf2e** | Monedas como objetos (`inventory.addCoins/removeCoins`) | `system.price.value` / `per` | `Statistic#roll({ dc })` y grados de éxito |
-| **La Marca del Este** | `system.money` en cobre según la variante (`spendCopper`) | `system.cost` (oro) | `CONFIG.MARCA.engine.rollAbility/rollSave/rollSkill` |
+| **La Marca del Este** | `system.money` en cobre según la variante (`spendCopper`) | `system.cost` (oro) | `CONFIG.MARCA.engine.rollAbility/rollSave/rollSkill` (habilidades sólo en Estelar; el crítico cuenta como éxito) |
 | **Vieja Escuela** | `system.dinero.valor`; en ambientaciones de «nivel adquisitivo» usa el monedero del módulo | `system.precio` («10 mo», «1.000 Ryō») | `tirarPrueba` del motor con la CD del módulo |
 | **Hitos** | `system.dinero` | `system.precioNum` o el texto de `system.price` | `game.hitos.Dice.rollCheck/rollStat` con `difficulty` |
 | **Genérico** | Rutas configurables (`etiqueta:valor:ruta`) | Ruta configurable o detección automática | Fórmulas `1d20 + @…` |
+
+Con el adaptador genérico, si dejas vacías las rutas de vida, experiencia y nivel, el módulo prueba las habituales (`system.attributes.hp.value`, `system.hp.value`, `system.health.value`, `system.details.xp.value`, `system.level`…) y usa la primera que exista en el personaje.
+
+**Comprueba la integración** en *Panel → Datos → Integración con el sistema*: muestra, con el token elegido o el primer personaje del grupo, si el dinero sale de la hoja o del monedero del módulo, qué rutas de vida y experiencia ha encontrado, el nivel y cuántas pruebas nativas hay. Lo que falta sale marcado y el botón lleva a los ajustes.
+
+![Integración con el sistema](docs/screenshots/system-integration.webp)
 
 **Pruebas.** En cada tienda, cofre, receta o rumor eliges la prueba en un desplegable:
 - **Por defecto:** la de *Configurar → Pruebas por defecto* o la del adaptador.
@@ -992,6 +999,7 @@ El adaptador decide cómo se leen el dinero, los precios, las cantidades, los PG
 - **Tirada nativa**, por ejemplo:
   - `sys:skill:per` (dnd5e)
   - `sys:skill:thievery` (pf2e)
+  - `sys:skill:dev` (pf1)
   - `sys:ability:des` (Marca)
   - `sys:attr:car` (Vieja Escuela)
   - `sys:skill:interaccion` (Hitos)
@@ -1002,6 +1010,7 @@ Pruebas por defecto de cada adaptador:
 | | Regatear | Cerradura | Detectar | Salvación |
 |---|---|---|---|---|
 | dnd5e | Persuasión | Herram. de ladrón | Investigación | Salv. DES |
+| pf1 | Diplomacia | Inutilizar mecanismo | Percepción | Reflejos |
 | pf2e | Diplomacia | Latrocinio | Percepción | Reflejos |
 | Marca | CAR | DES | SAB | TS aliento |
 | Vieja Escuela | CAR | DES | Alerta / SAB | DES |

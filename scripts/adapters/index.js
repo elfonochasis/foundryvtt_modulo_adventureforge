@@ -3,6 +3,7 @@ import { MODULE_ID, setting } from "../core/utils.js";
 import { GenericAdapter } from "./generic.js";
 import { Dnd5eAdapter } from "./dnd5e.js";
 import { Pf2eAdapter } from "./pf2e.js";
+import { Pf1Adapter } from "./pf1.js";
 import { MarcaAdapter } from "./marca-del-este.js";
 import { ViejaEscuelaAdapter } from "./vieja-escuela.js";
 import { HitosAdapter } from "./hitos.js";
@@ -16,7 +17,7 @@ export function registerAdapter(cls) {
   current = null;
 }
 
-for (const cls of [GenericAdapter, Dnd5eAdapter, Pf2eAdapter, MarcaAdapter, ViejaEscuelaAdapter, HitosAdapter]) registerAdapter(cls);
+for (const cls of [GenericAdapter, Dnd5eAdapter, Pf1Adapter, Pf2eAdapter, MarcaAdapter, ViejaEscuelaAdapter, HitosAdapter]) registerAdapter(cls);
 
 /** Permite a otros módulos registrar adaptadores: Hooks.on("adventure-forge.registerAdapters", ({register, GenericAdapter}) => …) */
 export function collectAdapters() {

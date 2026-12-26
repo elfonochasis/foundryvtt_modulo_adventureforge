@@ -57,6 +57,8 @@ export class HitosAdapter extends GenericAdapter {
 
   async addXP() { return false; }
 
+  xpPath() { return ""; }
+
   level() { return 1; }
 
   isDefeated(actor, combatant) {

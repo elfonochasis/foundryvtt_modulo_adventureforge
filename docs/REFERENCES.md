@@ -104,6 +104,14 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Forests, Mountains (dicegeeks) | El terreno pone obstáculos, no sólo encuentros | Escena sin combate | listas `scene.hardship.*` |
 | Time Tracker, B/X | Monstruos errantes cada dos turnos de exploración | Resumen de la mazmorra | — |
 
+## Versión 2.28
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Pathfinder 1e (sistema pf1 de Foundry) | Dinero, precios y pruebas nativas | Adaptador `pf1` | *Ajustes → Adaptador de sistema* |
+| Sistemas sin adaptador | Detectar vida, experiencia y nivel por rutas habituales | Adaptador genérico | `hpPath`, `xpPath`, `levelPath` vacíos |
+| La Marca del Este (sistema propio) | Resultado de las pruebas según el motor de cada variante | Adaptador `marca-del-este` | — |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

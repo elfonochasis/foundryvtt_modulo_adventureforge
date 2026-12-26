@@ -62,6 +62,8 @@ export class ViejaEscuelaAdapter extends GenericAdapter {
     return super.applyDamage(actor, amount);
   }
 
+  xpPath(actor) { return actor?.type === "personaje" ? "system.px" : ""; }
+
   async addXP(actor, amount) {
     if (actor.type !== "personaje") return false;
     await actor.update({ "system.px": (Number(actor.system.px) || 0) + amount });

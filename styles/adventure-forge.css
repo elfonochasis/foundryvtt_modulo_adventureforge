@@ -2169,3 +2169,13 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .af-wiz-setup li { display: grid; grid-template-columns: 1.3rem 1fr; gap: 0.3rem; align-items: baseline; }
 .af-wiz-setup li > i { opacity: 0.75; text-align: center; }
 .af-wiz-setup h4 { margin: 0 0 0.2rem; }
+
+/* Integración con el sistema (Panel → Datos) */
+.af-integration { border: 1px solid var(--af-border); border-radius: var(--af-radius); margin-bottom: 0.6rem; display: grid; gap: 0.4rem; justify-items: start; }
+.af-integration .af-hint { margin: 0; }
+.af-integration dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; width: 100%; }
+.af-integration dt { font-weight: 600; white-space: nowrap; }
+.af-integration dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.af-integration dt i { width: 1.1em; text-align: center; }
+.af-integration .af-ok { color: var(--af-ok); }
+.af-integration .af-warn { color: var(--af-accent); }

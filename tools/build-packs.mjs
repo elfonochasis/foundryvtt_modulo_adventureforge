@@ -16,7 +16,7 @@ const { compilePack } = await import(cliPath.startsWith("/") ? pathToFileURL(pat
 const LIB = await import(pathToFileURL(path.join(ROOT, "scripts/data/library.js")).href);
 const MODULE_ID = "adventure-forge";
 const LANGS = ["es", "en"];
-const SYS_LABEL = { dnd5e: "D&D 5e", pf2e: "Pathfinder 2e", "marca-del-este": "La Marca del Este", "vieja-escuela": "Vieja Escuela", hitos: "Hitos" };
+const SYS_LABEL = { dnd5e: "D&D 5e", pf1: "Pathfinder 1e", pf2e: "Pathfinder 2e", "marca-del-este": "La Marca del Este", "vieja-escuela": "Vieja Escuela", hitos: "Hitos" };
 const T = {
   es: { items: "Objetos", shops: "Tiendas y cofres", guide: "Guía y misiones", tables: "Tablas", macros: "Macros", folder: "Forja de Aventuras", guideName: "Guía de la Forja", quests: "Misiones de ejemplo", steps: "Pasos", tips: "Consejos" },
   en: { items: "Items", shops: "Shops and chests", guide: "Guide and quests", tables: "Tables", macros: "Macros", folder: "Adventure Forge", guideName: "Forge guide", quests: "Sample quests", steps: "Steps", tips: "Tips" }
@@ -57,7 +57,7 @@ for (const lang of LANGS) {
     const entry = (k, qty) => {
       const d = byKey.get(k);
       const clean = { name: d.name, type: d.type, img: d.img, system: d.system, flags: d.flags };
-      const price = sys === "dnd5e" ? d.system.price?.value : sys === "pf2e" ? d.system.price?.value?.gp : sys === "marca-del-este" ? d.system.cost : sys === "vieja-escuela" ? parseFloat(d.system.precio) : d.system.precioNum;
+      const price = sys === "dnd5e" ? d.system.price?.value : sys === "pf1" ? d.system.price : sys === "pf2e" ? d.system.price?.value?.gp : sys === "marca-del-este" ? d.system.cost : sys === "vieja-escuela" ? parseFloat(d.system.precio) : d.system.precioNum;
       return { id: id(`${lang}-${sys}-e-${k}-${qty}`).slice(0, 16), uuid: `Compendium.${MODULE_ID}.${itemsName}.Item.${d._id}`, kind: "item", name: d.name, img: d.img, type: d.type, price: Number(price) || 0, qty, hidden: false, data: clean, rarity: "", orderDays: 0, description: "" };
     };
     const actors = [];

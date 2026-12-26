@@ -32,7 +32,7 @@
         },
         {
           "title": "Choose which parts to use",
-          "text": "In *Configure Adventure Forge* (module settings) you switch each feature on or off and pick the system adapter. Anything disabled disappears from the menus.",
+          "text": "In *Configure Adventure Forge* (module settings) you switch each feature on or off and pick the system adapter. Anything disabled disappears from the menus. In *Hub → Data → System integration* you can check what it detected (money, hit points, experience, level and checks).",
           "action": {
             "open": "config"
           }

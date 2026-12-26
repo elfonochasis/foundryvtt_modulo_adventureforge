@@ -1019,6 +1019,12 @@
 
     {{#if (eq tab "data")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.data"}}</h2><small>v{{version}} · {{adapterLabel}}</small></div>
+      <fieldset class="af-integration">
+        <legend><i class="fa-solid fa-plug"></i> {{localize "AF.Integration.Title"}}</legend>
+        <p class="af-hint">{{#if integration.actor}}{{localize "AF.Integration.Hint" system=integration.system actor=integration.actor}}{{else}}{{localize "AF.Integration.NoActor" system=integration.system}}{{/if}}</p>
+        <dl>{{#each integration.rows}}<dt><i class="fa-solid {{#if ok}}fa-circle-check af-ok{{else}}fa-triangle-exclamation af-warn{{/if}}" aria-hidden="true"></i> {{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
+        <button type="button" data-action="openSettings"><i class="fa-solid fa-sliders"></i> {{localize "AF.Integration.Adjust"}}</button>
+      </fieldset>
       <fieldset class="af-data-grid">
         <legend><i class="fa-solid fa-file-export"></i> {{localize "AF.IO.Title"}}</legend>
         <button type="button" data-action="exportData"><i class="fa-solid fa-download"></i> {{localize "AF.IO.ExportAll"}}</button>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.28.0
+### Integración con los sistemas
+
+- **Pathfinder 1e:** adaptador nativo y compendios de objetos y tiendas (ES/EN). Monedas de la hoja con cambio, precio en oro, cantidad, peso, vida, experiencia, nivel y pruebas de habilidad, característica y salvación sin diálogo (Diplomacia, Inutilizar mecanismo, Percepción, Reflejos por defecto).
+- **Cualquier sistema:** el adaptador genérico encuentra solo la vida, la experiencia y el nivel en las rutas habituales si no las has escrito. Los ajustes siguen mandando.
+- **Comprobar la integración:** *Panel → Datos* enseña qué ha detectado el adaptador con un personaje real (dinero en la hoja o en el monedero, vida, experiencia, nivel y pruebas), marca lo que falta y lleva a los ajustes.
+- **La Marca del Este:** las pruebas ya devuelven éxito o fallo (antes siempre daban fallo porque el sistema guarda el resultado de otra forma) y el crítico cuenta como éxito. Las habilidades sólo aparecen en Estelar, la única variante que las tiene. Los PNJ no reciben experiencia.
+
 ## 2.27.0
 ### Trampas, tramas y terreno (de los documentos compartidos)
 

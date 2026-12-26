@@ -32,7 +32,7 @@
         },
         {
           "title": "Elige qué partes usar",
-          "text": "En *Configurar Adventure Forge* (ajustes del módulo) activas o desactivas cada función y eliges el adaptador del sistema. Lo que desactives desaparece de los menús.",
+          "text": "En *Configurar Adventure Forge* (ajustes del módulo) activas o desactivas cada función y eliges el adaptador del sistema. Lo que desactives desaparece de los menús. En *Panel → Datos → Integración con el sistema* compruebas qué ha detectado (dinero, vida, experiencia, nivel y pruebas).",
           "action": {
             "open": "config"
           }

@@ -12,6 +12,10 @@ import {
 } from "../core/utils.js";
 
 const DENOM_RATES = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 };
+// Rutas habituales en sistemas populares; los ajustes hpPath/xpPath/levelPath mandan sobre ellas
+const HP_PATHS = ["system.attributes.hp.value", "system.hp.value", "system.health.value", "system.attributes.health.value", "system.pv.value", "system.pv.valor", "system.derived.hp.value", "system.stats.hp.value"];
+const XP_PATHS = ["system.details.xp.value", "system.xp.value", "system.experience.value", "system.details.experience.value", "system.attributes.xp.value", "system.px.value", "system.xp"];
+const LEVEL_PATHS = ["system.details.level.value", "system.details.level", "system.level.value", "system.level", "system.attributes.level.value", "system.details.cr"];
 
 export class GenericAdapter {
   static id = "generic";
@@ -189,10 +193,16 @@ export class GenericAdapter {
 
   /* ================= Personajes ================= */
 
-  hpPath() { return setting("hpPath") || ""; }
+  /** Ruta de la vida: la del ajuste o, si está vacío, la primera ruta habitual que exista en el actor. */
+  hpPath(actor) { return setting("hpPath") || GenericAdapter.probe(actor, HP_PATHS); }
+
+  /** Primera ruta con valor numérico en el actor ("" si ninguna). */
+  static probe(actor, paths) {
+    return (actor && paths.find(p => getProp(actor, p) !== undefined && getProp(actor, p) !== null && Number.isFinite(Number(getProp(actor, p))))) || "";
+  }
 
   getHP(actor) {
-    const p = this.hpPath();
+    const p = this.hpPath(actor);
     if (!p) return null;
     const v = Number(getProp(actor, p));
     return Number.isFinite(v) ? { value: v, max: Number(getProp(actor, p.replace(/value$/, "max"))) || null } : null;
@@ -201,12 +211,14 @@ export class GenericAdapter {
   async applyDamage(actor, amount) {
     const hp = this.getHP(actor);
     if (!hp || !amount) return false;
-    await actor.update({ [this.hpPath()]: Math.max(0, hp.value - amount) });
+    await actor.update({ [this.hpPath(actor)]: Math.max(0, hp.value - amount) });
     return true;
   }
 
+  xpPath(actor) { return setting("xpPath") || GenericAdapter.probe(actor, XP_PATHS); }
+
   async addXP(actor, amount) {
-    const p = setting("xpPath");
+    const p = this.xpPath(actor);
     const cur = Number(getProp(actor, p));
     if (!p || !Number.isFinite(cur)) return false;
     await actor.update({ [p]: cur + amount });
@@ -214,8 +226,22 @@ export class GenericAdapter {
   }
 
   level(actor) {
-    const p = setting("levelPath");
-    return Number(getProp(actor, p || "system.details.level")) || Number(getProp(actor, "system.level")) || 1;
+    const p = setting("levelPath") || GenericAdapter.probe(actor, LEVEL_PATHS);
+    return Number(getProp(actor, p)) || 1;
+  }
+
+  /** Qué ha detectado el adaptador en un actor: lo enseña Panel → Datos para comprobar la integración. */
+  diagnose(actor) {
+    const hp = actor ? this.getHP(actor) : null;
+    const xpPath = actor ? this.xpPath(actor) : "";
+    const native = actor ? this.moneyMode === "system" && this.nativeMoney(actor) : false;
+    return [
+      { key: "money", ok: !actor || this.moneyMode !== "system" || native, value: this.moneyMode === "none" ? t("Integration.NoMoney") : `${actor ? this.formatMoney(this.getFunds(actor)) : this.currencyLabel()} · ${t(native ? "Integration.Sheet" : "Integration.Wallet")}` },
+      { key: "hp", ok: !!hp, value: hp ? [`${hp.value}${hp.max ? ` / ${hp.max}` : ""}`, this.hpPath(actor)].filter(Boolean).join(" · ") : t("Integration.Missing") },
+      { key: "xp", ok: !!xpPath, value: xpPath ? `${getProp(actor, xpPath)} · ${xpPath}` : t("Integration.Missing") },
+      { key: "level", ok: true, value: actor ? String(this.level(actor)) : "—" },
+      { key: "checks", ok: this.checkOptions().length > 0, value: this.checkOptions().length ? t("Integration.NativeChecks", { n: this.checkOptions().length }) : t("Integration.Formulas") }
+    ];
   }
 
   isDefeated(actor, combatant = null) {

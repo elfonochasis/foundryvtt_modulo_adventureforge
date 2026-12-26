@@ -55,6 +55,9 @@ export class MarcaAdapter extends GenericAdapter {
 
   isLootable(item) { return ["weapon", "armor", "equipment", "consumable"].includes(item.type); }
 
+  /** El nivel de los PNJ son sus Dados de Golpe. */
+  xpPath(actor) { return actor?.type === "character" ? "system.details.xp.value" : ""; }
+
   hpPath() { return "system.hp.value"; }
 
   async applyDamage(actor, amount) {
@@ -79,7 +82,8 @@ export class MarcaAdapter extends GenericAdapter {
     const L = k => game.i18n.localize(k);
     const out = ABIL.map(k => ({ value: `sys:ability:${k}`, label: L(`MARCA.Abilities.${k}`), group: t("Checks.Abilities") }));
     for (const k of this.M.saves ?? []) out.push({ value: `sys:save:${k}`, label: L(`MARCA.Saves.${k}`), group: t("Checks.Saves") });
-    for (const sk of this.M.skills ?? []) {
+    // Las habilidades sólo existen en las variantes que las usan (Estelar); en las demás, skillList no existe
+    if (this.M.variant?.skills) for (const sk of this.M.skills ?? []) {
       if (sk?.key) out.push({ value: `sys:skill:${sk.key}`, label: L(sk.label ?? sk.key), group: t("Checks.Skills") });
     }
     return out;
@@ -107,6 +111,7 @@ export class MarcaAdapter extends GenericAdapter {
     else return undefined;
     if (!msg) return null;
     const outcome = msg.getFlag?.(SYS, "outcome") ?? msg.flags?.[SYS]?.outcome;
-    return { total: msg.rolls?.[0]?.total ?? null, success: outcome === "success" };
+    // El sistema guarda outcome como "success" | "fail" | "crit" | "fumble"
+    return { total: msg.rolls?.[0]?.total ?? null, success: outcome === "success" || outcome === "crit", natural: msg.rolls?.[0]?.dice?.[0]?.faces === 20 ? msg.rolls[0].dice[0].total : null };
   }
 }

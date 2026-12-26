@@ -36,7 +36,8 @@
       "pf2e": "Pathfinder 2e",
       "marca": "La Marca del Este",
       "viejaEscuela": "Vieja Escuela",
-      "hitos": "Hitos"
+      "hitos": "Hitos",
+      "pf1": "Pathfinder 1e"
     },
     "Features": {
       "quests": {
@@ -5397,6 +5398,25 @@
       "Traps": "Traps",
       "TrapGuide": "Setback: a scare or a scratch, easy to spot and disarm. Dangerous: can take someone out of the fight; hard to spot. Deadly: can kill a character of their level and is nearly invisible. Adjust difficulty and damage to your system.",
       "WanderingRule": "Every two exploration turns (about 20 minutes), roll 1d6: on a 1, whatever the table says shows up."
+    },
+    "Integration": {
+      "Title": "System integration",
+      "Hint": "System: {system}. Checked against {actor} (select a token to test another).",
+      "NoActor": "System: {system}. Create a character or select a token to check the paths.",
+      "Adjust": "Adjust paths and currency",
+      "Sheet": "on the sheet",
+      "Wallet": "module wallet",
+      "NoMoney": "no money",
+      "Missing": "not found: enter the path in settings",
+      "NativeChecks": "{n} system checks",
+      "Formulas": "dice formulas (1d20 + @…)",
+      "Row": {
+        "money": "Money",
+        "hp": "Hit points",
+        "xp": "Experience",
+        "level": "Level",
+        "checks": "Checks"
+      }
     }
   }
 }

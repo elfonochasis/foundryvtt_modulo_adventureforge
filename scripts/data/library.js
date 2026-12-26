@@ -73,13 +73,14 @@ ITEMS.push(...ITEMS_EXTRA);
 /** Objetos propios de cada sistema (además de los genéricos). */
 const SYSTEM_EXTRAS = {
   dnd5e: [["potionGreater", "consumable", ["Poción de curación mayor", "Potion of greater healing"], 150, 0.5, ["Cura más que la normal.", "Heals more than the standard one."], { use: "potion", heal: "4d4+4", essences: ["water", "life"] }]],
+  pf1: [["potionCLW", "consumable", ["Poción de curar heridas leves", "Potion of cure light wounds"], 50, 0.1, ["Cierra heridas leves.", "Closes light wounds."], { use: "potion", heal: "1d8+1", essences: ["water", "life"] }]],
   pf2e: [["elixirLesser", "consumable", ["Elixir de vida menor", "Lesser elixir of life"], 30, 0.1, ["Un trago que cierra heridas.", "A draught that closes wounds."], { use: "potion", heal: "3d6+6", level: 5, essences: ["water", "life"] }]],
   "marca-del-este": [["potionCure", "consumable", ["Poción de curar heridas", "Potion of cure wounds"], 50, 0.5, ["Cura heridas leves.", "Heals light wounds."], { use: "potion", heal: "1d8+1" }]],
   "vieja-escuela": [["remedio", "consumable", ["Remedio de curandera", "Wise woman's remedy"], 20, 0.5, ["Brebaje casero que alivia las heridas.", "A home brew that eases wounds."], { use: "potion", heal: "1d6" }]],
   hitos: [["botiquin", "consumable", ["Botiquín de campaña", "Field medkit"], 30, 1, ["Útil para estabilizar a un herido.", "Useful for stabilising the wounded."], { use: "trinket" }]]
 };
 
-export const LIBRARY_SYSTEMS = ["dnd5e", "pf2e", "marca-del-este", "vieja-escuela", "hitos"];
+export const LIBRARY_SYSTEMS = ["dnd5e", "pf1", "pf2e", "marca-del-este", "vieja-escuela", "hitos"];
 
 /** Definiciones de objeto para un sistema (genéricas + propias). */
 export function itemDefs(system) {
@@ -89,6 +90,8 @@ export function itemDefs(system) {
 const DMG5 = { piercing: "piercing", slashing: "slashing", bludgeoning: "bludgeoning", fire: "fire", radiant: "radiant" };
 /** Bono a la CA (sistema descendente de La Marca del Este). */
 const MARCA_AC = { leather: 2, chainshirt: 4, scale: 4, plate: 6, shield: 1 };
+/** Bono a la CA en Pathfinder 1e (escudo pesado de madera, placas completas). */
+const PF1_AC = { leather: 2, chainshirt: 4, scale: 5, plate: 9, shield: 2 };
 const ICONS = {
   weapon: "icons/svg/sword.svg", armor: "icons/svg/shield.svg", consumable: "icons/svg/pill.svg", gear: "icons/svg/item-bag.svg",
   material: "modules/adventure-forge/assets/icons/crafts/component.svg", treasure: "icons/svg/coins.svg"
@@ -122,6 +125,16 @@ export function buildItem(def, system, lang = "es", { types = [], paths = {}, mo
       if (def.kind === "armor" && x.cat !== "shield") Object.assign(sys, { category: x.cat, acBonus: x.ac });
       if (def.kind === "armor" && x.cat === "shield") Object.assign(sys, { acBonus: x.ac, hardness: 3, hp: { value: 20, max: 20 } });
       if (def.kind === "consumable" && type === "consumable") Object.assign(sys, { category: x.use === "potion" ? "potion" : x.use === "food" ? "other" : "other", uses: { value: 1, max: 1, autoDestroy: true } });
+      return { name, type, img, system: sys, flags };
+    }
+    case "pf1": {
+      // shortcut: armas sin acciones de ataque (el daño va en la descripción); el GM añade la acción si la quiere tirar desde la hoja
+      const type = { weapon: "weapon", armor: "equipment", consumable: "consumable", gear: "loot", material: "loot", treasure: "loot" }[def.kind];
+      const sys = { description: { value: x.dmg && def.kind === "weapon" ? `${html}<p>${x.dmg[0]} ${x.dmg[1]}.</p>` : html }, quantity: qty, price: def.price, weight: { value: def.weight } };
+      if (def.kind === "weapon") Object.assign(sys, { subType: x.cat === "martial" ? "martial" : "simple", weaponSubtype: x.melee ? "1h" : "ranged" });
+      if (def.kind === "armor") Object.assign(sys, { subType: x.cat === "shield" ? "shield" : "armor", equipmentSubtype: x.cat === "shield" ? "heavyShield" : `${x.cat === "heavy" ? "heavy" : x.cat === "medium" ? "medium" : "light"}Armor`, armor: { value: PF1_AC[def.key] ?? x.ac ?? 1 } });
+      if (def.kind === "consumable") sys.subType = x.use === "potion" ? "potion" : "misc";
+      if (type === "loot") sys.subType = def.kind === "treasure" ? (x.tag === "gem" ? "gem" : "tradeGoods") : def.kind === "material" ? "tradeGoods" : "gear";
       return { name, type, img, system: sys, flags };
     }
     case "marca-del-este": {
