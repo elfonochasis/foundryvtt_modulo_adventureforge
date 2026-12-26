@@ -1467,6 +1467,39 @@
       ]
     },
     {
+      "id": "marches",
+      "group": "domains",
+      "icon": "fa-compass",
+      "feature": "marches",
+      "title": "West Marches",
+      "intro": "Open table: several groups, one world, and every session an expedition that leaves home base and comes back.",
+      "steps": [
+        {
+          "title": "Share the world",
+          "text": "In *Hub → West Marches* enter the **campaign name**, the same in every Foundry world that shares it. It works between worlds on the same server or the same Forge account: the state is saved in `Data/adventure-forge-shared/`.",
+          "action": {
+            "open": "hub:marches"
+          }
+        },
+        {
+          "title": "Save and pull",
+          "text": "**Save to the shared world** uploads the map, story, economy and calendar (you choose which). When another world opens, the module warns you about a newer version and pulls it. If another world saved after you, it won't let you save until you pull, so their changes aren't overwritten."
+        },
+        {
+          "title": "Set out",
+          "text": "Pick the **home base** and the characters, write the goal and press **Set out**. The party starts at the base and the characters are marked as out, in the other worlds too: nobody can join two expeditions at once."
+        },
+        {
+          "title": "Danger by distance",
+          "text": "Every few hexes from home base (three by default) the encounter chance goes up. While travelling, the log tells you when you enter a more dangerous ring."
+        },
+        {
+          "title": "Get back before the end",
+          "text": "At the end, mark who came back, who stayed out and who died, write the report and press **Return to base and close**. It goes to the chat, into the expedition log and onto the shared world for the other groups."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

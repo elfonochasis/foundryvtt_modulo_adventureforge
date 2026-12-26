@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.30.0
+### West Marches
+
+- **Mundo compartido entre mundos de Foundry** del mismo servidor o de la misma cuenta de The Forge: un fichero en `Data/adventure-forge-shared/` con las partes que elijas (mapa, historia, economía, calendario…). Revisiones para no pisar cambios de otro mundo, aviso o descarga automática al abrir, y fecha compartida sin repetir la simulación.
+- **Expediciones:** se abren con objetivo y personajes desde la base y se cierran con el informe y el destino de cada uno (en la base, fuera o muerto). Tarjeta en el chat, registro de expediciones y ruta recorrida.
+- **Registro de personajes** común: nadie sale de expedición en dos mundos a la vez.
+- **Peligro por distancia a la base:** franjas de hexágonos que suben la probabilidad de encuentro, con aviso en el diario de viaje.
+- Nueva pestaña *West Marches* en el panel, función activable y tutorial. El asistente de configuración la deja activa en los estilos de mundo abierto y dominios, y la apaga en el de partidas sueltas.
+
 ## 2.29.0
 ### Textos generados más naturales y variados
 

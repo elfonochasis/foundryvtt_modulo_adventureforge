@@ -1,0 +1,261 @@
+/**
+ * West Marches: un mundo compartido por varios mundos de Foundry, expediciones y peligro por distancia.
+ *  - Foundry sólo sirve un mundo a la vez por licencia, pero todos los mundos de un servidor (o de una cuenta
+ *    de The Forge) ven la misma carpeta Data. El estado compartido vive en Data/adventure-forge-shared/<campaña>.json.
+ *  - Cada guardado lleva una revisión: no se guarda encima de una versión más nueva sin traerla antes.
+ *  - Expediciones: se abren y cierran por sesión; el registro de personajes evita que uno salga desde dos mundos.
+ *  - Peligro por distancia: cuanto más lejos de la base, más encuentros (franjas de N hexágonos).
+ */
+import { t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
+import { buildPackage, readPackage, applyPackage } from "./share.js";
+
+export const SHARED_DIR = "adventure-forge-shared";
+/** Lo que se puede compartir entre mundos: las categorías del paquete sin actores ni misiones (se duplicarían). */
+export const SYNC_CATEGORIES = ["world", "story", "economy", "calendar", "settings", "crafts", "buildings", "war", "generators"];
+const DEFAULT_CATEGORIES = ["world", "story", "economy", "calendar"];
+/** Estado propio de cada mundo: nunca viaja en el fichero compartido. */
+const LOCAL_KEYS = new Set(["party", "marchesSync", "simState"]);
+export const STATUSES = ["town", "out", "stranded", "dead"];
+/** Color de la cápsula de estado (reutiliza las de las misiones). */
+const STATUS_CLASS = { town: "completed", out: "active", stranded: "available", dead: "failed" };
+
+export const syncState = () => ({ campaign: "", categories: DEFAULT_CATEGORIES, rev: 0, autoPull: "ask", syncTime: true, ...(setting("marchesSync") ?? {}) });
+const saveSync = patch => setSetting("marchesSync", { ...syncState(), ...patch });
+export const getLog = () => setting("marchesLog") ?? [];
+export const getRoster = () => setting("marchesRoster") ?? {};
+
+export const slugify = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+export const sharedFile = (campaign = syncState().campaign) => slugify(campaign) ? `${slugify(campaign)}.json` : "";
+const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+
+/* ---------------- Fichero compartido ---------------- */
+
+let cache = { at: 0, file: "", data: undefined };
+
+/** Lee el fichero compartido (null si no existe). Se guarda medio minuto para no leerlo en cada pintado. */
+export async function fetchRemote({ fresh = false } = {}) {
+  const file = sharedFile();
+  if (!file) return null;
+  if (!fresh && cache.file === file && Date.now() - cache.at < 30000) return cache.data;
+  let data = null;
+  try {
+    // browse da la dirección real (en The Forge, la de la biblioteca de recursos)
+    const res = await FP().browse("data", SHARED_DIR);
+    const url = (res?.files ?? []).find(f => decodeURIComponent(f).split("?")[0].endsWith(`/${file}`) || f === file);
+    if (url) {
+      const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) data = await r.json();
+    }
+  } catch { data = null; }
+  cache = { at: Date.now(), file, data };
+  return data;
+}
+
+/** Qué hay en el fichero compartido respecto a este mundo. */
+export async function remoteStatus({ fresh = false } = {}) {
+  const s = syncState();
+  if (!sharedFile()) return { configured: false };
+  const remote = await fetchRemote({ fresh });
+  const m = remote?.marches;
+  return {
+    configured: true, exists: !!remote, file: `${SHARED_DIR}/${sharedFile()}`,
+    rev: m?.rev ?? 0, localRev: s.rev, by: m?.worldTitle ?? "", byUser: m?.user ?? "", at: m?.at ?? 0,
+    newer: !!m && m.rev > s.rev, mine: m?.world === game.world?.id, sameSystem: !remote?.system || remote.system === game.system.id
+  };
+}
+
+/**
+ * Trae el estado compartido y lo aplica (sustituye las categorías elegidas).
+ * Devuelve { rev, keys } o null si no hay fichero.
+ */
+export async function pullShared() {
+  if (!game.user.isGM) throw new Error(t("Errors.GMOnly"));
+  const remote = await fetchRemote({ fresh: true });
+  if (!remote) return null;
+  const { pkg, sameSystem } = readPackage(JSON.stringify(remote));
+  if (!sameSystem) throw new Error(t("Marches.OtherSystem", { system: pkg.system }));
+  const s = syncState();
+  const want = s.categories.filter(c => SYNC_CATEGORIES.includes(c));
+  // Lo propio de cada mundo se queda como está
+  for (const [cat, keys] of Object.entries(pkg.categories ?? {})) pkg.categories[cat] = keys.filter(k => !LOCAL_KEYS.has(k));
+  const res = await applyPackage(pkg, { categories: want, mode: "replace" });
+  const m = remote.marches ?? {};
+  // La fecha: se adelanta sin volver a simular los días que ya simuló el otro mundo
+  if (s.syncTime && Number.isFinite(m.worldTime) && m.worldTime > worldTime()) {
+    await setSetting("simState", { ...(setting("simState") ?? {}), lastSim: m.worldTime });
+    await game.time.advance(m.worldTime - worldTime());
+  }
+  await saveSync({ rev: m.rev ?? 0, pulledAt: Date.now() });
+  refreshApps("marches");
+  return { rev: m.rev ?? 0, keys: res.keys };
+}
+
+/**
+ * Guarda el estado de este mundo en el fichero compartido.
+ * Si otro mundo guardó después de nuestra última lectura, no pisa nada (salvo force).
+ */
+export async function pushShared({ force = false } = {}) {
+  if (!game.user.isGM) throw new Error(t("Errors.GMOnly"));
+  const file = sharedFile();
+  if (!file) throw new Error(t("Marches.NoCampaign"));
+  const s = syncState();
+  const remote = await fetchRemote({ fresh: true });
+  const remoteRev = remote?.marches?.rev ?? 0;
+  if (!force && remoteRev > s.rev) throw new Error(t("Marches.Conflict", { world: remote.marches.worldTitle || "?", rev: remoteRev }));
+  const pkg = await buildPackage(s.categories.filter(c => SYNC_CATEGORIES.includes(c)), { name: s.campaign });
+  for (const k of LOCAL_KEYS) delete pkg.data[k];
+  for (const [cat, keys] of Object.entries(pkg.categories)) pkg.categories[cat] = keys.filter(k => !LOCAL_KEYS.has(k));
+  const rev = Math.max(remoteRev, s.rev) + 1;
+  pkg.marches = { rev, world: game.world.id, worldTitle: game.world.title, user: game.user.name, at: Date.now(), worldTime: worldTime() };
+  try { await FP().createDirectory("data", SHARED_DIR); } catch { /* ya existe */ }
+  await FP().upload("data", SHARED_DIR, new File([JSON.stringify(pkg)], file, { type: "application/json" }), {}, { notify: false });
+  cache = { at: Date.now(), file, data: pkg };
+  await saveSync({ rev, pushedAt: Date.now() });
+  refreshApps("marches");
+  return { rev };
+}
+
+/** Al abrir el mundo: si hay una versión más nueva, la trae o pregunta (según el ajuste). */
+export async function checkOnReady() {
+  const s = syncState();
+  if (!game.user.isGM || !sharedFile() || s.autoPull === "off") return;
+  const st = await remoteStatus({ fresh: true });
+  if (!st.newer || !st.sameSystem) return;
+  const when = st.at ? new Date(st.at).toLocaleString() : "";
+  if (s.autoPull === "ask") {
+    const { confirm } = await import("../core/utils.js");
+    const ok = await confirm(t("Marches.Title"), t("Marches.AskPull", { world: escapeHTML(st.by), rev: st.rev, when }));
+    if (!ok) return;
+  }
+  try { await pullShared(); ui.notifications.info(t("Marches.Pulled", { rev: st.rev })); } catch (err) { ui.notifications.warn(err.message); }
+}
+
+/** Guarda en el fichero compartido sin cortar la acción si falla (se avisa). */
+async function tryPush() {
+  if (!sharedFile()) return false;
+  try { await pushShared(); return true; } catch (err) { ui.notifications.warn(err.message); return false; }
+}
+
+/* ---------------- Expediciones ---------------- */
+
+export const openExpedition = () => getLog().find(e => e.status === "open" && e.world === game.world?.id) ?? null;
+
+/** Personajes que ya están fuera en otro mundo (no pueden estar en dos sitios a la vez). */
+export function busyElsewhere(names) {
+  const roster = getRoster();
+  return names.filter(n => roster[n]?.status === "out" && roster[n].world && roster[n].world !== game.world?.id);
+}
+
+export async function startExpedition({ goal = "", actorIds = [] } = {}) {
+  if (!game.user.isGM) throw new Error(t("Errors.GMOnly"));
+  if (openExpedition()) throw new Error(t("Marches.AlreadyOpen"));
+  // Antes de salir, lo último del mundo compartido: así se ve quién está fuera
+  if (sharedFile() && (await remoteStatus({ fresh: true })).newer) await pullShared();
+  const actors = actorIds.map(id => game.actors.get(id)).filter(Boolean);
+  if (!actors.length) throw new Error(t("Marches.NoCharacters"));
+  const busy = busyElsewhere(actors.map(a => a.name));
+  if (busy.length) throw new Error(t("Marches.Busy", { names: busy.join(", ") }));
+  const { getParty, placeParty } = await import("./exploration.js");
+  const base = setting("marchesBase");
+  if (base) { try { await placeParty(base); } catch { /* sin mapa */ } }
+  const exp = {
+    id: randomId(), world: game.world.id, worldTitle: game.world.title, gm: game.user.name, status: "open",
+    started: Date.now(), gameStart: worldTime(), goal: String(goal).trim(),
+    characters: actors.map(a => ({ name: a.name, img: a.img })), trailFrom: (getParty().trail ?? []).length
+  };
+  const roster = getRoster();
+  for (const a of actors) roster[a.name] = { ...(roster[a.name] ?? {}), status: "out", world: game.world.id, worldTitle: game.world.title, exp: exp.id, since: Date.now() };
+  await setSetting("marchesRoster", roster);
+  await setSetting("marchesLog", [exp, ...getLog()].slice(0, 200));
+  await tryPush();
+  return exp;
+}
+
+/** fates: { nombre: "town" | "stranded" | "dead" } */
+export async function endExpedition({ report = "", fates = {} } = {}) {
+  if (!game.user.isGM) throw new Error(t("Errors.GMOnly"));
+  const exp = openExpedition();
+  if (!exp) throw new Error(t("Marches.NoneOpen"));
+  const { getParty } = await import("./exploration.js");
+  const { getTerritories } = await import("./realms.js");
+  const byId = new Map(getTerritories().map(x => [x.id, x]));
+  const route = (getParty().trail ?? []).slice(exp.trailFrom ?? 0).map(id => byId.get(id)?.name).filter(Boolean);
+  const done = { ...exp, status: "closed", ended: Date.now(), gameEnd: worldTime(), report: String(report).trim(), route: route.filter((n, i) => n !== route[i - 1]),
+    characters: exp.characters.map(c => ({ ...c, fate: STATUSES.includes(fates[c.name]) && fates[c.name] !== "out" ? fates[c.name] : "town" })) };
+  const roster = getRoster();
+  for (const c of done.characters) roster[c.name] = { ...(roster[c.name] ?? {}), status: c.fate, world: game.world.id, worldTitle: game.world.title, exp: done.id, since: Date.now(), sessions: (roster[c.name]?.sessions ?? 0) + 1 };
+  await setSetting("marchesRoster", roster);
+  await setSetting("marchesLog", getLog().map(e => (e.id === done.id ? done : e)));
+  const { chat } = await import("../core/events.js");
+  await chat(expeditionCard(done));
+  await tryPush();
+  return done;
+}
+
+export function expeditionCard(e) {
+  const li = e.characters.map(c => `<li>${escapeHTML(c.name)} · ${escapeHTML(t(`Marches.Status.${c.fate ?? "out"}`))}</li>`).join("");
+  return `<div class="af-card"><h3><i class="fa-solid fa-compass"></i> ${escapeHTML(e.goal || t("Marches.Expedition"))}</h3>
+<p>${escapeHTML(t("Marches.CardMeta", { gm: e.gm, days: Math.max(0, Math.round(((e.gameEnd ?? e.gameStart) - e.gameStart) / 86400)) }))}</p>
+${e.route?.length ? `<p><strong>${escapeHTML(t("Marches.Route"))}:</strong> ${escapeHTML(e.route.join(", "))}</p>` : ""}
+<ul>${li}</ul>${e.report ? `<p>${escapeHTML(e.report)}</p>` : ""}</div>`;
+}
+
+/* ---------------- Peligro por distancia ---------------- */
+
+const axial = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+
+/** Franja de peligro de un hexágono (0 = junto a la base). null si no hay base o no aplica. */
+export function dangerRing(ter, list) {
+  const baseId = setting("marchesBase");
+  if (!baseId || !ter || !Number.isFinite(ter.q)) return null;
+  const base = list.find(x => x.id === baseId);
+  if (!base) return null;
+  return Math.floor(axial(ter, base) / Math.max(1, Number(setting("marchesRingSize")) || 3));
+}
+/** Cuánto suma la franja a la probabilidad de encuentro (0–1). */
+export const ringBonus = ring => (ring ? ring * Math.max(0, Number(setting("marchesRingStep")) || 0) / 100 : 0);
+
+/* ---------------- Vista del panel ---------------- */
+
+export async function marchesView() {
+  const s = syncState();
+  const roster = getRoster();
+  const open = openExpedition();
+  const { getParty } = await import("./exploration.js");
+  const { getTerritories } = await import("./realms.js");
+  const ters = getTerritories();
+  const baseId = setting("marchesBase");
+  const party = getParty();
+  const status = await remoteStatus();
+  const fmt = ms => (ms ? new Date(ms).toLocaleString() : "");
+  return {
+    s, status: { ...status, when: fmt(status.at) },
+    categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(`Share.Cat.${c}`), on: s.categories.includes(c) })),
+    autoPulls: ["ask", "auto", "off"].map(v => ({ value: v, label: t(`Marches.AutoPull.${v}`), selected: s.autoPull === v })),
+    bases: [{ value: "", label: t("Marches.NoBase") }, ...ters.filter(x => x.name).map(x => ({ value: x.id, label: x.name, selected: x.id === baseId }))].slice(0, 400),
+    ringSize: setting("marchesRingSize"), ringStep: setting("marchesRingStep"),
+    open: open ? { ...open, when: fmt(open.started), atBase: !baseId || party.territoryId === baseId, here: ters.find(x => x.id === party.territoryId)?.name ?? "",
+      characters: open.characters.map(c => ({ ...c, fates: ["town", "stranded", "dead"].map(v => ({ value: v, label: t(`Marches.Status.${v}`), selected: (!baseId || party.territoryId === baseId ? "town" : "stranded") === v })) })) } : null,
+    candidates: partyActors().filter(a => a.type !== "npc").map(a => {
+      const r = roster[a.name];
+      const busy = r?.status === "out" && r.world !== game.world?.id;
+      return { id: a.id, name: a.name, img: a.img, busy, note: r ? `${t(`Marches.Status.${r.status}`)}${r.worldTitle && r.world !== game.world?.id ? ` · ${r.worldTitle}` : ""}` : "", dead: r?.status === "dead" };
+    }),
+    roster: Object.entries(roster).map(([name, r]) => ({ name, ...r, label: t(`Marches.Status.${r.status}`), cls: STATUS_CLASS[r.status] ?? "hidden", when: fmt(r.since), here: r.world === game.world?.id }))
+      .sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || a.name.localeCompare(b.name)),
+    log: getLog().filter(e => e.status === "closed").slice(0, 25).map(e => ({ ...e, when: fmt(e.ended), date: formatGameDate(e.gameEnd ?? e.gameStart),
+      people: e.characters.map(c => `${c.name}${c.fate && c.fate !== "town" ? ` (${t(`Marches.Status.${c.fate}`).toLowerCase()})` : ""}`).join(", ") }))
+  };
+}
+
+export async function setSyncOption(key, value) {
+  if (key === "category") {
+    const s = syncState();
+    const cats = new Set(s.categories);
+    if (value.on) cats.add(value.key); else cats.delete(value.key);
+    return saveSync({ categories: SYNC_CATEGORIES.filter(c => cats.has(c)) });
+  }
+  if (key === "campaign") { cache = { at: 0, file: "", data: undefined }; return saveSync({ campaign: String(value).trim(), rev: 0 }); }
+  if (["autoPull", "syncTime"].includes(key)) return saveSync({ [key]: value });
+}
+

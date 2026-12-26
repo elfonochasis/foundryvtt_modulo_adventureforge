@@ -45,7 +45,8 @@ export const FEATURES = {
   families: [],
   mail: [],
   phases: [],
-  living: []
+  living: [],
+  marches: []
 };
 
 /**

@@ -491,6 +491,7 @@ Hooks.once("ready", async () => {
   if (enabled("markers")) refreshMarkers();
   if (game.time?.calendar?.name !== activeCalendar()?.name) reinitCore();
   renderCalendarWidget();
+  if (enabled("marches") && isResponsibleGM()) import("./features/marches.js").then(m => m.checkOnReady()).catch(err => console.warn("Adventure Forge | West Marches", err));
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   console.log(`${MODULE_ID} | ${t("Ready")} (${adapter().constructor.id})`);
 });

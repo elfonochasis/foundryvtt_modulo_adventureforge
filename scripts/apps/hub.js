@@ -132,6 +132,7 @@ const TABS = [
   { id: "calendar", group: "story", icon: "fa-calendar-days", feature: "calendar" },
   { id: "rumors", group: "story", icon: "fa-ear-listen", feature: "rumors" },
   { id: "achievements", group: "story", icon: "fa-trophy", feature: "achievements" },
+  { id: "marches", group: "story", icon: "fa-compass", feature: "marches" },
   { id: "resources", group: "economy", icon: "fa-cubes", feature: "resources" },
   { id: "market", group: "economy", icon: "fa-scale-unbalanced-flip", feature: "market" },
   { id: "economyEvents", group: "economy", icon: "fa-chart-line", feature: "economy" },
@@ -159,7 +160,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["living", "lifeEvents", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
+  static refreshOn = ["marches", "living", "lifeEvents", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",
@@ -384,6 +385,35 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         this.render();
       },
       openEventEditor: async () => (await import("./event-editor.js")).EventEditor.open(),
+      marchesPull: async function (event, target) {
+        const { pullShared } = await import("../features/marches.js");
+        try {
+          const res = await withBusy(target, pullShared);
+          ui.notifications.info(res ? t("Marches.Pulled", { rev: res.rev }) : t("Marches.NoFile"));
+        } catch (err) { ui.notifications.warn(err.message); }
+      },
+      marchesPush: async function (event, target) {
+        const { pushShared } = await import("../features/marches.js");
+        try { const res = await withBusy(target, pushShared); ui.notifications.info(t("Marches.Pushed", { rev: res.rev })); }
+        catch (err) { ui.notifications.warn(err.message); }
+      },
+      marchesCheck: async function (event, target) {
+        const { remoteStatus } = await import("../features/marches.js");
+        await withBusy(target, () => remoteStatus({ fresh: true }));
+        this.render();
+      },
+      marchesStart: async function (event, target) {
+        const { startExpedition } = await import("../features/marches.js");
+        const goal = this.element.querySelector("[name=marchesGoal]")?.value ?? "";
+        const actorIds = [...this.element.querySelectorAll("[name=marchesChar]:checked")].map(i => i.value);
+        try { await withBusy(target, () => startExpedition({ goal, actorIds })); } catch (err) { ui.notifications.warn(err.message); }
+      },
+      marchesEnd: async function (event, target) {
+        const { endExpedition } = await import("../features/marches.js");
+        const report = this.element.querySelector("[name=marchesReport]")?.value ?? "";
+        const fates = Object.fromEntries([...this.element.querySelectorAll("[data-marches-fate]")].map(s => [s.dataset.marchesFate, s.value]));
+        try { await withBusy(target, () => endExpedition({ report, fates })); } catch (err) { ui.notifications.warn(err.message); }
+      },
       livingChronicle: async () => (await import("../features/living.js")).openChronicle(),
       livingClearLog: async () => { await game.settings.set(MODULE_ID, "livingLog", []); },
       rollChase: async function () {
@@ -616,6 +646,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.explore.counts = (() => { const ts = getTerritories(); const c = [0, 0, 0]; for (const x of ts) c[x.explored === undefined ? 2 : Number(x.explored) || 0]++; return { unknown: c[0], seen: c[1], explored: c[2] }; })();
         break;
       }
+      case "marches": {
+        const { marchesView } = await import("../features/marches.js");
+        ctx.marches = await marchesView();
+        break;
+      }
       case "living": {
         const { livingView } = await import("../features/living.js");
         ctx.living = livingView();
@@ -779,6 +814,12 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const el of this.element.querySelectorAll("[data-travel-role]")) el.addEventListener("change", ev => setRole(ev.currentTarget.dataset.travelRole, ev.currentTarget.value));
     this.element.querySelector("[data-party-at]")?.addEventListener("change", ev => ev.currentTarget.value && placeParty(ev.currentTarget.value));
     this.element.querySelector("[data-weather]")?.addEventListener("change", ev => setWeather(ev.currentTarget.value));
+    for (const el of this.element.querySelectorAll("[data-marches-opt], [data-marches-cat]")) el.addEventListener("change", async ev => {
+      const { setSyncOption } = await import("../features/marches.js");
+      const i = ev.currentTarget;
+      if (i.dataset.marchesCat) await setSyncOption("category", { key: i.dataset.marchesCat, on: i.checked });
+      else await setSyncOption(i.dataset.marchesOpt, i.type === "checkbox" ? i.checked : i.value);
+    });
     for (const sel of this.element.querySelectorAll("[data-living-realm]")) sel.addEventListener("change", async ev => {
       const { setRealmLiving } = await import("../features/living.js");
       const i = ev.currentTarget;

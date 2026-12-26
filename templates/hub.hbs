@@ -168,6 +168,82 @@
       </div>
     {{/if}}
 
+    {{#if (eq tab "marches")}}
+      <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.marches"}}</h2>
+        <div class="af-hub-actions">
+          <button type="button" data-action="openTutorial" data-topic="marches" data-tooltip="AF.Tutorial.Open"><i class="fa-solid fa-graduation-cap"></i></button>
+        </div></div>
+      <p class="af-hint">{{localize "AF.Marches.Hint"}}</p>
+      <section class="af-marches-sync">
+        <h3 class="af-section-title">{{localize "AF.Marches.Shared"}}</h3>
+        <div class="af-form-grid">
+          <label>{{localize "AF.Marches.Campaign"}} <input type="text" value="{{marches.s.campaign}}" placeholder="{{localize 'AF.Marches.CampaignPh'}}" data-marches-opt="campaign"></label>
+          <label>{{localize "AF.Marches.AutoPullLabel"}} <select data-marches-opt="autoPull">{{#each marches.autoPulls}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="af-check"><input type="checkbox" data-marches-opt="syncTime" {{checked marches.s.syncTime}}> {{localize "AF.Marches.SyncTime"}}</label>
+        </div>
+        <fieldset class="af-marches-cats"><legend>{{localize "AF.Marches.What"}}</legend>
+          {{#each marches.categories}}<label class="af-check"><input type="checkbox" data-marches-cat="{{key}}" {{checked on}}> {{label}}</label>{{/each}}
+        </fieldset>
+        {{#if marches.status.configured}}
+        <div class="af-marches-status {{#if marches.status.newer}}af-marches-newer{{/if}}" role="status">
+          <i class="fa-solid {{#if marches.status.newer}}fa-cloud-arrow-down{{else if marches.status.exists}}fa-circle-check{{else}}fa-cloud{{/if}}" aria-hidden="true"></i>
+          <span>{{#if marches.status.exists}}{{#if marches.status.newer}}{{localize "AF.Marches.StatusNewer" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{else}}{{localize "AF.Marches.StatusSynced" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{/if}}{{else}}{{localize "AF.Marches.StatusEmpty"}}{{/if}}
+          <small>{{marches.status.file}}</small></span>
+        </div>
+        {{#unless marches.status.sameSystem}}<p class="af-hint">{{localize "AF.Marches.OtherSystemHint"}}</p>{{/unless}}
+        <div class="af-row af-wrap">
+          <button type="button" data-action="marchesCheck" data-tooltip="AF.Marches.CheckHint" aria-label="{{localize 'AF.Marches.CheckHint'}}"><i class="fa-solid fa-rotate"></i></button>
+          <button type="button" data-action="marchesPull" {{#unless marches.status.exists}}disabled{{/unless}}><i class="fa-solid fa-cloud-arrow-down"></i> {{localize "AF.Marches.Pull"}}</button>
+          <button type="button" class="af-primary" data-action="marchesPush" {{#if marches.status.newer}}disabled data-tooltip="AF.Marches.PullFirst"{{/if}}><i class="fa-solid fa-cloud-arrow-up"></i> {{localize "AF.Marches.Push"}}</button>
+        </div>
+        {{else}}<p class="af-empty">{{localize "AF.Marches.NoCampaignHint"}}</p>{{/if}}
+      </section>
+      <section class="af-marches-exp">
+        <h3 class="af-section-title">{{localize "AF.Marches.Expedition"}}</h3>
+        {{#if marches.open}}
+          <p><strong>{{#if marches.open.goal}}{{marches.open.goal}}{{else}}{{localize "AF.Marches.NoGoal"}}{{/if}}</strong> <small>· {{localize "AF.Marches.Since" when=marches.open.when gm=marches.open.gm}}</small></p>
+          {{#unless marches.open.atBase}}<p class="af-marches-away"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{localize "AF.Marches.Away" here=marches.open.here}}</p>{{/unless}}
+          <ul class="af-marches-fates">
+            {{#each marches.open.characters}}<li><img src="{{img}}" alt=""> <span>{{name}}</span> <select data-marches-fate="{{name}}" aria-label="{{localize 'AF.Marches.FateOf' name=name}}">{{#each fates}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></li>{{/each}}
+          </ul>
+          <label class="af-block">{{localize "AF.Marches.Report"}} <textarea name="marchesReport" rows="4" placeholder="{{localize 'AF.Marches.ReportPh'}}"></textarea></label>
+          <div class="af-row"><span class="af-grow"></span><button type="button" class="af-primary" data-action="marchesEnd"><i class="fa-solid fa-house-flag"></i> {{localize "AF.Marches.End"}}</button></div>
+        {{else}}
+          <label class="af-block">{{localize "AF.Marches.Goal"}} <input type="text" name="marchesGoal" placeholder="{{localize 'AF.Marches.GoalPh'}}"></label>
+          {{#if marches.candidates.length}}
+          <ul class="af-marches-pick">
+            {{#each marches.candidates}}<li class="{{#if busy}}af-dim{{/if}}"><label><input type="checkbox" name="marchesChar" value="{{id}}" {{#if busy}}disabled{{/if}}{{#if dead}}disabled{{/if}}> <img src="{{img}}" alt=""> <span>{{name}}</span>{{#if note}} <small>{{note}}</small>{{/if}}</label></li>{{/each}}
+          </ul>
+          {{else}}<p class="af-empty">{{localize "AF.Marches.NoCandidates"}}</p>{{/if}}
+          <div class="af-form-grid">
+            <label>{{localize "AF.Marches.Base"}} <select data-af-setting="marchesBase">{{#each marches.bases}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>{{localize "AF.Settings.marchesRingSize.Name"}} <input type="number" min="1" class="af-num" value="{{marches.ringSize}}" data-af-setting="marchesRingSize"></label>
+            <label>{{localize "AF.Settings.marchesRingStep.Name"}} <input type="number" min="0" max="50" class="af-num" value="{{marches.ringStep}}" data-af-setting="marchesRingStep"></label>
+          </div>
+          <div class="af-row"><span class="af-grow"></span><button type="button" class="af-primary" data-action="marchesStart" {{#unless marches.candidates.length}}disabled{{/unless}}><i class="fa-solid fa-person-hiking"></i> {{localize "AF.Marches.Start"}}</button></div>
+        {{/if}}
+      </section>
+      <section>
+        <h3 class="af-section-title">{{localize "AF.Marches.Roster"}}</h3>
+        {{#if marches.roster.length}}
+        <table class="af-res-table af-marches-roster">
+          <thead><tr><th>{{localize "AF.Marches.Character"}}</th><th>{{localize "AF.Marches.StatusLabel"}}</th><th>{{localize "AF.Marches.WorldLabel"}}</th><th>{{localize "AF.Marches.Sessions"}}</th></tr></thead>
+          <tbody>{{#each marches.roster}}<tr><td>{{name}}</td><td><span class="af-status af-status-{{cls}}">{{label}}</span></td><td>{{worldTitle}}</td><td class="af-num-cell">{{#if sessions}}{{sessions}}{{else}}0{{/if}}</td></tr>{{/each}}</tbody>
+        </table>
+        {{else}}<p class="af-empty">{{localize "AF.Marches.NoRoster"}}</p>{{/if}}
+      </section>
+      <section>
+        <h3 class="af-section-title">{{localize "AF.Marches.Log"}}</h3>
+        {{#if marches.log.length}}
+        <ol class="af-marches-log">{{#each marches.log}}<li>
+          <div class="af-row"><strong>{{#if goal}}{{goal}}{{else}}{{localize "AF.Marches.NoGoal"}}{{/if}}</strong><span class="af-grow"></span><small>{{date}} · {{worldTitle}} · {{gm}}</small></div>
+          <small>{{people}}</small>
+          {{#if route.length}}<small>{{localize "AF.Marches.Route"}}: {{#each route}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}
+          {{#if report}}<p>{{report}}</p>{{/if}}
+        </li>{{/each}}</ol>
+        {{else}}<p class="af-empty">{{localize "AF.Marches.NoLog"}}</p>{{/if}}
+      </section>
+    {{/if}}
     {{#if (eq tab "living")}}
       <div class="af-hub-head"><h2>{{localize "AF.Hub.Tab.living"}}</h2>
         <div class="af-hub-actions">

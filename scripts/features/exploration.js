@@ -10,7 +10,7 @@
 import { TRANSPORTS, TRANSPORT_GROUPS, TERRAIN_GROUP, L as LANG } from "../data/catalog.js";
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { opt } from "../core/features.js";
+import { opt, enabled } from "../core/features.js";
 import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey, chaseChance, fleeModOf } from "./realms.js";
 import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
 
@@ -198,6 +198,8 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
   const log = [];
   const trail = [...(p.trail ?? [])];
   let at = p.territoryId, stopped = false, forage = 0;
+  const marches = enabled("marches") ? await import("./marches.js") : null;
+  let lastRing = marches ? (marches.dangerRing(byId.get(p.territoryId), list) ?? 0) : 0;
   for (const step of trip.steps) {
     const ter = byId.get(step.id);
     const terrainKey = patternOf(terrainOf(ter));
@@ -249,7 +251,11 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     }
     // Encuentro: más probable con amenazas, menos con ritmo lento; el vigía evita la sorpresa
     const here = threats.filter(x => x.territoryId === ter.id);
-    const chance = Math.min(0.95, encBase * (WEATHER[weather]?.enc ?? 1) * (p.pace === "fast" ? 1.25 : p.pace === "slow" ? 0.8 : 1) + here.length * 0.3);
+    // West Marches: cuanto más lejos de la base, más peligro
+    const ring = marches ? marches.dangerRing(ter, list) : null;
+    if (ring !== null && ring > lastRing) entry.events.push({ icon: "fa-skull", text: t("Marches.RingEnter", { n: ring, pct: Math.round(marches.ringBonus(ring) * 100) }) });
+    if (ring !== null) lastRing = ring;
+    const chance = Math.min(0.95, encBase * (WEATHER[weather]?.enc ?? 1) * (p.pace === "fast" ? 1.25 : p.pace === "slow" ? 0.8 : 1) + here.length * 0.3 + (ring ? marches.ringBonus(ring) : 0));
     const hit = rng() < chance;
     if (hit && !here.length && rng() < 0.4) {
       // Escena sin combate: da color al viaje y no lo detiene

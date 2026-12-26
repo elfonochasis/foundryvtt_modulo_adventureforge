@@ -211,6 +211,10 @@
       "living": {
         "Name": "Mundo vivo",
         "Hint": "El mundo se mueve solo entre sesiones: reinos con IA, batallas, sucesos, mercado, recompensas, rumores y crónica."
+      },
+      "marches": {
+        "Name": "West Marches",
+        "Hint": "Mesa abierta con varios grupos: un mundo compartido entre mundos de Foundry, expediciones, registro de personajes y peligro según la distancia a la base."
       }
     },
     "Checks": {
@@ -662,7 +666,8 @@
         "upgrades": "Mejoras",
         "sieges": "Asedios",
         "ships": "Barcos",
-        "living": "Mundo vivo"
+        "living": "Mundo vivo",
+        "marches": "West Marches"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -1646,6 +1651,14 @@
       "eventsCharacterChance": {
         "Name": "Probabilidad personal",
         "Hint": "Probabilidad (%) de que a cada personaje le pase algo cada periodo."
+      },
+      "marchesRingSize": {
+        "Name": "Hexágonos por franja",
+        "Hint": "Cada cuántos hexágonos desde la base sube un nivel el peligro."
+      },
+      "marchesRingStep": {
+        "Name": "Encuentros por franja (%)",
+        "Hint": "Cuánto sube la probabilidad de encuentro en cada franja."
       }
     },
     "Sim": {
@@ -5421,6 +5434,72 @@
         "xp": "Experiencia",
         "level": "Nivel",
         "checks": "Pruebas"
+      }
+    },
+    "Marches": {
+      "Title": "West Marches",
+      "Hint": "Mesa abierta: cada sesión es una expedición que sale de la base y debe volver antes de terminar. Varios mundos de Foundry pueden compartir el mismo mundo de juego si están en el mismo servidor o en la misma cuenta de The Forge.",
+      "Shared": "Mundo compartido",
+      "Campaign": "Nombre de la campaña",
+      "CampaignPh": "Las Marcas del Oeste",
+      "AutoPullLabel": "Al abrir el mundo",
+      "AutoPull": {
+        "ask": "Preguntar si hay cambios",
+        "auto": "Traer los cambios",
+        "off": "No comprobar"
+      },
+      "SyncTime": "Compartir la fecha (adelanta el reloj sin repetir la simulación)",
+      "What": "Qué se comparte",
+      "StatusSynced": "Al día: revisión {rev}, guardada desde «{world}» el {when}.",
+      "StatusNewer": "Hay una versión más nueva: revisión {rev}, guardada desde «{world}» el {when}. Tráela antes de guardar.",
+      "StatusEmpty": "El fichero aún no existe. Guarda para crearlo.",
+      "OtherSystemHint": "El fichero compartido es de otro sistema de juego y no se puede traer aquí.",
+      "CheckHint": "Volver a comprobar el fichero compartido",
+      "Pull": "Traer",
+      "Push": "Guardar en el mundo compartido",
+      "PullFirst": "Trae antes la versión más nueva",
+      "NoCampaignHint": "Escribe un nombre de campaña, el mismo en todos los mundos que vayan a compartirla.",
+      "Pulled": "Mundo compartido traído (revisión {rev}).",
+      "Pushed": "Guardado en el mundo compartido (revisión {rev}).",
+      "NoFile": "Todavía no hay nada guardado en el mundo compartido.",
+      "NoCampaign": "Falta el nombre de la campaña.",
+      "Conflict": "«{world}» guardó cambios después (revisión {rev}). Tráelos antes de guardar para no perderlos.",
+      "OtherSystem": "El mundo compartido es del sistema «{system}» y no se puede traer aquí.",
+      "AskPull": "«{world}» ha guardado cambios en el mundo compartido (revisión {rev}, {when}). ¿Traerlos ahora? Sustituyen los datos compartidos de este mundo.",
+      "Expedition": "Expedición",
+      "Goal": "Objetivo",
+      "GoalPh": "Explorar la torre del lago",
+      "NoGoal": "Expedición sin objetivo",
+      "Start": "Salir de expedición",
+      "End": "Volver a la base y cerrar",
+      "Since": "desde el {when}, con {gm}",
+      "Away": "El grupo está en {here}, no en la base. Quien no vuelva se queda fuera hasta otra expedición.",
+      "FateOf": "Qué pasa con {name}",
+      "Report": "Informe de la sesión",
+      "ReportPh": "Qué encontrasteis, qué queda pendiente y qué deberían saber los demás grupos.",
+      "Base": "Base",
+      "NoBase": "Sin base (no hay franjas de peligro)",
+      "NoCandidates": "No hay personajes de jugadores en este mundo.",
+      "NoCharacters": "Elige al menos un personaje.",
+      "Busy": "Están de expedición en otro mundo: {names}.",
+      "AlreadyOpen": "Ya hay una expedición abierta en este mundo.",
+      "NoneOpen": "No hay ninguna expedición abierta.",
+      "Roster": "Personajes",
+      "Character": "Personaje",
+      "StatusLabel": "Estado",
+      "WorldLabel": "Último mundo",
+      "Sessions": "Sesiones",
+      "NoRoster": "Aparecerán al salir de la primera expedición.",
+      "Log": "Expediciones",
+      "NoLog": "Todavía no se ha cerrado ninguna expedición.",
+      "Route": "Ruta",
+      "CardMeta": "Dirigida por {gm} · {days} días de viaje",
+      "RingEnter": "Os alejáis de la base: franja de peligro {n} (+{pct} % de encuentros).",
+      "Status": {
+        "town": "En la base",
+        "out": "De expedición",
+        "stranded": "Fuera",
+        "dead": "Muerto"
       }
     }
   }

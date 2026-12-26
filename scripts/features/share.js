@@ -14,10 +14,10 @@ export const PACKAGE_VERSION = 1;
 
 /** A qué categoría pertenece cada ajuste; lo que no aparece va a «other». */
 export const CATEGORY_KEYS = {
-  world: ["realms", "territories", "territoryTraits", "terrains", "threats", "kingdomState", "fogOfWar", "worldSeed", "party"],
+  world: ["realms", "territories", "territoryTraits", "terrains", "threats", "kingdomState", "fogOfWar", "worldSeed", "party", "marchesBase"],
   economy: ["market", "economyEvents", "resourceDefs", "resourcePools", "bank", "orders", "wallets"],
   crafts: ["professions", "gatherNodes", "harvestTables", "materials", "recipes", "craftProjects", "upgrades", "rooms", "guilds", "downtime", "companions"],
-  story: ["factions", "rumors", "relations", "achievements", "clocks", "networks", "families", "customFields", "mail", "lifeEvents"],
+  story: ["factions", "rumors", "relations", "achievements", "clocks", "networks", "families", "customFields", "mail", "lifeEvents", "marchesLog", "marchesRoster"],
   buildings: ["blueprints", "holdings"],
   war: ["unitTypes", "armies", "sieges", "ships"],
   calendar: ["calendars", "activeCalendar"],
@@ -25,7 +25,7 @@ export const CATEGORY_KEYS = {
 };
 export const CATEGORIES = ["settings", "world", "economy", "actors", "crafts", "story", "quests", "buildings", "war", "calendar", "generators", "other"];
 /** Ajustes que no se comparten (estado de la sesión o del usuario). */
-const SKIP = new Set(["lifeEventsKnown", "lifeEventsSeeded", "livingState", "livingLog", "lifeEventState", "simState", "activity", "tutorialsSeen", "calendarWidgetPos", "hubCompact", "weather", "exploreClock", "gatherLoad", "migrationVersion", "schemaVersion"]);
+const SKIP = new Set(["lifeEventsKnown", "lifeEventsSeeded", "livingState", "livingLog", "lifeEventState", "simState", "activity", "tutorialsSeen", "calendarWidgetPos", "hubCompact", "weather", "exploreClock", "gatherLoad", "migrationVersion", "schemaVersion", "marchesSync"]);
 
 function moduleSettings() {
   return [...(game.settings.settings?.values?.() ?? [])].filter(s => s.namespace === MODULE_ID && s.scope === "world" && !SKIP.has(s.key));

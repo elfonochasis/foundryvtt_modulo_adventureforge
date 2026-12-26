@@ -211,6 +211,10 @@
       "living": {
         "Name": "Living world",
         "Hint": "The world moves on its own between sessions: AI realms, battles, events, market, bounties, rumours and chronicle."
+      },
+      "marches": {
+        "Name": "West Marches",
+        "Hint": "Open table with several groups: a world shared between Foundry worlds, expeditions, a character roster and danger by distance from home base."
       }
     },
     "Checks": {
@@ -662,7 +666,8 @@
         "upgrades": "Upgrades",
         "sieges": "Sieges",
         "ships": "Ships",
-        "living": "Living world"
+        "living": "Living world",
+        "marches": "West Marches"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -1646,6 +1651,14 @@
       "eventsCharacterChance": {
         "Name": "Personal chance",
         "Hint": "Chance (%) that something happens to each character each period."
+      },
+      "marchesRingSize": {
+        "Name": "Hexes per ring",
+        "Hint": "How many hexes from home base before danger goes up a level."
+      },
+      "marchesRingStep": {
+        "Name": "Encounters per ring (%)",
+        "Hint": "How much the encounter chance rises in each ring."
       }
     },
     "Sim": {
@@ -5421,6 +5434,72 @@
         "xp": "Experience",
         "level": "Level",
         "checks": "Checks"
+      }
+    },
+    "Marches": {
+      "Title": "West Marches",
+      "Hint": "Open table: each session is an expedition that leaves home base and must get back before it ends. Several Foundry worlds can share the same game world if they live on the same server or the same Forge account.",
+      "Shared": "Shared world",
+      "Campaign": "Campaign name",
+      "CampaignPh": "The West Marches",
+      "AutoPullLabel": "When the world opens",
+      "AutoPull": {
+        "ask": "Ask if there are changes",
+        "auto": "Pull the changes",
+        "off": "Don't check"
+      },
+      "SyncTime": "Share the date (moves the clock forward without re-running the simulation)",
+      "What": "What is shared",
+      "StatusSynced": "Up to date: revision {rev}, saved from \"{world}\" on {when}.",
+      "StatusNewer": "There is a newer version: revision {rev}, saved from \"{world}\" on {when}. Pull it before saving.",
+      "StatusEmpty": "The file doesn't exist yet. Save to create it.",
+      "OtherSystemHint": "The shared file belongs to another game system and can't be pulled here.",
+      "CheckHint": "Check the shared file again",
+      "Pull": "Pull",
+      "Push": "Save to the shared world",
+      "PullFirst": "Pull the newer version first",
+      "NoCampaignHint": "Enter a campaign name, the same in every world that will share it.",
+      "Pulled": "Shared world pulled (revision {rev}).",
+      "Pushed": "Saved to the shared world (revision {rev}).",
+      "NoFile": "Nothing has been saved to the shared world yet.",
+      "NoCampaign": "The campaign name is missing.",
+      "Conflict": "\"{world}\" saved changes after you (revision {rev}). Pull them before saving so nothing is lost.",
+      "OtherSystem": "The shared world uses the \"{system}\" system and can't be pulled here.",
+      "AskPull": "\"{world}\" saved changes to the shared world (revision {rev}, {when}). Pull them now? They replace this world's shared data.",
+      "Expedition": "Expedition",
+      "Goal": "Goal",
+      "GoalPh": "Explore the lake tower",
+      "NoGoal": "Expedition with no goal",
+      "Start": "Set out",
+      "End": "Return to base and close",
+      "Since": "since {when}, with {gm}",
+      "Away": "The party is in {here}, not at home base. Anyone who doesn't make it back stays out until another expedition.",
+      "FateOf": "What happens to {name}",
+      "Report": "Session report",
+      "ReportPh": "What you found, what's still open and what the other groups should know.",
+      "Base": "Home base",
+      "NoBase": "No base (no danger rings)",
+      "NoCandidates": "There are no player characters in this world.",
+      "NoCharacters": "Pick at least one character.",
+      "Busy": "Already on an expedition in another world: {names}.",
+      "AlreadyOpen": "There is already an open expedition in this world.",
+      "NoneOpen": "There is no open expedition.",
+      "Roster": "Characters",
+      "Character": "Character",
+      "StatusLabel": "Status",
+      "WorldLabel": "Last world",
+      "Sessions": "Sessions",
+      "NoRoster": "They'll show up after the first expedition sets out.",
+      "Log": "Expeditions",
+      "NoLog": "No expedition has been closed yet.",
+      "Route": "Route",
+      "CardMeta": "Run by {gm} · {days} days of travel",
+      "RingEnter": "You move away from home base: danger ring {n} (+{pct}% encounters).",
+      "Status": {
+        "town": "At base",
+        "out": "On expedition",
+        "stranded": "Out",
+        "dead": "Dead"
       }
     }
   }

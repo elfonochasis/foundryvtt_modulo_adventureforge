@@ -135,6 +135,14 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "lifeEventsSeeded", { ...hidden, scope: "world", type: Boolean, default: false });
   game.settings.register(MODULE_ID, "livingState", { ...hidden, scope: "world", type: Object, default: {} });
   game.settings.register(MODULE_ID, "livingLog", { ...hidden, scope: "world", type: Array, default: [], onChange: livingChanged });
+  // West Marches (v2.30): estado compartido entre mundos, expediciones y peligro por distancia
+  const marchesChanged = () => refreshApps("marches");
+  game.settings.register(MODULE_ID, "marchesSync", { ...hidden, scope: "world", type: Object, default: {}, onChange: marchesChanged });
+  game.settings.register(MODULE_ID, "marchesLog", { ...hidden, scope: "world", type: Array, default: [], onChange: marchesChanged });
+  game.settings.register(MODULE_ID, "marchesRoster", { ...hidden, scope: "world", type: Object, default: {}, onChange: marchesChanged });
+  reg("marchesBase", { ...hidden, type: String, default: "", onChange: marchesChanged });
+  reg("marchesRingSize", { type: Number, default: 3, onChange: marchesChanged });
+  reg("marchesRingStep", { type: Number, default: 10, onChange: marchesChanged });
   reg("simSeedLock", { type: Boolean, default: true });
   reg("simSeed", { ...hidden, type: Number, default: 0 });
   reg("banners", { type: String, default: "all", choices: { all: "AF.Settings.banners.all", gm: "AF.Settings.banners.gm", off: "AF.Settings.banners.off" } });

@@ -24,7 +24,7 @@ const rngNow = () => makeRng(randomSeed());
 
 /** Configurador guiado: qué funciones usar, calendario, mapa, ritmo del mundo y contenido de ejemplo. */
 export const SETUP_OFF = {
-  oneshot: ["realms", "armies", "sieges", "living", "market", "buildings", "resources", "regions", "networks", "professions", "harvest", "guilds", "durability", "upgrades", "ships", "trade", "bank", "travel"],
+  oneshot: ["realms", "armies", "sieges", "living", "market", "buildings", "resources", "regions", "networks", "professions", "harvest", "guilds", "durability", "upgrades", "ships", "trade", "bank", "travel", "marches"],
   sandbox: ["armies", "sieges", "guilds", "bank", "networks"],
   domains: []
 };

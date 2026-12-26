@@ -1467,6 +1467,39 @@
       ]
     },
     {
+      "id": "marches",
+      "group": "domains",
+      "icon": "fa-compass",
+      "feature": "marches",
+      "title": "West Marches",
+      "intro": "Mesa abierta: varios grupos, un solo mundo y cada sesión una expedición que sale de la base y vuelve.",
+      "steps": [
+        {
+          "title": "Comparte el mundo",
+          "text": "En *Panel → West Marches* escribe el **nombre de la campaña**, el mismo en todos los mundos de Foundry que la comparten. Funciona entre mundos del mismo servidor o de la misma cuenta de The Forge: el estado se guarda en `Data/adventure-forge-shared/`.",
+          "action": {
+            "open": "hub:marches"
+          }
+        },
+        {
+          "title": "Guardar y traer",
+          "text": "**Guardar en el mundo compartido** sube mapa, historia, economía y calendario (eliges qué). Al abrir otro mundo, el módulo avisa si hay una versión más nueva y la trae. Si otro mundo guardó después, no deja guardar hasta traerla, para no pisar sus cambios."
+        },
+        {
+          "title": "Salir de expedición",
+          "text": "Elige la **base** y los personajes, escribe el objetivo y pulsa **Salir de expedición**. El grupo empieza en la base, y los personajes quedan marcados como fuera, también en los demás mundos: nadie puede ir a dos expediciones a la vez."
+        },
+        {
+          "title": "Peligro por distancia",
+          "text": "Cada pocos hexágonos desde la base (por defecto, tres) sube la probabilidad de encuentro. Al viajar, el diario avisa cuando entráis en una franja más peligrosa."
+        },
+        {
+          "title": "Volver antes de terminar",
+          "text": "Al acabar, marca quién volvió, quién se quedó fuera y quién murió, escribe el informe y pulsa **Volver a la base y cerrar**. Se publica en el chat, se añade al registro de expediciones y se guarda en el mundo compartido para el resto de grupos."
+        }
+      ]
+    },
+    {
       "id": "professions",
       "group": "crafts",
       "icon": "fa-screwdriver-wrench",

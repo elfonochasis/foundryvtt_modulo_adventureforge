@@ -119,6 +119,14 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | 47 Holidays, Festivals and Special Events | Fiestas con motivo, costumbre y gancho de aventura | Generador de fiestas | listas `festival.*` |
 | 100 Forest Encounters, 100 Scary Forest Encounters, Non-Combat Encounters (Coastal, Road) | Escenas sin combate por terreno | Escena sin combate | listas `scene.*` |
 
+## Versión 2.30
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Ben Robbins, *Grand Experiments: West Marches* (ars ludi, 2007) | Mesa abierta: expediciones desde una base segura, volver antes de terminar, peligro según la distancia, información compartida entre grupos | Pestaña *West Marches* | función `marches` |
+| Omnipresence (módulo de Foundry) | Compartir datos entre mundos del mismo servidor a través de la carpeta Data | Mundo compartido | nombre de campaña |
+| Licencia de Foundry VTT | Un solo mundo activo por licencia: sin escrituras simultáneas en el mismo servidor | Revisiones del fichero compartido | — |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

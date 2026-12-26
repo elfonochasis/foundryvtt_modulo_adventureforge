@@ -838,6 +838,21 @@ La frecuencia se ajusta por ámbito (intentos del mundo por periodo, probabilida
 - **Exportar perfil** guarda solo los ajustes, para reutilizar tu configuración.
 - **Empezar sesión** marca el inicio y **Crear resumen** genera un diario con todo lo que pasó desde entonces.
 
+### 58. West Marches: varios grupos, un solo mundo
+
+Una campaña West Marches (Ben Robbins, 2007) es una mesa abierta: no hay grupo fijo ni trama, cada sesión es una expedición que sale de una base segura y debe volver antes de terminar, y lo que descubre un grupo lo aprovechan los demás. Lo más lejos de la base es lo más peligroso.
+
+![West Marches](docs/screenshots/west-marches.webp)
+
+- **Mundo compartido entre mundos de Foundry.** Foundry sólo sirve un mundo a la vez por licencia, pero todos los mundos de un mismo servidor (o de una misma cuenta de The Forge) ven la misma carpeta de datos. En *Panel → West Marches* escribe el mismo **nombre de campaña** en cada mundo: el estado se guarda en `Data/adventure-forge-shared/<campaña>.json`.
+- **Qué se comparte:** tú eliges entre mapa y reinos, historia (rumores, facciones, relojes, registro de expediciones y personajes), economía, calendario, ajustes, oficios, edificios, guerra y listas de generadores. La posición del grupo y el estado interno de cada mundo no viajan. Las misiones, tiendas y cofres tampoco (son documentos de Foundry y se duplicarían); para eso usa un compendio compartido.
+- **Revisiones:** cada guardado sube la revisión. Si otro mundo guardó después, el botón de guardar se bloquea hasta que traigas sus cambios, para no pisarlos. Al abrir un mundo, el módulo avisa (o trae solo) si hay una versión más nueva.
+- **La fecha:** al traer, el reloj se adelanta hasta la fecha del otro mundo sin repetir la simulación de esos días. Nunca retrocede.
+- **Expediciones:** elige los personajes y el objetivo y pulsa **Salir de expedición**; el grupo empieza en la base. Al acabar, marca quién volvió, quién se quedó fuera y quién murió, y escribe el informe: va al chat, al registro y al mundo compartido.
+- **Personajes:** un registro común dice dónde está cada uno. Un personaje que está de expedición en otro mundo no puede salir en este.
+- **Peligro por distancia:** con una base elegida, cada pocos hexágonos (3 por defecto) la probabilidad de encuentro sube un 10 %. El diario de viaje avisa al entrar en una franja nueva.
+- **Servidores distintos:** no comparten disco, así que no hay sincronización automática. Usa *Panel → Datos → Compartir* para pasar un paquete a mano.
+
 ---
 
 ## Funcionalidades en detalle
