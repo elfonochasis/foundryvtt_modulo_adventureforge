@@ -845,7 +845,12 @@ Una campaña West Marches (Ben Robbins, 2007) es una mesa abierta: no hay grupo 
 ![West Marches](docs/screenshots/west-marches.webp)
 
 - **Mundo compartido entre mundos de Foundry.** Foundry sólo sirve un mundo a la vez por licencia, pero todos los mundos de un mismo servidor (o de una misma cuenta de The Forge) ven la misma carpeta de datos. En *Panel → West Marches* escribe el mismo **nombre de campaña** en cada mundo: el estado se guarda en `Data/adventure-forge-shared/<campaña>.json`.
-- **Qué se comparte:** tú eliges entre mapa y reinos, historia (rumores, facciones, relojes, registro de expediciones y personajes), economía, calendario, ajustes, oficios, edificios, guerra y listas de generadores. La posición del grupo y el estado interno de cada mundo no viajan. Las misiones, tiendas y cofres tampoco (son documentos de Foundry y se duplicarían); para eso usa un compendio compartido.
+- **Qué se comparte:** tú eliges entre mapa y reinos, historia (rumores, facciones, relojes, registro de expediciones, propuestas y personajes), misiones, economía, calendario, ajustes, oficios, edificios, guerra y listas de generadores. La posición del grupo y el estado interno de cada mundo no viajan.
+- **Misiones entre mundos:** cada misión recibe un identificador común; al traer, se actualiza la que ya existe en vez de duplicarla, y las que sólo hay en un mundo se respetan. Los encargados se reconocen por el nombre del personaje. Tiendas y cofres no viajan (son actores con objetos de cada mundo); para eso usa un compendio compartido.
+- **Los jugadores proponen las salidas,** como en el original: en *Mi aventura* cualquiera propone una expedición (objetivo y cuándo) y los demás se apuntan o se borran. Las propuestas se ven en todos los mundos de la campaña. El director sale con una propuesta de un clic y la retira de la lista.
+
+  ![Propuestas de expedición en Mi aventura](docs/screenshots/west-marches-player.webp)
+
 - **Revisiones:** cada guardado sube la revisión. Si otro mundo guardó después, el botón de guardar se bloquea hasta que traigas sus cambios, para no pisarlos. Al abrir un mundo, el módulo avisa (o trae solo) si hay una versión más nueva.
 - **La fecha:** al traer, el reloj se adelanta hasta la fecha del otro mundo sin repetir la simulación de esos días. Nunca retrocede.
 - **Expediciones:** elige los personajes y el objetivo y pulsa **Salir de expedición**; el grupo empieza en la base. Al acabar, marca quién volvió, quién se quedó fuera y quién murió, y escribe el informe: va al chat, al registro y al mundo compartido.

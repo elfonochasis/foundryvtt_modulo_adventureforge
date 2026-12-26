@@ -47,6 +47,14 @@ export class PlayerHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     actions: {
       open: async function (event, target) { await openPanel(target.dataset.panel, { actor: this.actor, data: { shopId: target.dataset.shop } }); },
       phase: async function (event, target) { await setPhase(target.dataset.phase); this.render(); },
+      marchesPlan: async function (event, target) {
+        const { planAction } = await import("../features/marches.js");
+        const op = target.dataset.op;
+        const goal = this.element.querySelector("[name=planGoal]")?.value, when = this.element.querySelector("[name=planWhen]")?.value;
+        const { withBusy } = await import("./base.js");
+        try { await withBusy(target, () => planAction({ op, planId: target.dataset.plan, goal, when, actorId: op === "remove" ? null : this.actor?.id })); }
+        catch (err) { ui.notifications.warn(err.message); }
+      },
       influence: async function (event, target) {
         const { clientInfluence } = await import("../features/estates.js");
         const terId = target.closest("[data-territory]").dataset.territory;
@@ -109,6 +117,7 @@ export class PlayerHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
       const terId = (game.settings.get(MODULE_ID, "party") ?? {}).territoryId;
       if (terId) { const { influenceView } = await import("../features/estates.js"); ctx.influence = influenceView(actor.id, terId); }
     }
+    if (enabled("marches")) { const { playerMarches } = await import("../features/marches.js"); ctx.marches = playerMarches(actor); }
     ctx.shopsAllowed = panelAllowed("shops");
     ctx.shopsOn = enabled("shops");
     return ctx;

@@ -59,6 +59,7 @@ import { buildingsTick, clientBuild } from "./features/buildings.js";
 import { runSimulation, resolveBetweenSessions, promptResolve } from "./features/time.js";
 import { registrarSoporte } from "./soporte.js";
 import { bindLifeEvent } from "./features/life-events.js";
+import "./features/marches.js";
 
 registrarSoporte({ id: "adventure-forge", tipo: "module", titulo: "Adventure Forge", repo: "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge" });
 

@@ -1490,6 +1490,10 @@
           "text": "Pick the **home base** and the characters, write the goal and press **Set out**. The party starts at the base and the characters are marked as out, in the other worlds too: nobody can join two expeditions at once."
         },
         {
+          "title": "Players propose",
+          "text": "In *My adventure* each player sees the **proposed expeditions**: they can propose one (goal and when) and sign up or drop out. You set out with one from the hub with **Set out with this plan**. Quests travel between worlds too, without duplicates."
+        },
+        {
           "title": "Danger by distance",
           "text": "Every few hexes from home base (three by default) the encounter chance goes up. While travelling, the log tells you when you enter a more dangerous ring."
         },

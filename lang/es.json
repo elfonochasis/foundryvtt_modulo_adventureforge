@@ -5500,7 +5500,22 @@
         "out": "De expedición",
         "stranded": "Fuera",
         "dead": "Muerto"
-      }
+      },
+      "Plans": "Expediciones propuestas",
+      "Propose": "Proponer",
+      "Join": "Apuntarme",
+      "Leave": "Borrarme",
+      "Withdraw": "Retirar la propuesta",
+      "When": "Cuándo",
+      "WhenPh": "Viernes 21 h",
+      "NoPlans": "Nadie ha propuesto una salida todavía. Propón una y que se apunte quien quiera.",
+      "PlanNobody": "Nadie apuntado",
+      "PlanNoGoal": "Escribe un objetivo.",
+      "PlanFull": "Hay demasiadas propuestas abiertas; retira alguna.",
+      "PlanGone": "Esa propuesta ya no existe.",
+      "IsDead": "{name} ha muerto y no puede salir.",
+      "LatestReports": "Últimos informes",
+      "StartPlan": "Salir con este plan"
     }
   }
 }

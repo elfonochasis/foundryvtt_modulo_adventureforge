@@ -209,6 +209,12 @@
           <label class="af-block">{{localize "AF.Marches.Report"}} <textarea name="marchesReport" rows="4" placeholder="{{localize 'AF.Marches.ReportPh'}}"></textarea></label>
           <div class="af-row"><span class="af-grow"></span><button type="button" class="af-primary" data-action="marchesEnd"><i class="fa-solid fa-house-flag"></i> {{localize "AF.Marches.End"}}</button></div>
         {{else}}
+          {{#if marches.plans.length}}
+          <ul class="af-marches-plans">
+            {{#each marches.plans}}<li><div class="af-grow"><strong>{{goal}}</strong>{{#if when}} <small>· {{when}}</small>{{/if}}<br><small>{{names}} · {{by}}{{#if worldTitle}} · {{worldTitle}}{{/if}}</small></div>
+              <button type="button" data-action="marchesStartPlan" data-plan="{{id}}" data-ids="{{ids}}" data-goal="{{goal}}" {{#unless usable}}disabled{{/unless}}><i class="fa-solid fa-person-hiking"></i> {{localize "AF.Marches.StartPlan"}}</button></li>{{/each}}
+          </ul>
+          {{/if}}
           <label class="af-block">{{localize "AF.Marches.Goal"}} <input type="text" name="marchesGoal" placeholder="{{localize 'AF.Marches.GoalPh'}}"></label>
           {{#if marches.candidates.length}}
           <ul class="af-marches-pick">

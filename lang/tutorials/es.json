@@ -1490,6 +1490,10 @@
           "text": "Elige la **base** y los personajes, escribe el objetivo y pulsa **Salir de expedición**. El grupo empieza en la base, y los personajes quedan marcados como fuera, también en los demás mundos: nadie puede ir a dos expediciones a la vez."
         },
         {
+          "title": "Los jugadores proponen",
+          "text": "En *Mi aventura*, cada jugador ve las **expediciones propuestas**: puede proponer una (objetivo y cuándo) y apuntarse o borrarse. Tú sales con una de ellas desde el panel con **Salir con este plan**. Las misiones también viajan entre mundos sin duplicarse."
+        },
+        {
           "title": "Peligro por distancia",
           "text": "Cada pocos hexágonos desde la base (por defecto, tres) sube la probabilidad de encuentro. Al viajar, el diario avisa cuando entráis en una franja más peligrosa."
         },

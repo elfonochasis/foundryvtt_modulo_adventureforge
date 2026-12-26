@@ -33,6 +33,32 @@
     {{/each}}
   </div>
 
+  {{#if marches}}
+  <section class="af-ph-marches">
+    <h3 class="af-section-title af-row"><i class="fa-solid fa-compass"></i> {{localize "AF.Marches.Plans"}}<span class="af-grow"></span>{{#if marches.me}}<span class="af-status af-status-{{marches.me.cls}}">{{marches.me.label}}{{#if marches.me.where}} · {{marches.me.where}}{{/if}}</span>{{/if}}</h3>
+    {{#if marches.plans.length}}
+    <ul class="af-ph-plans">
+      {{#each marches.plans}}<li>
+        <div class="af-grow"><strong>{{goal}}</strong>{{#if when}} <small>· {{when}}</small>{{/if}}<br><small>{{#if count}}{{names}}{{else}}{{localize "AF.Marches.PlanNobody"}}{{/if}}{{#unless here}} · {{worldTitle}}{{/unless}}</small></div>
+        {{#if mine}}<button type="button" data-action="marchesPlan" data-op="leave" data-plan="{{id}}">{{localize "AF.Marches.Leave"}}</button>
+        {{else}}<button type="button" data-action="marchesPlan" data-op="join" data-plan="{{id}}" {{#unless ../marches.canJoin}}disabled{{/unless}}>{{localize "AF.Marches.Join"}}</button>{{/if}}
+        {{#if canRemove}}<button type="button" class="af-mini-btn" data-action="marchesPlan" data-op="remove" data-plan="{{id}}" data-tooltip="AF.Marches.Withdraw" aria-label="{{localize 'AF.Marches.Withdraw'}}"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+      </li>{{/each}}
+    </ul>
+    {{else}}<p class="af-hint">{{localize "AF.Marches.NoPlans"}}</p>{{/if}}
+    <div class="af-row af-ph-plan-form">
+      <input type="text" name="planGoal" maxlength="140" class="af-grow" placeholder="{{localize 'AF.Marches.GoalPh'}}" aria-label="{{localize 'AF.Marches.Goal'}}">
+      <input type="text" name="planWhen" maxlength="60" placeholder="{{localize 'AF.Marches.WhenPh'}}" aria-label="{{localize 'AF.Marches.When'}}">
+      <button type="button" data-action="marchesPlan" data-op="add" {{#unless marches.canJoin}}disabled{{/unless}}><i class="fa-solid fa-plus"></i> {{localize "AF.Marches.Propose"}}</button>
+    </div>
+    {{#if marches.reports.length}}
+    <details class="af-ph-reports"><summary>{{localize "AF.Marches.LatestReports"}}</summary>
+      <ul>{{#each marches.reports}}<li><strong>{{#if goal}}{{goal}}{{else}}{{localize "AF.Marches.NoGoal"}}{{/if}}</strong> <small>· {{people}} · {{worldTitle}}</small>{{#if report}}<p>{{report}}</p>{{/if}}</li>{{/each}}</ul>
+    </details>
+    {{/if}}
+  </section>
+  {{/if}}
+
   {{#if influence}}
   <section class="af-ph-influence" data-territory="{{influence.territoryId}}">
     <h3 class="af-section-title"><i class="fa-solid fa-handshake-angle"></i> {{localize "AF.Influence.Title" place=influence.place}}</h3>

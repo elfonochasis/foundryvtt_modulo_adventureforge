@@ -136,9 +136,10 @@ export function registerSettings() {
   game.settings.register(MODULE_ID, "livingState", { ...hidden, scope: "world", type: Object, default: {} });
   game.settings.register(MODULE_ID, "livingLog", { ...hidden, scope: "world", type: Array, default: [], onChange: livingChanged });
   // West Marches (v2.30): estado compartido entre mundos, expediciones y peligro por distancia
-  const marchesChanged = () => refreshApps("marches");
+  const marchesChanged = () => { refreshApps("marches"); refreshApps("playerHub"); };
   game.settings.register(MODULE_ID, "marchesSync", { ...hidden, scope: "world", type: Object, default: {}, onChange: marchesChanged });
   game.settings.register(MODULE_ID, "marchesLog", { ...hidden, scope: "world", type: Array, default: [], onChange: marchesChanged });
+  game.settings.register(MODULE_ID, "marchesPlans", { ...hidden, scope: "world", type: Array, default: [], onChange: marchesChanged });
   game.settings.register(MODULE_ID, "marchesRoster", { ...hidden, scope: "world", type: Object, default: {}, onChange: marchesChanged });
   reg("marchesBase", { ...hidden, type: String, default: "", onChange: marchesChanged });
   reg("marchesRingSize", { type: Number, default: 3, onChange: marchesChanged });

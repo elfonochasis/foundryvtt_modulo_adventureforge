@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.31.0
+### West Marches: jugadores y misiones
+
+- **Propuestas de los jugadores** en *Mi aventura*: proponer una salida con objetivo y hora, apuntarse y borrarse. Pasan por el director (sólo con personajes propios; los muertos no se apuntan) y viajan a los demás mundos de la campaña. Desde el panel, **Salir con este plan** abre la expedición con quienes se apuntaron.
+- **Misiones compartidas entre mundos:** identificador común para no duplicarlas, encargados reconocidos por nombre y las misiones propias de cada mundo intactas.
+- La ventana del jugador muestra su estado (en la base, de expedición en otro mundo…) y los últimos informes.
+- Guardar no se bloquea por una revisión más nueva hecha desde este mismo mundo.
+
 ## 2.30.0
 ### West Marches
 

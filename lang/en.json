@@ -5500,7 +5500,22 @@
         "out": "On expedition",
         "stranded": "Out",
         "dead": "Dead"
-      }
+      },
+      "Plans": "Proposed expeditions",
+      "Propose": "Propose",
+      "Join": "Sign up",
+      "Leave": "Drop out",
+      "Withdraw": "Withdraw the proposal",
+      "When": "When",
+      "WhenPh": "Friday 9 pm",
+      "NoPlans": "Nobody has proposed an outing yet. Propose one and let whoever wants sign up.",
+      "PlanNobody": "Nobody signed up",
+      "PlanNoGoal": "Write a goal.",
+      "PlanFull": "There are too many open proposals; withdraw one.",
+      "PlanGone": "That proposal no longer exists.",
+      "IsDead": "{name} is dead and can't set out.",
+      "LatestReports": "Latest reports",
+      "StartPlan": "Set out with this plan"
     }
   }
 }

@@ -408,6 +408,11 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const actorIds = [...this.element.querySelectorAll("[name=marchesChar]:checked")].map(i => i.value);
         try { await withBusy(target, () => startExpedition({ goal, actorIds })); } catch (err) { ui.notifications.warn(err.message); }
       },
+      marchesStartPlan: async function (event, target) {
+        const { startExpedition } = await import("../features/marches.js");
+        const d = target.dataset;
+        try { await withBusy(target, () => startExpedition({ goal: d.goal, actorIds: d.ids.split(",").filter(Boolean), planId: d.plan })); } catch (err) { ui.notifications.warn(err.message); }
+      },
       marchesEnd: async function (event, target) {
         const { endExpedition } = await import("../features/marches.js");
         const report = this.element.querySelector("[name=marchesReport]")?.value ?? "";

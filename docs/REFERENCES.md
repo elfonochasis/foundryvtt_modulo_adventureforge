@@ -127,6 +127,12 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Omnipresence (módulo de Foundry) | Compartir datos entre mundos del mismo servidor a través de la carpeta Data | Mundo compartido | nombre de campaña |
 | Licencia de Foundry VTT | Un solo mundo activo por licencia: sin escrituras simultáneas en el mismo servidor | Revisiones del fichero compartido | — |
 
+## Versión 2.31
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Ben Robbins, *West Marches* | Los jugadores organizan las salidas y eligen el objetivo | *Mi aventura → Expediciones propuestas* | función `marches` |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

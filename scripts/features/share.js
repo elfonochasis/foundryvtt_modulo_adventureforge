@@ -17,7 +17,7 @@ export const CATEGORY_KEYS = {
   world: ["realms", "territories", "territoryTraits", "terrains", "threats", "kingdomState", "fogOfWar", "worldSeed", "party", "marchesBase"],
   economy: ["market", "economyEvents", "resourceDefs", "resourcePools", "bank", "orders", "wallets"],
   crafts: ["professions", "gatherNodes", "harvestTables", "materials", "recipes", "craftProjects", "upgrades", "rooms", "guilds", "downtime", "companions"],
-  story: ["factions", "rumors", "relations", "achievements", "clocks", "networks", "families", "customFields", "mail", "lifeEvents", "marchesLog", "marchesRoster"],
+  story: ["factions", "rumors", "relations", "achievements", "clocks", "networks", "families", "customFields", "mail", "lifeEvents", "marchesLog", "marchesRoster", "marchesPlans"],
   buildings: ["blueprints", "holdings"],
   war: ["unitTypes", "armies", "sieges", "ships"],
   calendar: ["calendars", "activeCalendar"],
