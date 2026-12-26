@@ -589,6 +589,10 @@ Hooks.on("updateWorldTime", () => onWorldTime());
 const marchesChange = key => enabled("marches") && import("./features/marches.js").then(m => m.onLocalChange(key));
 for (const h of ["createSetting", "updateSetting"]) Hooks.on(h, s => { if (s.key?.startsWith(`${MODULE_ID}.`)) marchesChange(s.key.slice(MODULE_ID.length + 1)); });
 for (const h of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage"]) Hooks.on(h, page => { if (page.type === `${MODULE_ID}.quest`) marchesChange("quests"); });
+// Personajes y actores del módulo: la ficha, sus objetos y sus efectos
+const marchesActor = actor => actor?.documentName === "Actor" && (actor.hasPlayerOwner || isForge(actor)) && marchesChange("actors");
+for (const h of ["createActor", "updateActor"]) Hooks.on(h, marchesActor);
+for (const h of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, doc => marchesActor(doc.parent));
 
 Hooks.on("deleteCombat", combat => {
   if (enabled("loot") && isResponsibleGM()) onCombatEnd(combat);

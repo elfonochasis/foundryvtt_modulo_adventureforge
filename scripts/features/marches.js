@@ -6,17 +6,19 @@
  *  - Expediciones: se abren y cierran por sesión; el registro de personajes evita que uno salga desde dos mundos.
  *  - Peligro por distancia: cuanto más lejos de la base, más encuentros (franjas de N hexágonos).
  */
-import { t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
+import { MODULE_ID, t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
 import { buildPackage, readPackage, applyPackage } from "./share.js";
 import { registerHandler, requestGM, isResponsibleGM } from "../core/socket.js";
 
 export const SHARED_DIR = "adventure-forge-shared";
 /** Lo que se puede compartir entre mundos: las categorías del paquete sin actores ni misiones (se duplicarían). */
-export const SYNC_CATEGORIES = ["world", "story", "quests", "economy", "calendar", "settings", "crafts", "buildings", "war", "generators", "other"];
+export const SYNC_CATEGORIES = ["world", "story", "quests", "characters", "actors", "economy", "calendar", "settings", "crafts", "buildings", "war", "generators", "other"];
+/** Categorías que son documentos de Foundry (no ajustes): las sincroniza este módulo, no el paquete. */
+const DOC_CATEGORIES = ["quests", "characters", "actors"];
 /** Por defecto se comparte todo el mundo. */
 const DEFAULT_CATEGORIES = SYNC_CATEGORIES;
 /** Selecciones por defecto de versiones anteriores: se amplían a todo. */
-const OLD_DEFAULTS = ["world,story,economy,calendar", "world,story,quests,economy,calendar"];
+const OLD_DEFAULTS = ["world,story,economy,calendar", "world,story,quests,economy,calendar", "world,story,quests,economy,calendar,settings,crafts,buildings,war,generators,other"];
 /** Estado propio de cada mundo: nunca viaja en el fichero compartido. */
 const LOCAL_KEYS = new Set(["party", "marchesSync", "simState", "activity", "exploreClock", "gatherLoad", "setupDone", "lifeEventsKnown", "lifeEventsSeeded"]);
 /** Estado en marcha que el paquete de configuración no lleva y el mundo compartido sí: mundo vivo, sucesos y tiempo. */
@@ -92,7 +94,8 @@ export async function pullShared() {
   applying = true;
   let res;
   try {
-    res = await applyPackage(pkg, { categories: want.filter(c => c !== "quests"), mode: "replace" });
+    res = await applyPackage(pkg, { categories: want.filter(c => !DOC_CATEGORIES.includes(c)), mode: "replace" });
+    for (const cat of ["characters", "actors"]) if (want.includes(cat) && remote.docs?.[cat]?.length) res[cat] = await mergeActors(remote.docs[cat], cat);
     for (const [cat, keys] of Object.entries(LIVE_KEYS)) if (want.includes(cat)) for (const k of keys) if (remote.live?.[k] !== undefined) { await setSetting(k, remote.live[k]); res.keys++; }
     if (want.includes("quests") && remote.quests?.length) res.quests = await mergeQuests(remote.quests);
   } finally { applying = false; }
@@ -125,7 +128,9 @@ export async function pushShared({ force = false } = {}) {
   // Una revisión más nueva guardada desde este mismo mundo no pisa nada ajeno
   if (!force && remoteRev > s.rev && remote.marches.world !== game.world.id) throw new Error(t("Marches.Conflict", { world: remote.marches.worldTitle || "?", rev: remoteRev }));
   if (s.categories.includes("quests")) await tagQuests();
-  const pkg = await buildPackage(s.categories.filter(c => SYNC_CATEGORIES.includes(c)), { name: s.campaign });
+  const pkg = await buildPackage(s.categories.filter(c => SYNC_CATEGORIES.includes(c) && c !== "actors"), { name: s.campaign });
+  pkg.docs = {};
+  for (const cat of ["characters", "actors"]) if (s.categories.includes(cat)) pkg.docs[cat] = await serializeActors(cat);
   // Los encargados viajan por nombre: el id de un actor sólo vale en su mundo
   for (const q of pkg.quests ?? []) q.custom = { ...(q.custom ?? {}), marchesAssignees: (q.assignees ?? []).map(id => game.actors.get(id)?.name).filter(Boolean) };
   for (const k of LOCAL_KEYS) delete pkg.data[k];
@@ -134,7 +139,7 @@ export async function pushShared({ force = false } = {}) {
   pkg.live = {};
   for (const [cat, keys] of Object.entries(LIVE_KEYS)) if (cats.includes(cat)) for (const k of keys) if (setting(k) !== undefined) pkg.live[k] = setting(k);
   // Nada nuevo desde el último guardado: no se sube (evita revisiones vacías)
-  const hash = JSON.stringify([pkg.data, pkg.quests ?? [], pkg.live]);
+  const hash = JSON.stringify([pkg.data, pkg.quests ?? [], pkg.live, pkg.docs]);
   if (!force && hash === lastHash && remoteRev === s.rev) { clearTimeout(pushTimer); dirty = false; return { rev: s.rev, skipped: true }; }
   const rev = Math.max(remoteRev, s.rev) + 1;
   pkg.marches = { rev, world: game.world.id, worldTitle: game.world.title, user: game.user.name, at: Date.now(), worldTime: worldTime() };
@@ -221,6 +226,68 @@ export async function mergeQuests(list) {
     // Quien da la misión apunta a un actor de otro mundo: se quita si no existe aquí
     if (data.giver && !game.actors.find(a => a.uuid === data.giver)) data.giver = "";
     try { await upsertQuest(data); n++; } catch (err) { console.warn("Adventure Forge | misión compartida", err); }
+  }
+  return n;
+}
+
+/* ---------------- Personajes, tiendas, cofres y tablones ---------------- */
+
+const FLAG = "marchesId";
+/** Los actores de cada categoría: personajes de jugadores o actores del módulo. */
+async function actorsOf(cat) {
+  const { isForge } = await import("../core/utils.js");
+  return game.actors.filter(a => (cat === "characters" ? !isForge(a) && a.hasPlayerOwner : ["shop", "container", "board"].includes(isForge(a))));
+}
+
+/** Copia de cada actor con sus objetos y efectos; los permisos y la carpeta son de cada mundo. */
+async function serializeActors(cat) {
+  const out = [];
+  for (const a of await actorsOf(cat)) {
+    if (!a.getFlag(MODULE_ID, FLAG)) await a.setFlag(MODULE_ID, FLAG, randomId());
+    const d = a.toObject();
+    for (const k of ["_id", "folder", "ownership", "_stats", "sort"]) delete d[k];
+    for (const coll of ["items", "effects"]) for (const e of d[coll] ?? []) delete e._stats;
+    out.push(d);
+  }
+  return out;
+}
+
+/** Sustituye un tipo de documento incrustado (objetos o efectos) por la lista recibida, conservando los ids. */
+async function syncEmbedded(actor, type, list = []) {
+  const coll = type === "Item" ? actor.items : actor.effects;
+  const local = new Set((coll?.contents ?? [...(coll ?? [])]).map(x => x.id));
+  const remote = new Map(list.filter(x => x._id).map(x => [x._id, x]));
+  const del = [...local].filter(id => !remote.has(id));
+  const upd = [...remote.values()].filter(x => local.has(x._id));
+  const add = [...remote.values()].filter(x => !local.has(x._id));
+  if (del.length) await actor.deleteEmbeddedDocuments(type, del);
+  if (upd.length) await actor.updateEmbeddedDocuments(type, upd, { diff: false, recursive: false });
+  if (add.length) await actor.createEmbeddedDocuments(type, add, { keepId: true });
+}
+
+/**
+ * Crea o actualiza actores del fichero compartido. Se reconocen por su id compartido y,
+ * la primera vez, un personaje por su nombre. Los que sólo existen aquí no se tocan.
+ */
+export async function mergeActors(list, cat) {
+  const mine = await actorsOf(cat);
+  const byId = new Map(mine.filter(a => a.getFlag(MODULE_ID, FLAG)).map(a => [a.getFlag(MODULE_ID, FLAG), a]));
+  let n = 0, folder = null;
+  for (const r of list) {
+    const sid = r.flags?.[MODULE_ID]?.[FLAG];
+    if (!sid) continue;
+    let a = byId.get(sid) ?? (cat === "characters" ? mine.find(x => x.name === r.name && x.type === r.type && !x.getFlag(MODULE_ID, FLAG)) : null);
+    const { items = [], effects = [], ...data } = r;
+    try {
+      if (a) await a.update({ name: data.name, img: data.img, system: data.system, flags: data.flags }, { diff: false, recursive: false });
+      else {
+        folder ??= game.folders?.find(f => f.type === "Actor" && f.name === t("Marches.Folder")) ?? await Folder.create({ name: t("Marches.Folder"), type: "Actor" });
+        a = await Actor.create({ ...data, folder: folder?.id ?? null });
+      }
+      await syncEmbedded(a, "Item", items);
+      await syncEmbedded(a, "ActiveEffect", effects);
+      n++;
+    } catch (err) { console.warn("Adventure Forge | actor compartido", r.name, err); }
   }
   return n;
 }
@@ -360,7 +427,7 @@ export async function marchesView() {
   const fmt = ms => (ms ? new Date(ms).toLocaleString() : "");
   return {
     s, status: { ...status, when: fmt(status.at) }, unsaved: dirty,
-    categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(c === "other" ? "Marches.CatOther" : `Share.Cat.${c}`), on: s.categories.includes(c) })),
+    categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(c === "other" ? "Marches.CatOther" : c === "characters" ? "Marches.CatCharacters" : `Share.Cat.${c}`), on: s.categories.includes(c) })),
     autoPulls: ["ask", "auto", "off"].map(v => ({ value: v, label: t(`Marches.AutoPull.${v}`), selected: s.autoPull === v })),
     bases: [{ value: "", label: t("Marches.NoBase") }, ...ters.filter(x => x.name).map(x => ({ value: x.id, label: x.name, selected: x.id === baseId }))].slice(0, 400),
     ringSize: setting("marchesRingSize"), ringStep: setting("marchesRingStep"),

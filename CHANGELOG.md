@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.33.0
+### West Marches con todas las funciones, y más contenido
+
+- **Personajes de los jugadores en el mundo compartido:** ficha, objetos, efectos y todo lo que el módulo guarda en el personaje (heridas, borracheras, oficios, desgaste, maldiciones, comidas). Se reconocen por nombre la primera vez y luego por un identificador común; los permisos de cada mundo se respetan.
+- **Tiendas, cofres y tablones compartidos** con su inventario.
+- Cualquier cambio en una ficha, un objeto o un efecto de esos actores activa el guardado automático.
+- **Doce acontecimientos nuevos** (108 en total): marcas de otro grupo, un mensaje en un mojón, una expedición que no vuelve, guías y vendedores de mapas, un grupo rival que presume, un fortín en la frontera, aludes, fango traicionero, restos de un naufragio, buena caza y refugio en la tormenta.
+- **Registrar un lugar:** tres lugares más (oficina del capitán de puerto, trasgo muerto y escritorio, de *The Book of Random Tables*) y una lista de títulos de libros que aparece en estudios, oficinas y alcobas.
+- Revisión de todos los textos (listas, acontecimientos, rumores e interfaz) en busca de espacios dobles, signos mal puestos y llaves sin cerrar.
+
 ## 2.32.0
 ### West Marches: todo el mundo sincronizado
 

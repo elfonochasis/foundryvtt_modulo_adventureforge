@@ -133,6 +133,14 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 |---|---|---|---|
 | Ben Robbins, *West Marches* | Los jugadores organizan las salidas y eligen el objetivo | *Mi aventura → Expediciones propuestas* | función `marches` |
 
+## Versión 2.33
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| The Book of Random Tables (dicegeeks) | Qué hay en la oficina del capitán de puerto, en un trasgo muerto y en un escritorio; títulos de libros | Generador «Registrar un lugar» | listas `search.portmaster`, `search.goblin`, `search.desk`, `book.title` |
+| Wilderness Survival Guide; Book of Random Tables (encuentros de montaña, pantano y mar) | Peligros del viaje con decisiones | Acontecimientos del grupo | `avalanche`, `sinkMud`, `wreckage`, `stormShelter` |
+| Ben Robbins, *West Marches* (compartir información entre grupos) | Marcas y mensajes de otras expediciones, grupos rivales, expediciones perdidas | Acontecimientos | `otherMarks`, `cairnNote`, `boastingRival`, `lostExpedition` |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

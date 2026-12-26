@@ -195,7 +195,7 @@ export const GENERATORS = {
 };
 
 /** Lugares que se pueden registrar con el generador «search». */
-export const SEARCH_PLACES = ["wizard", "alchemist", "cottage", "hideout", "office", "warehouse", "tomb", "bedchamber", "captain", "kitchen", "camp", "corpse"];
+export const SEARCH_PLACES = ["wizard", "alchemist", "cottage", "hideout", "office", "warehouse", "tomb", "bedchamber", "captain", "kitchen", "camp", "corpse", "portmaster", "goblin", "desk"];
 export const POCKET_CLASSES = ["poor", "modest", "rich", "noble"];
 
 /**
@@ -382,7 +382,7 @@ export async function generate(kind, opts = {}) {
     case "search": {
       const place = SEARCH_PLACES.includes(opts.place) ? opts.place : SEARCH_PLACES[Math.floor(rng() * SEARCH_PLACES.length)];
       const n = 2 + Math.floor(rng() * 3);
-      const picks = []; for (let i = 0; i < n * 2 && picks.length < n; i++) { const e = pickEntry(`search.${place}`, rng); if (e && !picks.some(p => p.text === e.text)) picks.push(e); }
+      const picks = []; for (let i = 0; i < n * 2 && picks.length < n; i++) { const e = pickEntry(`search.${place}`, rng); if (e && !picks.some(p => p.text === e.text)) picks.push({ ...e, text: expand(e.text, rng) }); }
       out = { title: t("Gen.SearchTitle", { place: t(`Gen.Place.${place}`) }), fields: [F("place", t(`Gen.Place.${place}`)), F("items", picks.map(p => cap(p.text)).join(", "))], data: { place, items: picks.map(p => ({ name: cap(p.text), value: Number(p.effects.value) || 0 })) } };
       break;
     }

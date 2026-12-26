@@ -3040,7 +3040,10 @@
         "captain": "a captain's cabin",
         "kitchen": "an inn's kitchen",
         "camp": "a hunters' camp",
-        "corpse": "a dead adventurer"
+        "corpse": "a dead adventurer",
+        "portmaster": "the port master's office",
+        "goblin": "a dead goblin",
+        "desk": "a writing desk"
       },
       "PocketsTitle": "Pockets of someone {cls}",
       "SearchTitle": "Search: {place}",
@@ -5519,7 +5522,9 @@
       "AutoPush": "Save every change automatically (after a few seconds)",
       "Unsaved": "There are unsaved changes.",
       "CatOther": "Influence, reports and the rest",
-      "PullLoses": "This world has unsaved changes. Pulling the shared version will discard them. Pull anyway?"
+      "PullLoses": "This world has unsaved changes. Pulling the shared version will discard them. Pull anyway?",
+      "CatCharacters": "Player characters",
+      "Folder": "West Marches"
     }
   }
 }

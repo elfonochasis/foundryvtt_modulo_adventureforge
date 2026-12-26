@@ -3040,7 +3040,10 @@
         "captain": "el camarote de un capitán",
         "kitchen": "la cocina de una posada",
         "camp": "un campamento de cazadores",
-        "corpse": "un aventurero muerto"
+        "corpse": "un aventurero muerto",
+        "portmaster": "la oficina del capitán de puerto",
+        "goblin": "un trasgo muerto",
+        "desk": "un escritorio"
       },
       "PocketsTitle": "Bolsillos de alguien de clase {cls}",
       "SearchTitle": "Registro: {place}",
@@ -5519,7 +5522,9 @@
       "AutoPush": "Guardar automáticamente cada cambio",
       "Unsaved": "Hay cambios sin guardar.",
       "CatOther": "Influencia, informes y el resto",
-      "PullLoses": "Este mundo tiene cambios sin guardar. Si traes la versión compartida, se perderán. ¿Traerla igualmente?"
+      "PullLoses": "Este mundo tiene cambios sin guardar. Si traes la versión compartida, se perderán. ¿Traerla igualmente?",
+      "CatCharacters": "Personajes de los jugadores",
+      "Folder": "West Marches"
     }
   }
 }

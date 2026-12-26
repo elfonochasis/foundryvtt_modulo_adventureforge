@@ -413,5 +413,64 @@ export const LIFE_EVENTS = [
     choices: [
       { label: ["Aceptar", "Accept"], check: "", dc: 0, effects: [E("money", "50", { target: "actor" }), E("quest", "Los favores del mecenas|The patron's favours")], fail: [] },
       { label: ["Rechazar", "Decline"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  // v2.33: frontera y West Marches, y peligros del viaje (Wilderness Survival Guide, Book of Random Tables)
+  { key: "otherMarks", scope: "party", icon: "fa-signs-post", weight: 2, chance: 100, cooldown: 20, cond: { location: "wild" }, name: ["Marcas de otro grupo", "Another group's marks"],
+    text: ["Alguien ha tallado flechas en los árboles de {place}: una ruta y, al final, una advertencia rayada a cuchillo.", "Someone has carved arrows into the trees of {place}: a route and, at the end, a warning scratched with a knife."],
+    choices: [
+      { label: ["Seguir la ruta", "Follow the route"], check: "1d20", dc: 12, effects: [E("quest", "Lo que encontraron los otros|What the others found"), E("xp", "30", { target: "each" })], fail: [E("damage", "1d6", { target: "one" }), E("message", "La advertencia era por algo.|The warning was there for a reason.")] },
+      { label: ["Dejar vuestra propia marca", "Leave your own mark"], check: "", dc: 0, effects: [E("rumor", "En {place} hay marcas de dos grupos distintos; uno avisa de peligro.|In {place} there are marks from two different groups; one warns of danger.")], fail: [] }
+    ] },
+  { key: "cairnNote", scope: "party", icon: "fa-monument", weight: 2, chance: 100, cooldown: 25, cond: { location: "wild" }, name: ["Mensaje en un mojón", "Note in a cairn"],
+    text: ["Bajo las piedras de un mojón hay un papel encerado: «No crucéis el río de noche. Lo que vive en él no duerme».", "Under the stones of a cairn lies a waxed note: “Don't cross the river at night. What lives in it doesn't sleep”."],
+    effects: [E("rumor", "Una expedición dejó escrito que algo vive en el río y no duerme.|An expedition wrote that something lives in the river and never sleeps.")] },
+  { key: "lostExpedition", scope: "world", icon: "fa-person-circle-question", weight: 1, chance: 60, cooldown: 60, name: ["Una expedición que no vuelve", "An expedition that never returned"],
+    text: ["Hace diez días salió un grupo hacia las tierras salvajes y no ha vuelto. Sus familias juntan una recompensa.", "Ten days ago a group set out into the wilds and hasn't come back. Their families are pooling a reward."],
+    effects: [E("quest", "Buscar a la expedición perdida|Find the lost expedition"), E("rumor", "La expedición perdida llevaba un mapa que no ha visto nadie más.|The lost expedition carried a map nobody else has seen.")] },
+  { key: "guideOffer", scope: "party", icon: "fa-person-hiking", weight: 2, chance: 100, cooldown: 30, cond: { location: "settlement" }, name: ["Un guía se ofrece", "A guide offers"],
+    text: ["Una antigua trampera de {place} conoce los pasos de la región y se ofrece de guía. No barata.", "A former trapper from {place} knows the region's passes and offers to guide you. Not cheaply."],
+    choices: [
+      { label: ["Contratarla (15)", "Hire her (15)"], check: "", dc: 0, effects: [E("money", "-15", { target: "one" }), E("rumor", "La trampera dice que el atajo del barranco ahorra dos días si no llueve.|The trapper says the ravine shortcut saves two days if it doesn't rain.")], fail: [] },
+      { label: ["Pedirle sólo consejo", "Just ask for advice"], check: "1d20", dc: 13, effects: [E("rumor", "La trampera avisa: los lobos de la colina han perdido el miedo.|The trapper warns: the wolves on the hill have lost their fear.")], fail: [E("message", "Se encoge de hombros: «El consejo también se paga».|She shrugs: “Advice costs money too”.")] },
+      { label: ["Ir por vuestra cuenta", "Go on your own"], check: "", dc: 0, effects: [], fail: [] }
+    ] },
+  { key: "mapSeller", scope: "party", icon: "fa-map", weight: 2, chance: 100, cooldown: 30, cond: { location: "settlement" }, name: ["Mapas de segunda mano", "Second-hand maps"],
+    text: ["En el mercado de {place} un viejo vende mapas de expediciones pasadas. Unos parecen buenos; otros, inventados.", "In the market of {place} an old man sells maps from past expeditions. Some look good; others, made up."],
+    choices: [
+      { label: ["Comprar el mejor (25)", "Buy the best one (25)"], check: "1d20", dc: 11, effects: [E("money", "-25", { target: "one" }), E("quest", "La ruta del mapa viejo|The old map's route")], fail: [E("money", "-25", { target: "one" }), E("message", "El mapa resulta ser de otra región.|The map turns out to be of another region.")] },
+      { label: ["Mirarlos sin comprar", "Browse without buying"], check: "1d20", dc: 14, effects: [E("rumor", "En un mapa viejo aparece una torre que ya nadie recuerda.|An old map shows a tower nobody remembers.")], fail: [] }
+    ] },
+  { key: "avalanche", scope: "party", icon: "fa-mountain", weight: 2, chance: 100, cooldown: 30, cond: { terrains: "mountains,tundra,taiga,glacier" }, name: ["Alud", "Avalanche"],
+    text: ["Un crujido sordo arriba, en la ladera: la nieve empieza a moverse.", "A dull crack above, on the slope: the snow starts to move."],
+    choices: [
+      { label: ["Correr ladera abajo", "Run downhill"], check: "1d20", dc: 13, effects: [E("message", "Os salváis por poco.|You barely make it.")], fail: [E("damage", "2d6", { target: "each" }), E("injury", "Contusiones graves|Severe bruising", { target: "one", amount: 3 })] },
+      { label: ["Refugiarse tras una roca", "Shelter behind a rock"], check: "1d20", dc: 10, effects: [E("message", "La nieve pasa por encima. Tardáis horas en salir.|The snow passes overhead. It takes hours to dig out.")], fail: [E("damage", "1d6", { target: "each" })] }
+    ] },
+  { key: "sinkMud", scope: "party", icon: "fa-water", weight: 2, chance: 100, cooldown: 20, cond: { terrains: "swamp,marsh,jungle,coast" }, name: ["Fango traicionero", "Treacherous mud"],
+    text: ["El suelo cede de golpe y alguien se hunde hasta la cintura en el fango.", "The ground gives way and someone sinks waist-deep in the mud."],
+    choices: [
+      { label: ["Tender una cuerda", "Throw a rope"], check: "1d20", dc: 9, effects: [E("message", "Sacáis a vuestro compañero, cubierto de barro.|You haul your companion out, covered in mud.")], fail: [E("damage", "1d4", { target: "one" }), E("message", "Sale, pero el fango se queda con algo de su equipo: el director decide qué.|They get out, but the mud keeps some of their gear: the GM decides what.")] },
+      { label: ["Que salga solo", "Let them climb out"], check: "1d20", dc: 14, effects: [E("xp", "20", { target: "one" })], fail: [E("damage", "1d4", { target: "one" })] }
+    ] },
+  { key: "wreckage", scope: "party", icon: "fa-ship", weight: 1, chance: 100, cooldown: 40, cond: { location: "water" }, name: ["Restos de un naufragio", "Wreckage"],
+    text: ["Flotan tablones, un barril y un cofre atado a un cabo. El escudo de la vela rota es de una casa de comerciantes.", "Planks, a barrel and a chest tied to a rope float by. The crest on the torn sail belongs to a merchant house."],
+    effects: [E("money", "3d10", { target: "one" }), E("rumor", "Un barco de comerciantes se hundió sin tormenta. Alguien sabe por qué.|A merchant ship sank without a storm. Someone knows why.")] },
+  { key: "frontierFort", scope: "world", icon: "fa-chess-rook", weight: 1, chance: 60, cooldown: 90, name: ["Un fortín en la frontera", "A frontier fort"],
+    text: ["Un señor de la región manda levantar un fortín en el borde de las tierras salvajes. Necesita brazos y escoltas.", "A local lord orders a fort raised at the edge of the wilds. He needs labour and escorts."],
+    effects: [E("stability", "1", { target: "realm" }), E("quest", "Escoltar los carros del fortín|Escort the fort's wagons")] },
+  { key: "boastingRival", scope: "party", icon: "fa-beer-mug-empty", weight: 2, chance: 100, cooldown: 30, cond: { location: "settlement" }, name: ["Un grupo rival presume", "A rival group brags"],
+    text: ["En la taberna de {place}, otro grupo de aventureros presume de haber llegado más lejos que nadie. Enseñan un trofeo.", "In the tavern of {place}, another adventuring band boasts they've gone further than anyone. They show off a trophy."],
+    choices: [
+      { label: ["Invitarles y escuchar", "Buy them a round and listen"], check: "", dc: 0, effects: [E("money", "-5", { target: "one" }), E("rumor", "El grupo rival encontró un paso bajo la montaña, pero no se atrevió a cruzarlo.|The rival band found a pass under the mountain, but didn't dare cross it.")], fail: [] },
+      { label: ["Apostar a que llegáis antes", "Bet you'll get there first"], check: "", dc: 0, effects: [E("quest", "La apuesta con el grupo rival|The bet with the rival band"), E("reputation", "1", { target: "each" })], fail: [] }
+    ] },
+  { key: "foragedFeast", scope: "party", icon: "fa-drumstick-bite", weight: 2, chance: 100, cooldown: 20, cond: { location: "wild" }, name: ["Buena caza", "Good hunting"],
+    text: ["Un ciervo despistado, setas comestibles y un arroyo limpio: esta noche se cena bien.", "A careless deer, edible mushrooms and a clear stream: tonight you eat well."],
+    effects: [E("message", "Todos descansan bien esta noche.|Everyone rests well tonight.")] },
+  { key: "stormShelter", scope: "party", icon: "fa-cloud-bolt", weight: 2, chance: 100, cooldown: 20, cond: { location: "wild" }, name: ["Refugio en la tormenta", "Shelter from the storm"],
+    text: ["Una tormenta os obliga a refugiaros en una cueva. Al fondo, alguien ha dejado provisiones y un diario.", "A storm drives you into a cave. At the back, someone has left supplies and a diary."],
+    choices: [
+      { label: ["Leer el diario", "Read the diary"], check: "", dc: 0, effects: [E("rumor", "El diario de la cueva habla de una puerta de piedra que sólo se abre con lluvia.|The cave diary speaks of a stone door that only opens in the rain.")], fail: [] },
+      { label: ["Llevarse las provisiones", "Take the supplies"], check: "", dc: 0, effects: [E("message", "Alguien volverá a por ellas y no las encontrará.|Someone will come back for them and find nothing.")], fail: [] }
     ] }
 ];
