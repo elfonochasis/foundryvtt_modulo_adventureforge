@@ -112,6 +112,13 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Sistemas sin adaptador | Detectar vida, experiencia y nivel por rutas habituales | Adaptador genérico | `hpPath`, `xpPath`, `levelPath` vacíos |
 | La Marca del Este (sistema propio) | Resultado de las pruebas según el motor de cada variante | Adaptador `marca-del-este` | — |
 
+## Versión 2.29
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| 47 Holidays, Festivals and Special Events | Fiestas con motivo, costumbre y gancho de aventura | Generador de fiestas | listas `festival.*` |
+| 100 Forest Encounters, 100 Scary Forest Encounters, Non-Combat Encounters (Coastal, Road) | Escenas sin combate por terreno | Escena sin combate | listas `scene.*` |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

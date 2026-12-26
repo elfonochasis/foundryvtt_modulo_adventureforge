@@ -37,6 +37,8 @@ export function setupFeatures(style) {
 }
 
 
+let npcGender = "m";
+
 export const WIZARDS = {
   setup: {
     icon: "fa-sliders", img: "gens/seed",
@@ -209,7 +211,8 @@ export const WIZARDS = {
     steps: [
       { id: "who", fields: ["name", "role", "look", "trait", "want", "secret", "quirk"].map(k => ({
         name: k, type: k === "secret" || k === "want" ? "textarea" : "text",
-        dice: async () => { await loadDefaults(); const r = rngNow(); return k === "name" ? `${personName(r)} ${roll("name.surname", r)}` : roll(`npc.${k}`, r); }
+        // El nombre fija el género con el que salen oficio y rasgo
+        dice: async () => { await loadDefaults(); const r = rngNow(); if (k === "name") { npcGender = r() < 0.5 ? "m" : "f"; return `${personName(r, npcGender)} ${roll("name.surname", r)}`; } return roll(`npc.${k}`, r, { g: npcGender }); }
       })) },
       { id: "create", fields: [{ name: "makeActor", type: "checkbox" }, { name: "post", type: "checkbox" }] }
     ],
@@ -252,7 +255,7 @@ export const WIZARDS = {
       { id: "shop", fields: [
         { name: "preset", type: "choice", options: ["blacksmith", "apothecary", "tavern", "blackMarket", "temple"], imgs: true },
         { name: "name", type: "text", dice: async () => { await loadDefaults(); return roll("shop", rngNow()); } },
-        { name: "keeper", type: "text", dice: async () => { await loadDefaults(); const r = rngNow(); return `${personName(r)} (${roll("npc.trait", r)})`; } }
+        { name: "keeper", type: "text", dice: async () => { await loadDefaults(); const r = rngNow(); const g = r() < 0.5 ? "m" : "f"; return `${personName(r, g)} (${roll("npc.trait", r, { g })})`; } }
       ] }
     ],
     defaults: () => ({ preset: "blacksmith", name: "", keeper: "" }),

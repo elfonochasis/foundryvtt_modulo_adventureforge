@@ -132,7 +132,7 @@
         },
         {
           "title": "Personaliza las listas",
-          "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista y `{d:2d6}` para tirar dados. **Restaurar la original** deshace los cambios."
+          "text": "En **Listas de los generadores** sustituyes cualquier lista: una entrada por línea, `3|texto` para darle más peso, `{clave}` para insertar otra lista `{d:2d6}` para tirar dados y `herrer{o|a}` para que el oficio salga en el género del personaje. **Restaurar la original** deshace los cambios."
         }
       ],
       "example": null,

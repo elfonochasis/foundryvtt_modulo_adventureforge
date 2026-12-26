@@ -2833,7 +2833,7 @@
       "Empty": "Choose a generator to see a result.",
       "History": "Previous results",
       "Lists": "Generator lists",
-      "ListsHint": "One entry per line. \"3|text\" weighs triple. {key} inserts another list and {d:2d6} rolls dice. Events accept effects: \"text => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits\".",
+      "ListsHint": "One entry per line. \"3|text\" weighs triple. {key} inserts another list, {d:2d6} rolls dice and {m|f} picks the character's gender form. Events accept effects: \"text => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits\".",
       "Custom": "Custom",
       "Reset": "Restore the original",
       "ListSaved": "List saved.",
@@ -2877,7 +2877,8 @@
         "overheard": "Overheard at the tavern",
         "oddjob": "Odd job",
         "notice": "Notice board",
-        "chase": "Chase complications"
+        "chase": "Chase complications",
+        "festival": "Festival"
       },
       "Field": {
         "role": "Trade",
@@ -2965,7 +2966,10 @@
         "theme": "Theme",
         "atmosphere": "Atmosphere",
         "situation": "Dramatic situation",
-        "hardship": "Terrain hardship"
+        "hardship": "Terrain hardship",
+        "food": "Food",
+        "trouble": "What can go wrong",
+        "when": "When"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -3039,7 +3043,8 @@
         "danger": "Dangers",
         "treasure": "Treasure",
         "world": "World"
-      }
+      },
+      "FestivalText": "It celebrates {occasion}. The tradition: {custom}."
     },
     "Poi": {
       "Kind": {

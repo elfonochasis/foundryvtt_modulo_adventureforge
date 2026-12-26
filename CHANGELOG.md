@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.29.0
+### Textos generados más naturales y variados
+
+- **Concordancia en español:** el oficio, el carácter, el arquetipo y el rango salen en el género del personaje («Joranea, monja errante (curiosa)»), también en posaderos, personajes notables, el asistente de PNJ y los parientes. Las listas admiten `{o|a}` para escribir tus propias entradas así.
+- **Sin repeticiones dentro de un resultado:** una mazmorra ya no pone «sarcófagos abiertos» en cuatro salas; cada lista agota sus entradas antes de repetir. La misma semilla sigue dando el mismo resultado.
+- **Encargos con sentido:** el verbo y el objeto van juntos («quemar un nido de arañas», no «escoltar un nido de arañas»), con tres formas de contarlo y veinte encargos.
+- **Lugares de aventura y mazmorras:** frases que concuerdan con cualquier tipo de lugar («Una mina de hace un siglo, en ruinas a medias»), más lugares, estados, ocupantes y secretos. La historia de la mazmorra ya no dice «la construyó enanos».
+- **Listas más largas:** seis detalles y dos jefes más por tema de mazmorra; cuatro a seis escenas más por terreno (de los documentos de encuentros en bosques, costas y caminos); más peligros, botín, manías y rasgos de asentamiento.
+- **Generador de fiestas** (*47 Holidays, Festivals and Special Events*): nombre, qué se celebra, la costumbre, la comida, qué puede salir mal y cuándo. Se puede guardar como diario.
+- **Listas rotas:** una lista vacía o que se cita a sí misma ya no deja llaves en el texto ni bloquea el generador.
+
 ## 2.28.0
 ### Integración con los sistemas
 

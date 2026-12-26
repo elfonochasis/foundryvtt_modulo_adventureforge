@@ -89,7 +89,7 @@ export async function generateFamily(actor, { seed = randomSeed(), size = "norma
     if (r < deadChance) status = "dead"; else if (r < deadChance + 0.06) status = "estranged"; else if (r < deadChance + 0.09) status = "missing"; else if (r < deadChance + 0.13) status = "ill";
     members.push(newRelative(actor.id, {
       name, relation, gender, born: Math.round(worldTime() - relAge * YEAR() - rng() * YEAR() * 0.9), status,
-      occupation: roll("npc.role", rng), attitude: status === "estranged" ? -1 : Math.round(rng() * 3 - 0.5),
+      occupation: roll("npc.role", rng, { g: gender === "f" ? "f" : "m" }), attitude: status === "estranged" ? -1 : Math.round(rng() * 3 - 0.5),
       place: roll("place", rng), notes: roll("family.trait", rng), secret: rng() < 0.35 ? roll("family.secret", rng) : ""
     }));
   }

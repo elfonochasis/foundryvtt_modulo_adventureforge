@@ -25,6 +25,7 @@ export function makeRng(seed = Date.now()) {
   };
   rng.int = (min, max) => min + Math.floor(rng() * (max - min + 1));
   rng.pick = arr => arr[Math.floor(rng() * arr.length)];
+  rng.seen = new Set();
   return rng;
 }
 export function hashString(s) {
@@ -99,21 +100,29 @@ export function parseEntry(raw) {
 
 /** Elige una entrada ponderada de una lista. */
 export function pickEntry(key, rng = Math.random) {
-  const entries = listEntries(key).map(parseEntry);
-  if (!entries.length) return null;
+  const all = listEntries(key).map(parseEntry);
+  if (!all.length) return null;
+  // Dentro de un mismo resultado (mismo rng) no se repite una entrada mientras queden otras sin usar
+  const seen = rng.seen;
+  const fresh = seen ? all.filter(e => !seen.has(e.text)) : all;
+  const entries = fresh.length ? fresh : all;
   const total = entries.reduce((a, e) => a + e.weight, 0);
-  let r = rng() * total;
-  for (const e of entries) { r -= e.weight; if (r <= 0) return e; }
-  return entries.at(-1);
+  let r = rng() * total, pick = entries.at(-1);
+  for (const e of entries) { r -= e.weight; if (r <= 0) { pick = e; break; } }
+  if (seen && !key.startsWith("name.")) seen.add(pick.text);
+  return pick;
 }
 
 /** Expande {clave}, {d:2d6}, {name}, {nameM}, {nameF} recursivamente. */
 export function expand(text, rng = Math.random, depth = 0, vars = {}) {
-  if (depth > 8) return String(text);
+  // Una lista que se cita a sí misma se corta aquí, sin dejar llaves sueltas en el texto
+  if (depth > 6) return String(text).replace(/\{[^{}]*\}/g, "").replace(/\s{2,}/g, " ").trim();
   return String(text).replace(/\{([^{}]+)\}/g, (all, key) => {
     key = key.trim();
     if (key in vars) return vars[key];
     if (key.startsWith("d:")) return String(rollDice(key.slice(2), rng));
+    // {o|a}: forma masculina o femenina según vars.g ("m" por defecto)
+    if (key.includes("|")) { const [m, f] = key.split("|"); return vars.g === "f" ? f : m; }
     if (key === "name") return personName(rng);
     if (key === "nameM") return personName(rng, "m");
     if (key === "nameF") return personName(rng, "f");
@@ -122,9 +131,9 @@ export function expand(text, rng = Math.random, depth = 0, vars = {}) {
   });
 }
 /** Tira en una lista y expande el resultado. */
-export function roll(key, rng = Math.random) {
+export function roll(key, rng = Math.random, vars = {}) {
   const e = pickEntry(key, rng);
-  return e ? expand(e.text, rng) : "";
+  return e ? expand(e.text, rng, 0, vars) : "";
 }
 
 /** Nombre de persona por sílabas. */
@@ -136,6 +145,11 @@ export function personName(rng = Math.random, gender = rng() < 0.5 ? "m" : "f") 
 /* ---------------- Generadores con resultado estructurado ---------------- */
 
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+/** «Nombre, oficio (rasgo)» con el oficio y el rasgo en el género del nombre. */
+function notable(rng, withRole = true) {
+  const g = rng() < 0.5 ? "m" : "f";
+  return `${personName(rng, g)}${withRole ? `, ${roll("npc.role", rng, { g })}` : ""} (${roll("npc.trait", rng, { g })})`;
+}
 
 /** Catálogo de generadores (icono, campos y forma de crear algo con el resultado). */
 export const GEN_GROUPS = ["people", "places", "adventure", "danger", "treasure", "world"];
@@ -176,7 +190,8 @@ export const GENERATORS = {
   overheard: { group: "adventure", icon: "fa-comment-dots", img: "gens/overheard", create: "rumor" },
   oddjob: { group: "adventure", icon: "fa-person-digging", img: "gens/oddjob", create: "quest" },
   notice: { group: "adventure", icon: "fa-thumbtack", img: "gens/notice", create: "rumor" },
-  chase: { group: "adventure", icon: "fa-person-running", img: "gens/chase", create: null }
+  chase: { group: "adventure", icon: "fa-person-running", img: "gens/chase", create: null },
+  festival: { group: "world", icon: "fa-masks-theater", img: "gens/festival", create: "journal" }
 };
 
 /** Lugares que se pueden registrar con el generador «search». */
@@ -198,22 +213,26 @@ export async function generate(kind, opts = {}) {
     case "npc": {
       const gender = opts.gender ?? (rng() < 0.5 ? "m" : "f");
       const name = `${personName(rng, gender)} ${roll("name.surname", rng)}`;
-      out = { title: name, fields: [F("role", cap(roll("npc.role", rng))), F("look", cap(roll("npc.look", rng))), F("trait", cap(roll("npc.trait", rng))), F("want", cap(roll("npc.want", rng))), F("secret", cap(roll("npc.secret", rng))), F("quirk", cap(roll("npc.quirk", rng))), F("archetype", `${cap(roll("npc.archetype", rng))} · ${roll("npc.rank", rng)}`)] };
+      const g = { g: gender };
+      out = { title: name, fields: [F("role", cap(roll("npc.role", rng, g))), F("look", cap(roll("npc.look", rng, g))), F("trait", cap(roll("npc.trait", rng, g))), F("want", cap(roll("npc.want", rng, g))), F("secret", cap(roll("npc.secret", rng, g))), F("quirk", cap(roll("npc.quirk", rng, g))), F("archetype", `${cap(roll("npc.archetype", rng, g))} (${roll("npc.rank", rng, g)})`)] };
       break;
     }
     case "settlement": {
       const name = roll("place", rng);
-      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", `${personName(rng)}, ${roll("npc.role", rng)} (${roll("npc.trait", rng)})`), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng)))] };
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", notable(rng)), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng)))] };
       break;
     }
     case "hook": {
-      const patron = roll("hook.patron", rng), task = roll("hook.task", rng), target = roll("hook.target", rng), place = roll("hook.place", rng);
-      const text = expand(pickEntry("hook", rng)?.text ?? "{hook.patron}: {hook.task} {hook.target}, {hook.place}.", rng, 0, { "hook.patron": patron, "hook.task": task, "hook.target": target, "hook.place": place });
-      out = { title: cap(target.replace(/^(a|the)\s+/i, "")), text: cap(text), fields: [F("patron", cap(patron)), F("place", cap(place)), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      const patron = roll("hook.patron", rng), place = roll("hook.place", rng);
+      // Encargo completo (verbo y objeto juntos, para que no salga «escoltar un nido de arañas»); si no hay lista, verbo + objeto sueltos
+      const job = listEntries("hook.job").length ? roll("hook.job", rng) : `${roll("hook.task", rng)} ${roll("hook.target", rng)}`;
+      const target = job.replace(/^\S+\s+/, "").replace(/^((a|al|the|to|un|una|unos|unas|el|la|los|las|qué|what|who|quién)\s+)+/i, "");
+      const text = expand(pickEntry("hook", rng)?.text ?? "{hook.patron}: {hook.job}, {hook.place}.", rng, 0, { "hook.patron": patron, "hook.job": job, "hook.task": job, "hook.target": "", "hook.place": place }).replace(/\s{2,}/g, " ");
+      out = { title: cap(target), text: cap(text), fields: [F("patron", cap(patron)), F("place", cap(place)), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
       break;
     }
     case "site": {
-      const text = roll("site", rng);
+      const text = cap(roll("site", rng));
       out = { title: roll("poi.dungeon", rng), text, fields: [F("danger", cap(roll("poi.danger", rng))), F("loot", cap(roll("poi.loot", rng)))] };
       break;
     }
@@ -229,7 +248,7 @@ export async function generate(kind, opts = {}) {
     }
     case "rumor": out = { title: t("Gen.Kind.rumor"), text: roll("rumor", rng), fields: [F("truth", t(rng() < 0.6 ? "Gen.True" : "Gen.False"))] }; break;
     case "faction": out = { title: roll("faction", rng), fields: [F("goal", cap(roll("faction.goal", rng))), F("method", cap(roll("faction.method", rng))), F("leader", `${personName(rng)} ${roll("name.surname", rng)}`)] }; break;
-    case "inn": out = { title: roll("inn", rng), fields: [F("owner", `${personName(rng)} (${roll("npc.trait", rng)})`), F("feature", cap(roll("settlement.feature", rng))), F("rumor", roll("rumor", rng))] }; break;
+    case "inn": out = { title: roll("inn", rng), fields: [F("owner", notable(rng, false)), F("feature", cap(roll("settlement.feature", rng))), F("rumor", roll("rumor", rng))] }; break;
     case "realmName": out = { title: roll("realm", rng), fields: [F("ruler", `${personName(rng)} ${roll("name.surname", rng)}`), F("goods", cap(roll("settlement.goods", rng)))] }; break;
     case "weather": {
       const { rollWeather, WEATHER } = await import("./exploration.js");
@@ -387,6 +406,13 @@ export async function generate(kind, opts = {}) {
       const list = urban ? "chase.urban" : "chase.wild";
       const picks = []; for (let i = 0; i < 8 && picks.length < 3; i++) { const v = roll(list, rng); if (!picks.includes(v)) picks.push(v); }
       out = { title: t(urban ? "Gen.ChaseUrban" : "Gen.ChaseWild"), fields: picks.map((v, i) => ({ key: `c${i}`, label: t("Gen.Field.complication", { n: i + 1 }), value: cap(v) })) };
+      break;
+    }
+    case "festival": {
+      // «Nombre :: motivo»: el nombre de la fiesta sale de lo que celebra
+      const [nm, occ] = roll("festival.occasion", rng).split("::").map(x => x.trim());
+      const occasion = occ ?? nm, name = occ ? nm : roll("place", rng);
+      out = { title: expand(pickEntry("festival", rng)?.text ?? "{festival.name}", rng, 0, { "festival.name": name }), text: cap(t("Gen.FestivalText", { occasion, custom: roll("festival.custom", rng) })), fields: [F("food", cap(roll("festival.food", rng))), F("trouble", cap(roll("festival.trouble", rng))), F("when", cap(roll("festival.season", rng)))] };
       break;
     }
     case "castle": {

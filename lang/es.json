@@ -2833,7 +2833,7 @@
       "Empty": "Elige un generador para ver un resultado.",
       "History": "Resultados anteriores",
       "Lists": "Listas de los generadores",
-      "ListsHint": "Una entrada por línea. «3|texto» pesa el triple. {clave} inserta otra lista y {d:2d6} tira dados. Los sucesos admiten efectos: «texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits».",
+      "ListsHint": "Una entrada por línea. «3|texto» pesa el triple. {clave} inserta otra lista, {d:2d6} tira dados y {o|a} elige el género del personaje (herrer{o|a}). Los sucesos admiten efectos: «texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits».",
       "Custom": "Personalizada",
       "Reset": "Restaurar la original",
       "ListSaved": "Lista guardada.",
@@ -2877,7 +2877,8 @@
         "overheard": "Se oye en la taberna",
         "oddjob": "Trabajo menor",
         "notice": "Aviso del tablón",
-        "chase": "Complicaciones de persecución"
+        "chase": "Complicaciones de persecución",
+        "festival": "Fiesta"
       },
       "Field": {
         "role": "Oficio",
@@ -2965,7 +2966,10 @@
         "theme": "Tema",
         "atmosphere": "Ambiente",
         "situation": "Situación dramática",
-        "hardship": "Dificultad del terreno"
+        "hardship": "Dificultad del terreno",
+        "food": "Se come",
+        "trouble": "Qué puede salir mal",
+        "when": "Cuándo"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -3039,7 +3043,8 @@
         "danger": "Peligros",
         "treasure": "Tesoros",
         "world": "Mundo"
-      }
+      },
+      "FestivalText": "Se celebra {occasion}. Lo típico: {custom}."
     },
     "Poi": {
       "Kind": {
@@ -5346,7 +5351,7 @@
       "Map": "Plano de la mazmorra",
       "Entrance": "Entrada",
       "NothingComes": "Nada: falsa alarma",
-      "Story": "La construyó {builder} {motive}; después {fate}.",
+      "Story": "Construida por {builder} {motive}; después {fate}.",
       "Theme": "Tema",
       "SizeLabel": "Tamaño",
       "AnySize": "Cualquier tamaño",

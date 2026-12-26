@@ -405,7 +405,7 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 - **Asistentes:** *Nuevo mundo*, *Nuevo reino*, *Nuevo asentamiento*, *Nuevo PNJ*, *Nueva misión* y *Nueva tienda*. Cada campo tiene un dado que lo rellena al azar y cada paso un botón **Tirar todo**; la vista previa de la derecha cambia con cada valor. **Crear** está disponible desde el primer paso.
 - **Generadores:** PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro (por terreno), rumor, facción, posada, nombre de reino, clima (por estación) y suceso de reino. Cada resultado se puede **enviar al chat** (sólo al GM) o convertir en actor, diario, misión, rumor o facción.
-- **Listas propias:** en *Listas de los generadores* sustituyes cualquier lista. Una entrada por línea; `3|texto` pesa el triple, `{clave}` inserta otra lista (`{place}`, `{name}`, `{npc.role}`…) y `{d:2d6}` tira dados. Los sucesos de reino aceptan efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`.
+- **Listas propias:** en *Listas de los generadores* sustituyes cualquier lista. Una entrada por línea; `3|texto` pesa el triple, `{clave}` inserta otra lista (`{place}`, `{name}`, `{npc.role}`…) y `{d:2d6}` tira dados. En español, `herrer{o|a}` sale en masculino o femenino según el personaje. En un mismo resultado no se repite una entrada mientras queden otras. Los sucesos de reino aceptan efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`.
 
 ![Asistente Nuevo mundo con vista previa](docs/screenshots/asistente-mundo.webp)
 
@@ -918,7 +918,10 @@ La frecuencia se ajusta por ámbito (intentos del mundo por periodo, probabilida
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Treinta y siete generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (doce lugares), se oye en la taberna, trabajo menor, aviso del tablón y complicaciones de persecución. El de asentamientos añade industria, ambiente, fama, institución, centro, ley, saber y poder local. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
+- **Treinta y ocho generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (doce lugares), se oye en la taberna, trabajo menor, aviso del tablón, complicaciones de persecución y fiesta (motivo, costumbre, comida y qué puede salir mal).
+
+  ![Generador de fiestas](docs/screenshots/festival.webp)
+ El de asentamientos añade industria, ambiente, fama, institución, centro, ley, saber y poder local. En un mismo resultado no se repite una entrada mientras queden otras, y en español el oficio y el carácter concuerdan con el género del personaje. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.
 - **Listas editables** con pesos, plantillas anidadas, dados y efectos.
 - **Seis asistentes** paso a paso con vista previa: mundo procedural, reino con corte, asentamiento con edificios, PNJ, misión y tienda.
 

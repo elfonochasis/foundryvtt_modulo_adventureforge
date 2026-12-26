@@ -132,7 +132,7 @@
         },
         {
           "title": "Customise the lists",
-          "text": "In **Generator lists** you replace any list: one entry per line, `3|text` for more weight, `{key}` to insert another list and `{d:2d6}` to roll dice. **Restore the original** undoes changes."
+          "text": "In **Generator lists** you replace any list: one entry per line, `3|text` for more weight, `{key}` to insert another list `{d:2d6}` to roll dice and `{actor|actress}` to match the character's gender. **Restore the original** undoes changes."
         }
       ],
       "example": null,
