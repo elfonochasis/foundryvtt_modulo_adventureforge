@@ -5515,7 +5515,11 @@
       "PlanGone": "Esa propuesta ya no existe.",
       "IsDead": "{name} ha muerto y no puede salir.",
       "LatestReports": "Últimos informes",
-      "StartPlan": "Salir con este plan"
+      "StartPlan": "Salir con este plan",
+      "AutoPush": "Guardar automáticamente cada cambio",
+      "Unsaved": "Hay cambios sin guardar.",
+      "CatOther": "Influencia, informes y el resto",
+      "PullLoses": "Este mundo tiene cambios sin guardar. Si traes la versión compartida, se perderán. ¿Traerla igualmente?"
     }
   }
 }

@@ -5515,7 +5515,11 @@
       "PlanGone": "That proposal no longer exists.",
       "IsDead": "{name} is dead and can't set out.",
       "LatestReports": "Latest reports",
-      "StartPlan": "Set out with this plan"
+      "StartPlan": "Set out with this plan",
+      "AutoPush": "Save every change automatically (after a few seconds)",
+      "Unsaved": "There are unsaved changes.",
+      "CatOther": "Influence, reports and the rest",
+      "PullLoses": "This world has unsaved changes. Pulling the shared version will discard them. Pull anyway?"
     }
   }
 }

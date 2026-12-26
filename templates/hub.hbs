@@ -180,6 +180,7 @@
           <label>{{localize "AF.Marches.Campaign"}} <input type="text" value="{{marches.s.campaign}}" placeholder="{{localize 'AF.Marches.CampaignPh'}}" data-marches-opt="campaign"></label>
           <label>{{localize "AF.Marches.AutoPullLabel"}} <select data-marches-opt="autoPull">{{#each marches.autoPulls}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           <label class="af-check"><input type="checkbox" data-marches-opt="syncTime" {{checked marches.s.syncTime}}> {{localize "AF.Marches.SyncTime"}}</label>
+          <label class="af-check"><input type="checkbox" data-marches-opt="autoPush" {{checked marches.s.autoPush}}> {{localize "AF.Marches.AutoPush"}}</label>
         </div>
         <fieldset class="af-marches-cats"><legend>{{localize "AF.Marches.What"}}</legend>
           {{#each marches.categories}}<label class="af-check"><input type="checkbox" data-marches-cat="{{key}}" {{checked on}}> {{label}}</label>{{/each}}
@@ -187,7 +188,7 @@
         {{#if marches.status.configured}}
         <div class="af-marches-status {{#if marches.status.newer}}af-marches-newer{{/if}}" role="status">
           <i class="fa-solid {{#if marches.status.newer}}fa-cloud-arrow-down{{else if marches.status.exists}}fa-circle-check{{else}}fa-cloud{{/if}}" aria-hidden="true"></i>
-          <span>{{#if marches.status.exists}}{{#if marches.status.newer}}{{localize "AF.Marches.StatusNewer" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{else}}{{localize "AF.Marches.StatusSynced" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{/if}}{{else}}{{localize "AF.Marches.StatusEmpty"}}{{/if}}
+          <span>{{#if marches.unsaved}}<strong>{{localize "AF.Marches.Unsaved"}}</strong> {{/if}}{{#if marches.status.exists}}{{#if marches.status.newer}}{{localize "AF.Marches.StatusNewer" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{else}}{{localize "AF.Marches.StatusSynced" rev=marches.status.rev world=marches.status.by when=marches.status.when}}{{/if}}{{else}}{{localize "AF.Marches.StatusEmpty"}}{{/if}}
           <small>{{marches.status.file}}</small></span>
         </div>
         {{#unless marches.status.sameSystem}}<p class="af-hint">{{localize "AF.Marches.OtherSystemHint"}}</p>{{/unless}}

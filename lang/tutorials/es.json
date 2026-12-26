@@ -1483,7 +1483,7 @@
         },
         {
           "title": "Guardar y traer",
-          "text": "**Guardar en el mundo compartido** sube mapa, historia, economía y calendario (eliges qué). Al abrir otro mundo, el módulo avisa si hay una versión más nueva y la trae. Si otro mundo guardó después, no deja guardar hasta traerla, para no pisar sus cambios."
+          "text": "**Guardar en el mundo compartido** sube todo el mundo de juego (facciones, misiones, influencia, mundo vivo, fecha…). Con el guardado automático, cada cambio se sube solo a los pocos segundos. Al abrir otro mundo, el módulo trae la versión más nueva. Si otro mundo guardó después, no deja guardar hasta traerla, para no pisar sus cambios."
         },
         {
           "title": "Salir de expedición",

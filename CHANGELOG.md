@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.32.0
+### West Marches: todo el mundo sincronizado
+
+- **Se comparte todo por defecto:** facciones, relaciones, relojes, rumores, misiones, influencia, economía, fecha y tiempo atmosférico, ejércitos y asedios, edificios, informes de turno, y el mundo vivo en marcha (guerras, batallas, sucesos con sus esperas y la crónica). Las campañas ya configuradas con la selección anterior pasan a compartirlo todo.
+- **Guardado automático:** cualquier cambio del mundo se sube solo a los pocos segundos. No genera revisiones vacías, no se dispara con lo que se trae de otro mundo ni con lo propio de cada uno (posición del grupo, reloj de exploración), y si otro mundo guardó antes avisa una vez y lo deja pendiente.
+- Al abrir un mundo, las campañas nuevas traen los cambios sin preguntar. Traer con cambios sin guardar pide confirmación.
+
 ## 2.31.0
 ### West Marches: jugadores y misiones
 

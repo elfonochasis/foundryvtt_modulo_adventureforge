@@ -386,7 +386,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       },
       openEventEditor: async () => (await import("./event-editor.js")).EventEditor.open(),
       marchesPull: async function (event, target) {
-        const { pullShared } = await import("../features/marches.js");
+        const { pullShared, hasUnsaved } = await import("../features/marches.js");
+        if (hasUnsaved() && !(await confirm(t("Marches.Title"), t("Marches.PullLoses")))) return;
         try {
           const res = await withBusy(target, pullShared);
           ui.notifications.info(res ? t("Marches.Pulled", { rev: res.rev }) : t("Marches.NoFile"));

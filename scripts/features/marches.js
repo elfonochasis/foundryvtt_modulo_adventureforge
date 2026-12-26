@@ -8,19 +8,28 @@
  */
 import { t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
 import { buildPackage, readPackage, applyPackage } from "./share.js";
-import { registerHandler, requestGM } from "../core/socket.js";
+import { registerHandler, requestGM, isResponsibleGM } from "../core/socket.js";
 
 export const SHARED_DIR = "adventure-forge-shared";
 /** Lo que se puede compartir entre mundos: las categorías del paquete sin actores ni misiones (se duplicarían). */
-export const SYNC_CATEGORIES = ["world", "story", "quests", "economy", "calendar", "settings", "crafts", "buildings", "war", "generators"];
-const DEFAULT_CATEGORIES = ["world", "story", "quests", "economy", "calendar"];
+export const SYNC_CATEGORIES = ["world", "story", "quests", "economy", "calendar", "settings", "crafts", "buildings", "war", "generators", "other"];
+/** Por defecto se comparte todo el mundo. */
+const DEFAULT_CATEGORIES = SYNC_CATEGORIES;
+/** Selecciones por defecto de versiones anteriores: se amplían a todo. */
+const OLD_DEFAULTS = ["world,story,economy,calendar", "world,story,quests,economy,calendar"];
 /** Estado propio de cada mundo: nunca viaja en el fichero compartido. */
-const LOCAL_KEYS = new Set(["party", "marchesSync", "simState"]);
+const LOCAL_KEYS = new Set(["party", "marchesSync", "simState", "activity", "exploreClock", "gatherLoad", "setupDone", "lifeEventsKnown", "lifeEventsSeeded"]);
+/** Estado en marcha que el paquete de configuración no lleva y el mundo compartido sí: mundo vivo, sucesos y tiempo. */
+const LIVE_KEYS = { story: ["livingState", "livingLog", "lifeEventState"], world: ["weather"] };
 export const STATUSES = ["town", "out", "stranded", "dead"];
 /** Color de la cápsula de estado (reutiliza las de las misiones). */
 const STATUS_CLASS = { town: "completed", out: "active", stranded: "available", dead: "failed" };
 
-export const syncState = () => ({ campaign: "", categories: DEFAULT_CATEGORIES, rev: 0, autoPull: "ask", syncTime: true, ...(setting("marchesSync") ?? {}) });
+export function syncState() {
+  const s = { campaign: "", categories: DEFAULT_CATEGORIES, rev: 0, autoPull: "auto", autoPush: true, syncTime: true, ...(setting("marchesSync") ?? {}) };
+  if (OLD_DEFAULTS.includes([...s.categories].join(","))) s.categories = DEFAULT_CATEGORIES;
+  return s;
+}
 const saveSync = patch => setSetting("marchesSync", { ...syncState(), ...patch });
 export const getLog = () => setting("marchesLog") ?? [];
 export const getRoster = () => setting("marchesRoster") ?? {};
@@ -80,14 +89,23 @@ export async function pullShared() {
   const want = s.categories.filter(c => SYNC_CATEGORIES.includes(c));
   // Lo propio de cada mundo se queda como está
   for (const [cat, keys] of Object.entries(pkg.categories ?? {})) pkg.categories[cat] = keys.filter(k => !LOCAL_KEYS.has(k));
-  const res = await applyPackage(pkg, { categories: want.filter(c => c !== "quests"), mode: "replace" });
-  if (want.includes("quests") && remote.quests?.length) res.quests = await mergeQuests(remote.quests);
+  applying = true;
+  let res;
+  try {
+    res = await applyPackage(pkg, { categories: want.filter(c => c !== "quests"), mode: "replace" });
+    for (const [cat, keys] of Object.entries(LIVE_KEYS)) if (want.includes(cat)) for (const k of keys) if (remote.live?.[k] !== undefined) { await setSetting(k, remote.live[k]); res.keys++; }
+    if (want.includes("quests") && remote.quests?.length) res.quests = await mergeQuests(remote.quests);
+  } finally { applying = false; }
   const m = remote.marches ?? {};
   // La fecha: se adelanta sin volver a simular los días que ya simuló el otro mundo
   if (s.syncTime && Number.isFinite(m.worldTime) && m.worldTime > worldTime()) {
-    await setSetting("simState", { ...(setting("simState") ?? {}), lastSim: m.worldTime });
-    await game.time.advance(m.worldTime - worldTime());
+    applying = true;
+    try {
+      await setSetting("simState", { ...(setting("simState") ?? {}), lastSim: m.worldTime });
+      await game.time.advance(m.worldTime - worldTime());
+    } finally { applying = false; }
   }
+  clearTimeout(pushTimer); dirty = false;
   await saveSync({ rev: m.rev ?? 0, pulledAt: Date.now() });
   refreshApps("marches");
   return { rev: m.rev ?? 0, keys: res.keys };
@@ -112,11 +130,19 @@ export async function pushShared({ force = false } = {}) {
   for (const q of pkg.quests ?? []) q.custom = { ...(q.custom ?? {}), marchesAssignees: (q.assignees ?? []).map(id => game.actors.get(id)?.name).filter(Boolean) };
   for (const k of LOCAL_KEYS) delete pkg.data[k];
   for (const [cat, keys] of Object.entries(pkg.categories)) pkg.categories[cat] = keys.filter(k => !LOCAL_KEYS.has(k));
+  const cats = s.categories.filter(c => SYNC_CATEGORIES.includes(c));
+  pkg.live = {};
+  for (const [cat, keys] of Object.entries(LIVE_KEYS)) if (cats.includes(cat)) for (const k of keys) if (setting(k) !== undefined) pkg.live[k] = setting(k);
+  // Nada nuevo desde el último guardado: no se sube (evita revisiones vacías)
+  const hash = JSON.stringify([pkg.data, pkg.quests ?? [], pkg.live]);
+  if (!force && hash === lastHash && remoteRev === s.rev) { clearTimeout(pushTimer); dirty = false; return { rev: s.rev, skipped: true }; }
   const rev = Math.max(remoteRev, s.rev) + 1;
   pkg.marches = { rev, world: game.world.id, worldTitle: game.world.title, user: game.user.name, at: Date.now(), worldTime: worldTime() };
   try { await FP().createDirectory("data", SHARED_DIR); } catch { /* ya existe */ }
   await FP().upload("data", SHARED_DIR, new File([JSON.stringify(pkg)], file, { type: "application/json" }), {}, { notify: false });
   cache = { at: Date.now(), file, data: pkg };
+  lastHash = hash;
+  clearTimeout(pushTimer); dirty = false; warned = false;
   await saveSync({ rev, pushedAt: Date.now() });
   refreshApps("marches");
   return { rev };
@@ -135,6 +161,34 @@ export async function checkOnReady() {
     if (!ok) return;
   }
   try { await pullShared(); ui.notifications.info(t("Marches.Pulled", { rev: st.rev })); } catch (err) { ui.notifications.warn(err.message); }
+}
+
+/* ---------------- Guardado automático ---------------- */
+
+let applying = false, dirty = false, warned = false, pushTimer = null, lastHash = "";
+/** Segundos de calma tras el último cambio antes de guardar solo. */
+export const autoPushDelay = { ms: 8000 };
+export const hasUnsaved = () => dirty;
+
+/**
+ * Algo del mundo ha cambiado (un ajuste del módulo o una misión): se guarda solo unos segundos después.
+ * No se dispara con lo que trae pullShared ni con el estado propio de cada mundo.
+ */
+export function onLocalChange(key = "") {
+  if (applying || !game.user.isGM || !sharedFile() || LOCAL_KEYS.has(key)) return;
+  if (!isResponsibleGM()) return;
+  dirty = true;
+  if (!syncState().autoPush) return refreshApps("marches");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    try { await pushShared(); }
+    catch (err) {
+      // Otro mundo guardó antes: no se pisa; se avisa una vez y se queda pendiente
+      if (!warned) ui.notifications.warn(err.message);
+      warned = true;
+      refreshApps("marches");
+    }
+  }, autoPushDelay.ms);
 }
 
 /** Guarda en el fichero compartido sin cortar la acción si falla (se avisa). */
@@ -305,8 +359,8 @@ export async function marchesView() {
   const status = await remoteStatus();
   const fmt = ms => (ms ? new Date(ms).toLocaleString() : "");
   return {
-    s, status: { ...status, when: fmt(status.at) },
-    categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(`Share.Cat.${c}`), on: s.categories.includes(c) })),
+    s, status: { ...status, when: fmt(status.at) }, unsaved: dirty,
+    categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(c === "other" ? "Marches.CatOther" : `Share.Cat.${c}`), on: s.categories.includes(c) })),
     autoPulls: ["ask", "auto", "off"].map(v => ({ value: v, label: t(`Marches.AutoPull.${v}`), selected: s.autoPull === v })),
     bases: [{ value: "", label: t("Marches.NoBase") }, ...ters.filter(x => x.name).map(x => ({ value: x.id, label: x.name, selected: x.id === baseId }))].slice(0, 400),
     ringSize: setting("marchesRingSize"), ringStep: setting("marchesRingStep"),
@@ -336,6 +390,6 @@ export async function setSyncOption(key, value) {
     return saveSync({ categories: SYNC_CATEGORIES.filter(c => cats.has(c)) });
   }
   if (key === "campaign") { cache = { at: 0, file: "", data: undefined }; return saveSync({ campaign: String(value).trim(), rev: 0 }); }
-  if (["autoPull", "syncTime"].includes(key)) return saveSync({ [key]: value });
+  if (["autoPull", "syncTime", "autoPush"].includes(key)) return saveSync({ [key]: value });
 }
 

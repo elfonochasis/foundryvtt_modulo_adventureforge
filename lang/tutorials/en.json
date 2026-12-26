@@ -1483,7 +1483,7 @@
         },
         {
           "title": "Save and pull",
-          "text": "**Save to the shared world** uploads the map, story, economy and calendar (you choose which). When another world opens, the module warns you about a newer version and pulls it. If another world saved after you, it won't let you save until you pull, so their changes aren't overwritten."
+          "text": "**Save to the shared world** uploads the whole game world (factions, quests, influence, living world, date…). With automatic saving, every change is uploaded a few seconds later. When another world opens, the module pulls the newest version. If another world saved after you, it won't let you save until you pull, so their changes aren't overwritten."
         },
         {
           "title": "Set out",

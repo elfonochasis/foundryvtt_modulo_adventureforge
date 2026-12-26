@@ -585,6 +585,10 @@ for (const hook of ["createActor", "updateActor", "deleteActor"]) {
 Hooks.on("createRollTable", () => refreshApps("forge"));
 Hooks.on("deleteRollTable", () => refreshApps("forge"));
 Hooks.on("updateWorldTime", () => onWorldTime());
+// West Marches: cualquier cambio del mundo se guarda solo en el mundo compartido
+const marchesChange = key => enabled("marches") && import("./features/marches.js").then(m => m.onLocalChange(key));
+for (const h of ["createSetting", "updateSetting"]) Hooks.on(h, s => { if (s.key?.startsWith(`${MODULE_ID}.`)) marchesChange(s.key.slice(MODULE_ID.length + 1)); });
+for (const h of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage"]) Hooks.on(h, page => { if (page.type === `${MODULE_ID}.quest`) marchesChange("quests"); });
 
 Hooks.on("deleteCombat", combat => {
   if (enabled("loot") && isResponsibleGM()) onCombatEnd(combat);
