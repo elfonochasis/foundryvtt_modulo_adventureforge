@@ -141,6 +141,13 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Wilderness Survival Guide; Book of Random Tables (encuentros de montaña, pantano y mar) | Peligros del viaje con decisiones | Acontecimientos del grupo | `avalanche`, `sinkMud`, `wreckage`, `stormShelter` |
 | Ben Robbins, *West Marches* (compartir información entre grupos) | Marcas y mensajes de otras expediciones, grupos rivales, expediciones perdidas | Acontecimientos | `otherMarks`, `cairnNote`, `boastingRival`, `lostExpedition` |
 
+## Versión 2.34
+
+| Inspiración | Idea | Dónde está en el módulo | Opción |
+|---|---|---|---|
+| Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
+| Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

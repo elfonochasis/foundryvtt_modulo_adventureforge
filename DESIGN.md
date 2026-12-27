@@ -4,7 +4,8 @@ Adventure Forge es una herramienta de trabajo dentro de Foundry VTT: el GM y los
 
 ## Reglas
 
-- **Tipografía:** la de Foundry (Signika) en toda la interfaz. Cinzel sólo para los nombres de reino sobre el mapa, como rotulación cartográfica.
+- **Tipografía:** la de Foundry (Signika) en toda la interfaz. Cinzel sólo para los nombres de reino sobre el mapa vectorial; Pixelify Sans para los rótulos del mapa y la ciudad en pixel art.
+- **Mapa en pixel art** (estilo por defecto): sin degradados suaves ni curvas. Bloques con `shape-rendering: crispEdges`, sprites con contorno oscuro, paleta saturada (`rich()`), cielos y suelos por bandas, biseles de luz arriba a la izquierda y sombra abajo a la derecha, y esquinas rectas. Los iconos de edificios siguen siendo vectoriales para que se lean.
 - **Color:** el acento bronce (`--af-accent`) marca acciones principales, selección y estados. Los colores de reino, categoría o rareza identifican cosas; no decoran.
 - **Bordes:** un borde completo de 1 px, teñido si hace falta. Nada de barras de color en un lateral.
 - **Profundidad:** sombras con desplazamiento sólo donde algo flota (fichas del mapa, ciudades). Sin halos ni brillos.

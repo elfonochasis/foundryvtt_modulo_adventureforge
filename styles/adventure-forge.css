@@ -2211,3 +2211,22 @@ select.af-ph-name { width: auto; height: auto; font-size: 1.15rem; font-weight: 
 .adventure-forge .af-ph-reports p { margin: 0.15rem 0 0; }
 .adventure-forge .af-ph-marches .af-section-title .af-status { font-weight: normal; }
 .adventure-forge .af-ph-plans [data-op=join], .adventure-forge .af-ph-plans [data-op=leave] { min-width: 7.5rem; }
+
+/* Mapa en pixel art (estilo Heroes / Civilization clásicos) */
+@font-face { font-family: "AF Pixel"; src: url("../assets/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "AF Pixel"; src: url("../assets/fonts/pixelify-sans-latin-ext-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+svg.af-px .af-rm-hex, svg.af-px .af-px-side, svg.af-px .af-px-top { shape-rendering: crispEdges; }
+svg.af-px .af-rm-hex { stroke: rgba(12, 10, 6, 0.55); stroke-width: 1.2; }
+svg.af-px .af-rm-hex.af-px-hit { stroke: rgba(8, 20, 40, 0.5); }
+svg.af-px .af-px-top { stroke: rgba(8, 20, 40, 0.55); stroke-width: 1.2; }
+svg.af-px .af-px-side { stroke: rgba(12, 10, 6, 0.6); stroke-width: 1; pointer-events: none; }
+svg.af-px .af-px-side-r { filter: brightness(0.72); }
+svg.af-px .af-px-sides, svg.af-px .af-px-watertop { pointer-events: none; }
+svg.af-px .af-rm-hex:hover { filter: brightness(1.12) saturate(1.1); }
+svg.af-px text.af-rm-label, svg.af-px text.af-h-label, svg.af-px text.af-h-title, svg.af-px text.af-rm-realmname { font-family: "AF Pixel", var(--font-primary, sans-serif) !important; letter-spacing: 0.02em; }
+svg.af-px text.af-rm-label { font-size: 11px; stroke-width: 3px; stroke-linejoin: miter; }
+svg.af-px text.af-rm-region { font-family: "AF Pixel", var(--font-primary, sans-serif); font-variant: normal; letter-spacing: 0.04em; stroke-linejoin: miter; }
+svg.af-px .af-px-tile { filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.45)); }
+svg.af-px .af-city-cell.selected .af-px-tile rect:last-child { stroke: #ffd76a; stroke-width: 3; }
+svg.af-px .af-city-base, svg.af-px .af-city-wall { shape-rendering: crispEdges; }
+svg.af-px .af-city-plot, svg.af-px .af-h-plinth rect { rx: 0; ry: 0; }

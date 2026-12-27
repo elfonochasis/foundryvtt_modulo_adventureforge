@@ -289,6 +289,10 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
 
 ![Mapa del mundo con dos reinos, amenazas y ejércitos](docs/screenshots/mapa-mundo.webp)
 
+El mapa se dibuja en **pixel art**, al estilo de los Heroes of Might and Magic y Civilization clásicos: cada terreno tiene su textura de bloques, los hexágonos tienen relieve (pared de tierra debajo y agua hundida, con la orilla asomando), y los bosques, montañas, pueblos, torres y castillos son sprites dibujados a mano. Funciona con cualquier terreno, también los que crees tú: la textura sale de su color. Si prefieres el dibujo anterior, en *Configurar* cambia **Estilo del mapa** a *Vectorial clásico*.
+
+![Detalle del mapa en pixel art](docs/screenshots/mapa-pixel.webp)
+
 1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón *Mapa del reino* de los controles o *Panel → Reinos → Abrir mapa*.
 2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: 14 terrenos (llanura, cultivos, bosque, selva, colinas, montaña, tundra, pantano, desierto, volcán, costa, lago, ciudad y ruinas), cada uno con su dibujo, color, coste de marcha, defensa, huecos y modificadores de combate. El campo **Dibujo** de cada terreno elige su decoración (árboles, picos, olas, casas…).
 3. **Dibuja** con las herramientas de la barra superior:
@@ -1286,6 +1290,7 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
 - **Iconos del módulo** (`assets/icons`, 399 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Compendios** (`packs`): generados con `tools/build-packs.mjs`. **Mapas del mundo** (`scripts/data/maps`): generados con `tools/build-maps.py` a partir de las imágenes de los mapas, que no se incluyen. La Costa de la Espada es contenido de fans no oficial permitido por la Política de Contenido de Fans de Wizards of the Coast; La Marca del Este es de sus autores.
-- **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (texto incluido). El resto de la interfaz usa las fuentes de Foundry.
+- **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama y [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) de Stefie Justprince (rótulos del mapa en pixel art), ambas con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (textos incluidos). El resto de la interfaz usa las fuentes de Foundry.
+- **Sprites y texturas del mapa en pixel art:** dibujados para este módulo (`scripts/apps/pixel-art.js`), sin imágenes de terceros.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

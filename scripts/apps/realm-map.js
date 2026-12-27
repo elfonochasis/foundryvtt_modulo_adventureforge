@@ -19,12 +19,17 @@ import { costFor, clientBuild, clientUpgrade, clientDemolish } from "../features
 import { getDefs, getValue, formatValue, checkCosts, describeEntries } from "../features/resources.js";
 import { adapter } from "../adapters/index.js";
 import { MAP_DEFS, hexDecor, shade, cellArt } from "./map-art.js";
+import { withPixelSprites, SIDE_DEFS, CITY_DEFS, groundPattern, hexSides, pixelCell, bevel, heroesBackdrop, rich, isWater, PIXEL_DECOR } from "./pixel-art.js";
 import { exploreState, fogOn, playerSees, getParty, planTrip, travelParty, placeParty, explorationView, addPoi, patchPoi, rollEncounterAt, setRole, saveParty } from "../features/exploration.js";
 import { courtView, setCourtRole, setUnrest, applyRealmEvent, setEdict, vassalView, setLiege } from "../features/kingdom.js";
 import { AFMixin } from "./base.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const SIZE = 48;
+/** Estilo pixel art (por defecto) o vectorial clásico. */
+const pixelOn = () => (setting("mapStyle") || "pixel") === "pixel";
+/** Altura de las paredes 2,5D y cuánto se hunde el agua. */
+const SIDE = SIZE * 0.3, SINK = SIZE * 0.14;
 const CELL = 44;
 const NS = "http://www.w3.org/2000/svg";
 const MAP_MODES = { select: "fa-arrow-pointer", paint: "fa-paintbrush", realm: "fa-flag", fog: "fa-cloud", erase: "fa-eraser" };
@@ -165,7 +170,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const ctx = {
       isGM, mode: this._mode, show: this._show, scale, isCity: scale === "city",
       modes: Object.entries(modes).map(([id, icon]) => ({ id, icon, label: t(`Realm.Mode.${id}`), active: id === this._mode })),
-      terrains: terrains.map(x => ({ id: x.id, name: x.name, color: x.color ?? "#7a9a5a", selected: x.id === this._brushTerrain })),
+      // La leyenda usa los mismos colores que el mapa (en pixel art, más saturados)
+      terrains: terrains.map(x => ({ id: x.id, name: x.name, color: pixelOn() ? rich(x.color ?? "#7a9a5a") : x.color ?? "#7a9a5a", selected: x.id === this._brushTerrain })),
       realmsBrush: [{ id: "", name: t("Realm.NoRealm"), color: "transparent", selected: !this._brushRealm }, ...realms.map(r => ({ id: r.id, name: r.name, color: r.color, selected: r.id === this._brushRealm }))],
       cellBrushes: [{ id: "", label: t("City.Cell.clear") }, ...Object.keys(CELL_TYPES).map(k => ({ id: k, label: t(`City.Cell.${k}`) }))].map(b => ({ ...b, selected: b.id === this._cellBrush })),
       realms, hasTerrains: terrains.length > 0, empty: !getTerritories().length,
@@ -465,7 +471,10 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     svg.replaceChildren();
     svg.classList.remove("af-rm-hidden");
     const defs = this.#el("defs", {}, svg);
-    defs.innerHTML = MAP_DEFS + FOG_DEFS;
+    const px = pixelOn();
+    svg.classList.toggle("af-px", px);
+    // En pixel art la niebla también es de bloques (mismo id, otra textura)
+    defs.innerHTML = px ? withPixelSprites(MAP_DEFS) + SIDE_DEFS + CITY_DEFS + groundPattern("af-fog", "tundra", "#dde2e8") : MAP_DEFS + FOG_DEFS;
     if (this._scale === "city") this.#drawCity(svg, defs);
     else this.#drawWorld(svg, defs);
     if (world) {
@@ -480,7 +489,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   #worldSig() {
     const g = k => { try { return JSON.stringify(game.settings.get("adventure-forge", k) ?? null); } catch { return ""; } };
     const selKey = this._sel && this._sel.type !== "ter" && this._sel.type !== "threat" ? `${this._sel.type}:${this._sel.id ?? ""}` : "";
-    const parts = [this._scale, this._realmId ?? "", JSON.stringify(this._show), this.#editable, fogOn(), setting("mapRegionLabels"), selKey, this._mode,
+    const parts = [this._scale, this._realmId ?? "", JSON.stringify(this._show), this.#editable, fogOn(), setting("mapRegionLabels"), setting("mapStyle"), selKey, this._mode,
       ...["territories", "terrains", "realms", "armies", "threats", "holdings", "party", "worldMapLabels", "territoryTraits"].map(g)];
     let h = 0;
     for (const str of parts) { const x = String(str); for (let i = 0; i < x.length; i++) h = (Math.imul(h, 31) + x.charCodeAt(i)) | 0; h = (h + x.length) | 0; }
@@ -529,6 +538,15 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       }
     }
 
+    // Pixel art: textura por terreno, paredes 2,5D y agua hundida (las paredes de tierra asoman sobre el agua)
+    const px = pixelOn();
+    if (px) {
+      defs.insertAdjacentHTML("beforeend", [...terrains.values()].map(tr => groundPattern(`af-g-${tr.id}`, isWater(patternOf(tr), tr.color) ? "lake" : patternOf(tr), rich(tr.color ?? "#6a6a6a"))).join(""));
+      list.sort((a, b) => a.r - b.r || a.q - b.q);
+    }
+    const gWaterSide = px ? this.#el("g", { class: "af-px-sides af-px-water" }, root) : null;
+    const gWaterTop = px ? this.#el("g", { class: "af-px-watertop" }, root) : null;
+    const gSide = px ? this.#el("g", { class: "af-px-sides" }, root) : null;
     // Terreno con relieve y decoración
     const gTer = this.#el("g", { class: "af-rm-ters" }, root);
     const gTop = this.#el("g", { class: "af-rm-top" }, root);
@@ -550,11 +568,25 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const dim = focus && ter.realmId !== focus;
       const g = this.#el("g", { class: `af-rm-ter ${this._sel?.type === "ter" && this._sel.id === ter.id ? "selected" : ""} ${ter.visible ? "" : "is-hidden"} ${dim ? "af-rm-dim" : ""}`, "data-ter": ter.id }, gTer);
       const color = terrain?.color ?? "#6a6a6a";
-      this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: color, class: "af-rm-hex" }, g);
-      this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: "url(#af-shade)", class: "af-rm-relief" }, g);
-      if (this._show.decor) {
+      const water = px && isWater(patternOf(terrain), terrain?.color);
+      if (px) {
+        // Paredes: tierra bajo la tierra, agua profunda bajo el agua (hundida)
+        const [lf, rf] = hexSides(p.x, p.y + (water ? SINK : 0), SIZE - 0.5, SIDE);
+        const host = water ? gWaterSide : gSide;
+        this.#el("polygon", { points: lf, fill: water ? "url(#af-px-deep)" : "url(#af-px-earth)", class: "af-px-side" }, host);
+        this.#el("polygon", { points: rf, fill: water ? "url(#af-px-deep)" : "url(#af-px-earth)", class: "af-px-side af-px-side-r" }, host);
+        if (water) {
+          const wt = this.#el("g", { transform: `translate(0 ${SINK})` }, gWaterTop);
+          this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: `url(#af-g-${terrain.id})`, class: "af-px-top" }, wt);
+          if (this._show.decor) wt.insertAdjacentHTML("beforeend", `<g class="af-rm-decor">${hexDecor("lake", p.x, p.y, SIZE, ter.q, ter.r, PIXEL_DECOR.lake)}</g>`);
+        }
+      }
+      // En pixel art el agua se ve en su capa hundida; aquí queda la zona de clic (transparente)
+      this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: water ? "transparent" : px && terrain ? `url(#af-g-${terrain.id})` : color, class: `af-rm-hex ${water ? "af-px-hit" : ""}` }, g);
+      if (!px) this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: "url(#af-shade)", class: "af-rm-relief" }, g);
+      if (this._show.decor && !water) {
         const deco = this.#el("g", { class: "af-rm-decor" }, g);
-        deco.innerHTML = hexDecor(patternOf(terrain), p.x, p.y, SIZE, ter.q, ter.r);
+        deco.innerHTML = hexDecor(patternOf(terrain), p.x, p.y, SIZE, ter.q, ter.r, px ? PIXEL_DECOR[patternOf(terrain)] ?? {} : {});
       }
       if (realm) this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 4), fill: realm.color, stroke: realm.color, class: "af-rm-realmfill" }, g);
       if (st < 2 && (!isGM || this._show.fog)) this.#el("polygon", { points: hexCorners(p.x, p.y, SIZE - 0.5), fill: "url(#af-fog)", class: `af-rm-fog s${st} ${isGM ? "gm" : ""}` }, g);
@@ -827,7 +859,9 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const root = this.#el("g", { class: `af-rm-root af-city af-city-${style}` }, svg);
     // Terreno alrededor, con su decoración
     const ground = shade(terrain.color ?? "#7a9a5a", -0.12);
-    this.#el("rect", { x: -M * 3, y: -M * 3, width: W + M * 6, height: H + M * 6, fill: ground }, root);
+    const px = pixelOn();
+    if (px) defs.insertAdjacentHTML("beforeend", groundPattern("af-g-cityground", patternOf(terrain), rich(ground)) + groundPattern("af-g-citybase", "city", shade(rich(terrain.color ?? "#7a9a5a"), 0.2)));
+    this.#el("rect", { x: -M * 3, y: -M * 3, width: W + M * 6, height: H + M * 6, fill: px ? "url(#af-g-cityground)" : ground }, root);
     const deco = this.#el("g", { class: "af-rm-decor", opacity: 0.85 }, root);
     let markup = "";
     const cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL);
@@ -835,8 +869,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (let j = 0; j <= rows; j += 2) for (const i of [-1.6, cols + 0.6]) markup += hexDecor(patternOf(terrain), i * CELL, j * CELL, CELL, Math.round(i) + 50, j, { dense: 0.6 });
     deco.innerHTML = markup;
     // Muralla si hay fortificación
-    if (n0(ter.fort) > 0) this.#el("rect", { x: -6, y: -6, width: W + 12, height: H + 12, rx: hexMode ? 28 : 8, class: "af-city-wall", "stroke-width": 3 + n0(ter.fort) * 1.5 }, root);
-    this.#el("rect", { x: -2, y: -2, width: W + 4, height: H + 4, rx: hexMode ? 24 : 5, fill: shade(terrain.color ?? "#7a9a5a", 0.25), class: "af-city-base" }, root);
+    if (n0(ter.fort) > 0) this.#el("rect", { x: -6, y: -6, width: W + 12, height: H + 12, rx: px ? 0 : hexMode ? 28 : 8, class: "af-city-wall", "stroke-width": 3 + n0(ter.fort) * 1.5 }, root);
+    this.#el("rect", { x: -2, y: -2, width: W + 4, height: H + 4, rx: px ? 0 : hexMode ? 24 : 5, fill: px ? "url(#af-g-citybase)" : shade(terrain.color ?? "#7a9a5a", 0.25), class: "af-city-base" }, root);
 
     const sel = this._citySel ? holdings.find(h => h.id === this._citySel) : null;
     const selCell = sel ? grid.cells.find(c => c.holdingId === sel.id) : null;
@@ -846,7 +880,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const g = this.#el("g", { class: `af-city-cell ${c.locked ? "locked" : ""} ${c.type ? "special" : ""} ${c.holdingId ? "has-bld" : ""} ${selCell?.key === c.key ? "selected" : ""} ${this._cityCell === c.key ? "picked" : ""}`, "data-cell": c.key }, gC);
       if (c.type) {
         if (hexMode) this.#cellShape(g, c, true, 1, { fill: CELL_TYPES[c.type]?.color ?? "#777", class: "af-city-special" });
-        else g.innerHTML = cellArt(c.type, geo.x, geo.y, CELL);
+        else g.innerHTML = px ? pixelCell(c.type, geo.x, geo.y, CELL) : cellArt(c.type, geo.x, geo.y, CELL);
         continue;
       }
       this.#cellShape(g, c, hexMode, 1, { class: "af-city-plot" });
@@ -856,8 +890,11 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const bp = blueprints.find(b => b.id === h?.blueprintId) ?? {};
       const catc = BUILDING_CATEGORIES[bp.category] ?? BUILDING_CATEGORIES.economy;
       const b = this.#el("g", { class: `af-city-bld status-${h.status}`, "data-holding": h.id }, g);
-      this.#cellShape(b, c, hexMode, 3, { fill: catc.color, class: "af-city-tile" });
-      this.#cellShape(b, c, hexMode, 3, { fill: "url(#af-tile)" });
+      if (px && !hexMode) b.insertAdjacentHTML("beforeend", bevel(geo.x + 3, geo.y + 3, CELL - 6, CELL - 6, catc.color).replace("<g ", '<g class="af-city-tile af-px-tile" '));
+      else {
+        this.#cellShape(b, c, hexMode, 3, { fill: catc.color, class: "af-city-tile" });
+        this.#cellShape(b, c, hexMode, 3, { fill: "url(#af-tile)" });
+      }
       if (bp.img) this.#el("image", { href: bp.img, x: geo.cx - CELL * 0.3, y: geo.cy - CELL * 0.36, width: CELL * 0.6, height: CELL * 0.6, class: "af-city-img" }, b);
       const lvl = Math.max(1, n0(h.level));
       for (let i = 0; i < Math.min(lvl, 5); i++) this.#el("rect", { x: geo.cx - (Math.min(lvl, 5) * 6 - 2) / 2 + i * 6, y: geo.cy + CELL * 0.5 - 9, width: 4, height: 4, class: "af-city-pip" }, b);
@@ -897,15 +934,28 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const defsEl = svg.querySelector("defs") ?? this.#el("defs", {}, svg);
     defsEl.insertAdjacentHTML("beforeend", `<linearGradient id="af-h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
       <linearGradient id="af-h-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(tc, 0.1)}"/><stop offset="1" stop-color="${shade(tc, -0.35)}"/></linearGradient>`);
-    this.#el("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#af-h-sky)" }, root);
-    this.#el("circle", { cx: night ? 980 : 900, cy: 90, r: 34, fill: night ? "#e8e4d0" : "#fff3c4", opacity: 0.9 }, root);
-    this.#el("path", { d: "M0 330 L120 230 L210 300 L330 190 L460 290 L560 220 L700 300 L820 210 L950 290 L1060 230 L1200 300 L1200 400 L0 400 Z", fill: shade(tc, -0.45), opacity: 0.55 }, root);
-    this.#el("path", { d: "M0 380 Q150 320 300 360 T600 350 T900 360 T1200 340 L1200 420 L0 420 Z", fill: shade(tc, -0.2), opacity: 0.8 }, root);
-    this.#el("rect", { x: 0, y: 390, width: W, height: H - 390, fill: "url(#af-h-ground)" }, root);
+    const px = pixelOn();
+    if (px) {
+      root.insertAdjacentHTML("beforeend", heroesBackdrop(W, H, sky, rich(tc)));
+      // Sol o luna «redondos» a base de bloques
+      const sx = night ? 980 : 900;
+      root.insertAdjacentHTML("beforeend", `<g shape-rendering="crispEdges" fill="${night ? "#e8e4d0" : "#fff3c4"}"><rect x="${sx - 18}" y="56" width="36" height="68"/><rect x="${sx - 30}" y="68" width="60" height="44"/><rect x="${sx - 24}" y="62" width="48" height="56"/></g>`);
+    } else {
+      this.#el("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#af-h-sky)" }, root);
+      this.#el("circle", { cx: night ? 980 : 900, cy: 90, r: 34, fill: night ? "#e8e4d0" : "#fff3c4", opacity: 0.9 }, root);
+      this.#el("path", { d: "M0 330 L120 230 L210 300 L330 190 L460 290 L560 220 L700 300 L820 210 L950 290 L1060 230 L1200 300 L1200 400 L0 400 Z", fill: shade(tc, -0.45), opacity: 0.55 }, root);
+      this.#el("path", { d: "M0 380 Q150 320 300 360 T600 350 T900 360 T1200 340 L1200 420 L0 420 Z", fill: shade(tc, -0.2), opacity: 0.8 }, root);
+      this.#el("rect", { x: 0, y: 390, width: W, height: H - 390, fill: "url(#af-h-ground)" }, root);
+    }
     // Castillo o ayuntamiento: más grande con el desarrollo
     const dev = Math.max(1, n0(ter.development));
     const cw = 120 + dev * 26, ch = 90 + dev * 18, cx = W / 2, cy = 395;
     const keep = this.#el("g", { class: "af-h-keep" }, root);
+    if (px) {
+      // El castillo en pixel art crece con el desarrollo (proporción 2:1 del sprite)
+      const kw = Math.min(W * 0.46, cw * 1.35), kh = kw / 2;
+      this.#el("use", { href: "#af-s-castle", x: cx - kw / 2, y: cy - kh, width: kw, height: kh }, keep);
+    } else {
     this.#el("rect", { x: cx - cw / 2, y: cy - ch, width: cw, height: ch, fill: "#8a7f72", stroke: "#3b342c", "stroke-width": 2 }, keep);
     for (let i = 0; i < 2 + Math.min(dev, 4); i++) {
       const tx = cx - cw / 2 + (i + 0.5) * (cw / (2 + Math.min(dev, 4))) - 14;
@@ -913,7 +963,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       this.#el("polygon", { points: `${tx - 4},${cy - ch - 30 - (i % 2) * 18} ${tx + 14},${cy - ch - 58 - (i % 2) * 18} ${tx + 32},${cy - ch - 30 - (i % 2) * 18}`, fill: "#7a3a2e", stroke: "#3b342c", "stroke-width": 2 }, keep);
     }
     this.#el("rect", { x: cx - 18, y: cy - 42, width: 36, height: 42, rx: 18, fill: "#3b2a1c" }, keep);
-    const name = this.#el("text", { x: cx, y: cy - ch - 78, class: "af-h-title" }, root);
+    }
+    const name = this.#el("text", { x: cx, y: px ? cy - Math.min(W * 0.46, cw * 1.35) / 2 - 24 : cy - ch - 78, class: "af-h-title" }, root);
     name.textContent = ter.name;
     // Ranuras: tres filas, de la del fondo (más pequeña) a la del frente
     const slots = grid.cells.filter(c => !c.type).sort((a, b) => (a.locked - b.locked) || a.d - b.d);
@@ -929,13 +980,15 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const sz = 92 * row.s;
         const h = c.holdingId ? holdings.find(z => z.id === c.holdingId) : null;
         const g = this.#el("g", { class: `af-city-cell af-h-slot ${c.locked ? "locked" : ""} ${h ? "has-bld" : ""} ${h && h.id === sel ? "selected" : ""} ${this._cityCell === c.key ? "picked" : ""}`, "data-cell": c.key }, root);
-        this.#el("ellipse", { cx: x, cy: row.y, rx: sz * 0.62, ry: sz * 0.2, class: "af-h-plinth" }, g);
+        if (px) g.insertAdjacentHTML("beforeend", bevel(Math.round(x - sz * 0.6), Math.round(row.y - sz * 0.12), Math.round(sz * 1.2), Math.round(sz * 0.26), "#8a8478", 2).replace("<g ", '<g class="af-h-plinth af-px-plinth" '));
+        else this.#el("ellipse", { cx: x, cy: row.y, rx: sz * 0.62, ry: sz * 0.2, class: "af-h-plinth" }, g);
         if (c.locked) { this.#el("use", { href: "#af-s-lock", x: x - 12, y: row.y - 34, width: 24, height: 28, class: "af-city-lock" }, g); return; }
         if (!h) { const plus = this.#el("text", { x, y: row.y - 8, class: "af-h-plus" }, g); plus.textContent = "+"; return; }
         const bp = blueprints.find(b => b.id === h.blueprintId) ?? {};
         const catc = BUILDING_CATEGORIES[bp.category] ?? BUILDING_CATEGORIES.economy;
         const b = this.#el("g", { class: `af-city-bld status-${h.status}`, "data-holding": h.id }, g);
-        this.#el("rect", { x: x - sz / 2, y: row.y - sz * 1.05, width: sz, height: sz, rx: sz * 0.16, fill: catc.color, class: "af-city-tile af-h-tile" }, b);
+        if (px) b.insertAdjacentHTML("beforeend", bevel(Math.round(x - sz / 2), Math.round(row.y - sz * 1.05), Math.round(sz), Math.round(sz), catc.color, 4).replace("<g ", '<g class="af-city-tile af-h-tile af-px-tile" '));
+        else this.#el("rect", { x: x - sz / 2, y: row.y - sz * 1.05, width: sz, height: sz, rx: sz * 0.16, fill: catc.color, class: "af-city-tile af-h-tile" }, b);
         if (bp.img) this.#el("image", { href: bp.img, x: x - sz * 0.38, y: row.y - sz * 0.98, width: sz * 0.76, height: sz * 0.76 }, b);
         const lvl = Math.max(1, n0(h.level));
         for (let j = 0; j < Math.min(lvl, 5); j++) this.#el("rect", { x: x - (Math.min(lvl, 5) * 8 - 3) / 2 + j * 8, y: row.y - sz * 0.2, width: 5, height: 5, class: "af-city-pip" }, b);

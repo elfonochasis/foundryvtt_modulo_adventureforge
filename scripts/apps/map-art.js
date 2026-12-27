@@ -78,7 +78,7 @@ const hash = (q, r) => ((q * 73856093) ^ (r * 19349663) ^ 0x5bd1e995) >>> 0;
  * Decoración de un hexágono (sin el fondo). Deja libre el centro (fichas) y la franja del nombre.
  * Devuelve texto SVG de <use> ordenados por profundidad.
  */
-export function hexDecor(pattern, cx, cy, size, q, r, { dense = 1 } = {}) {
+export function hexDecor(pattern, cx, cy, size, q, r, { dense = 1, scale = 1 } = {}) {
   const spec = DECOR[pattern] ?? DECOR.plains;
   const rnd = rand(hash(q, r));
   const items = [];
@@ -91,12 +91,12 @@ export function hexDecor(pattern, cx, cy, size, q, r, { dense = 1 } = {}) {
       if (Math.abs(x) > size * 0.78 || Math.abs(y) > size * 0.66 || Math.abs(x) * 0.577 + Math.abs(y) > size * 0.78) continue;
       if (Math.hypot(x, y + size * 0.05) < size * 0.26 && sym !== "af-s-volcano") continue; // centro libre (fichas)
       if (y > size * 0.26 && y < size * 0.58 && Math.abs(x) < size * 0.55) continue; // nombre
-      const s = size * rel * (0.8 + rnd() * 0.4);
+      const s = size * rel * scale * (0.8 + rnd() * 0.4);
       items.push({ sym, x: cx + x, y: cy + y, s });
       i++;
     }
   }
-  if (pattern === "volcano") { items.length = 0; items.push({ sym: "af-s-volcano", x: cx, y: cy - size * 0.12, s: size * 0.62 }); }
+  if (pattern === "volcano") { items.length = 0; items.push({ sym: "af-s-volcano", x: cx, y: cy - size * 0.12, s: size * 0.62 * scale }); }
   items.sort((a, b) => a.y - b.y);
   return items.map(it => `<use href="#${it.sym}" x="${(it.x - it.s / 2).toFixed(1)}" y="${(it.y - it.s * 0.85).toFixed(1)}" width="${it.s.toFixed(1)}" height="${it.s.toFixed(1)}"/>`).join("");
 }

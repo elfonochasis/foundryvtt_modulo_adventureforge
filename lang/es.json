@@ -1659,6 +1659,12 @@
       "marchesRingStep": {
         "Name": "Encuentros por franja (%)",
         "Hint": "Cuánto sube la probabilidad de encuentro en cada franja."
+      },
+      "mapStyle": {
+        "Name": "Estilo del mapa",
+        "Hint": "Pixel art al estilo de los Heroes y Civilization clásicos, o el dibujo vectorial anterior.",
+        "pixel": "Pixel art",
+        "vector": "Vectorial clásico"
       }
     },
     "Sim": {

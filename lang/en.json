@@ -1659,6 +1659,12 @@
       "marchesRingStep": {
         "Name": "Encounters per ring (%)",
         "Hint": "How much the encounter chance rises in each ring."
+      },
+      "mapStyle": {
+        "Name": "Map style",
+        "Hint": "Pixel art in the style of classic Heroes and Civilization, or the previous vector drawing.",
+        "pixel": "Pixel art",
+        "vector": "Classic vector"
       }
     },
     "Sim": {

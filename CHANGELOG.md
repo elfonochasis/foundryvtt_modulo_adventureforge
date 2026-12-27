@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.34.0
+### Mapa y ciudades en pixel art
+
+- **Mapa hexagonal en pixel art** al estilo de los Heroes of Might and Magic y Civilization clásicos:
+  - una textura de bloques para cada terreno, sin costuras y sacada de su color, así que también vale para terrenos propios;
+  - paleta saturada;
+  - relieve 2,5D, con una pared de estratos bajo cada hexágono y el agua hundida, con paredes de agua profunda y la orilla asomando;
+  - juntas oscuras entre casillas.
+- **Sprites dibujados a mano** con contorno: árboles, pinos, pinos nevados, palmeras, picos nevados, colinas, campos, cañas, dunas, olas, casas de entramado con tejado rojo, torre con tejado azul, castillo, volcán, ruinas, rocas y barcas. Los bosques y montañas llenan el hexágono.
+- **Niebla de guerra de bloques**, rótulos con fuente pixelada (Pixelify Sans) y una leyenda de terrenos con los mismos colores que el mapa.
+- **Ciudades:**
+  - En cuadrícula y en distritos: casillas con textura (adoquines, losas, agua, muro, jardín), edificios con bisel y esquinas rectas.
+  - En panorámica (estilo Heroes): cielo por bandas, montañas escalonadas con nieve, sol o luna de bloques, castillo en pixel art que crece con el desarrollo, y peanas y baldosas con bisel.
+- Nuevo ajuste **Estilo del mapa**, con pixel art por defecto o el vectorial clásico.
+
 ## 2.33.0
 ### West Marches con todas las funciones, y más contenido
 
