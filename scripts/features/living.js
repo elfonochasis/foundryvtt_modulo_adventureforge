@@ -8,6 +8,7 @@
  *  - Rumores y crónica a partir de lo que pasa cada turno; tiempo atmosférico diario.
  * Todo se activa por partes (opciones «living.*»), con una intensidad global y un carácter por reino.
  */
+import { terName } from "./realms.js";
 import { t, escapeHTML, randomId, setting, setSetting, formatGameDate, worldTime } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
@@ -186,14 +187,14 @@ export async function realmAI() {
     if (Math.random() < 0.2 * k * W.develop) {
       const cand = own.filter(x => n0(x.development) < 5 && n0(x.stability ?? 50) >= 40);
       const ter = cand.sort((a, b) => n0(b.development) - n0(a.development))[0];
-      if (ter) { ter.development = n0(ter.development) + 1; terChanged = true; lines.push(t("Living.Developed", { realm: escapeHTML(realm.name), place: escapeHTML(ter.name), n: ter.development })); }
+      if (ter) { ter.development = n0(ter.development) + 1; terChanged = true; lines.push(t("Living.Developed", { realm: escapeHTML(realm.name), place: escapeHTML(terName(ter)), n: ter.development })); }
     }
     // Expansión a tierra libre
     if (Math.random() < 0.25 * k * W.expand) {
       const busy = new Set(threats.map(th => th.territoryId));
       const free = [...new Set(own.flatMap(x => neighbors(x)))].filter(x => !x.realmId && !busy.has(x.id) && !WATER.has(patternOf(terrainOf(x))));
       const ter = free.sort((a, b) => n0(b.population) - n0(a.population))[0];
-      if (ter) { ter.realmId = realm.id; ter.stability = Math.min(n0(ter.stability ?? 50), 45); terChanged = true; lines.push(t("Living.Claimed", { realm: escapeHTML(realm.name), place: escapeHTML(ter.name) })); }
+      if (ter) { ter.realmId = realm.id; ter.stability = Math.min(n0(ter.stability ?? 50), 45); terChanged = true; lines.push(t("Living.Claimed", { realm: escapeHTML(realm.name), place: escapeHTML(terName(ter)) })); }
     }
   }
   if (terChanged) await saveList("territories", ters);
@@ -262,7 +263,7 @@ async function tryAttack(A, realm, mine, own, neighbors, realms, types) {
     if (att && armyPower(att, types) > def * 1.3) {
       try {
         await A.orderMarch(att.id, ter.id);
-        return t("Living.Attack", { army: escapeHTML(att.name), realm: escapeHTML(realm.name), place: escapeHTML(ter.name), enemy: escapeHTML(realmById.get(ter.realmId)?.name ?? "?") });
+        return t("Living.Attack", { army: escapeHTML(att.name), realm: escapeHTML(realm.name), place: escapeHTML(terName(ter)), enemy: escapeHTML(realmById.get(ter.realmId)?.name ?? "?") });
       } catch { /* sin camino */ }
     }
   }
@@ -300,7 +301,7 @@ async function tryBuild(realm, own, capital, personality) {
     const days = n0(cost.days);
     holdings.push({ id: randomId(), blueprintId: bp.id, name: bp.name, ownerId: "", regionId: "", stockpile: "", status: days > 0 ? "building" : "active", remaining: days, level: 1, upgrading: false, acc: 0, notes: t("Living.AINote"), territoryId: ter.id, cell });
     await saveList("holdings", holdings);
-    return t("Living.Built", { realm: escapeHTML(realm.name), name: escapeHTML(bp.name), place: escapeHTML(ter.name), days });
+    return t("Living.Built", { realm: escapeHTML(realm.name), name: escapeHTML(bp.name), place: escapeHTML(terName(ter)), days });
   }
   return "";
 }
@@ -339,12 +340,12 @@ export async function autoBattles() {
     const base = A.sidesFromArmies(sideA, sideB, { defender, territoryId: c.territoryId });
     const result = simulateBattle(base.sides, { terrain: base.terrain, fort: base.fort, seed: Math.floor(Math.random() * 1e9) });
     await A.applyBattle(result, { territoryId: c.territoryId, conquer });
-    if (setting("livingBattleChat") !== false) await A.postBattle(result, { place: ter?.name ?? "" });
+    if (setting("livingBattleChat") !== false) await A.postBattle(result, { place: terName(ter) || "" });
     fought++;
     const w = result.winner;
     lines.push(w === null
-      ? t("Living.BattleDraw", { place: escapeHTML(ter?.name ?? "?") })
-      : t("Living.BattleWon", { place: escapeHTML(ter?.name ?? "?"), winner: escapeHTML(result.sides[w].name), loser: escapeHTML(result.sides[1 - w].name) }));
+      ? t("Living.BattleDraw", { place: escapeHTML(terName(ter) || "?") })
+      : t("Living.BattleWon", { place: escapeHTML(terName(ter) || "?"), winner: escapeHTML(result.sides[w].name), loser: escapeHTML(result.sides[1 - w].name) }));
   }
   return lines;
 }
@@ -367,7 +368,7 @@ export async function worldEvents() {
     if (Math.random() < 0.1 * k) {
       const th = await spawnThreat(ter.id, "rebels");
       busy.add(ter.id); spawned++;
-      lines.push(t("Living.Uprising", { place: escapeHTML(ter.name), name: escapeHTML(th.name) }));
+      lines.push(t("Living.Uprising", { place: escapeHTML(terName(ter)), name: escapeHTML(th.name) }));
     }
   }
   // Monstruos y bandidos en tierras salvajes
@@ -378,7 +379,7 @@ export async function worldEvents() {
       const kind = Math.random() < 0.55 ? "monsters" : Math.random() < 0.7 ? "bandits" : pick(["undead", "cult"]);
       const th = await spawnThreat(ter.id, kind);
       spawned++;
-      lines.push(t("Living.Sighting", { place: escapeHTML(ter.name), name: escapeHTML(th.name) }));
+      lines.push(t("Living.Sighting", { place: escapeHTML(terName(ter)), name: escapeHTML(th.name) }));
     }
   }
   // Caravanas: estabilidad en una capital y abundancia en el mercado
@@ -407,7 +408,7 @@ export async function worldEvents() {
       moved += m; dest ??= ter; terChanged = true;
     }
   }
-  if (moved) lines.push(t("Living.Migration", { n: moved, place: escapeHTML(dest.name) }));
+  if (moved) lines.push(t("Living.Migration", { n: moved, place: escapeHTML(terName(dest)) }));
   if (terChanged) await saveList("territories", ters);
   return lines;
 }
@@ -470,9 +471,9 @@ export async function bounties() {
     const ter = ters.get(th.territoryId);
     try {
       const q = Q.newQuest({
-        title: t("Living.BountyTitle", { name: th.name, place: ter?.name ?? "?" }), status: "available", category: t("Living.BountyCategory"),
-        location: ter?.name ?? "", img: th.img || undefined,
-        description: `<p>${escapeHTML(t("Living.BountyText", { name: th.name, place: ter?.name ?? "?", level: th.level }))}</p>`,
+        title: t("Living.BountyTitle", { name: th.name, place: terName(ter) || "?" }), status: "available", category: t("Living.BountyCategory"),
+        location: terName(ter) || "", img: th.img || undefined,
+        description: `<p>${escapeHTML(t("Living.BountyText", { name: th.name, place: terName(ter) || "?", level: th.level }))}</p>`,
         objectives: [{ id: randomId(), text: t("Living.BountyObjective", { name: th.name }), done: false, hidden: false, current: 0, target: 1, trigger: { type: "", value: "" } }],
         rewards: { currency: gold * n0(th.level) }, custom: { threatId: th.id, auto: true }
       });

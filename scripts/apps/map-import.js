@@ -2,6 +2,7 @@
  * Convertir un mapa (v2.19): sube o elige una imagen, di qué es (mundo, región, reino o plano de ciudad),
  * revisa a qué terreno corresponde cada color y conviértela en territorios o en la distribución de una ciudad.
  */
+import { terName } from "../features/realms.js";
 import { t, tpl, escapeHTML } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { AFMixin, withBusy } from "./base.js";
@@ -43,7 +44,7 @@ export class MapImport extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     const choices = isCity
       ? [{ value: "", label: t("MapImport.Buildable") }, ...Object.keys(CELL_TYPES).map(k => ({ value: k, label: t(`City.Cell.${k}`) })), { value: "skip", label: t("MapImport.Skip") }]
       : [...TERRAIN_PACK.map(p => ({ value: p.key, label: t(`Realm.TerrainName.${p.key}`) })), { value: "skip", label: t("MapImport.Skip") }];
-    const cities = getList("territories").filter(x => !x.hideLabel || x.id === this.opts.cityId).map(x => ({ value: x.id, label: x.name, selected: x.id === this.opts.cityId })).sort((a, b) => a.label.localeCompare(b.label));
+    const cities = getList("territories").filter(x => !x.hideLabel || x.id === this.opts.cityId).map(x => ({ value: x.id, label: terName(x), selected: x.id === this.opts.cityId })).sort((a, b) => a.label.localeCompare(b.label));
     return {
       o: this.opts, isCity, hasImage: !!this._img, busy: this._busy, src: this._src, result: this._result,
       kinds: MAP_KINDS.map(k => ({ value: k, label: t(`MapImport.Kind.${k}`), selected: k === this.opts.kind })),

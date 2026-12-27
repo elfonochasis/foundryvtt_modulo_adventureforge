@@ -6,6 +6,7 @@
  *  - Expediciones: se abren y cierran por sesión; el registro de personajes evita que uno salga desde dos mundos.
  *  - Peligro por distancia: cuanto más lejos de la base, más encuentros (franjas de N hexágonos).
  */
+import { terName } from "./realms.js";
 import { MODULE_ID, t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
 import { buildPackage, readPackage, applyPackage } from "./share.js";
 import { registerHandler, requestGM, isResponsibleGM } from "../core/socket.js";
@@ -376,7 +377,7 @@ export async function endExpedition({ report = "", fates = {} } = {}) {
   const { getParty } = await import("./exploration.js");
   const { getTerritories } = await import("./realms.js");
   const byId = new Map(getTerritories().map(x => [x.id, x]));
-  const route = (getParty().trail ?? []).slice(exp.trailFrom ?? 0).map(id => byId.get(id)?.name).filter(Boolean);
+  const route = (getParty().trail ?? []).slice(exp.trailFrom ?? 0).map(id => terName(byId.get(id))).filter(Boolean);
   const done = { ...exp, status: "closed", ended: Date.now(), gameEnd: worldTime(), report: String(report).trim(), route: route.filter((n, i) => n !== route[i - 1]),
     characters: exp.characters.map(c => ({ ...c, fate: STATUSES.includes(fates[c.name]) && fates[c.name] !== "out" ? fates[c.name] : "town" })) };
   const roster = getRoster();
@@ -429,9 +430,9 @@ export async function marchesView() {
     s, status: { ...status, when: fmt(status.at) }, unsaved: dirty,
     categories: SYNC_CATEGORIES.map(c => ({ key: c, label: t(c === "other" ? "Marches.CatOther" : c === "characters" ? "Marches.CatCharacters" : `Share.Cat.${c}`), on: s.categories.includes(c) })),
     autoPulls: ["ask", "auto", "off"].map(v => ({ value: v, label: t(`Marches.AutoPull.${v}`), selected: s.autoPull === v })),
-    bases: [{ value: "", label: t("Marches.NoBase") }, ...ters.filter(x => x.name).map(x => ({ value: x.id, label: x.name, selected: x.id === baseId }))].slice(0, 400),
+    bases: [{ value: "", label: t("Marches.NoBase") }, ...ters.map(x => ({ value: x.id, label: terName(x), selected: x.id === baseId })).sort((a, b) => a.label.localeCompare(b.label))].slice(0, 400),
     ringSize: setting("marchesRingSize"), ringStep: setting("marchesRingStep"),
-    open: open ? { ...open, when: fmt(open.started), atBase: !baseId || party.territoryId === baseId, here: ters.find(x => x.id === party.territoryId)?.name ?? "",
+    open: open ? { ...open, when: fmt(open.started), atBase: !baseId || party.territoryId === baseId, here: terName(ters.find(x => x.id === party.territoryId)),
       characters: open.characters.map(c => ({ ...c, fates: ["town", "stranded", "dead"].map(v => ({ value: v, label: t(`Marches.Status.${v}`), selected: (!baseId || party.territoryId === baseId ? "town" : "stranded") === v })) })) } : null,
     candidates: partyActors().filter(a => a.type !== "npc").map(a => {
       const r = roster[a.name];

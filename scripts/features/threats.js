@@ -4,6 +4,7 @@
  * y, a nivel máximo, puede extenderse a un territorio vecino. Resta estabilidad y producción al territorio
  * (ver realms.js → territoryStats) y se combate con ejércitos en el simulador de batallas.
  */
+import { terName } from "./realms.js";
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
@@ -78,7 +79,7 @@ export async function threatsTick(days) {
         th.progress -= 100;
         if (n0(th.level) < n0(th.maxLevel || 5)) {
           th.level = n0(th.level) + 1;
-          lines.push(t("Threat.LevelUp", { name: escapeHTML(th.name), place: escapeHTML(ter.name), level: th.level }));
+          lines.push(t("Threat.LevelUp", { name: escapeHTML(th.name), place: escapeHTML(terName(ter)), level: th.level }));
         } else if (th.spread) {
           // A nivel máximo se extiende a un vecino sin amenazas
           const busy = new Set([...list, ...spawned].map(x => x.territoryId));
@@ -86,7 +87,7 @@ export async function threatsTick(days) {
           if (free.length) {
             const dest = free[Math.floor(Math.random() * free.length)];
             spawned.push(newThreat({ ...th, id: randomId(), territoryId: dest.id, level: 1, progress: 0, acc: 0, units: (th.units ?? []).map(u => ({ ...u, id: randomId() })) }));
-            lines.push(t("Threat.Spread", { name: escapeHTML(th.name), from: escapeHTML(ter.name), to: escapeHTML(dest.name) }));
+            lines.push(t("Threat.Spread", { name: escapeHTML(th.name), from: escapeHTML(terName(ter)), to: escapeHTML(terName(dest)) }));
           }
           th.progress = 0;
           break;
@@ -126,7 +127,7 @@ export function threatsView({ isGM = game.user.isGM } = {}) {
       return { ...u, name: ty?.name ?? "?", img: ty?.img, scaled: Math.round(n0(u.count) * scale) };
     });
     return {
-      ...x, kindLabel: t(`Threat.Kind.${x.kind}`), territoryName: ters.find(y => y.id === x.territoryId)?.name ?? "—",
+      ...x, kindLabel: t(`Threat.Kind.${x.kind}`), territoryName: terName(ters.find(y => y.id === x.territoryId)) || "—",
       units, size: units.reduce((a, u) => a + u.scaled, 0), progressPct: Math.min(100, Math.round(n0(x.progress))),
       pips: Array.from({ length: n0(x.maxLevel || 5) }, (_, i) => i < n0(x.level))
     };

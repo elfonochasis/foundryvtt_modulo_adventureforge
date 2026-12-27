@@ -3,6 +3,7 @@
  * Cada campo puede tener un dado que lo rellena con un generador; «Tirar todo» rellena el paso entero.
  * Algunos asistentes muestran una vista previa que se actualiza al cambiar cualquier valor.
  */
+import { terName } from "../features/realms.js";
 import { t, tpl, escapeHTML, randomId, setting, MODULE_ID } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
@@ -113,7 +114,7 @@ export const WIZARDS = {
         { name: "banner", type: "banner" }, { name: "color", type: "color" }
       ] },
       { id: "capital", fields: [
-        { name: "capitalId", type: "select", options: () => [{ value: "", label: t("Wizard.Realm.NewCapital") }, ...getList("territories").filter(x => !x.realmId).map(x => ({ value: x.id, label: x.name }))] },
+        { name: "capitalId", type: "select", options: () => [{ value: "", label: t("Wizard.Realm.NewCapital") }, ...getList("territories").filter(x => !x.realmId).map(x => ({ value: x.id, label: terName(x) }))] },
         { name: "capitalName", type: "text", dice: async () => { await loadDefaults(); return roll("place", rngNow()); } },
         { name: "claimRadius", type: "range", min: 0, max: 3, step: 1 }
       ] },
@@ -168,7 +169,7 @@ export const WIZARDS = {
         { name: "inn", type: "text", dice: async () => { await loadDefaults(); return roll("inn", rngNow()); } }
       ] },
       { id: "place", fields: [
-        { name: "territoryId", type: "select", options: () => getList("territories").map(x => ({ value: x.id, label: x.name })) },
+        { name: "territoryId", type: "select", options: () => getList("territories").map(x => ({ value: x.id, label: terName(x) })) },
         { name: "buildings", type: "multi", options: () => getList("blueprints").map(b => ({ value: b.id, label: b.name, img: b.img })) },
         { name: "journal", type: "checkbox" }
       ] }
@@ -198,8 +199,8 @@ export const WIZARDS = {
         }
         await saveList("holdings", holdings);
       }
-      if (d.journal) await JournalEntry.create({ name: ter.name, pages: [{ name: ter.name, type: "text", text: { content: `<ul>${["gov", "feature", "problem", "inn"].filter(k => d[k]).map(k => `<li><strong>${escapeHTML(t(`Gen.Field.${k}`))}:</strong> ${escapeHTML(d[k])}</li>`).join("")}</ul>` } }], flags: { "adventure-forge": { generated: true } } });
-      ui.notifications.info(t("Wizard.Created", { name: ter.name }));
+      if (d.journal) await JournalEntry.create({ name: terName(ter), pages: [{ name: terName(ter), type: "text", text: { content: `<ul>${["gov", "feature", "problem", "inn"].filter(k => d[k]).map(k => `<li><strong>${escapeHTML(t(`Gen.Field.${k}`))}:</strong> ${escapeHTML(d[k])}</li>`).join("")}</ul>` } }], flags: { "adventure-forge": { generated: true } } });
+      ui.notifications.info(t("Wizard.Created", { name: terName(ter) }));
       const { RealmMap } = await import("./realm-map.js");
       RealmMap.open({ cityId: ter.id });
       return true;

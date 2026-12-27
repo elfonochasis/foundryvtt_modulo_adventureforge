@@ -1,4 +1,5 @@
 /* Diario de aventuras: el centro de los jugadores (misiones, facciones, relaciones, rumores, logros, fabricación, banco…) */
+import { terName } from "../features/realms.js";
 import {
   MODULE_ID, t, tpl, enrich, escapeHTML, partyActors, candidateActors, defaultActor, setting, confirm, formatGameDate
 } from "../core/utils.js";
@@ -137,7 +138,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.threatsVisible = threatsView({ isGM });
         // Beneficios para el grupo de los edificios activos en territorios visibles
         const bps = getList("blueprints");
-        const terIds = new Map(ters.map(x => [x.id, x.name]));
+        const terIds = new Map(ters.map(x => [x.id, terName(x)]));
         ctx.partyBenefits = getList("holdings").filter(h => h.status === "active" && terIds.has(h.territoryId)).map(h => {
           const bp = bps.find(b => b.id === h.blueprintId);
           return bp?.partyBenefit ? { name: h.name, place: terIds.get(h.territoryId), text: bp.partyBenefit, territoryId: h.territoryId } : null;

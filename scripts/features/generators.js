@@ -590,8 +590,11 @@ export async function planWorld(opts = {}) {
   // Nombres de territorio
   const used = new Set();
   const uniqueName = () => { for (let i = 0; i < 20; i++) { const s = roll("place", rng); if (!used.has(s)) { used.add(s); return s; } } return roll("place", rng); };
+  // No todos los territorios tienen nombre: sólo capitales, ciudades, lugares señalados y algún paraje
+  const capitalsSet = new Set(realms.map(rl => rl.capital));
   for (const c of cells) {
-    c.name = isWater(c) ? t(c.terrain === "lake" ? "Gen.LakeName" : "Gen.CoastName", { name: roll("place.one", rng) }) : uniqueName();
+    const notable = capitalsSet.has(c) || ["city", "ruins", "volcano"].includes(c.terrain) || (c.terrain === "lake" && rng() < 0.35) || (!isWater(c) && rng() < 0.12);
+    c.name = !notable ? "" : isWater(c) ? t(c.terrain === "lake" ? "Gen.LakeName" : "Gen.CoastName", { name: roll("place.one", rng) }) : uniqueName();
     c.realmIdx = owner.has(c) ? owner.get(c) : -1;
     c.population = isWater(c) ? 0 : Math.round((c.terrain === "city" ? 4000 : c.terrain === "farmland" ? 1800 : 600 + rng() * 1200) / 50) * 50;
     c.stability = c.realmIdx >= 0 ? 50 + Math.floor(rng() * 25) : 40;
@@ -605,8 +608,8 @@ export async function planWorld(opts = {}) {
     const c = free.splice(Math.floor(rng() * free.length), 1)[0];
     threats.push({ cell: c, kind: rng.pick(kinds), level: 1 + Math.floor(rng() * 2) });
   }
-  // Lugares de interés
-  for (const c of landCells) if (rng() < Number(o.poiDensity) / 100) c.pois = [poiFor(c.terrain, rng)];
+  // Lugares de interés (un paraje con algo dentro merece nombre)
+  for (const c of landCells) if (rng() < Number(o.poiDensity) / 100) { c.pois = [poiFor(c.terrain, rng)]; if (!c.name) c.name = uniqueName(); }
   return { seed, cols, rows, cells, realms, threats, fog: !!o.fog, opts: o };
 }
 

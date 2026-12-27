@@ -2335,7 +2335,8 @@
       "CurrentDate": "Fecha del mundo",
       "NextTurn": "Turno (+{n} d)",
       "NextTurnHint": "Avanza el reloj del mundo un periodo de los territorios: producción, obras, marchas, mantenimiento, amenazas e influencia",
-      "Minimap": "Minimapa"
+      "Minimap": "Minimapa",
+      "Unnamed": "{terrain} ({q}, {r})"
     },
     "Army": {
       "Army": "Ejército",

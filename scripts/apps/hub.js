@@ -1,4 +1,5 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
+import { terName } from "../features/realms.js";
 import {
   MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId, promptForm
 } from "../core/utils.js";
@@ -602,7 +603,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "sieges": {
         const busy = new Set(getSieges().filter(x => x.status === "active").map(x => x.territoryId));
         ctx.sieges = getSieges().map(siegeView).reverse();
-        ctx.siegeTerritories = getList("territories").filter(x => !busy.has(x.id)).sort((a, b) => (Number(b.fort) || 0) - (Number(a.fort) || 0)).map(x => ({ value: x.id, label: `${x.name}${Number(x.fort) ? ` · ${t("Realm.Fort")} ${x.fort}` : ""}` }));
+        ctx.siegeTerritories = getList("territories").filter(x => !busy.has(x.id)).sort((a, b) => (Number(b.fort) || 0) - (Number(a.fort) || 0)).map(x => ({ value: x.id, label: `${terName(x)}${Number(x.fort) ? ` · ${t("Realm.Fort")} ${x.fort}` : ""}` }));
         ctx.siegeMaterials = Object.keys(WALL_MATERIALS).map(k => ({ value: k, label: t(`Siege.Material.${k}`), selected: k === "stone" }));
         break;
       }
@@ -642,7 +643,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       case "exploration": {
         ctx.explore = explorationView();
         ctx.clock = await clockView();
-        ctx.explore.territories = [{ value: "", label: "—" }, ...getTerritories().map(x => ({ value: x.id, label: x.name, selected: x.id === ctx.explore.territoryId }))];
+        ctx.explore.territories = [{ value: "", label: "—" }, ...getTerritories().map(x => ({ value: x.id, label: terName(x), selected: x.id === ctx.explore.territoryId }))];
         ctx.explore.actors = game.actors.filter(a => !a.getFlag(MODULE_ID, "kind"));
         ctx.explore.roles = ctx.explore.roles.map(r => ({ ...r, options: [{ value: "", label: "—" }, ...ctx.explore.actors.map(a => ({ value: a.id, label: a.name, selected: a.id === r.actorId }))] }));
         ctx.explore.foodOptions = [{ value: "", label: t("Explore.NoFood") }, ...(enabled("resources") ? getDefs().filter(d => d.scope === "party" || d.scope === "world").map(d => ({ value: d.id, label: d.name, selected: d.id === setting("travelFoodResource") })) : [])];
@@ -695,13 +696,13 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         ctx.armiesList = armiesView().map(a => ({
           ...a,
           realmOptions: [{ value: "", label: "—" }, ...getList("realms").map(r => ({ value: r.id, label: r.name, selected: r.id === a.realmId }))],
-          territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: x.name, selected: x.id === a.territoryId }))],
+          territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: terName(x), selected: x.id === a.territoryId }))],
           commanderOptions: [{ value: "", label: "—" }, ...game.actors.filter(x => !x.getFlag(MODULE_ID, "kind")).map(x => ({ value: x.id, label: x.name, selected: x.id === a.commanderId }))],
           unitRows: (a.units ?? []).map((u, index) => ({ index, count: u.count, name: types.find(x => x.id === u.unitTypeId)?.name ?? "?", img: types.find(x => x.id === u.unitTypeId)?.img })),
           unitOptions: types.map(x => ({ value: x.id, label: x.name }))
         }));
         ctx.hasTerritories = ters.length > 0;
-        ctx.marchOptions = ters.map(x => ({ value: x.id, label: x.name }));
+        ctx.marchOptions = ters.map(x => ({ value: x.id, label: terName(x) }));
         ctx.pending = contested().map(c => ({ territoryId: c.territoryId, place: ters.find(x => x.id === c.territoryId)?.name ?? "?", armies: [...c.armies, ...(c.threats ?? [])].map(a => a.name).join(" · ") }));
         ctx.collection = this.#collectionContext("unitTypes");
         break;

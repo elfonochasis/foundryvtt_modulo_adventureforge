@@ -3,6 +3,7 @@
  * y la familia del personaje (con «Escribir» a cada pariente). El GM escribe como cualquier PNJ o pariente
  * y gestiona las familias.
  */
+import { terName } from "../features/realms.js";
 import { MODULE_ID, t, tpl, escapeHTML, getDragData, setting, formatGameDate } from "../core/utils.js";
 import { enabled, opt } from "../core/features.js";
 import { getList, saveList } from "../core/store.js";
@@ -97,7 +98,7 @@ export class Mailbox extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) 
       ctx.relOptions = familyTags();
       ctx.statusOptions = STATUSES.map(s => ({ value: s, label: t(`Family.Status.${s}`) }));
       ctx.attitudeOptions = [-2, -1, 0, 1, 2].map(v => ({ value: v, label: t(`Family.Attitude.${v}`) }));
-      ctx.territories = getList("territories").map(x => ({ value: x.id, label: x.name }));
+      ctx.territories = getList("territories").map(x => ({ value: x.id, label: terName(x) }));
       ctx.familyEvents = opt("families.events");
       ctx.mailOn = enabled("mail");
     }

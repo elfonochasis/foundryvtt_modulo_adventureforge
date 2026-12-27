@@ -180,7 +180,7 @@
       {{!-- ================= Territorio ================= --}}
       <div class="af-rm-head" style="--af-ter: {{ter.terrainColor}}; --af-realm: {{#if ter.realmColor}}{{ter.realmColor}}{{else}}transparent{{/if}}">
         <span class="af-rm-swatch"></span>
-        {{#if isGM}}<input type="text" class="af-title-input" value="{{ter.name}}" data-ter-field="name" aria-label="{{localize 'AF.Common.Name'}}">{{else}}<h3>{{ter.name}}</h3>{{/if}}
+        {{#if isGM}}<input type="text" class="af-title-input" value="{{ter.name}}" placeholder="{{ter.terLabel}}" data-ter-field="name" aria-label="{{localize 'AF.Common.Name'}}">{{else}}<h3>{{#if ter.name}}{{ter.name}}{{else}}{{ter.terLabel}}{{/if}}</h3>{{/if}}
         <a data-action="clearSel" data-tooltip="AF.Common.Close"><i class="fa-solid fa-xmark"></i></a>
       </div>
       <p class="af-rm-sub"><i class="fa-solid {{ter.terrainIcon}}"></i> {{ter.terrainName}}{{#if ter.realmName}} · <span style="color: {{ter.realmColor}}">■</span> {{ter.realmName}}{{/if}}{{#if ter.capital}} · <i class="fa-solid fa-star af-gold"></i> {{localize "AF.Realm.Capital"}}{{/if}}</p>

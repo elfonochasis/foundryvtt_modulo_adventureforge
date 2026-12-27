@@ -7,6 +7,7 @@
  *  - efectos inmediatos y hasta cuatro opciones, cada una con prueba opcional y efectos de éxito y de fallo.
  * Se tiran una vez por periodo de reino desde el «Mundo vivo».
  */
+import { terName } from "./realms.js";
 import { t, escapeHTML, randomId, setting, setSetting, worldTime, secondsPerDay, partyActors, MODULE_ID } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
@@ -217,7 +218,7 @@ function fmt(text, ctx) {
   const party = ctx.party ?? partyActors();
   return String(text ?? "")
     .replace(/\{actor\}/g, ctx.actor?.name ?? party[0]?.name ?? t("Events.Someone"))
-    .replace(/\{place\}/g, ctx.ter?.name ?? t("Events.Somewhere"))
+    .replace(/\{place\}/g, terName(ctx.ter) || t("Events.Somewhere"))
     .replace(/\{realm\}/g, ctx.realm?.name ?? t("Events.TheRealm"))
     .replace(/\{party\}/g, party.map(a => a.name).join(", ") || t("Events.TheParty"));
 }
@@ -245,7 +246,7 @@ export async function fireEvent(def, ctx) {
   const text = fmt(def.text, ctx);
   const choices = (def.choices ?? []).map((c, i) => `<button type="button" data-af-life-choice="${i}"><i class="fa-solid ${c.check ? "fa-dice-d20" : "fa-hand-pointer"}"></i> ${escapeHTML(fmt(c.label, ctx))}${c.check ? ` <small>${escapeHTML(adapter().checkLabel(c.check))}${n0(c.dc) ? ` · ${n0(c.dc)}` : ""}</small>` : ""}</button>`).join("");
   // Quién o dónde: el personaje; el reino si es un suceso de reino; si no, el lugar
-  const who = ctx.actor?.name ?? (def.scope === "realm" ? ctx.realm?.name : null) ?? ctx.ter?.name ?? ctx.realm?.name ?? "";
+  const who = ctx.actor?.name ?? (def.scope === "realm" ? ctx.realm?.name : null) ?? (terName(ctx.ter) || ctx.realm?.name) ?? "";
   const content = `<div class="af-life-event" data-scope="${def.scope}"><h3><i class="fa-solid ${escapeHTML(def.icon || "fa-star")}"></i> ${escapeHTML(def.name)}</h3>
     <p class="af-life-meta">${escapeHTML(t(`Events.Scope.${def.scope}`))}${who ? ` · ${escapeHTML(who)}` : ""}</p><p>${escapeHTML(text)}</p>
     ${outcome.length ? `<ul class="af-life-out">${outcome.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
@@ -347,14 +348,14 @@ export async function applyEffects(effects, ctx) {
         case "rumor": {
           if (!enabled("rumors") || !text) break;
           const { newRumor } = await import("./rumors.js");
-          await saveList("rumors", [...getList("rumors"), { ...newRumor(), text, location: ctx.ter?.name ?? "", auto: true }]);
+          await saveList("rumors", [...getList("rumors"), { ...newRumor(), text, location: terName(ctx.ter) || "", auto: true }]);
           out.push(t("Events.Fx.Rumor"));
           break;
         }
         case "quest": {
           if (!enabled("quests") || !text) break;
           const Q = await import("./quests.js");
-          await Q.upsertQuest(Q.newQuest({ title: text, status: "available", location: ctx.ter?.name ?? "", category: t("Events.Title"), description: `<p>${escapeHTML(fmt((ctx.def?.text) ?? "", ctx))}</p>`, custom: { lifeEvent: true } }));
+          await Q.upsertQuest(Q.newQuest({ title: text, status: "available", location: terName(ctx.ter) || "", category: t("Events.Title"), description: `<p>${escapeHTML(fmt((ctx.def?.text) ?? "", ctx))}</p>`, custom: { lifeEvent: true } }));
           out.push(t("Events.Fx.Quest", { title: escapeHTML(text) }));
           break;
         }
@@ -366,7 +367,7 @@ export async function applyEffects(effects, ctx) {
           if (e.type === "stability") ter.stability = Math.max(0, Math.min(100, n0(ter.stability ?? 50) + v));
           else ter.population = Math.max(0, Math.round(n0(ter.population) * (1 + v / 100)));
           await saveList("territories", ters);
-          out.push(t(`Events.Fx.${e.type === "stability" ? "Stability" : "Population"}`, { place: escapeHTML(ter.name), n: v > 0 ? `+${v}` : v }));
+          out.push(t(`Events.Fx.${e.type === "stability" ? "Stability" : "Population"}`, { place: escapeHTML(terName(ter)), n: v > 0 ? `+${v}` : v }));
           break;
         }
         case "unrest": {
@@ -382,7 +383,7 @@ export async function applyEffects(effects, ctx) {
           if (getList("threats").length >= max) break;
           const { spawnThreat } = await import("./threats.js");
           const th = await spawnThreat(ctx.ter.id, THREAT_KINDS.includes(e.ref) ? e.ref : "bandits", n0(e.amount) > 1 ? { level: Math.min(5, n0(e.amount)) } : {});
-          out.push(t("Events.Fx.Threat", { name: escapeHTML(th.name), place: escapeHTML(ctx.ter.name) }));
+          out.push(t("Events.Fx.Threat", { name: escapeHTML(th.name), place: escapeHTML(terName(ctx.ter)) }));
           break;
         }
         case "clock": {

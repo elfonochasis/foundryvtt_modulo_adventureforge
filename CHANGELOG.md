@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.35.0
+### Territorios sin nombre
+
+- **No todos los territorios tienen nombre:** los hexágonos pintados a mano, los de un mapa importado y la mayoría de los de un mundo al azar nacen sin nombre y sin rótulo. En los mundos al azar sólo se nombran las capitales, las ciudades, las ruinas, los volcanes, los parajes con lugar de interés y algún lago o paraje suelto.
+- Donde hace falta nombrarlos (panel, listas, avisos, crónica, mundo vivo, sucesos, ejércitos, asedios, exploración, correo, West Marches…) se muestran por terreno y coordenadas, «Bosque (3, −2)», sin guardar ese texto como nombre.
+- El panel del territorio muestra ese texto como sugerencia en el campo del nombre; basta escribir uno para que aparezca en el mapa.
+- La base de West Marches se puede elegir entre todos los territorios, no sólo los que tienen nombre.
+
 ## 2.34.0
 ### Mapa y ciudades en pixel art
 

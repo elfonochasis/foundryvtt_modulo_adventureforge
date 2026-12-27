@@ -40,9 +40,21 @@ export function newRealm() {
   };
 }
 
+/**
+ * Nombre visible de un territorio. No todos tienen nombre: los que no lo tienen se muestran
+ * por su terreno y sus coordenadas («Bosque (3, −2)»), y en el mapa van sin rótulo.
+ */
+let terrainCache = { at: 0, map: new Map() };
+export function terName(ter) {
+  if (!ter) return "";
+  if (ter.name) return ter.name;
+  if (Date.now() - terrainCache.at > 1000) terrainCache = { at: Date.now(), map: new Map(getList("terrains").map(x => [x.id, x.name])) };
+  return t("Realm.Unnamed", { terrain: terrainCache.map.get(ter.terrainId) || t("Realm.Territory"), q: ter.q ?? 0, r: ter.r ?? 0 });
+}
+
 export function newTerritory(data = {}) {
   return {
-    id: randomId(), name: t("Realm.NewTerritory"), q: 0, r: 0, terrainId: "", realmId: "", traitIds: [],
+    id: randomId(), name: "", q: 0, r: 0, terrainId: "", realmId: "", traitIds: [],
     population: 1000, stability: 50, development: 1, fort: 0, slots: "", yields: [], notes: "", visible: true, ...data
   };
 }
@@ -389,7 +401,7 @@ export async function realmsTick(days) {
       ter.claim = ter.claim?.realmId === inf.dominant ? { realmId: inf.dominant, n: n0(ter.claim.n) + n } : { realmId: inf.dominant, n };
       if (ter.claim.n >= 3) {
         ter.realmId = inf.dominant; delete ter.claim;
-        lines.push(t("Realm.Annexed", { name: escapeHTML(ter.name), realm: escapeHTML(realmsById.get(inf.dominant)?.name ?? "?") }));
+        lines.push(t("Realm.Annexed", { name: escapeHTML(terName(ter)), realm: escapeHTML(realmsById.get(inf.dominant)?.name ?? "?") }));
       }
     } else if (!ter.realmId) delete ter.claim;
     for (let i = 0; i < n; i++) {
@@ -402,7 +414,7 @@ export async function realmsTick(days) {
       const g = ((n0(ter.stability) - 50) / 1000 + n0(st.growth) / 100) * (Number(setting("popGrowthMult")) || 1);
       ter.population = Math.max(0, Math.round(n0(ter.population) * (1 + g)));
     }
-    if (ter.stability <= 10) lines.push(t("Realm.Unrest", { name: escapeHTML(ter.name) }));
+    if (ter.stability <= 10) lines.push(t("Realm.Unrest", { name: escapeHTML(terName(ter)) }));
     // Producción: se agrupa por reino para dar una sola línea por reino
     const realm = st.realm;
     if (realm && st.yields.length) {

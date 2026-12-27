@@ -10,6 +10,7 @@
  * Ideas de guías de señoríos y de propiedades; cifras y textos propios. Características «buildings.estates»,
  * «buildings.mines», «buildings.landPrice», «realms.influence».
  */
+import { terName } from "./realms.js";
 import { t, escapeHTML, setting, MODULE_ID, worldTime } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
@@ -170,14 +171,14 @@ registerHandler("influence", async ({ actorUuid, territoryId, op, days = 1, poin
     await pay(d * (n0(setting("influenceDayCost")) || 0));
     if (setting("craftAdvancesTime") && game.user.isGM) await game.time.advance(d * 86400);
     const v = await addInfluence(actor.id, territoryId, d);
-    await chat(t("Influence.Garnered", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, n: d, place: escapeHTML(ter.name), total: v }), { actor });
+    await chat(t("Influence.Garnered", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, n: d, place: escapeHTML(terName(ter)), total: v }), { actor });
     return v;
   }
   if (op === "buy") {
     const p = Math.max(1, Math.floor(n0(points)));
     await pay(p * (n0(setting("influenceBuyCost")) || 0));
     const v = await addInfluence(actor.id, territoryId, p);
-    await chat(t("Influence.Bought", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, n: p, place: escapeHTML(ter.name), total: v }), { actor });
+    await chat(t("Influence.Bought", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, n: p, place: escapeHTML(terName(ter)), total: v }), { actor });
     return v;
   }
   if (op === "favor") {
@@ -187,7 +188,7 @@ registerHandler("influence", async ({ actorUuid, territoryId, op, days = 1, poin
     let detail = "";
     if (favor === "rumor") {
       const rumors = getList("rumors");
-      const r = rumors.find(x => !x.public && !x.stale && !(x.revealedTo ?? []).includes(actor.id) && (!x.location || x.location === ter.name || x.location === ter.id)) ?? rumors.find(x => !x.public && !(x.revealedTo ?? []).includes(actor.id));
+      const r = rumors.find(x => !x.public && !x.stale && !(x.revealedTo ?? []).includes(actor.id) && (!x.location || x.location === terName(ter) || x.location === ter.id)) ?? rumors.find(x => !x.public && !(x.revealedTo ?? []).includes(actor.id));
       if (!r) throw new Error(t("Influence.NoRumor"));
       (r.revealedTo ??= []).push(actor.id);
       await saveList("rumors", rumors);
@@ -203,7 +204,7 @@ registerHandler("influence", async ({ actorUuid, territoryId, op, days = 1, poin
       const ts = getList("territories"); const x = ts.find(y => y.id === territoryId);
       x.stability = Math.min(100, n0(x.stability) + 5);
       await saveList("territories", ts);
-      detail = ter.name;
+      detail = terName(ter);
     } else if (favor === "audience") {
       const realm = getList("realms").find(r => r.id === ter.realmId);
       if (!realm?.factionId) throw new Error(t("Influence.NoRealm"));
@@ -212,7 +213,7 @@ registerHandler("influence", async ({ actorUuid, territoryId, op, days = 1, poin
       detail = realm.name;
     }
     const v = await addInfluence(actor.id, territoryId, -cost);
-    await chat(t("Influence.Favor", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, favor: t(`Influence.FavorName.${favor}`), detail: escapeHTML(String(detail).slice(0, 80)), place: escapeHTML(ter.name) }), { actor, whisperGM: favor === "rumor" });
+    await chat(t("Influence.Favor", { actor: `<strong>${escapeHTML(actor.name)}</strong>`, favor: t(`Influence.FavorName.${favor}`), detail: escapeHTML(String(detail).slice(0, 80)), place: escapeHTML(terName(ter)) }), { actor, whisperGM: favor === "rumor" });
     return { total: v, detail };
   }
   throw new Error(t("Errors.NotFound"));
@@ -226,7 +227,7 @@ export function influenceView(actorId, territoryId) {
   const A = adapter();
   const pts = influenceOf(actorId, territoryId);
   return {
-    territoryId, place: ter.name, points: pts, cap: influenceCap(territoryId), pct: Math.round(pts / influenceCap(territoryId) * 100),
+    territoryId, place: terName(ter), points: pts, cap: influenceCap(territoryId), pct: Math.round(pts / influenceCap(territoryId) * 100),
     dayCost: A.formatMoney(n0(setting("influenceDayCost"))), buyCost: A.formatMoney(n0(setting("influenceBuyCost"))),
     favors: Object.entries(FAVORS).map(([k, c]) => ({ key: k, cost: c, label: t(`Influence.FavorName.${k}`), hint: t(`Influence.FavorHint.${k}`), can: pts >= c }))
   };

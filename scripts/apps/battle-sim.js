@@ -1,4 +1,5 @@
 /* Simulador de batallas: compone dos bandos con ejércitos o unidades sueltas, elige campo y simula */
+import { terName } from "../features/realms.js";
 import { t, tpl } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { getTerritories, terrainOf, parseMods } from "../features/realms.js";
@@ -115,7 +116,7 @@ export class BattleSim extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
     const ctx = {
       isGM, sides, hasTypes: types.length > 0, stratagemsOn: opt("armies.stratagems"), eventsOn: opt("armies.battleEvents"),
       field: this._field,
-      territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: x.name, selected: x.id === this._field.territoryId }))],
+      territoryOptions: [{ value: "", label: "—" }, ...ters.map(x => ({ value: x.id, label: terName(x), selected: x.id === this._field.territoryId }))],
       terrainOptions: [{ value: "", label: t("Battle.OpenField") }, ...getList("terrains").map(x => ({ value: x.id, label: x.name, selected: x.id === this._field.terrainId }))],
       fieldText: built.terrain?.name || t("Battle.OpenField"),
       fieldDefense: built.terrain ? n0(built.terrain.defense) + n0(built.fort) * 15 : 0,

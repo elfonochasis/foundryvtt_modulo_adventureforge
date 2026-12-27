@@ -4,6 +4,7 @@
  * que producen cada periodo: ingresos, objetos, reputación, avance de relojes y oferta en el mercado.
  */
 const n0 = v => Number(v) || 0;
+import { terName } from "./realms.js";
 import { t, randomId, escapeHTML, setting, partyActors } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { registerHandler, call } from "../core/socket.js";
@@ -131,7 +132,7 @@ registerHandler("build", async ({ blueprintId, payerUuid, name, regionId, stockp
   if (territoryId) {
     ter = getList("territories").find(x => x.id === territoryId);
     if (!ter) throw new Error(t("Errors.NotFound"));
-    if (territoryStats(ter).slotsFree <= 0) throw new Error(t("Realm.NoSlots", { name: ter.name }));
+    if (territoryStats(ter).slotsFree <= 0) throw new Error(t("Realm.NoSlots", { name: terName(ter) }));
     const req = requirementsFor(bp, ter);
     if (!req.ok && !(user.isGM && free)) throw new Error(req.fails.join(" · "));
     if (cell) { const av = cellAvailable(ter, cell); if (!av.ok) throw new Error(av.reason); }
@@ -460,7 +461,7 @@ export function holdingsView({ actorIds = null } = {}) {
         img: bp.img,
         blueprintName: bp.name ?? "?",
         ownerName: game.actors.get(h.ownerId)?.name ?? t("Building.Party"),
-        territoryName: ters.find(x => x.id === h.territoryId)?.name ?? "",
+        territoryName: terName(ters.find(x => x.id === h.territoryId)),
         progress: h.status === "building" ? Math.round(100 * (1 - h.remaining / total)) : 100,
         statusLabel: t(`Building.Status.${h.status}`),
         income: bp.income ? A.formatMoney((Number(bp.income) || 0) * L(h)) : null,

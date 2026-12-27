@@ -5,6 +5,7 @@
  *  - Ciudad: la cuadrícula de un territorio con sus edificios; se construye arrastrando planos desde la paleta.
  * El GM edita (pintar terreno/reino/casillas, mover ejércitos y edificios); los jugadores sólo ven lo visible.
  */
+import { terName } from "../features/realms.js";
 import { t, tpl, escapeHTML, promptForm, confirm, setting, formatGameDate, worldTime } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
@@ -200,6 +201,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           threatsList: threatsView({ isGM }).filter(x => x.territoryId === ter.id),
           contested: contested().some(c => c.territoryId === ter.id),
           influenceText: infl?.dominant ? `${realms.find(r => r.id === infl.dominant)?.name ?? "?"} · ${infl.strength}${infl.contested ? ` (${t("Realm.Contested")})` : ""}` : "",
+          terLabel: terName(ter),
           terrainOptions: terrains.map(x => ({ value: x.id, label: x.name, selected: x.id === ter.terrainId })),
           realmOptions: [{ value: "", label: "—" }, ...getRealms().map(r => ({ value: r.id, label: r.name, selected: r.id === ter.realmId }))],
           traitOptions: getTraits().map(x => ({ id: x.id, name: x.name, icon: x.icon, color: x.color, checked: (ter.traitIds ?? []).includes(x.id), description: x.description })),
@@ -599,7 +601,8 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         const n = holdings.filter(h => h.territoryId === ter.id).length;
         for (let i = 0; i < Math.min(n, 5); i++) this.#el("rect", { x: p.x - (Math.min(n, 5) * 7 - 2) / 2 + i * 7, y: p.y + SIZE * 0.55, width: 5, height: 5, class: "af-rm-bld" }, top);
       }
-      if (this._show.labels && !ter.hideLabel) {
+      // Sólo llevan rótulo los territorios con nombre propio
+      if (this._show.labels && !ter.hideLabel && ter.name) {
         // Los nombres largos se estrechan para no salirse del hexágono
         const txt = this.#el("text", { x: p.x, y: p.y + SIZE * 0.42, class: "af-rm-label" }, top);
         txt.textContent = ter.name;
@@ -965,7 +968,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     this.#el("rect", { x: cx - 18, y: cy - 42, width: 36, height: 42, rx: 18, fill: "#3b2a1c" }, keep);
     }
     const name = this.#el("text", { x: cx, y: px ? cy - Math.min(W * 0.46, cw * 1.35) / 2 - 24 : cy - ch - 78, class: "af-h-title" }, root);
-    name.textContent = ter.name;
+    name.textContent = terName(ter);
     // Ranuras: tres filas, de la del fondo (más pequeña) a la del frente
     const slots = grid.cells.filter(c => !c.type).sort((a, b) => (a.locked - b.locked) || a.d - b.d);
     const open = slots.filter(c => !c.locked);
@@ -1281,7 +1284,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const c of d.changed.values()) {
       let ter = c.id ? list.find(x => x.id === c.id) : null;
       if (!ter) {
-        ter = newTerritory({ q: c.q, r: c.r, terrainId: this._brushTerrain, realmId: this._mode === "realm" ? this._brushRealm : "", name: this.#autoName(++count) });
+        ter = newTerritory({ q: c.q, r: c.r, terrainId: this._brushTerrain, realmId: this._mode === "realm" ? this._brushRealm : "", name: "" });
         list.push(ter);
       }
       if (this._mode === "paint") ter.terrainId = this._brushTerrain;
@@ -1290,14 +1293,9 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     await saveList("territories", list);
   }
 
-  #autoName(n) {
-    const terrain = getList("terrains").find(x => x.id === this._brushTerrain);
-    return `${terrain?.name ?? t("Realm.NewTerritory")} ${n}`;
-  }
-
   async #create(q, r) {
     const list = getTerritories();
-    const ter = newTerritory({ q, r, terrainId: this._brushTerrain, realmId: this._brushRealm, name: this.#autoName(list.length + 1) });
+    const ter = newTerritory({ q, r, terrainId: this._brushTerrain, realmId: this._brushRealm, name: "" });
     list.push(ter);
     await saveList("territories", list);
     return ter;
@@ -1341,7 +1339,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     // En la casilla elegida o en la primera libre
     let cell = this._cityCell;
     if (!cell) cell = cityGrid(ter).cells.find(c => !c.type && !c.locked && !c.holdingId)?.key;
-    if (!cell) return ui.notifications.warn(t("Realm.NoSlots", { name: ter.name }));
+    if (!cell) return ui.notifications.warn(t("Realm.NoSlots", { name: terName(ter) }));
     await this.#build(bpId, cell, { free: event.shiftKey });
     this._cityCell = null;
   }
@@ -1361,7 +1359,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   static async #deleteTer() {
     const ter = getTerritories().find(x => x.id === this._sel?.id);
-    if (!ter || !(await confirm(t("Realm.DeleteTerritory"), t("Realm.ConfirmDelete", { name: escapeHTML(ter.name) })))) return;
+    if (!ter || !(await confirm(t("Realm.DeleteTerritory"), t("Realm.ConfirmDelete", { name: escapeHTML(terName(ter)) })))) return;
     await saveList("territories", getTerritories().filter(x => x.id !== ter.id));
     this._sel = null;
   }
@@ -1378,7 +1376,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #newArmyHere() {
     const ter = getTerritories().find(x => x.id === this._sel?.id);
     if (!ter) return;
-    const army = newArmy({ territoryId: ter.id, realmId: ter.realmId, name: `${t("Army.NewArmy")} (${ter.name})` });
+    const army = newArmy({ territoryId: ter.id, realmId: ter.realmId, name: `${t("Army.NewArmy")} (${terName(ter)})` });
     await saveList("armies", [...getList("armies"), army]);
     this._sel = { type: "army", id: army.id };
   }
@@ -1386,7 +1384,7 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #threatHere() {
     const ter = getTerritories().find(x => x.id === this._sel?.id);
     if (!ter) return;
-    const res = await promptForm(t("Threat.NewHere", { name: ter.name }), `
+    const res = await promptForm(t("Threat.NewHere", { name: terName(ter) }), `
       <div class="form-group"><label>${t("Threat.KindLabel")}</label><select name="kind">${Object.keys(THREAT_KINDS).map(k => `<option value="${k}">${t(`Threat.Kind.${k}`)}</option>`).join("")}</select></div>
       <div class="form-group"><label>${t("Threat.Level")}</label><input type="number" name="level" value="1" min="1" max="5"></div>`, t("Common.Create"));
     if (!res) return;

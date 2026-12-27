@@ -7,6 +7,7 @@
  *  - Cargos de viaje: guía, vigía, forrajeador, cazador y explorador. Cada cargo ocupado mejora una tirada.
  *  - Clima por estación: cambia una vez al día y multiplica el ritmo de marcha.
  */
+import { terName } from "./realms.js";
 import { TRANSPORTS, TRANSPORT_GROUPS, TERRAIN_GROUP, L as LANG } from "../data/catalog.js";
 import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
@@ -207,7 +208,7 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     totalDays += days; dayClock += days;
     // Un cambio de clima por día completo
     while (dayClock >= 1) { dayClock -= 1; weather = rollWeather(season, rng); }
-    const entry = { id: ter.id, name: ter.name, days: Math.round(days * 10) / 10, weather, events: [] };
+    const entry = { id: ter.id, name: terName(ter), days: Math.round(days * 10) / 10, weather, events: [] };
     // Perderse (opción «realms.getLost»): según el terreno y el clima; el guía reduce el riesgo a la mitad
     if (opt("realms.getLost")) {
       const { lostChanceOf } = await import("./realms.js");
@@ -346,7 +347,7 @@ export async function rollEncounterAt(territoryId) {
   const rng = makeRng(randomSeed());
   const what = encounterFor(patternOf(terrainOf(ter)), rng);
   await ChatMessage.create({
-    content: `<div class="af-journey"><h3><i class="fa-solid fa-dragon"></i> ${escapeHTML(ter.name)}</h3><p>${escapeHTML(t("Explore.Encounter", { what }))}</p></div>`,
+    content: `<div class="af-journey"><h3><i class="fa-solid fa-dragon"></i> ${escapeHTML(terName(ter))}</h3><p>${escapeHTML(t("Explore.Encounter", { what }))}</p></div>`,
     speaker: ChatMessage.getSpeaker({ alias: t("Explore.Journal") }), whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id)
   });
   return what;
@@ -358,7 +359,7 @@ export function explorationView() {
   const ter = getList("territories").find(x => x.id === p.territoryId);
   const w = currentWeather();
   return {
-    placed: !!ter, territoryId: p.territoryId, territoryName: ter?.name ?? "", pace: p.pace,
+    placed: !!ter, territoryId: p.territoryId, territoryName: terName(ter) || "", pace: p.pace,
     weather: w, weatherLabel: t(`Weather.${w}`), weatherImg: `modules/adventure-forge/assets/icons/weather/${w}.svg`, weatherSpeed: WEATHER[w]?.speed ?? 1,
     roles: Object.entries(TRAVEL_ROLES).map(([k, r]) => {
       const a = game.actors.get(p.roles?.[k] ?? "");

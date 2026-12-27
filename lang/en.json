@@ -2335,7 +2335,8 @@
       "CurrentDate": "World date",
       "NextTurn": "Turn (+{n} d)",
       "NextTurnHint": "Advances the world clock by one territory period: production, construction, marches, upkeep, threats and influence",
-      "Minimap": "Minimap"
+      "Minimap": "Minimap",
+      "Unnamed": "{terrain} ({q}, {r})"
     },
     "Army": {
       "Army": "Army",

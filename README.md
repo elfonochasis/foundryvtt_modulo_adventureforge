@@ -291,6 +291,8 @@ Desde la ficha de cualquier actor, el botón **Redes** abre las redes en las que
 
 El mapa se dibuja en **pixel art**, al estilo de los Heroes of Might and Magic y Civilization clásicos: cada terreno tiene su textura de bloques, los hexágonos tienen relieve (pared de tierra debajo y agua hundida, con la orilla asomando), y los bosques, montañas, pueblos, torres y castillos son sprites dibujados a mano. Funciona con cualquier terreno, también los que crees tú: la textura sale de su color. Si prefieres el dibujo anterior, en *Configurar* cambia **Estilo del mapa** a *Vectorial clásico*.
 
+**No todos los territorios tienen nombre.** Sólo llevan rótulo en el mapa los que lo tienen: capitales, ciudades, ruinas, parajes con algo dentro o los que tú bautices. Los demás se ven por su terreno y, en listas, avisos y crónicas, se nombran por terreno y coordenadas («Bosque (3, −2)»). Los mundos generados al azar y los hexágonos que pintas a mano nacen sin nombre; escríbelo en el panel del territorio cuando lo necesites.
+
 ![Detalle del mapa en pixel art](docs/screenshots/mapa-pixel.webp)
 
 1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón *Mapa del reino* de los controles o *Panel → Reinos → Abrir mapa*.

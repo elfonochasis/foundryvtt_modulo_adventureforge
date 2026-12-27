@@ -4,6 +4,7 @@
  * Tipos: text, textarea, number, checkbox, select, image, check, item, pairs, actors,
  *        rescosts (lista de recursos personalizados con cantidad; «formula: true» admite tiradas)
  */
+import { terName } from "../features/realms.js";
 import { t } from "../core/utils.js";
 import { newAchievement } from "../features/social.js";
 import { newRumor } from "../features/rumors.js";
@@ -186,7 +187,7 @@ export const COLLECTIONS = {
       { name: "color", type: "text", label: "Common.Color" },
       { name: "factionId", type: "select", label: "Realm.Faction", hint: "Realm.FactionHint", options: () => ({ "": "—", ...Object.fromEntries(getList("factions").map(f => [f.id, f.name])) }) },
       { name: "rulerId", type: "select", label: "Realm.Ruler", options: () => ({ "": "—", ...Object.fromEntries(game.actors.filter(a => !a.getFlag("adventure-forge", "kind")).map(a => [a.id, a.name])) }) },
-      { name: "capitalId", type: "select", label: "Realm.Capital", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, x.name])) }) },
+      { name: "capitalId", type: "select", label: "Realm.Capital", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, terName(x)])) }) },
       { name: "visible", type: "checkbox", label: "Realm.Visible" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
     ]
@@ -268,7 +269,7 @@ export const COLLECTIONS = {
       { name: "img", type: "image" },
       { name: "name", type: "text", label: "Common.Name" },
       { name: "kind", type: "select", label: "Threat.KindLabel", options: () => Object.fromEntries(Object.keys(THREAT_KINDS).map(k => [k, t(`Threat.Kind.${k}`)])) },
-      { name: "territoryId", type: "select", label: "Realm.Territory", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, x.name])) }) },
+      { name: "territoryId", type: "select", label: "Realm.Territory", options: () => ({ "": "—", ...Object.fromEntries(getList("territories").map(x => [x.id, terName(x)])) }) },
       { name: "color", type: "text", label: "Common.Color" },
       { name: "level", type: "number", label: "Threat.Level" },
       { name: "maxLevel", type: "number", label: "Threat.MaxLevel" },

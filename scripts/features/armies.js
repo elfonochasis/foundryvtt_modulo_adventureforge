@@ -2,6 +2,7 @@
  * Ejércitos: tipos de unidad («unitTypes») y ejércitos («armies») con mando, moral, ubicación en el mapa del reino,
  * marcha por territorios, reclutamiento con coste y mantenimiento por periodo pagados con recursos del reino.
  */
+import { terName } from "./realms.js";
 import { UNITS as EXTRA_UNITS, L } from "../data/catalog.js";
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
@@ -355,7 +356,7 @@ export function sidesFromArmies(armyIdsA, armyIdsB, { defender = 1, territoryId 
   const st = ter ? territoryStats(ter) : null;
   return {
     sides: [side(armyIdsA, 0), side(armyIdsB, 1)],
-    terrain: st ? { defense: st.defense - n0(ter.fort) * 15, mods: st.battleMods, name: ter.name } : null,
+    terrain: st ? { defense: st.defense - n0(ter.fort) * 15, mods: st.battleMods, name: terName(ter) } : null,
     fort: n0(ter?.fort)
   };
 }
@@ -425,7 +426,7 @@ export async function applyBattle(result, { territoryId = "", conquer = false } 
       ter.realmId = winnerArmy.realmId;
       ter.stability = Math.max(0, n0(ter.stability) - 25);
       await saveList("territories", ters);
-      await logActivity("army", t("Army.Conquered", { place: escapeHTML(ter.name) }));
+      await logActivity("army", t("Army.Conquered", { place: escapeHTML(terName(ter)) }));
     }
   }
   callPost("battle", { result, territoryId, conquer });
@@ -452,7 +453,7 @@ export function armiesView() {
     const dest = a.path?.length ? ters.find(x => x.id === a.path.at(-1)) : null;
     return {
       ...a, size: armySize(a), realmName: realm?.name ?? "", realmColor: realm?.color ?? "#888",
-      territoryName: ter?.name ?? "", destName: dest?.name ?? "", marching: a.status === "marching",
+      territoryName: terName(ter) || "", destName: terName(dest) || "", marching: a.status === "marching",
       eta: a.path?.length ? etaDays(a, types) : 0, speed: Math.round(armySpeed(a, types) * 100) / 100,
       commanderName: a.commanderId ? game.actors.get(a.commanderId)?.name ?? "" : "",
       vet: opt("armies.veterancy") ? (() => { const v = veterancyOf(a.xp); return { key: v.key, label: t(`Army.Vet.${v.key}`), xp: n0(a.xp), atk: v.atk, morale: v.morale }; })() : null,

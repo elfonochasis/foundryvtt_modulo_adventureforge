@@ -8,6 +8,7 @@
  *  - Asalto: abre el simulador con la fortificación reducida según el estado de las murallas.
  * Inspirado en las reglas de asedio de los manuales de guerra; valores y textos propios.
  */
+import { terName } from "./realms.js";
 import { t, escapeHTML, randomId, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { chat, logActivity } from "../core/events.js";
@@ -26,7 +27,7 @@ export function newSiege(territory, { material = "stone", attackerIds = [], supp
   const wall = mat.hp * fort;
   const gate = Math.round(mat.hp * 0.4 * fort);
   return {
-    id: randomId(), territoryId: territory?.id ?? "", name: territory?.name ?? "", material, fort,
+    id: randomId(), territoryId: territory?.id ?? "", name: terName(territory), material, fort,
     wallHp: wall, wallMax: wall, gateHp: gate, gateMax: gate,
     attackerIds, engines: [], tactic: "bombard", supplies, suppliesMax: supplies,
     mine: 0, spies: 0, day: 0, status: "active", log: []

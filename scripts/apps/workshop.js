@@ -5,6 +5,7 @@
  *  - Despiece: criaturas derrotadas de la escena; tasar, elegir cómo murió y despiezar.
  *  - Equipo: durabilidad del equipo del personaje, reparar (GM) y desguazar objetos.
  */
+import { terName } from "../features/realms.js";
 import { panelAllowed, currentPhase } from "../features/phases.js";
 import { t, tpl, MODULE_ID, getDragData } from "../core/utils.js";
 import { getList } from "../core/store.js";
@@ -104,7 +105,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       const { getParty } = await import("../features/exploration.js");
       const terId = getParty().territoryId;
       const ter = getList("territories").find(x => x.id === terId);
-      ctx.place = ter?.name ?? "";
+      ctx.place = terName(ter) || "";
       ctx.nodes = (await nodesAt(terId, { actor })).map(n => ({ ...n, disabled: n.locked || n.noUses }));
       ctx.depletion = opt("professions.depletion") && terId ? depletionView(terId) : null;
       if (opt("professions.spoilage")) {

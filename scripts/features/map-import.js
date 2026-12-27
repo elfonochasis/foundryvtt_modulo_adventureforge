@@ -246,17 +246,15 @@ export async function createMapTerritories(terr, { name = "Mapa", kind = "world"
     img: `modules/adventure-forge/assets/icons/banners/${REALM_BANNERS[i % REALM_BANNERS.length]}.svg`
   }));
   const made = [];
-  let n = 0;
   for (const [k, key] of terr) {
     const [c, r] = k.split(",").map(Number);
     const q = c - (r - (r & 1)) / 2 + offQ;
     if (taken.has(`${q},${r}`)) continue;
     const ri = owner.get(k);
     const realm = ri !== undefined ? newRealms[ri] : null;
-    const terrainName = tOf(key)?.name ?? t(`Realm.TerrainName.${key}`);
     const ter = newTerritory({
       q, r, terrainId: tOf(key)?.id ?? "", realmId: WATER.has(key) ? "" : realm?.id ?? "", worldMap: id, visible: true, hideLabel: true,
-      name: `${terrainName} ${++n}`, population: Math.round((POP[key] ?? 300) * (0.7 + ((c * 7 + r * 13) % 10) / 16)),
+      name: "", population: Math.round((POP[key] ?? 300) * (0.7 + ((c * 7 + r * 13) % 10) / 16)),
       development: WATER.has(key) ? 0 : 1, stability: 50 + ((c * 3 + r * 5) % 20)
     });
     if (owner.capitals?.includes(k) && realm) { ter.name = realm.name; ter.hideLabel = false; ter.development = 4; ter.fort = 2; ter.population = 12000; realm.capitalId = ter.id; }
