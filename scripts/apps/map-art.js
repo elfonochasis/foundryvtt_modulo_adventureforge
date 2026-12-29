@@ -102,9 +102,12 @@ export function hexDecor(pattern, cx, cy, size, q, r, { dense = 1, scale = 1 } =
 }
 
 /** Mezcla un color #rrggbb con blanco (k>0) o negro (k<0). */
+// Los colores llegan de datos editables o importados y acaban dentro de atributos SVG: sólo se dejan pasar caracteres de color CSS
+export const safeColor = c => /^[#\w(),.%\s-]+$/.test(String(c ?? "")) ? String(c) : "#6a6a6a";
+
 export function shade(hex, k) {
   const m = String(hex ?? "").match(/^#?([0-9a-f]{6})$/i);
-  if (!m) return hex;
+  if (!m) return safeColor(hex);
   const n = parseInt(m[1], 16);
   const ch = [n >> 16, (n >> 8) & 255, n & 255].map(c => Math.round(k >= 0 ? c + (255 - c) * k : c * (1 + k)));
   return `#${ch.map(c => c.toString(16).padStart(2, "0")).join("")}`;

@@ -1,7 +1,7 @@
 /**
  * Editor de acontecimientos (v2.21): lista por ámbito y ficha con condiciones, texto, efectos y opciones.
  */
-import { t, tpl, setting, MODULE_ID } from "../core/utils.js";
+import { t, tpl, setting, MODULE_ID, dialogClasses } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { AFMixin, withBusy } from "./base.js";
 import { adapter } from "../adapters/index.js";
@@ -31,7 +31,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
       removeChoice: function (event, target) { this.#edit(d => { d.choices.splice(Number(target.dataset.index), 1); }); },
       loadPack: async function () { const n = await loadEventPack(); ui.notifications.info(t("Events.PackLoaded", { n })); },
       resetPack: async function () {
-        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Events.ResetPack") }, content: `<p>${t("Events.ResetPackHint")}</p>` });
+        const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Events.ResetPack") }, content: `<p>${t("Events.ResetPackHint")}</p>` });
         if (ok) { await loadEventPack({ replace: true }); ui.notifications.info(t("Events.PackReset")); }
       },
       exportJson: function () { foundry.utils.saveDataToFile(JSON.stringify(getList("lifeEvents"), null, 2), "text/json", "adventure-forge-events.json"); },
@@ -155,7 +155,7 @@ export class EventEditor extends AFMixin(HandlebarsApplicationMixin(ApplicationV
   static async #remove() {
     const d = getList("lifeEvents").find(x => x.id === this._sel);
     if (!d) return;
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Events.Delete") }, content: `<p>${t("Events.DeleteConfirm", { name: foundry.utils.escapeHTML(d.name) })}</p>` });
+    const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Events.Delete") }, content: `<p>${t("Events.DeleteConfirm", { name: foundry.utils.escapeHTML(d.name) })}</p>` });
     if (!ok) return;
     await saveList("lifeEvents", getList("lifeEvents").filter(x => x.id !== d.id));
     this._sel = null;

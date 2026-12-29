@@ -1264,7 +1264,10 @@ Hooks.on("adventure-forge.calculatePrice", ctx => {
 ## Preguntas frecuentes y problemas
 
 **Los jugadores no pueden comprar ni abrir cofres.**
-Tiene que haber un GM conectado: las acciones de los jugadores las ejecuta el GM. Comprueba también que el jugador tiene un personaje propio seleccionado en la barra de la ficha.
+Tiene que haber un GM conectado: las acciones de los jugadores las ejecuta el GM. Comprueba también que el jugador tiene un personaje propio seleccionado en la barra de la ficha. En Foundry v14, el jugador necesita además el permiso *Consultar a otros usuarios* (lo tiene por defecto).
+
+**¿Pueden los jugadores hacer trampas?**
+En Foundry v14, el GM sabe quién envía cada petición y comprueba sus permisos. En v13 Foundry no permite saberlo con certeza, así que un jugador con conocimientos técnicos podría hacerse pasar por otro. Las tiradas de los jugadores se hacen en su navegador, como en el resto de Foundry.
 
 **No veo una pestaña o un botón.**
 Puede que esa función esté desactivada en *Configurar*. Tras activarla, recarga el mundo.

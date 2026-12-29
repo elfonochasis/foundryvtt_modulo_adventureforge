@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.36.1
+### Revisión: seguridad e interfaz
+
+- **Seguridad (Foundry v14):** las peticiones de los jugadores al GM van ahora por las consultas de Foundry, que dicen quién las envía. Antes viajaban por el socket con un identificador escrito por el propio cliente: un jugador con conocimientos podía hacerse pasar por el GM y saltarse las comprobaciones de permisos. En v14 esa vía queda cerrada. En v13 Foundry no ofrece una forma de saber quién envía un mensaje, así que se mantiene la de antes.
+- **Seguridad:** los colores de terrenos, reinos y edificios que acaban dentro del mapa SVG se filtran. Un paquete compartido o un fichero de West Marches con un color manipulado ya no puede meter código en el mapa.
+- **Tema Heroes:**
+  - los diálogos de confirmación y de formulario que abre el módulo llevan su tema;
+  - las casillas y los botones de opción tienen el aspecto del tema: hundidos, con la marca en oro;
+  - las pastillas y las fichas también van a escuadra, sin esquinas redondeadas.
+
 ## 2.36.0
 ### Tema Heroes: ventanas y mensajes de 4X clásico
 

@@ -1,8 +1,7 @@
 /* Panel central del GM: todas las herramientas del módulo en un solo sitio */
 import { terName } from "../features/realms.js";
 import {
-  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId, promptForm
-} from "../core/utils.js";
+  MODULE_ID, t, tpl, partyActors, round2, confirm, escapeHTML, editImage, getDragData, parseValue, setting, formatGameDate, worldTime, secondsPerDay, formatDuration, randomId, promptForm, dialogClasses } from "../core/utils.js";
 import { enabled, opt } from "../core/features.js";
 import { getList, saveList, patchList, saveObject } from "../core/store.js";
 import { activitySince } from "../core/events.js";
@@ -241,14 +240,14 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       loadWorldMap: async (event, target) => {
         const { loadWorldMap, worldMapList } = await import("../features/worldmaps.js");
         const m = worldMapList().find(x => x.id === target.dataset.map);
-        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: m?.label ?? "" }, content: `<p>${t("WorldMap.Confirm", { name: m?.label ?? "" })}</p>` });
+        const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: m?.label ?? "" }, content: `<p>${t("WorldMap.Confirm", { name: m?.label ?? "" })}</p>` });
         if (!ok) return;
         ui.notifications.info(t("WorldMap.Loading"));
         try { const r = await loadWorldMap(target.dataset.map); ui.notifications.info(t("WorldMap.Loaded", r)); if (r.credit) ChatMessage.create({ content: `<p><strong>${r.name}</strong></p><p>${r.credit}</p>`, whisper: [game.user.id] }); }
         catch (err) { ui.notifications.error(err.message); }
       },
       removeWorldMap: async () => {
-        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("WorldMap.Remove") }, content: `<p>${t("WorldMap.RemoveConfirm")}</p>` });
+        const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("WorldMap.Remove") }, content: `<p>${t("WorldMap.RemoveConfirm")}</p>` });
         if (!ok) return;
         const { removeWorldMap } = await import("../features/worldmaps.js");
         const n = await removeWorldMap(); ui.notifications.info(t("WorldMap.Removed", { n }));
@@ -332,15 +331,15 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           else if (op === "upgrade") { const k = target.closest("[data-ship]").querySelector("[name=shipUp]")?.value; if (k) await addUpgrade(id, k); }
           else if (op === "removeUp") await removeUpgrade(id, Number(target.dataset.index));
           else if (op === "damage") { const v = Number(target.closest("[data-ship]").querySelector("[name=shipDmg]")?.value) || 0; const r = await damageShip(id, v); if (r && !r.dmg) ui.notifications.info(t("Ship.BelowThreshold")); }
-          else if (op === "delete") { if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Ship.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("ships", getList("ships").filter(s => s.id !== id)); }
+          else if (op === "delete") { if (await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Ship.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("ships", getList("ships").filter(s => s.id !== id)); }
         } catch (err) { ui.notifications.warn(err.message); }
       },
       companionAdd: async (event, target) => addCompanion({ kind: target.dataset.kind || "dog" }),
       companionGen: async () => { const r = await generate("companion"); await createFromResult(r); },
-      companionDelete: async (event, target) => { const id = target.closest("[data-companion]").dataset.companion; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Companion.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteCompanion(id); },
+      companionDelete: async (event, target) => { const id = target.closest("[data-companion]").dataset.companion; if (await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Companion.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteCompanion(id); },
       companionOp: async (event, target) => { const c = getCompanions().find(x => x.id === target.closest("[data-companion]").dataset.companion); if (c) await companionAction(c, target.dataset.op, { value: target.dataset.value ?? target.closest("[data-companion]").querySelector(`[name=${target.dataset.from}]`)?.value ?? "" }); },
       siegeAdd: async function () { const id = this.element.querySelector("[name=siegeTerritory]")?.value; const mat = this.element.querySelector("[name=siegeMaterial]")?.value; if (id) await addSiege(id, { material: mat }); },
-      siegeDelete: async (event, target) => { const id = target.closest("[data-siege]").dataset.siege; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Siege.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteSiege(id); },
+      siegeDelete: async (event, target) => { const id = target.closest("[data-siege]").dataset.siege; if (await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Siege.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await deleteSiege(id); },
       siegeAdvance: async (event, target) => advanceSiege(target.closest("[data-siege]").dataset.siege, Number(target.dataset.days) || 1),
       siegeEngine: async (event, target) => { const id = target.closest("[data-siege]").dataset.siege; const s = getSieges().find(x => x.id === id); const cur = s?.engines.find(e => e.key === target.dataset.key)?.count ?? 0; await setEngines(id, target.dataset.key, cur + Number(target.dataset.delta)); },
       siegeTactic: async (event, target) => updateSiege(target.closest("[data-siege]").dataset.siege, { tactic: target.dataset.tactic }),
@@ -354,7 +353,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       openWorkshop: async (event, target) => { const { Workshop } = await import("./workshop.js"); Workshop.open({ tab: target.dataset.tab, corpse: target.dataset.corpse }); },
       projectDelete: async (event, target) => { await saveList("craftProjects", getProjects().filter(p => p.id !== target.closest("[data-project]").dataset.project)); },
       guildAdd: async () => saveList("guilds", [...getGuilds(), newGuild()]),
-      guildDelete: async (event, target) => { const id = target.closest("[data-guild]").dataset.guild; if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Guild.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("guilds", getGuilds().filter(g => g.id !== id)); },
+      guildDelete: async (event, target) => { const id = target.closest("[data-guild]").dataset.guild; if (await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Guild.Title") }, content: `<p>${t("Common.ConfirmDelete")}</p>` })) await saveList("guilds", getGuilds().filter(g => g.id !== id)); },
       guildMember: ForgeHub.#guildMember,
       guildRemoveMember: (event, target) => removeMember(target.closest("[data-guild]").dataset.guild, target.closest("[data-member]").dataset.member),
       guildMissions: (event, target) => rollMissions(target.closest("[data-guild]").dataset.guild, 5),

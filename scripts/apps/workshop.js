@@ -7,7 +7,7 @@
  */
 import { terName } from "../features/realms.js";
 import { panelAllowed, currentPhase } from "../features/phases.js";
-import { t, tpl, MODULE_ID, getDragData } from "../core/utils.js";
+import { t, tpl, MODULE_ID, getDragData, dialogClasses } from "../core/utils.js";
 import { getList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
 import { adapter } from "../adapters/index.js";
@@ -209,7 +209,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
         if (!essencesOf(item).length) return ui.notifications.warn(t("Essence.NoEssence"));
         this._mix ??= []; if (this._mix.length < 6) this._mix.push(item.id);
       } else if (event.target.closest?.("[data-ws-drop=salvage]")) {
-        if (await foundry.applications.api.DialogV2.confirm({ window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` })) await clientSalvage(item, actor);
+        if (await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` })) await clientSalvage(item, actor);
       } else if (F("schematic") && opt("crafting.schematics")) await clientLearnSchematic(actor, item);
       else if (F("meal") && opt("professions.meals")) await eatMeal(actor, item);
       else if (F("spoilsAt") && !F("preserved") && opt("professions.spoilage")) { const { clientPreserve } = await import("../features/timeflow.js"); await clientPreserve(item); }
@@ -237,7 +237,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #scrap(event, target) {
     const p = getProjects().find(x => x.id === target.closest("[data-project]").dataset.project);
     if (!p || !this.actor) return;
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Project.Scrap") }, content: `<p>${t("Project.ScrapConfirm", { item: p.name })}</p>` });
+    const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Project.Scrap") }, content: `<p>${t("Project.ScrapConfirm", { item: p.name })}</p>` });
     if (ok) { await clientScrap(p, this.actor); this.render(); }
   }
   static #pickCorpse(event, target) {
@@ -279,7 +279,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const item = await fromUuid(row.dataset.itemUuid);
     const id = row.querySelector("[name=upgrade]")?.value;
     if (!item || !id || !this.actor) return;
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Upgrade.Title") }, content: `<p>${t("Upgrade.Confirm", { item: item.name, cost: row.dataset.cost })}</p>` });
+    const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Upgrade.Title") }, content: `<p>${t("Upgrade.Confirm", { item: item.name, cost: row.dataset.cost })}</p>` });
     if (ok) { await clientUpgrade(item, this.actor, id); this.render(); }
   }
   static async #curse(event, target) {
@@ -292,7 +292,7 @@ export class Workshop extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #salvage(event, target) {
     const item = await fromUuid(target.closest("[data-item-uuid]").dataset.itemUuid);
     if (!item || !this.actor) return;
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` });
+    const ok = await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Salvage.Title") }, content: `<p>${t("Salvage.Confirm", { item: item.name })}</p>` });
     if (ok) { await clientSalvage(item, this.actor); this.render(); }
   }
 }

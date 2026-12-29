@@ -2,7 +2,7 @@
  * Semillas y compartir: generar un mundo a partir de un código (o una frase), copiar el código del mundo
  * actual, y exportar o importar paquetes con la configuración elegida.
  */
-import { MODULE_ID, t, tpl, setting } from "../core/utils.js";
+import { MODULE_ID, t, tpl, setting, dialogClasses } from "../core/utils.js";
 import { AFMixin } from "./base.js";
 import { encodeSeed, decodeSeed, previewSeed, generateFromSeed, currentSeed, SEED_DEFAULTS } from "../features/seeds.js";
 import { planPreviewSVG, randomSeed } from "../features/generators.js";
@@ -78,7 +78,7 @@ export class ShareWindow extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     const o = decodeSeed(code);
     if (!o || o.error) return ui.notifications.warn(t("Seed.Bad"));
     const replace = !!this.element.querySelector("[name=seedReplace]")?.checked;
-    if (replace && !(await foundry.applications.api.DialogV2.confirm({ window: { title: t("Seed.Title") }, content: `<p>${t("Wizard.World.ReplaceWarn")}</p>` }))) return;
+    if (replace && !(await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Seed.Title") }, content: `<p>${t("Wizard.World.ReplaceWarn")}</p>` }))) return;
     const res = await generateFromSeed(code, { replace });
     ui.notifications.info(t("Seed.Done", res));
     this._seedCode = res.code;
@@ -105,7 +105,7 @@ export class ShareWindow extends AFMixin(HandlebarsApplicationMixin(ApplicationV
     const el = this.element;
     const cats = this._import.summary.map(s => s.cat).filter(c => el.querySelector(`[name="imp.${c}"]`)?.checked);
     const mode = el.querySelector("[name=impMode]:checked")?.value ?? "merge";
-    if (mode === "replace" && !(await foundry.applications.api.DialogV2.confirm({ window: { title: t("Share.Title") }, content: `<p>${t("Share.ReplaceWarn")}</p>` }))) return;
+    if (mode === "replace" && !(await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Share.Title") }, content: `<p>${t("Share.ReplaceWarn")}</p>` }))) return;
     const res = await applyPackage(this._import.pkg, { categories: cats, mode });
     ui.notifications.info(t("Share.Imported", res));
     this._import = null;

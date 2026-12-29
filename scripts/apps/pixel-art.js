@@ -5,7 +5,7 @@
  *  - piezas para el relieve 2,5D (paredes bajo los hexágonos) y la vista de ciudad.
  * Todo es SVG con shape-rendering="crispEdges": nítido a cualquier zoom y sin imágenes nuevas.
  */
-import { shade } from "./map-art.js";
+import { shade, safeColor } from "./map-art.js";
 
 /* ---------------- Sprites ---------------- */
 
@@ -289,7 +289,7 @@ export function withPixelSprites(vectorDefs) {
 /** Paleta de pixel art: los colores pastel de los terrenos ganan saturación y algo de profundidad. */
 export function rich(hex) {
   const m = String(hex ?? "").match(/^#?([0-9a-f]{6})$/i);
-  if (!m) return hex;
+  if (!m) return safeColor(hex);
   const n = parseInt(m[1], 16);
   let [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map(v => v / 255);
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -464,7 +464,7 @@ export const CITY_DEFS = [
 /** Bisel de pixel art (luz arriba e izquierda, sombra abajo y derecha) para baldosas rectangulares. */
 export function bevel(x, y, w, h, color, t = 3) {
   const hi = shade(color, 0.3), lo = shade(color, -0.35);
-  return `<g shape-rendering="crispEdges"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`
+  return `<g shape-rendering="crispEdges"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${safeColor(color)}"/>`
     + `<rect x="${x}" y="${y}" width="${w}" height="${t}" fill="${hi}"/><rect x="${x}" y="${y}" width="${t}" height="${h}" fill="${hi}"/>`
     + `<rect x="${x}" y="${y + h - t}" width="${w}" height="${t}" fill="${lo}"/><rect x="${x + w - t}" y="${y}" width="${t}" height="${h}" fill="${lo}"/>`
     + `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="none" stroke="${P.k}" stroke-width="1.5"/></g>`;

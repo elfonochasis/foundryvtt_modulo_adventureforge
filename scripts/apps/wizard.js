@@ -4,7 +4,7 @@
  * Algunos asistentes muestran una vista previa que se actualiza al cambiar cualquier valor.
  */
 import { terName } from "../features/realms.js";
-import { t, tpl, escapeHTML, randomId, setting, MODULE_ID } from "../core/utils.js";
+import { t, tpl, escapeHTML, randomId, setting, MODULE_ID, dialogClasses } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled } from "../core/features.js";
 import { AFMixin } from "./base.js";
@@ -96,7 +96,7 @@ export const WIZARDS = {
     defaults: () => ({ ...WORLD_DEFAULTS, seed: randomSeed(), replace: !getList("territories").length }),
     preview: async d => { const plan = await planWorld(d); return `${planPreviewSVG(plan)}<p class="af-wiz-stats">${t("Wizard.World.Stats", { land: plan.cells.filter(c => !["lake", "coast"].includes(c.terrain)).length, realms: plan.realms.length, threats: plan.threats.length, pois: plan.cells.filter(c => c.pois?.length).length })}</p>${plan.realms.length ? `<ul class="af-wiz-realms">${plan.realms.map(r => `<li><img src="${ICON(`banners/${r.banner}`)}" alt=""> ${escapeHTML(r.name)}</li>`).join("")}</ul>` : ""}`; },
     finish: async d => {
-      if (d.replace && getList("territories").length && !(await foundry.applications.api.DialogV2.confirm({ window: { title: t("Wizard.World.Title") }, content: `<p>${t("Wizard.World.ReplaceWarn")}</p>` }))) return false;
+      if (d.replace && getList("territories").length && !(await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Wizard.World.Title") }, content: `<p>${t("Wizard.World.ReplaceWarn")}</p>` }))) return false;
       const plan = await planWorld(d);
       const res = await applyWorldPlan(plan, { replace: !!d.replace });
       ui.notifications.info(t("Wizard.World.Done", res));

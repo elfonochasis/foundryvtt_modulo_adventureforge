@@ -36,6 +36,9 @@
 .adventure-forge.af-theme-heroes :is(.af-hint, small) { color: #d8c595; opacity: 1; }
 .adventure-forge.af-theme-heroes a:not([data-action]):not(.active) { color: var(--hx-gold); }
 
+/* Sin radios en ningún sitio: pastillas, avatares y paneles van a escuadra (los botones de opción siguen redondos) */
+.adventure-forge.af-theme-heroes :not(input[type=radio]), body.af-ui-heroes .adventure-forge.af-chat * { border-radius: 0 !important; }
+
 /* ---- Menú lateral: tablillas doradas sobre madera oscura ---- */
 .adventure-forge.af-theme-heroes .af-tabs-vertical { background: var(--hx-wood-dark); border-right: 3px solid; border-color: transparent var(--hx-gold-3) transparent transparent; box-shadow: inset -1px 0 0 #000; padding: 6px 0; gap: 3px; }
 .adventure-forge.af-theme-heroes .af-tabs-vertical a {
@@ -64,6 +67,14 @@
   border: 2px solid; border-color: var(--hx-sunk); border-radius: 0;
 }
 .adventure-forge.af-theme-heroes :is(input, select, textarea):focus { outline: 1px solid var(--hx-gold); box-shadow: none; }
+.adventure-forge.af-theme-heroes :is(input[type=checkbox], input[type=radio]) {
+  appearance: none; width: 16px; height: 16px; margin: 0 4px; flex: none; vertical-align: middle; cursor: pointer;
+  background: #140803 center / 12px no-repeat; border: 2px solid; border-color: var(--hx-sunk); border-radius: 0;
+}
+.adventure-forge.af-theme-heroes input[type=radio] { border-radius: 50%; }
+.adventure-forge.af-theme-heroes input[type=checkbox]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='%23f0c860' stroke-width='2.2'/%3E%3C/svg%3E"); }
+.adventure-forge.af-theme-heroes input[type=radio]:checked { background-image: radial-gradient(circle, #f0c860 0 3px, transparent 3.5px); }
+.adventure-forge.af-theme-heroes :is(input[type=checkbox], input[type=radio]):disabled { opacity: 0.45; cursor: default; }
 .adventure-forge.af-theme-heroes ::placeholder { color: rgba(241, 227, 189, 0.5); }
 .adventure-forge.af-theme-heroes select option { background: #2c170a; color: var(--hx-cream); }
 

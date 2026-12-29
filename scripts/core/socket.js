@@ -1,5 +1,9 @@
 /* Comunicación con el GM: los jugadores piden, el GM valida y ejecuta */
-import { SOCKET, t } from "./utils.js";
+import { SOCKET, MODULE_ID, t } from "./utils.js";
+
+const QUERY = `${MODULE_ID}.request`;
+/** v14 dice en cada consulta qué usuario la envía; el userId de un mensaje de socket lo escribe el cliente y se puede falsear. */
+const trustedSender = () => (game.release?.generation ?? 13) >= 14 && !!CONFIG.queries;
 
 const handlers = {};
 const broadcastHandlers = {};
@@ -21,10 +25,18 @@ export function isResponsibleGM() {
 }
 
 export function initSocket() {
+  if (trustedSender()) {
+    CONFIG.queries[QUERY] = async ({ action, payload } = {}, { user } = {}) => {
+      if (!(user instanceof foundry.documents.User)) throw new Error(t("Errors.NoPermission"));
+      if (!handlers[action]) throw new Error(`Unknown action ${action}`);
+      return enqueue(() => handlers[action](payload, user));
+    };
+  }
   game.socket.on(SOCKET, async msg => {
     if (!msg?.kind) return;
     if (msg.kind === "request") {
-      if (!isResponsibleGM()) return;
+      // Con consultas disponibles, la vía del socket queda cerrada: no se sabe quién la envía.
+      if (!isResponsibleGM() || trustedSender()) return;
       const user = game.users.get(msg.userId);
       let res;
       try {
@@ -55,6 +67,8 @@ export async function requestGM(action, payload) {
   if (!handlers[action]) throw new Error(`Unknown action ${action}`);
   if (game.user.isGM) return enqueue(() => handlers[action](payload, game.user));
   if (!game.users.activeGM) throw new Error(t("Errors.NoGM"));
+  if (trustedSender()) return game.users.activeGM.query(QUERY, { action, payload }, { timeout: 30000 });
+  // shortcut: en v13 el GM se fía del userId del mensaje (no hay forma de saber el remitente); se cierra al usar v14
   const id = foundry.utils.randomID();
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {

@@ -216,14 +216,17 @@ export function editImage(current, callback) {
   return fp.browse(own ? (current?.startsWith(AF_ICON_ROOT) ? current.replace(/[^/]+$/, "") : AF_ICON_ROOT) : undefined);
 }
 
+/** Clases para que los diálogos de Foundry que abre el módulo lleven su tema. */
+export const dialogClasses = () => ["adventure-forge", `af-theme-${setting("theme") || "auto"}`];
+
 export async function confirm(title, content) {
   const { DialogV2 } = foundry.applications.api;
-  return DialogV2.confirm({ window: { title }, content: `<p>${content}</p>`, rejectClose: false });
+  return DialogV2.confirm({ classes: dialogClasses(), window: { title }, content: `<p>${content}</p>`, rejectClose: false });
 }
 
 export async function promptForm(title, content, label) {
   const { DialogV2 } = foundry.applications.api;
-  return DialogV2.prompt({
+  return DialogV2.prompt({ classes: dialogClasses(),
     window: { title },
     content: `<div class="adventure-forge af-dialog">${content}</div>`,
     ok: { label: label ?? t("Common.Confirm"), callback: (ev, btn) => readForm(btn.form) },
