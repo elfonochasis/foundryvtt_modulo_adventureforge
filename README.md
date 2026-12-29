@@ -1310,6 +1310,9 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Contenido:** la release incluye `module.json` y `module.zip`.
 - **Sin publicar:** añade `[skip release]` al mensaje del commit.
 
+### Capturas
+Las capturas de `docs/screenshots` se generan sin Foundry: `npm install --no-save handlebars jsdom playwright` y `node tools/capturas/capturar.mjs` (o `node tools/capturas/capturar.mjs mapa-mundo` para una sola). El script carga el módulo con D&D 5e, importa la Biblioteca de la Forja y los ejemplos, y pinta cada ventana con sus plantillas y estilos reales; `tools/capturas/capturas.config.mjs` dice qué se captura. `panel-inicio`, `tema-claro`, `map-import` y las `tema-heroes-*` están hechas en Foundry y no las toca.
+
 ### Créditos
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
 - **Iconos del módulo** (`assets/icons`, 399 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
