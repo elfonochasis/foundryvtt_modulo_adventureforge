@@ -239,10 +239,10 @@ export function registerSettings() {
     scope: "client",
     type: String,
     choices: {
-      auto: "AF.Settings.theme.auto", parchment: "AF.Settings.theme.parchment", scifi: "AF.Settings.theme.scifi",
+      heroes: "AF.Settings.theme.heroes", auto: "AF.Settings.theme.auto", parchment: "AF.Settings.theme.parchment", scifi: "AF.Settings.theme.scifi",
       minimal: "AF.Settings.theme.minimal", dark: "AF.Settings.theme.dark"
     },
-    default: "auto",
+    default: "heroes",
     requiresReload: true
   });
   reg("showTracker", { scope: "client", type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.questsChanged`) });

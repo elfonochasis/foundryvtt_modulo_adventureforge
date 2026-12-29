@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.36.0
+### Tema Heroes: ventanas y mensajes de 4X clásico
+
+- **Nuevo tema visual por defecto, Heroes**, inspirado en Heroes of Might and Magic III y en los Civilization II y III:
+  - marco de madera tallada con biseles y tachones dorados;
+  - fondo de cuero granate y cabeceras de madera;
+  - títulos en Cinzel y texto en EB Garamond.
+- **Botones y menú lateral:** tablillas biseladas con la luz arriba a la izquierda. La pestaña activa, la opción elegida y el botón principal se ven hundidos y en granate, así el estado no depende sólo del color.
+- **Paneles:** cuadros hundidos con filete dorado y cabecera de madera. Las barras de progreso van en un canal negro con borde dorado. Los campos van hundidos, y los grupos de opciones llevan una placa con el título.
+- **Tarjetas de chat y rastreador de misiones** enmarcados como cuadros de mensaje, con el título centrado.
+- **El aspecto de Foundry sigue disponible:** *Ajustes del módulo → Tema visual → Foundry*. Es un ajuste de cada navegador.
+- El arte del tema (marcos 9-slice y texturas sin costura, 11 KB en WebP) se genera con `tools/theme-art.py`.
+- `DESIGN.md` está reescrito con la nueva dirección.
+
 ## 2.35.0
 ### Territorios sin nombre
 

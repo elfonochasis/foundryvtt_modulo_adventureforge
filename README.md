@@ -10,7 +10,7 @@
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 1e y 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
 
-![Panel del GM: pestaña Inicio](docs/screenshots/panel-inicio.webp)
+![Panel del GM con el tema Heroes: pestaña Inicio](docs/screenshots/panel-inicio.webp)
 
 **Manifest para instalar:**
 ```
@@ -1001,6 +1001,25 @@ Una campaña West Marches (Ben Robbins, 2007) es una mesa abierta: no hay grupo 
 
 ## Personalización y sistemas
 
+### Tema visual: Heroes o Foundry
+Las ventanas, las tarjetas de chat y el rastreador usan por defecto el tema **Heroes**, inspirado en Heroes of Might and Magic III y en los Civilization de esa época:
+- **Ventanas:** marco de madera con biseles y tachones dorados, fondo de cuero granate y títulos en oro.
+- **Botones y menú lateral:** tablillas biseladas. La pestaña activa y la opción elegida se ven hundidas y en granate.
+- **Paneles:** cuadros hundidos con cabecera de madera.
+- **Chat:** cada suceso llega como un cuadro de mensaje enmarcado.
+
+Para volver al aspecto de Foundry, cambia *Ajustes del módulo → Tema visual* a **Foundry**. Es un ajuste de cada navegador: cada jugador elige el suyo, y hace falta recargar. Los temas Pergamino, Ciencia ficción, Minimalista y Oscuro siguen disponibles.
+
+![Tema Heroes: panel del GM y tarjeta de chat](docs/screenshots/tema-heroes.webp)
+
+![Tema Heroes: vista de ciudad](docs/screenshots/tema-heroes-ciudad.webp)
+
+![Tema Heroes: configurador guiado](docs/screenshots/tema-heroes-asistente.webp)
+
+![Tema Heroes: reinos](docs/screenshots/tema-heroes-reinos.webp)
+
+![Tema Heroes: Mi aventura](docs/screenshots/tema-heroes-jugador.webp)
+
 ### Funciones activables
 En **Configurar** puedes activar o desactivar cada parte. Hace falta recargar. Lo desactivado no carga ni botones, ni pestañas, ni hooks:
 
@@ -1292,7 +1311,8 @@ Cada commit en `main` publica una release con la acción `.github/workflows/rele
 - **Referencias de diseño:** qué ideas de mecánica se han tomado de cada manual y dónde están en el módulo, en [docs/REFERENCES.md](docs/REFERENCES.md). Los textos y tablas del módulo son originales.
 - **Iconos del módulo** (`assets/icons`, 399 iconos de unidades, edificios, amenazas, recursos, estandartes, lugares de interés, clima, cargos y plantillas): creados por Lorc, Delapouite y el resto de autores de [game-icons.net](https://game-icons.net), con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se han recoloreado y montado como fichas; el script `tools/build-icons.mjs` los regenera. Detalle en `assets/icons/LICENSE.md`.
 - **Compendios** (`packs`): generados con `tools/build-packs.mjs`. **Mapas del mundo** (`scripts/data/maps`): generados con `tools/build-maps.py` a partir de las imágenes de los mapas, que no se incluyen. La Costa de la Espada es contenido de fans no oficial permitido por la Política de Contenido de Fans de Wizards of the Coast; La Marca del Este es de sus autores.
-- **Tipografía del mapa** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama y [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) de Stefie Justprince (rótulos del mapa en pixel art), ambas con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (textos incluidos). El resto de la interfaz usa las fuentes de Foundry.
+- **Tipografía** (`assets/fonts`): [Cinzel](https://fonts.google.com/specimen/Cinzel) de Natanael Gama, [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) de Georg Duffner y Octavio Pardo (textos del tema Heroes) y [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) de Stefie Justprince (rótulos del mapa en pixel art), todas con licencia [SIL Open Font License 1.1](https://openfontlicense.org) (textos incluidos). Con el tema Foundry, la interfaz usa las fuentes de Foundry.
+- **Marcos y texturas del tema Heroes** (`assets/ui/heroes`): hechos para este módulo con `tools/theme-art.py` (ruido y biseles generados en código), sin imágenes de terceros.
 - **Sprites y texturas del mapa en pixel art:** dibujados para este módulo (`scripts/apps/pixel-art.js`), sin imágenes de terceros.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.

@@ -148,6 +148,13 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.36
+
+| Fuente | Idea | Dónde | Ajuste |
+|---|---|---|---|
+| Heroes of Might and Magic III | Marco de madera con filete y tachones dorados, fondo granate, botones en tablilla biselada y cuadros de mensaje | Todas las ventanas, tarjetas de chat y rastreador | ajuste `theme` (Heroes) |
+| Civilization II y III | Cuadros hundidos con cabecera para cada bloque de información; la opción elegida, hundida | Panel, asistentes y fichas | ajuste `theme` (Heroes) |
+
 ## Cómo se interconecta
 
 - **Recolectar → fabricar:** lo recolectado y despiezado lleva su categoría, que usan las recetas por categoría y el paquete de herrería y cocina.

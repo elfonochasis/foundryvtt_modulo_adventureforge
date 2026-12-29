@@ -1,0 +1,102 @@
+/* Adventure Forge · tema «Heroes» (por defecto): salón de un señor en un 4X clásico.
+   Marco de madera con biseles dorados y tachones, fondo de cuero granate, títulos en oro y
+   botones biselados. El arte es fijo (assets/ui/heroes, generado con tools/theme-art.py);
+   todo dato sigue siendo HTML. Luz siempre desde arriba a la izquierda. */
+@font-face { font-family: "AF Cinzel"; src: url("../assets/fonts/cinzel-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "AF Garamond"; src: url("../assets/fonts/eb-garamond-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "AF Garamond"; src: url("../assets/fonts/eb-garamond-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "AF Garamond"; src: url("../assets/fonts/eb-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+
+.adventure-forge.af-theme-heroes, body.af-ui-heroes .adventure-forge.af-chat, body.af-ui-heroes #af-quest-tracker {
+  --hx-wood: url("../assets/ui/heroes/wood.webp");
+  --hx-wood-dark: url("../assets/ui/heroes/wood-dark.webp");
+  --hx-leather: url("../assets/ui/heroes/leather.webp");
+  --hx-cream: #f1e3bd; --hx-gold: #f0c860; --hx-gold-2: #c99a3f; --hx-gold-3: #6e4a14; --hx-ink: #1a0c05;
+  --hx-bevel: #f6dc8a #6e4a14 #6e4a14 #f6dc8a;      /* claro arriba-izquierda */
+  --hx-sunk: #3a2008 #c99a3f #c99a3f #3a2008;       /* hundido */
+  --af-accent: #c99a3f; --af-accent-2: #8a6420; --af-ok: #7dc36b; --af-bad: #ffab7a;
+  --af-border: rgba(201, 154, 63, 0.45); --af-soft: rgba(240, 200, 96, 0.12); --af-softer: rgba(0, 0, 0, 0.22); --af-radius: 0;
+  --color-text-primary: var(--hx-cream); --color-text-secondary: #d8c595; --color-border: var(--af-border);
+}
+
+/* ---- Ventana: marco 9-slice ---- */
+.application.adventure-forge.af-theme-heroes {
+  border: 18px solid transparent !important; border-image: url("../assets/ui/heroes/frame.webp") 36 stretch !important;
+  border-radius: 0 !important; background: var(--hx-leather) !important; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.75) !important;
+  font-family: "AF Garamond", serif; color: var(--hx-cream);
+}
+.application.adventure-forge.af-theme-heroes .window-header {
+  background: var(--hx-wood); border-bottom: 2px solid var(--hx-gold-2); box-shadow: 0 1px 0 #000;
+  color: var(--hx-gold); font-family: "AF Cinzel", serif; font-size: 15px; letter-spacing: 0.03em; text-shadow: 0 1px 0 #000, 0 0 2px #000;
+}
+.application.adventure-forge.af-theme-heroes .window-header :is(button, a, .ctl) { color: var(--hx-gold); text-shadow: 0 1px 0 #000; }
+.application.adventure-forge.af-theme-heroes .window-content { background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(10, 2, 0, 0.45)), var(--hx-leather); color: var(--hx-cream); font-family: "AF Garamond", serif; font-size: 15px; }
+.adventure-forge.af-theme-heroes :is(h1, h2, h3) { font-family: "AF Cinzel", serif; color: var(--hx-gold); text-shadow: 0 1px 0 #000; }
+.adventure-forge.af-theme-heroes h4, .adventure-forge.af-theme-heroes legend, .adventure-forge.af-theme-heroes .af-section-title { font-family: "AF Garamond", serif; color: var(--hx-gold); font-weight: 600; }
+.adventure-forge.af-theme-heroes :is(.af-hint, small) { color: #d8c595; opacity: 1; }
+.adventure-forge.af-theme-heroes a:not([data-action]):not(.active) { color: var(--hx-gold); }
+
+/* ---- Menú lateral: tablillas doradas sobre madera oscura ---- */
+.adventure-forge.af-theme-heroes .af-tabs-vertical { background: var(--hx-wood-dark); border-right: 3px solid; border-color: transparent var(--hx-gold-3) transparent transparent; box-shadow: inset -1px 0 0 #000; padding: 6px 0; gap: 3px; }
+.adventure-forge.af-theme-heroes .af-tabs-vertical a {
+  margin: 0 6px; padding: 4px 9px; border-radius: 0; border: 2px solid; border-color: var(--hx-bevel); outline: 1px solid #000;
+  background: linear-gradient(#4a2a14, #2c170a); color: var(--hx-cream); font-family: "AF Garamond", serif; font-size: 15px; opacity: 1;
+}
+.adventure-forge.af-theme-heroes .af-tabs-vertical a:hover { color: var(--hx-gold); background: linear-gradient(#5a3418, #341b0b); }
+.adventure-forge.af-theme-heroes .af-tabs-vertical a.active { border-color: var(--hx-sunk); background: linear-gradient(#8e1f14, #5a120b); color: #ffe9a8; font-weight: 600; text-shadow: 0 1px 0 #000; }
+.adventure-forge.af-theme-heroes .af-tabs-vertical .af-nav-group { color: var(--hx-gold-2); opacity: 1; font-family: "AF Cinzel", serif; font-size: 11px; border-top: 1px solid rgba(201, 154, 63, 0.3); }
+.adventure-forge.af-theme-heroes .af-tabs-vertical .af-nav-toggle { border: none; outline: none; background: none; color: var(--hx-gold); }
+
+/* ---- Botones y campos ---- */
+.adventure-forge.af-theme-heroes button {
+  font-family: "AF Garamond", serif; font-size: 14px; font-weight: 600; color: var(--hx-gold); text-shadow: 0 1px 0 #000;
+  background: linear-gradient(#4a2a14, #24120a); border: 2px solid; border-color: var(--hx-bevel); border-radius: 0; outline: 1px solid #000; outline-offset: 0;
+}
+.adventure-forge.af-theme-heroes button:hover:not(:disabled) { background: linear-gradient(#5e3618, #2e170b); color: #ffe39a; }
+.adventure-forge.af-theme-heroes button:active:not(:disabled) { border-color: var(--hx-sunk); }
+/* elegido: hundido y granate, como la pestaña activa (no depende sólo del color: el bisel se invierte) */
+.adventure-forge.af-theme-heroes :is(button.active, button[aria-pressed="true"], button[aria-checked="true"]) { border-color: var(--hx-sunk); box-shadow: none; background: linear-gradient(#8e1f14, #5a120b); color: #ffe9a8; }
+.adventure-forge.af-theme-heroes button.af-primary { background: linear-gradient(#a3281a, #5e130b); color: #ffe9a8; }
+.adventure-forge.af-theme-heroes button.af-primary:hover:not(:disabled) { background: linear-gradient(#b8301f, #6e170d); }
+.adventure-forge.af-theme-heroes button:focus-visible, .adventure-forge.af-theme-heroes .af-tabs-vertical a:focus-visible { outline: 2px solid #ffe39a; outline-offset: 1px; }
+.adventure-forge.af-theme-heroes :is(input[type=text], input[type=number], input[type=search], select, textarea) {
+  font-family: "AF Garamond", serif; font-size: 14px; color: var(--hx-cream); background: rgba(20, 8, 3, 0.7);
+  border: 2px solid; border-color: var(--hx-sunk); border-radius: 0;
+}
+.adventure-forge.af-theme-heroes :is(input, select, textarea):focus { outline: 1px solid var(--hx-gold); box-shadow: none; }
+.adventure-forge.af-theme-heroes ::placeholder { color: rgba(241, 227, 189, 0.5); }
+.adventure-forge.af-theme-heroes select option { background: #2c170a; color: var(--hx-cream); }
+
+/* ---- Paneles: cuadros hundidos con filete dorado y cabecera de madera ---- */
+.adventure-forge.af-theme-heroes :is(.af-ov-card, fieldset) {
+  background: rgba(16, 6, 2, 0.42); border: 1px solid #000; border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--hx-gold-3), inset 0 0 0 2px #000, 0 0 0 1px var(--hx-gold-2);
+}
+.adventure-forge.af-theme-heroes fieldset legend { background: var(--hx-wood); border: 1px solid var(--hx-gold-3); outline: 1px solid #000; padding: 0 8px; }
+.adventure-forge.af-theme-heroes .af-ov-card h3 { margin: -0.5rem -0.6rem 0.45rem; padding: 4px 8px; background: var(--hx-wood); border-bottom: 1px solid var(--hx-gold-2); font-size: 0.95rem; }
+.adventure-forge.af-theme-heroes .af-ov-card h3 i { color: var(--hx-gold); }
+.adventure-forge.af-theme-heroes .af-hub-head h2 { font-size: 1.35rem; padding: 4px 12px; background: rgba(16, 6, 2, 0.5); border: 2px solid; border-color: var(--hx-sunk); }
+.adventure-forge.af-theme-heroes :is(.af-ov-bar, .af-bar) { height: 9px; border-radius: 0; background: #0d0502; border: 1px solid var(--hx-gold-3); box-shadow: inset 0 1px 2px #000; }
+.adventure-forge.af-theme-heroes :is(.af-ov-bar, .af-bar) > span { border-radius: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.4); }
+.adventure-forge.af-theme-heroes .af-badge { border-radius: 0; background: #2c170a; color: var(--hx-gold); border: 1px solid var(--hx-gold-3); }
+.adventure-forge.af-theme-heroes table th { color: var(--hx-gold); font-family: "AF Garamond", serif; border-bottom: 1px solid var(--hx-gold-2); }
+.adventure-forge.af-theme-heroes table tr:nth-child(even) td { background: rgba(0, 0, 0, 0.16); }
+.adventure-forge.af-theme-heroes .af-hub-search { background: transparent; }
+
+/* ---- Tarjetas de chat: cuadro de mensaje con marco pequeño ---- */
+body.af-ui-heroes .adventure-forge.af-chat {
+  border: 9px solid transparent; border-image: url("../assets/ui/heroes/frame-sm.webp") 18 stretch;
+  background: var(--hx-leather); color: var(--hx-cream); font-family: "AF Garamond", serif; font-size: 14px; padding: 6px 9px; margin: -2px;
+}
+body.af-ui-heroes .adventure-forge.af-chat h3 { font-family: "AF Cinzel", serif; color: var(--hx-gold); text-shadow: 0 1px 0 #000; justify-content: center; text-align: center; border-bottom: 1px solid var(--hx-gold-3); padding-bottom: 3px; margin: 0 0 4px; }
+body.af-ui-heroes .adventure-forge.af-chat :is(.af-life-event, .af-rumor) { background: none; border: none; box-shadow: none; padding: 0; color: inherit; }
+body.af-ui-heroes .adventure-forge.af-chat .af-life-meta { text-align: center; font-style: italic; color: #d8c595; }
+body.af-ui-heroes .adventure-forge.af-chat :is(strong, b) { color: var(--hx-gold); }
+body.af-ui-heroes .adventure-forge.af-chat button { font-family: "AF Garamond", serif; font-weight: 600; color: var(--hx-gold); background: linear-gradient(#4a2a14, #24120a); border: 2px solid; border-color: var(--hx-bevel); border-radius: 0; }
+
+/* ---- Rastreador de misiones ---- */
+body.af-ui-heroes #af-quest-tracker { border: 9px solid transparent; border-image: url("../assets/ui/heroes/frame-sm.webp") 18 stretch; border-radius: 0; background: var(--hx-leather); color: var(--hx-cream); font-family: "AF Garamond", serif; }
+body.af-ui-heroes #af-quest-tracker .af-tracker-handle { background: var(--hx-wood); color: var(--hx-gold); font-family: "AF Cinzel", serif; border-bottom: 1px solid var(--hx-gold-2); letter-spacing: 0.02em; }
+body.af-ui-heroes #af-quest-tracker .af-tracker-title { color: var(--hx-gold); }
+
+@media (prefers-reduced-motion: reduce) { .adventure-forge.af-theme-heroes * { transition: none !important; } }

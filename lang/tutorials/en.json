@@ -24,6 +24,10 @@
           }
         },
         {
+          "title": "Window look",
+          "text": "By default the windows, chat cards and tracker use the **Heroes** theme: a wooden frame with gold and a crimson background, like classic 4X games. If you prefer Foundry's own look, set *Module settings → Visual theme* to **Foundry**; each player chooses it in their own browser."
+        },
+        {
           "title": "Guided setup",
           "text": "If it's your first time, open the **Guided setup**: choose how you'll play and it turns on only what you need, with example content.",
           "action": {

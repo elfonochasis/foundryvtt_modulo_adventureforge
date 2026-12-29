@@ -1277,8 +1277,9 @@
       },
       "theme": {
         "Name": "Visual theme",
-        "Hint": "Look of the Forge windows in this browser.",
-        "auto": "Automatic (Foundry)",
+        "Hint": "Look of the Forge windows, chat cards and tracker in this browser. «Heroes» recalls classic 4X games; «Foundry» uses the program's own look.",
+        "heroes": "Heroes (classic 4X)",
+        "auto": "Foundry (no theme of its own)",
         "parchment": "Parchment",
         "scifi": "Sci-fi",
         "minimal": "Minimal",

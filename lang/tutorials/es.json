@@ -24,6 +24,10 @@
           }
         },
         {
+          "title": "Aspecto de las ventanas",
+          "text": "Por defecto las ventanas, las tarjetas de chat y el rastreador usan el tema **Heroes**: marco de madera con oro y fondo granate, como en los 4X clásicos. Si prefieres el aspecto de Foundry, cambia *Ajustes del módulo → Tema visual* a **Foundry**; cada jugador lo elige en su navegador."
+        },
+        {
           "title": "Configurador guiado",
           "text": "Si es tu primera vez, abre el **Configurador guiado**: eliges cómo vais a jugar y activa sólo lo necesario, con contenido de ejemplo.",
           "action": {

@@ -74,6 +74,8 @@ const openHub = async () => {
 Hooks.once("init", () => {
   collectAdapters();
   registerSettings();
+  // Tarjetas de chat y rastreador siguen el tema del navegador (el HTML del chat es común a todos)
+  document.body.classList.toggle("af-ui-heroes", game.settings.get(MODULE_ID, "theme") === "heroes");
   registerChatCommands();
   applyToCore(); // el calendario propio puede sustituir al del núcleo antes de que se inicialice game.time
 

@@ -1277,8 +1277,9 @@
       },
       "theme": {
         "Name": "Tema visual",
-        "Hint": "Aspecto de las ventanas de la Forja en este navegador.",
-        "auto": "Automático (Foundry)",
+        "Hint": "Aspecto de las ventanas, tarjetas de chat y rastreador de la Forja en este navegador. «Heroes» recuerda a los 4X clásicos; «Foundry» usa el aspecto del programa.",
+        "heroes": "Heroes (4X clásico)",
+        "auto": "Foundry (sin tema propio)",
         "parchment": "Pergamino",
         "scifi": "Ciencia ficción",
         "minimal": "Minimalista",
