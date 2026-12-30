@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.38.2
+### Vista panorámica con perspectiva real
+
+- **Una sola cámara para toda la escena.** El suelo, el camino, la plaza y las calles se dibujan sobre el plano del mundo y se proyectan desde un punto de vista elevado. Las parcelas y el ayuntamiento salen de esa misma proyección. Antes el suelo era una textura plana con un horizonte bajo y los edificios, vistos desde arriba, no casaban con él.
+- **Lo lejano se ve como tal:** más pequeño, más alto en pantalla, más junto y más azulado por la bruma. El camino y las calles convergen hacia el fondo, y las sombras y los solares se aplastan según la distancia.
+- **Fondo:** una cordillera continua en dos planos con nieve en las cumbres y arboledas que se pierden en la bruma. La muralla, si la hay, está en su sitio, detrás del ayuntamiento.
+- **Reparto:** las primeras parcelas que se ocupan son las del centro, junto al camino, para que una ciudad pequeña no deje vacío el primer plano.
+- La escena se genera con `tools/tiles-pano.py`, que también escribe la posición de cada parcela (`scripts/apps/pano-layout.js`).
+
 ## 2.38.1
 ### Vista panorámica de ciudad rehecha
 
