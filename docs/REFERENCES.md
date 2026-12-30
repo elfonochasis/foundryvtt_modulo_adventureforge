@@ -148,6 +148,27 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.40
+
+Texto de las tablas propio; de los libros se toman los temas, la estructura y los procesos.
+
+| Fuente | Idea | Dónde | Ajuste |
+|---|---|---|---|
+| Return of the Lazy Dungeon Master (Michael E. Shea) | Los ocho pasos de preparación: personajes, comienzo fuerte, escenas, diez secretos y pistas, lugares fantásticos, PNJ, monstruos y recompensas | Generador «Preparar la sesión» | listas `prep.*` |
+| The Complete Tavern Gamemaster's Toolkit (Eduardo Camps) | Taberna por capas: tipo, sitio, personal, bebida, clientela, esta noche, cómo empieza y crece una pelea, juegos y normas | Generador de posadas | listas `inn.*` |
+| The Complete City Gamemaster's Toolkit | Barrios (para qué son, calles, quién manda de verdad, peligros) y escenas al pasar | Generador «Barrio» | listas `district.*`, `street.moment` |
+| The Complete Horror Gamemaster's Toolkit | Lugares encantados (origen, señales, qué quiere, cómo descansa) y cultos (tapadera, objetivo, líder, seña, punto débil) | Generadores «Lugar encantado» y «Culto secreto» | listas `haunt.*`, `cult.*` |
+| The Codex of Chaos | Complicaciones, agendas ocultas, ofertas de patrón, problemas de aldea, supersticiones, leyendas, sonidos, olores y murales de mazmorra, qué hace el monstruo, magia salvaje, pifias de conjuro, libros y juergas | Varios generadores | listas `twist.*`, `village.*`, `dress.*`, `magic.*`, `tome.*`, `carouse.result` |
+| The Great Book of Random Tables (2.ª ed.) | Críticos y pifias, por qué falta un personaje, juergas | Generadores «Crítico y pifia», «Por qué falta un personaje» | listas `crit.*`, `prep.absent` |
+| Pirate, Wuxia, Martial Arts y Heist Toolkits | Barcos piratas, escuelas marciales y golpes | Generadores «Barco pirata», «Escuela marcial» y «Golpe» | listas `pirate.*`, `school.*`, `heist.*` |
+
+No se ha tomado:
+- **Los toolkits de otros géneros** (ciencia ficción, cyberpunk, estación espacial, steampunk, superhéroes, salvaje oeste, invasión alienígena, postapocalíptico, pulp y noir), ni **The Scrapper's Handbook**, que también es de ciencia ficción. Los generadores del módulo son de fantasía, y así se decidió mantenerlos.
+- **Viking, Feudal Japan y Military Toolkits:** lo que encajaba ya lo cubren las compañías de armas, los barcos y los asedios.
+- **Fantasy Mapmaker:** es un libro de dibujo a mano. Su clasificación de asentamientos y el orden en que crece una ciudad coinciden con los tamaños y las vistas de ciudad que ya hay.
+- **Far Horizons' Guide to Mysterious Places:** sus lugares son de fantasía contemporánea (un bar en una biblioteca, una oficina de tasseomancia) y no encajan en ninguna tabla sin rehacerlos por completo.
+- **Las listas de nombres y de objetos por habitación del Great Book of Random Tables:** el módulo ya tiene nombres por pueblo y 15 lugares que registrar.
+
 ## Versión 2.38
 
 | Fuente | Idea | Dónde | Ajuste |

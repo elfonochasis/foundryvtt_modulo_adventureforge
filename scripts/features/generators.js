@@ -178,6 +178,43 @@ function tradesFor(pop, rng) {
   return list.length > 10 ? t("Gen.TradesMore", { list: shown, n: list.length - 10 }) : shown;
 }
 
+/**
+ * Preparación de la sesión a la manera del «Lazy Dungeon Master»: personajes, comienzo fuerte, escenas posibles,
+ * diez secretos y pistas, lugares fantásticos, PNJ, rivales y recompensas. Los secretos salen primero de la partida
+ * (misiones abiertas, amenazas, facciones y rumores) y se completan con la tabla «prep.secret».
+ */
+async function sessionPrepFields(rng) {
+  const F = (key, value) => ({ key, label: t(`Gen.Field.${key}`), value: String(value ?? "") });
+  const world = [];
+  if (game.journal) try {
+    const { getQuests } = await import("./quests.js");
+    for (const q of getQuests().filter(x => ["active", "available"].includes(x.status))) {
+      const o = (q.objectives ?? []).find(x => !x.done);
+      world.push(t("Gen.PrepFromQuest", { quest: q.title, step: o?.text ?? q.title }));
+    }
+  } catch { /* sin misiones */ }
+  for (const th of Array.from(getList("threats") ?? [])) world.push(t("Gen.PrepFromThreat", { name: th.name, level: th.level ?? 1 }));
+  for (const f of Array.from(getList("factions") ?? [])) if (f.name) world.push(t("Gen.PrepFromFaction", { name: f.name, goal: f.goal || f.description || "—" }));
+  for (const r of Array.from(getList("rumors") ?? [])) if (r.text && !r.public) world.push(r.text);
+  const mine = [];
+  while (world.length && mine.length < 6) mine.push(world.splice(Math.floor(rng() * world.length), 1)[0]);
+  const secrets = [...mine, ...pickDistinct("prep.secret", 10 - mine.length, rng).map(cap)];
+  const party = (game.actors ?? []).filter(a => a.hasPlayerOwner && a.type !== "base").map(a => a.name);
+  const foes = Array.from(getList("threats") ?? []).slice(0, 3).map(x => x.name);
+  for (let i = foes.length; i < 3; i++) foes.push(cap(`${roll("monster.form", rng)} ${roll("monster.trait", rng)}`));
+  const list = arr => arr.map((x, i) => `${i + 1}. ${x}`).join(" · ");
+  return [
+    F("prepParty", party.length ? party.join(", ") : t("Gen.PrepNoParty")),
+    F("prepStart", cap(roll("prep.start", rng))),
+    F("prepScenes", list([roll("scene.common", rng), roll("scene.urban", rng), roll("scene.road", rng)].map(cap))),
+    F("prepSecrets", list(secrets.map(s => `☐ ${s}`))),
+    F("prepPlaces", list([0, 1, 2].map(() => `${roll("place.one", rng)}, ${roll("prep.aspect", rng)}`))),
+    F("prepNpcs", list([0, 1, 2].map(() => notable(rng)))),
+    F("prepFoes", list(foes)),
+    F("prepRewards", list([roll("hoard.gem", rng), roll("hoard.art", rng), roll("hoard.item", rng)].map(cap)))
+  ];
+}
+
 /** Catálogo de generadores (icono, campos y forma de crear algo con el resultado). */
 export const GEN_GROUPS = ["people", "places", "adventure", "danger", "treasure", "world"];
 export const GENERATORS = {
@@ -189,7 +226,7 @@ export const GENERATORS = {
   encounter: { group: "danger", icon: "fa-dragon", img: "presets/encounter", create: null },
   rumor: { group: "adventure", icon: "fa-ear-listen", img: "presets/rumor", create: "rumor" },
   faction: { group: "people", icon: "fa-people-group", img: "presets/faction", create: "faction" },
-  inn: { group: "places", icon: "fa-beer-mug-empty", img: "presets/inn", create: null },
+  inn: { group: "places", icon: "fa-beer-mug-empty", img: "presets/inn", create: "journal" },
   realmName: { group: "places", icon: "fa-chess-rook", img: "banners/castle", create: null },
   weather: { group: "world", icon: "fa-cloud-sun", img: "weather/clear", create: null },
   realmEvent: { group: "world", icon: "fa-bolt", img: "presets/event", create: null },
@@ -226,7 +263,23 @@ export const GENERATORS = {
   cant: { group: "people", icon: "fa-user-secret", img: "presets/fence", create: null },
   religion: { group: "world", icon: "fa-place-of-worship", img: "roles/priest", create: "journal" },
   omen: { group: "world", icon: "fa-meteor", img: "banners/star", create: null },
-  plane: { group: "world", icon: "fa-door-open", img: "banners/moon", create: "journal" }
+  plane: { group: "world", icon: "fa-door-open", img: "banners/moon", create: "journal" },
+  // v2.40: Return of the Lazy Dungeon Master, Codex of Chaos, Great Book of Random Tables y los toolkits de Eduardo Camps
+  sessionPrep: { group: "adventure", icon: "fa-list-check", img: "presets/quest", create: "journal" },
+  complication: { group: "adventure", icon: "fa-shuffle", img: "gens/plot", create: null },
+  carousing: { group: "adventure", icon: "fa-beer-mug-empty", img: "presets/tavern", create: null },
+  pcAbsent: { group: "adventure", icon: "fa-user-clock", img: "presets/party", create: null },
+  heist: { group: "adventure", icon: "fa-mask", img: "presets/fence", create: "journal" },
+  district: { group: "places", icon: "fa-city", img: "presets/settlement", create: "journal" },
+  village: { group: "places", icon: "fa-house-chimney", img: "pois/village", create: "journal" },
+  dungeonMood: { group: "places", icon: "fa-dungeon", img: "pois/dungeon", create: null },
+  haunt: { group: "danger", icon: "fa-ghost", img: "gens/dread", create: "journal" },
+  cult: { group: "danger", icon: "fa-hand-sparkles", img: "pois/shrine", create: "journal" },
+  critical: { group: "danger", icon: "fa-burst", img: "war/upgrade", create: null },
+  wildMagic: { group: "danger", icon: "fa-wand-sparkles", img: "presets/magicShop", create: null },
+  tome: { group: "treasure", icon: "fa-book", img: "presets/bookshop", create: null },
+  pirateShip: { group: "people", icon: "fa-skull-crossbones", img: "war/ship", create: "journal" },
+  martialSchool: { group: "people", icon: "fa-hand-fist", img: "banners/swords", create: "journal" }
 };
 
 /** Lugares que se pueden registrar con el generador «search». */
@@ -330,9 +383,24 @@ export async function generate(kind, opts = {}) {
       out = { title: roll("place.one", rng), fields: [F("kind", cap(roll("plane.kind", rng))), F("planeTrait", cap(roll("plane.trait", rng))), F("access", cap(roll("plane.access", rng))), F("denizens", cap(roll("plane.denizens", rng)))] };
       break;
     }
+    case "sessionPrep": out = { title: t("Gen.PrepTitle"), fields: await sessionPrepFields(rng) }; break;
+    case "complication": out = { title: cap(roll("twist.complication", rng)), fields: [F("agenda", cap(roll("twist.agenda", rng))), F("offer", cap(roll("twist.offer", rng)))] }; break;
+    case "carousing": out = { title: cap(roll("carouse.result", rng)), fields: [F("place", roll("inn", rng)), F("witness", notable(rng))] }; break;
+    case "pcAbsent": out = { title: cap(roll("prep.absent", rng)), fields: [F("returns", t(`Gen.Returns.${rng.pick(["next", "midway", "found"])}`))] }; break;
+    case "heist": out = { title: cap(roll("heist.target", rng)), fields: ["prize", "guard", "inside", "snag"].map(k => F(`heist${cap(k)}`, cap(roll(`heist.${k}`, rng)))) }; break;
+    case "district": out = { title: cap(roll("district.kind", rng)), fields: [F("streets", cap(roll("district.streets", rng))), F("landmark", cap(roll("district.landmark", rng))), F("danger", cap(roll("district.danger", rng))), F("boss", cap(roll("district.boss", rng))), F("moment", cap(roll("street.moment", rng)))] }; break;
+    case "village": out = { title: roll("place.one", rng), fields: [F("problem", cap(roll("village.problem", rng))), F("superstition", cap(roll("village.superstition", rng))), F("legend", cap(roll("village.legend", rng))), F("notableNpc", notable(rng))] }; break;
+    case "dungeonMood": out = { title: t("Gen.Kind.dungeonMood"), fields: [F("sound", cap(roll("dress.sound", rng))), F("smell", cap(roll("dress.smell", rng))), F("mural", cap(roll("dress.mural", rng))), F("doing", cap(roll("dress.doing", rng)))] }; break;
+    case "haunt": out = { title: roll("place.one", rng), fields: [F("origin", cap(roll("haunt.origin", rng))), F("sign", cap(roll("haunt.sign", rng))), F("hauntWants", cap(roll("haunt.want", rng))), F("rest", cap(roll("haunt.rest", rng)))] }; break;
+    case "cult": out = { title: t("Gen.CultTitle", { place: roll("place.one", rng) }), fields: [F("front", cap(roll("cult.front", rng))), F("cultGoal", cap(roll("cult.goal", rng))), F("leader", cap(roll("cult.leader", rng))), F("mark", cap(roll("cult.mark", rng))), F("weakness", cap(roll("cult.weak", rng)))] }; break;
+    case "critical": out = { title: t("Gen.Kind.critical"), fields: [F("critHit", cap(roll("crit.hit", rng))), F("critFail", cap(roll("crit.fail", rng)))] }; break;
+    case "wildMagic": out = { title: cap(roll("magic.surge", rng)), fields: [F("mishap", cap(roll("magic.mishap", rng)))] }; break;
+    case "tome": out = { title: roll("book.title", rng), fields: [F("subject", cap(roll("tome.subject", rng))), F("state", cap(roll("tome.state", rng)))] }; break;
+    case "pirateShip": out = { title: roll("pirate.name", rng), fields: [F("captain", `${personName(rng)} ${roll("name.surname", rng)}`), F("flag", cap(roll("pirate.flag", rng))), F("crew", cap(roll("pirate.crew", rng))), F("cargo", cap(roll("pirate.cargo", rng)))] }; break;
+    case "martialSchool": out = { title: t("Gen.SchoolTitle", { place: roll("place.one", rng) }), fields: [F("style", cap(roll("school.style", rng))), F("founder", `${personName(rng)} ${roll("name.surname", rng)}`), F("schoolRule", cap(roll("school.rule", rng))), F("schoolRival", cap(roll("school.rival", rng))), F("schoolSecret", cap(roll("school.secret", rng)))] }; break;
     case "rumor": out = { title: t("Gen.Kind.rumor"), text: roll("rumor", rng), fields: [F("truth", t(rng() < 0.6 ? "Gen.True" : "Gen.False"))] }; break;
     case "faction": out = { title: roll("faction", rng), fields: [F("goal", cap(roll("faction.goal", rng))), F("method", cap(roll("faction.method", rng))), F("leader", `${personName(rng)} ${roll("name.surname", rng)}`)] }; break;
-    case "inn": out = { title: roll("inn", rng), fields: [F("owner", notable(rng, false)), F("feature", cap(roll("settlement.feature", rng))), F("rumor", roll("rumor", rng))] }; break;
+    case "inn": out = { title: roll("inn", rng), fields: [F("innKind", cap(roll("inn.vibe", rng))), F("innWhere", cap(roll("inn.where", rng))), F("owner", notable(rng, false)), F("innStaff", cap(roll("inn.staff", rng))), F("innDrink", cap(roll("inn.drink", rng))), F("innCrowd", cap(roll("inn.crowd", rng))), F("innTonight", cap(roll("inn.tonight", rng))), F("innSpark", cap(roll("inn.spark", rng))), F("innGame", cap(roll("inn.game", rng))), F("innRule", cap(roll("inn.rule", rng))), F("innSecret", cap(roll("inn.secret", rng))), F("rumor", roll("rumor", rng))] }; break;
     case "realmName": out = { title: roll("realm", rng), fields: [F("ruler", `${personName(rng)} ${roll("name.surname", rng)}`), F("goods", cap(roll("settlement.goods", rng))), F("regime", cap(roll("realm.gov", rng))), F("strife", cap(roll("realm.strife", rng)))] }; break;
     case "weather": {
       const { rollWeather, WEATHER } = await import("./exploration.js");
@@ -793,7 +861,9 @@ export async function postResult(res, { whisper = true } = {}) {
 /** Crea algo útil con un resultado: actor, diario, misión, rumor, facción o lugar en el mapa. */
 export async function createFromResult(res, { territoryId = null } = {}) {
   const field = k => res.fields.find(f => f.key === k)?.value ?? "";
-  const bio = `${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<ul>${res.fields.map(f => `<li><strong>${escapeHTML(f.label)}:</strong> ${escapeHTML(f.value)}</li>`).join("")}</ul>`;
+  // «1. a · 2. b» (preparación de la sesión) se convierte en una lista numerada dentro del diario
+  const val = v => /^1\. /.test(v) ? `<ol>${String(v).split(" · ").map(x => `<li>${escapeHTML(x.replace(/^\d+\. /, ""))}</li>`).join("")}</ol>` : escapeHTML(v);
+  const bio = `${res.text ? `<p>${escapeHTML(res.text)}</p>` : ""}<ul>${res.fields.map(f => `<li><strong>${escapeHTML(f.label)}:</strong> ${val(f.value)}</li>`).join("")}</ul>`;
   switch (GENERATORS[res.kind]?.create) {
     case "injury": {
       const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
@@ -848,6 +918,9 @@ export async function createFromResult(res, { territoryId = null } = {}) {
       const types = game.documents?.Actor?.TYPES ?? Object.keys(CONFIG.Actor?.dataModels ?? {});
       const type = ["npc", "character"].find(x => types.includes(x)) ?? types.find(x => x !== "base") ?? "base";
       const actor = await Actor.create({ name: res.title, type, img: res.img, flags: { "adventure-forge": { generated: true } } });
+      // Además del diario, la ficha: el primer campo de texto largo que tenga el sistema (dnd5e, pf2e, Marca del Este…)
+      const bioPath = ["details.biography.value", "details.publicNotes", "biography", "description", "notes", "details.notes"].find(p => typeof foundry.utils.getProperty(actor?.system ?? {}, p) === "string");
+      if (bioPath) await actor.update({ [`system.${bioPath}`]: bio });
       await JournalEntry.create({ name: res.title, pages: [{ name: res.title, type: "text", text: { content: bio } }], flags: { "adventure-forge": { generated: true, actorId: actor?.id } } });
       return actor;
     }

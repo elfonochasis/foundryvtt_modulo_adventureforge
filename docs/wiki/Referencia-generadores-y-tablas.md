@@ -11,19 +11,24 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 - **Nombres por pueblo** · tablas: `name.celestial.a` (12), `name.celestial.b` (12), `name.draconic.a` (12), `name.draconic.b` (12), `name.dwarf.a` (12), `name.dwarf.b` (12), `name.elf.a` (16), `name.elf.b` (12), `name.halfling.a` (12), `name.halfling.b` (12), `name.infernal.a` (12), `name.infernal.b` (12), `name.orc.a` (12), `name.orc.b` (12)
 - **Compañía de armas** · tablas: `name.surname` (20), `unit.a` (10), `unit.b` (12), `unit.colors` (8), `unit.fame` (8)
 - **Jerga del hampa** · tablas: `cant.rank` (8), `cant.word` (30)
+- **Barco pirata** · tablas: `name.surname` (20), `pirate.cargo` (8), `pirate.crew` (8), `pirate.flag` (8), `pirate.name` (10)
+- **Escuela marcial** · tablas: `name.surname` (20), `place.one` (20), `school.rival` (6), `school.rule` (8), `school.secret` (6), `school.style` (8)
 
 ## Lugares
 
 - **Asentamiento** · tablas: `settlement.base` (8), `settlement.center` (8), `settlement.fame` (12), `settlement.feature` (17), `settlement.function` (12), `settlement.goods` (12), `settlement.gov` (10), `settlement.industry` (22), `settlement.institution` (12), `settlement.law` (6), `settlement.layout` (10), `settlement.learning` (6), `settlement.problem` (11), `settlement.roof` (10), `settlement.size` (4), `settlement.structure` (41), `settlement.traffic` (6), `settlement.zone` (8)
 - **Lugar de aventura** · tablas: `poi.danger` (12), `poi.dungeon` (8), `poi.loot` (14)
 - **Lugar de interés** · tablas: —
-- **Posada** · tablas: `settlement.feature` (17)
+- **Posada** · tablas: `inn.crowd` (11), `inn.drink` (11), `inn.game` (10), `inn.rule` (10), `inn.secret` (10), `inn.spark` (10), `inn.staff` (12), `inn.tonight` (11), `inn.vibe` (15), `inn.where` (13)
 - **Nombre de reino** · tablas: `name.surname` (20), `realm.gov` (15), `realm.strife` (12), `settlement.goods` (12)
 - **Mazmorra** · tablas: `poi.dungeon` (8)
 - **Suceso en la fortaleza** · tablas: `event.stronghold` (14)
 - **Castillo** · tablas: `castle.defense` (10), `castle.ruler` (10), `castle.secret` (8), `castle.state` (8), `castle.type` (10)
 - **Registrar un lugar** · tablas: `search.alchemist` (12), `search.bedchamber` (11), `search.camp` (10), `search.captain` (10), `search.corpse` (12), `search.cottage` (12), `search.desk` (14), `search.goblin` (14), `search.hideout` (12), `search.kitchen` (10), `search.office` (11), `search.portmaster` (14), `search.tomb` (12), `search.warehouse` (12), `search.wizard` (13)
 - **Encuentro en la ciudad** · tablas: `townenc.apothecary` (6), `townenc.bounty` (6), `townenc.child` (6), `townenc.criminal` (7), `townenc.guards` (7), `townenc.highwayman` (6), `townenc.merchant` (6), `townenc.noble` (6), `townenc.official` (6), `townenc.priest` (6), `townenc.ruffians` (6), `townenc.type` (12), `townenc.vagabond` (7)
+- **Barrio** · tablas: `district.boss` (9), `district.danger` (9), `district.kind` (11), `district.landmark` (10), `district.streets` (8), `street.moment` (14)
+- **Aldea** · tablas: `place.one` (20), `village.legend` (8), `village.problem` (12), `village.superstition` (10)
+- **Ambiente de mazmorra** · tablas: `dress.doing` (10), `dress.mural` (8), `dress.smell` (9), `dress.sound` (9)
 
 ## Aventura
 
@@ -36,6 +41,11 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 - **Trabajo menor** · tablas: `hook.place` (10), `hook.reward` (10), `oddjob` (15)
 - **Aviso del tablón** · tablas: `hook.twist` (10), `notice` (15)
 - **Complicaciones de persecución** · tablas: `chase.urban` (12), `chase.wild` (12)
+- **Preparar la sesión** · tablas: —
+- **Complicación** · tablas: `twist.agenda` (10), `twist.complication` (12), `twist.offer` (8)
+- **Noche de juerga** · tablas: `carouse.result` (12)
+- **Por qué falta un personaje** · tablas: `prep.absent` (10)
+- **Golpe** · tablas: `heist.guard` (8), `heist.inside` (6), `heist.prize` (8), `heist.snag` (8), `heist.target` (8)
 
 ## Peligros
 
@@ -47,6 +57,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 - **Lesión** · tablas: `injury` (15)
 - **Maldición** · tablas: `curse.effect` (24), `curse.removal` (10), `curse.trigger` (10)
 - **Monstruo** · tablas: `monster.ability` (12), `monster.attack` (10), `monster.form` (20), `monster.motive` (8), `monster.trait` (12), `monster.weakness` (10)
+- **Lugar encantado** · tablas: `haunt.origin` (9), `haunt.rest` (9), `haunt.sign` (10), `haunt.want` (9), `place.one` (20)
+- **Culto secreto** · tablas: `cult.front` (9), `cult.goal` (9), `cult.leader` (8), `cult.mark` (8), `cult.weak` (8), `place.one` (20)
+- **Crítico y pifia** · tablas: `crit.fail` (10), `crit.hit` (10)
+- **Magia desbocada** · tablas: `magic.mishap` (8), `magic.surge` (12)
 
 ## Tesoros
 
@@ -55,6 +69,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 - **Tesoro** · tablas: `hoard.art` (16), `hoard.gem` (12), `hoard.item` (12)
 - **Artefacto** · tablas: `artifact.drawback` (12), `artifact.object` (12), `artifact.origin` (8), `artifact.power` (12)
 - **Bolsillos** · tablas: `pockets.modest` (16), `pockets.noble` (10), `pockets.poor` (18), `pockets.rich` (12)
+- **Libro o tomo** · tablas: `book.title` (16), `tome.state` (8), `tome.subject` (10)
 
 ## Mundo
 
@@ -67,7 +82,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 ## Todas las tablas
 
-308 tablas con 3477 entradas en español (y las mismas en inglés).
+367 tablas con 4038 entradas en español (y las mismas en inglés).
 
 | Tabla | Entradas | Ejemplo |
 |---|---|---|
@@ -89,6 +104,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `bounty.why` | 8 | para una poción que no admite sustitutos |
 | `cant.rank` | 8 | el padre de la cofradía |
 | `cant.word` | 30 | jaque |
+| `carouse.result` | 12 | despierta casado con alguien a quien no recuerda |
 | `castle.defense` | 10 | un foso con agua estancada |
 | `castle.ruler` | 10 | un señor anciano sin heredero |
 | `castle.secret` | 8 | una mazmorra que no figura en ningún plano |
@@ -100,9 +116,25 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `companion.name` | 16 | Ceniza |
 | `companion.quirk` | 12 | roba objetos brillantes |
 | `companion.scar` | 8 | una oreja mordida |
+| `crit.fail` | 10 | el arma se queda clavada en la madera |
+| `crit.hit` | 10 | el golpe desarma al rival y su arma sale volando |
+| `cult.front` | 9 | una cofradía caritativa que reparte pan |
+| `cult.goal` | 9 | despertar algo que duerme bajo la ciudad |
+| `cult.leader` | 8 | un sacerdote expulsado que se cree profeta |
+| `cult.mark` | 8 | un anillo de hierro en el meñique |
+| `cult.weak` | 8 | un miembro arrepentido quiere hablar |
 | `curse.effect` | 24 | quien lo lleva no puede mentir |
 | `curse.removal` | 10 | devolverlo a la tumba de la que salió |
 | `curse.trigger` | 10 | al empuñarlo por primera vez |
+| `district.boss` | 9 | la cofradía de ladrones |
+| `district.danger` | 9 | una banda que cobra protección a cada tienda |
+| `district.kind` | 11 | barrio de curtidores, que huele a tanino y a orines |
+| `district.landmark` | 10 | una fuente con una estatua sin cabeza |
+| `district.streets` | 8 | callejones tan estrechos que los aleros se tocan |
+| `dress.doing` | 10 | está comiendo y no quiere que lo molesten |
+| `dress.mural` | 8 | un mural de una procesión que acaba en un abismo |
+| `dress.smell` | 9 | moho y tierra mojada |
+| `dress.sound` | 9 | goteo constante que de pronto se detiene |
 | `dungeon.builder` | 10 | un gremio de mineros |
 | `dungeon.cave.boss` | 6 | una bestia de las profundidades |
 | `dungeon.cave.feature` | 12 | goteo constante |
@@ -191,6 +223,15 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `gift.boon` | 12 | tus heridas se cierran solas mientras duermes |
 | `gift.giver` | 8 | una voz en un pozo seco |
 | `gift.price` | 12 | cada noche olvidas un recuerdo feliz |
+| `haunt.origin` | 9 | un crimen que nunca se castigó |
+| `haunt.rest` | 9 | devolver un objeto a su dueño legítimo |
+| `haunt.sign` | 10 | las velas se apagan todas a la vez |
+| `haunt.want` | 9 | que alguien confiese lo que hizo |
+| `heist.guard` | 8 | perros entrenados que no aceptan comida |
+| `heist.inside` | 6 | una criada que quiere vengarse del dueño |
+| `heist.prize` | 8 | una corona que alguien necesita para una coronación |
+| `heist.snag` | 8 | otra banda ha elegido la misma noche |
+| `heist.target` | 8 | la cámara del banco de los enanos |
 | `hist.deed` | 8 | mató a un tirano en su coronación |
 | `hist.mark` | 8 | un nombre grabado y tachado |
 | `hist.now` | 7 | alguien la busca para vengarse |
@@ -212,8 +253,20 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `hook.task` | 10 | recuperar |
 | `hook.twist` | 10 | el cliente miente |
 | `injury` | 15 | Costilla rota |
+| `inn.crowd` | 11 | arrieros y carreteros de paso |
+| `inn.drink` | 11 | cerveza negra espesa como gachas |
+| `inn.game` | 10 | dados de hueso con apuestas cada vez más altas |
 | `inn.noun` | 14 | El Grifo |
 | `inn.of` | 12 | de Plata |
+| `inn.rule` | 10 | las armas se dejan en la entrada |
+| `inn.secret` | 10 | la bodega comunica con las cloacas y la usan los ladrones |
+| `inn.spark` | 10 | alguien acusa a otro de hacer trampas a los dados |
+| `inn.staff` | 12 | una tabernera viuda que lo sabe todo de todos |
+| `inn.tonight` | 11 | hay boda en el salón de atrás |
+| `inn.vibe` | 15 | posada de camino real, siempre llena de arrieros y noticias |
+| `inn.where` | 13 | en la plaza del mercado, entre puestos y pregoneros |
+| `magic.mishap` | 8 | el conjuro alcanza al aliado más cercano |
+| `magic.surge` | 12 | el lanzador flota un palmo del suelo durante un minuto |
 | `merchant.quirk` | 10 | regatea por deporte y se ofende si no lo haces |
 | `merchant.special` | 10 | un objeto de otro plano que no sabe qué es |
 | `merchant.specialty` | 22 | bebidas y refrescos |
@@ -259,6 +312,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `omen.reading` | 10 | anuncia la muerte de un rey |
 | `omen.sign` | 12 | un eclipse de sol a mediodía |
 | `overheard` | 20 | «Dicen que el molinero cobra en especie… y no habla de harina». |
+| `pirate.cargo` | 8 | especias robadas a una flota mercante |
+| `pirate.crew` | 8 | antiguos esclavos que liberaron al capitán |
+| `pirate.flag` | 8 | una calavera con una corona |
+| `pirate.name` | 10 | La Viuda Alegre |
 | `place.a` | 20 | Roca |
 | `place.b` | 20 | del Moro |
 | `place.one` | 20 | Brumal |
@@ -294,6 +351,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `poi.spring` | 8 | Fuente Clara |
 | `poi.tower` | 8 | Torre del Brujo |
 | `poi.village` | 8 | Aldea de {place.one} |
+| `prep.absent` | 10 | se quedó ayudando a una familia con un parto difícil |
+| `prep.aspect` | 10 | con el suelo inundado hasta las rodillas |
+| `prep.secret` | 12 | alguien de confianza trabaja para el enemigo |
+| `prep.start` | 10 | la sesión empieza en mitad de una emboscada |
 | `realm.gov` | 15 | monarquía hereditaria |
 | `realm.strife` | 12 | la nobleza contra la nobleza: dos casas se disputan un título |
 | `scene.coast` | 10 | una botella con un mapa varada en la arena |
@@ -316,6 +377,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `scene.swamp` | 9 | luces flotantes sobre el agua que forman palabras |
 | `scene.tundra` | 8 | un mamut congelado dentro de un bloque de hielo |
 | `scene.urban` | 20 | Un pregonero anuncia una recompensa por un criminal que se parece much |
+| `school.rival` | 6 | la escuela vecina, que les robó un manual hace un siglo |
+| `school.rule` | 8 | nunca se ataca a quien no lleva armas |
+| `school.secret` | 6 | la técnica final mata a quien la usa |
+| `school.style` | 8 | el puño de la grulla, todo esquivas y patadas |
 | `search.alchemist` | 12 | un alambique con grietas |
 | `search.bedchamber` | 11 | un joyero con doble fondo |
 | `search.camp` | 10 | una tienda de lona remendada |
@@ -355,7 +420,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `site.inhabitants` | 12 | trasgos que viven allí |
 | `site.purpose` | 14 | una fortaleza fronteriza |
 | `site.secret` | 9 | un pasadizo que lleva a otra región |
+| `street.moment` | 14 | un carro vuelca y desparrama coles por toda la calle |
 | `threat.word` | 8 | bandidos |
+| `tome.state` | 8 | como nuevo, sospechosamente |
+| `tome.subject` | 10 | un bestiario con anotaciones de alguien que murió escribiéndolo |
 | `townenc.apothecary` | 6 | sufre los efectos de su propio remedio |
 | `townenc.bounty` | 6 | busca trabajo y ofrece sus servicios a cualquiera |
 | `townenc.child` | 6 | guía al grupo por la ciudad a cambio de una moneda |
@@ -375,10 +443,16 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `trap.object` | 14 | una losa suelta |
 | `trap.severity` | 3 | molesta |
 | `trap.sign` | 10 | el polvo no cubre esa zona |
+| `twist.agenda` | 10 | quiere que fracasen para cobrar el seguro |
+| `twist.complication` | 12 | el que encargó el trabajo ha muerto y nadie va a pagar |
+| `twist.offer` | 8 | una deuda perdonada a cambio de un pequeño favor |
 | `unit.a` | 10 | Compañía |
 | `unit.b` | 12 | Negra |
 | `unit.colors` | 8 | negro y oro |
 | `unit.fame` | 8 | nunca han roto una formación |
+| `village.legend` | 8 | la dama blanca del lago, que ahoga a los mentirosos |
+| `village.problem` | 12 | algo se lleva las ovejas cada luna llena |
+| `village.superstition` | 10 | nunca se silba de noche: llama a los muertos |
 
 ---
 [Inicio de la wiki](Home.md) · Página generada a partir del código con `tools/build-wiki.py`.

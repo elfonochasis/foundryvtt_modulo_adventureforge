@@ -77,7 +77,23 @@
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ## Generadores y asistentes
-- **Cuarenta y cinco generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (quince lugares), se oye en la taberna, trabajo menor, aviso del tablón, complicaciones de persecución, fiesta (motivo, costumbre, comida y qué puede salir mal), encuentro en la ciudad (quién y qué le pasa), nombres por pueblo (élfico, enano, mediano, orco, dracónico, infernal y celestial), compañía de armas (capitán, colores y fama), jerga del hampa (germanía en español, *cant* en inglés), religión (forma, organización, templo, orden, tabú y herejía), presagio celeste y plano o semiplano.
+- **Sesenta generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (quince lugares), se oye en la taberna, trabajo menor, aviso del tablón, complicaciones de persecución, fiesta (motivo, costumbre, comida y qué puede salir mal), encuentro en la ciudad (quién y qué le pasa), nombres por pueblo (élfico, enano, mediano, orco, dracónico, infernal y celestial), compañía de armas (capitán, colores y fama), jerga del hampa (germanía en español, *cant* en inglés), religión (forma, organización, templo, orden, tabú y herejía), presagio celeste y plano o semiplano. Desde la 2.40, también: preparar la sesión, complicación (con agenda oculta y oferta tentadora), noche de juerga, por qué falta un personaje, golpe (botín, seguridad, contacto dentro y lo que saldrá mal), barrio, aldea (problema, superstición y leyenda), ambiente de mazmorra (sonido, olor, paredes y qué hace el monstruo), lugar encantado, culto secreto, crítico y pifia, magia desbocada, libro o tomo, barco pirata y escuela marcial.
+![Preparar la sesión: personajes, comienzo fuerte, escenas, diez secretos y pistas sacados de la partida](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/gen-preparar-sesion.webp)
+
+- **Preparar la sesión** (*Panel → Crear → Generadores → Aventura*), siguiendo los ocho pasos de *Return of the Lazy Dungeon Master*:
+  1. repaso de los personajes que tienen jugador;
+  2. un comienzo fuerte;
+  3. tres escenas posibles;
+  4. diez secretos y pistas;
+  5. tres lugares fantásticos con un rasgo que los hace memorables;
+  6. tres PNJ;
+  7. rivales y monstruos;
+  8. tres recompensas.
+
+  Los secretos salen primero de tu partida (el siguiente paso de las misiones abiertas, las amenazas, lo que quiere cada facción y los rumores que los jugadores no conocen) y se completan al azar. Con «Crear diario» queda un diario con los secretos en una lista para ir tachándolos.
+![Posada con ambiente, bebida, bronca, juegos, norma de la casa y secreto](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/gen-posada.webp)
+
+- **Posadas más completas:** qué clase de sitio es, dónde está, quién atiende, lo que se bebe, la clientela, qué pasa esta noche, cómo empieza la bronca, a qué se juega, la norma de la casa y su secreto.
 - **PNJ más completos:** motivación, objetivo inmediato y clase social, con la clase repartida como en una población medieval (pocos nobles, muchos jornaleros).
 ![Asentamiento con situación, lugares singulares y oficios contados por población](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/gen-asentamiento.webp)
 

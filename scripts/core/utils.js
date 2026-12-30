@@ -187,6 +187,9 @@ export function formatGameDate(seconds = worldTime()) {
   if (custom) return custom.format(seconds);
   try {
     const c = game.time?.calendar;
+    // El formato por defecto del núcleo es una marca de tiempo («0000-01-02 00:00:00»): se monta una fecha legible
+    const tc = c?.timeToComponents?.(seconds), m = tc && c.months?.values?.[tc.month];
+    if (m) return t("Time.CoreDate", { d: tc.dayOfMonth + 1, m: game.i18n.localize(m.name), y: tc.year + (Number(c.years?.yearZero) || 0), h: String(tc.hour).padStart(2, "0"), mm: String(tc.minute).padStart(2, "0") });
     if (c?.format) return c.format(seconds);
   } catch { /* formato no disponible */ }
   return `${t("Time.Day")} ${Math.floor(seconds / secondsPerDay()) + 1}`;

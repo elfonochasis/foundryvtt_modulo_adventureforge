@@ -88,6 +88,8 @@ function overviewContext() {
     for (const d of getDefs()) {
       const min = d.min === "" || d.min === null ? null : Number(d.min);
       const max = d.max === "" || d.max === null ? null : Number(d.max);
+      // Los que empiezan en su mínimo (disturbios, malestar) están bien ahí: no se avisa
+      if (min !== null && Number(d.initial) <= min) continue;
       for (const owner of resOwnersOf(d)) {
         const v = resValue(d, owner);
         const low = (min !== null && v <= min) || (max && v <= max * 0.2) || (min === null && v < 0);

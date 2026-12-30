@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.40.0
+### Preparar la sesión, quince generadores y fallos encontrados en un mundo real
+
+Probado en un Foundry 14 (build 371) con La Marca del Este y un mundo con dos reinos, 81 territorios y 17 edificios.
+
+**Corregido**
+- Con el tema Heroes, los botones de icono (menú y cerrar de cada ventana, y los que sólo llevan icono) salían vacíos: el tema les ponía su tipografía y tapaba la de los iconos. Ahora conservan Font Awesome 7 (Foundry 14) o 6 (Foundry 13).
+- La fecha del calendario del núcleo se mostraba como «0000-01-02 00:00:00» y se partía en dos líneas. Ahora se lee «2 de Enero del año 0, 00:00».
+- «Recursos bajo mínimos» avisaba de «Disturbios 0», que es justo lo deseable. Los recursos que empiezan en su mínimo ya no se avisan ahí.
+- En Materiales y en los lugares de recolección aparecía una casilla «AF.Realm.TerrainName.none» sin traducir.
+- Los PNJ creados desde un generador guardaban la descripción sólo en un diario aparte. Ahora también va a la ficha, en el campo de biografía o de notas del sistema (dnd5e, pf2e, La Marca del Este y los que tengan un campo parecido).
+- «Mi aventura» sin personaje asignado era una ventana grande con una sola frase. Ahora se ajusta al contenido y ofrece abrir el diario de misiones, el calendario y el mapa.
+
+**Nuevo**
+- **Preparar la sesión**, con los ocho pasos de *Return of the Lazy Dungeon Master*. Los diez secretos y pistas salen primero de la partida (misiones, amenazas, facciones y rumores) y el diario que crea los deja en una lista para tacharlos.
+- **Catorce generadores más:** complicación, noche de juerga, por qué falta un personaje, golpe, barrio, aldea, ambiente de mazmorra, lugar encantado, culto secreto, crítico y pifia, magia desbocada, libro o tomo, barco pirata y escuela marcial.
+- **Posadas** con diez campos nuevos: clase de sitio, dónde está, quién atiende, bebida, clientela, esta noche, bronca, juegos, norma de la casa y secreto.
+- 561 entradas nuevas por idioma en 59 tablas.
+
 ## 2.39.0
 ### Lo que faltaba de los libros y una wiki que se escribe sola
 

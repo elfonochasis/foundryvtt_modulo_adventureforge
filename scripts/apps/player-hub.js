@@ -125,6 +125,8 @@ export class PlayerHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
 
   _onRender(context, options) {
     super._onRender(context, options);
+    // Sin personaje sólo hay un aviso y tres botones: la ventana se ajusta a ellos
+    if (!context.actor && options.isFirstRender) this.setPosition({ height: "auto" });
     this.element.querySelector("[data-ph-actor]")?.addEventListener("change", ev => { this._actorId = ev.currentTarget.value; this.render(); });
     // Soltar un objeto en «Correo» abre una carta con él adjunto; en «Taller», lo lleva al taller
     for (const tile of this.element.querySelectorAll("[data-panel=mail], [data-panel=workshop]")) {

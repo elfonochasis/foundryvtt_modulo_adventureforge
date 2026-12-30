@@ -81,6 +81,13 @@
   </ul>
   {{/if}}
   {{else}}
-  <div class="af-coll-empty"><p>{{localize "AF.PlayerHub.NoActor"}}</p></div>
+  <div class="af-coll-empty"><p>{{localize "AF.PlayerHub.NoActor"}}</p>
+    <p class="af-hint">{{localize "AF.PlayerHub.NoActorHint"}}</p>
+    <div class="af-ph-quick">
+      <button type="button" data-action="open" data-panel="quests"><i class="fa-solid fa-scroll"></i> {{localize "AF.Hub.Tab.quests"}}</button>
+      <button type="button" data-action="open" data-panel="calendar"><i class="fa-solid fa-calendar-days"></i> {{localize "AF.Hub.Tab.calendar"}}</button>
+      <button type="button" data-action="open" data-panel="map"><i class="fa-solid fa-map"></i> {{localize "AF.Hub.Tab.realms"}}</button>
+    </div>
+  </div>
   {{/if}}
 </div>

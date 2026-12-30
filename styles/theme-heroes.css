@@ -51,8 +51,10 @@
 .adventure-forge.af-theme-heroes .af-tabs-vertical .af-nav-toggle { border: none; outline: none; background: none; color: var(--hx-gold); }
 
 /* ---- Botones y campos ---- */
+/* Los botones que son sólo un icono (cerrar, menú…) no reciben la tipografía: perderían el glifo de Font Awesome */
+.adventure-forge.af-theme-heroes button:not([class*="fa-"]) { font-family: "AF Garamond", serif; }
 .adventure-forge.af-theme-heroes button {
-  font-family: "AF Garamond", serif; font-size: 14px; font-weight: 600; color: var(--hx-gold); text-shadow: 0 1px 0 #000;
+  font-size: 14px; font-weight: 600; color: var(--hx-gold); text-shadow: 0 1px 0 #000;
   background: linear-gradient(#4a2a14, #24120a); border: 2px solid; border-color: var(--hx-bevel); border-radius: 0; outline: 1px solid #000; outline-offset: 0;
 }
 .adventure-forge.af-theme-heroes button:hover:not(:disabled) { background: linear-gradient(#5e3618, #2e170b); color: #ffe39a; }
@@ -103,7 +105,8 @@ body.af-ui-heroes .adventure-forge.af-chat h3 { font-family: "AF Cinzel", serif;
 body.af-ui-heroes .adventure-forge.af-chat :is(.af-life-event, .af-rumor) { background: none; border: none; box-shadow: none; padding: 0; color: inherit; }
 body.af-ui-heroes .adventure-forge.af-chat .af-life-meta { text-align: center; font-style: italic; color: #d8c595; }
 body.af-ui-heroes .adventure-forge.af-chat :is(strong, b) { color: var(--hx-gold); }
-body.af-ui-heroes .adventure-forge.af-chat button { font-family: "AF Garamond", serif; font-weight: 600; color: var(--hx-gold); background: linear-gradient(#4a2a14, #24120a); border: 2px solid; border-color: var(--hx-bevel); border-radius: 0; }
+body.af-ui-heroes .adventure-forge.af-chat button:not([class*="fa-"]) { font-family: "AF Garamond", serif; }
+body.af-ui-heroes .adventure-forge.af-chat button { font-weight: 600; color: var(--hx-gold); background: linear-gradient(#4a2a14, #24120a); border: 2px solid; border-color: var(--hx-bevel); border-radius: 0; }
 
 /* ---- Rastreador de misiones ---- */
 body.af-ui-heroes #af-quest-tracker { border: 9px solid transparent; border-image: url("../assets/ui/heroes/frame-sm.webp") 18 stretch; border-radius: 0; background: var(--hx-leather); color: var(--hx-cream); font-family: "AF Garamond", serif; }

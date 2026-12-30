@@ -320,7 +320,7 @@ export const COLLECTIONS = {
       { name: "item", type: "item", label: "Gather.Item", hint: "Gather.ItemHint" },
       { name: "tag", type: "select", label: "Tag.Label", hint: "Tag.Hint", options: tagOptions },
       { name: "essences", type: "multi", label: "Essence.Label", hint: "Essence.NodeHint", options: essenceOptions },
-      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Gather.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
+      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Gather.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.filter(k => k !== "none").map(k => [k, t(`Realm.TerrainName.${k}`)])) },
       { name: "resourceGains", type: "rescosts", label: "Craft.ResourceGains", hint: "Resource.GainHint", wide: true, formula: true, feature: "resources" },
       { name: "hidden", type: "checkbox", label: "Common.HiddenFromPlayers" }
     ]
@@ -369,7 +369,7 @@ export const COLLECTIONS = {
       { name: "weightMult", type: "number", step: "0.05", label: "Material.WeightMult" },
       { name: "dcMod", type: "number", label: "Material.DcMod" },
       { name: "tag", type: "select", label: "Tag.Label", hint: "Tag.Hint", options: tagOptions },
-      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Material.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.map(k => [k, t(`Realm.TerrainName.${k}`)])) },
+      { name: "terrains", type: "multi", label: "City.Terrains", hint: "Material.TerrainsHint", wide: true, options: () => Object.fromEntries(TERRAIN_PATTERNS.filter(k => k !== "none").map(k => [k, t(`Realm.TerrainName.${k}`)])) },
       { name: "weaponEffect", type: "textarea", label: "Material.Weapon", wide: true },
       { name: "armorEffect", type: "textarea", label: "Material.Armor", wide: true },
       { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
