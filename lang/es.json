@@ -1527,11 +1527,11 @@
       },
       "cityStyle": {
         "Name": "Vista de las ciudades",
-        "Hint": "Cuadrícula con calles y plazas; distritos hexagonales con adyacencias (como Civilization); ranuras de edificios con niveles (como Total War); o vista panorámica de la ciudad (como Heroes of Might and Magic).",
+        "Hint": "Cuadrícula con calles y plazas; distritos hexagonales con adyacencias (como Civilization); ranuras de edificios con niveles (como Total War); o vista de ciudad (como Heroes of Might and Magic: isométrica con el mapa pintado, panorámica con los demás estilos).",
         "grid": "Cuadrícula",
         "civ": "Distritos hexagonales",
         "totalwar": "Ranuras de edificios",
-        "heroes": "Vista panorámica"
+        "heroes": "Vista de ciudad"
       },
       "forecastDays": {
         "Name": "Días de previsión",

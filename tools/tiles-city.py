@@ -1,4 +1,4 @@
-"""Compone el arte pintado de las ciudades (assets/tiles/bld, hall-*, ground). La vista panorámica sale de tools/tiles-pano.py.
+"""Compone el arte pintado de las ciudades (assets/tiles/bld, ground). La vista de ciudad isométrica sale de tools/tiles-iso.py.
 
 Edificios: Unknown Horizons (CC BY-SA 3.0) y, para los que no tiene, escenografía de The Battle for Wesnoth
 (GPL-2.0-or-later). Suelos y paisaje: Wesnoth. Ver assets/tiles/LICENSE.md.
@@ -111,8 +111,6 @@ if __name__ == "__main__":
             m = m.filter(ImageFilter.GaussianBlur(im.width * 0.3)).resize(im.size, Image.LANCZOS)
             im.putalpha(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), m))
         save(fit(im), f"bld/{key}")
-    for i, rel in enumerate(HALLS):
-        save(fit(uh(rel), 384, 6), f"hall-{i}", 84)
     for name, rel, var in [("grass", "terrain/grass/green", ("", "2", "3")), ("cobble", "terrain/flat/road", ("", "2", "3")), ("plaza", "terrain/flat/stone-path", ("", "2")),
                            ("dirt", "terrain/flat/dirt", ("", "2", "3")), ("water", "terrain/water/ocean-A01", ("",)), ("rock", "terrain/cave/floor", ("", "2", "3")), ("road", "terrain/flat/road", ("", "2", "3")),
                            ("sand", "terrain/sand/desert", ("", "2", "3")), ("snow", "terrain/frozen/snow", ("", "2", "3"))]:

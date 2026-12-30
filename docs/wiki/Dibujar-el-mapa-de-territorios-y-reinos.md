@@ -7,7 +7,7 @@ El mapa se dibuja con **losetas pintadas**, como en los Heroes of Might and Magi
 - **Terrenos:** hierba, bosques, selvas, colinas, montañas, nieve, pantanos, desiertos, volcanes, costas y mares, con tres variantes de cada uno para que no se repitan. Los bordes entre terrenos se funden y lo alto (árboles, cumbres, tejados) asoma sobre la casilla de arriba.
 - **Terrenos que comparten estilo:** la estepa y la sabana usan hierba seca, la taiga pinos, las tierras baldías colinas áridas y el glaciar hielo. Se distinguen por el color del terreno, así que también sirve para los que crees tú.
 - **Capitales:** llevan un castillo.
-- **Ciudades:** los edificios se ven como edificios (molino, herrería, taberna, templo, cuartel… unos 60 distintos) sobre calles empedradas, y la vista panorámica tiene un paisaje con montañas y una casa consistorial que crece con el desarrollo.
+- **Ciudades:** los edificios se ven como edificios (molino, herrería, taberna, templo, cuartel… unos 60 distintos) sobre calles empedradas. La vista de ciudad es isométrica: los edificios, a su tamaño real, ocupan manzanas entre calles empedradas, con el ayuntamiento en la plaza, campos y bosque alrededor y muralla si la ciudad está fortificada.
 
 En *Configurar → Estilo del mapa* puedes volver al **pixel art** (texturas de bloques y relieve 2,5D) o al **vectorial clásico**. El arte pintado viene de dos juegos libres, The Battle for Wesnoth y Unknown Horizons, y conserva sus licencias (ver [Créditos](Notas-soporte-y-créditos.md)).
 

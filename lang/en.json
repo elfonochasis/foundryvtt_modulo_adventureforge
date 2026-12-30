@@ -1527,11 +1527,11 @@
       },
       "cityStyle": {
         "Name": "City view",
-        "Hint": "Grid with streets and squares; hex districts with adjacency (like Civilization); building slots with tiers (like Total War); or a city panorama (like Heroes of Might and Magic).",
+        "Hint": "Grid with streets and squares; hex districts with adjacency (like Civilization); building slots with tiers (like Total War); or a town view (like Heroes of Might and Magic: isometric with the painted map, a panorama with the other styles).",
         "grid": "Grid",
         "civ": "Hex districts",
         "totalwar": "Building slots",
-        "heroes": "Panorama"
+        "heroes": "Town view"
       },
       "forecastDays": {
         "Name": "Forecast days",

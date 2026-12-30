@@ -20,7 +20,7 @@ import { costFor, clientBuild, clientUpgrade, clientDemolish } from "../features
 import { getDefs, getValue, formatValue, checkCosts, describeEntries } from "../features/resources.js";
 import { adapter } from "../adapters/index.js";
 import { MAP_DEFS, hexDecor, shade, cellArt } from "./map-art.js";
-import { tileImage, castleImage, buildingSprite, hallSprite, PANO, PANO_ART, cityDefs, paintedCell } from "./painted.js";
+import { tileImage, castleImage, buildingSprite, isoSprite, hallSprite, ISO, ISO_ART, cityDefs, paintedCell } from "./painted.js";
 import { withPixelSprites, SIDE_DEFS, CITY_DEFS, groundPattern, hexSides, pixelCell, bevel, heroesBackdrop, rich, isWater, PIXEL_DECOR } from "./pixel-art.js";
 import { exploreState, fogOn, playerSees, getParty, planTrip, travelParty, placeParty, explorationView, addPoi, patchPoi, rollEncounterAt, setRole, saveParty } from "../features/exploration.js";
 import { courtView, setCourtRole, setUnrest, applyRealmEvent, setEdict, vassalView, setLiege } from "../features/kingdom.js";
@@ -476,7 +476,6 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     }
     svg.replaceChildren();
     svg.classList.remove("af-rm-hidden");
-    svg.removeAttribute("preserveAspectRatio");   // la panorámica pintada lo cambia: llena la ventana recortando los lados
     const defs = this.#el("defs", {}, svg);
     const px = pixelOn(), pt = paintedOn();
     svg.classList.toggle("af-px", px && !pt);
@@ -941,99 +940,82 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   }
 
   /**
-   * Vista panorámica con el arte pintado, como la pantalla de ciudad de un Heroes. El suelo, el camino, la plaza y las
-   * calles vienen ya proyectados por una cámara elevada (tools/tiles-pano.py); las parcelas y el ayuntamiento salen de
-   * esa misma cámara (PANO), así que lo lejano se ve más pequeño, más alto y más junto. Se dibuja de lejos a cerca.
+   * Vista de ciudad isométrica con el arte pintado: los edificios de Unknown Horizons a su tamaño original sobre una
+   * cuadrícula de manzanas con calles empedradas, el ayuntamiento en la plaza central y campos y bosque alrededor.
+   * Todo comparte el mismo ángulo, sin horizonte (tools/tiles-iso.py genera el suelo y las posiciones, ISO).
+   * Se dibuja de atrás adelante para que lo de delante tape a lo de detrás.
    */
   #drawCityPainted(svg, { ter, holdings, blueprints, grid }) {
-    const { W, H, HOR } = PANO;
-    if (!this._cityView) this._cityView = { x: 0, y: 0, w: W, h: H };
+    const { W, H, TW, TH, plot } = ISO;
+    if (!this._cityView) {
+      const xs = ISO.plots.map(p => p[0]), ys = ISO.plots.map(p => p[1]);
+      const x0 = Math.min(...xs) - 150, y0 = Math.min(...ys) - 130, x1 = Math.max(...xs) + 150, y1 = Math.max(...ys) + 90;
+      this._cityView = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
     this.#setView(svg, this._cityView);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-    const root = this.#el("g", { class: "af-rm-root af-city af-city-heroes af-city-painted" }, svg);
+    const root = this.#el("g", { class: "af-rm-root af-city af-city-heroes af-city-iso" }, svg);
     const hour = Math.floor((worldTime() % 86400) / 3600);
     const night = hour < 6 || hour >= 20, dusk = !night && (hour < 8 || hour >= 18);
-    const sky = night ? ["#0b1430", "#2a3c62"] : dusk ? ["#5a6fb0", "#f2b27a"] : ["#3f78c8", "#bcd6ee"];
     const defs = svg.querySelector("defs") ?? this.#el("defs", {}, svg);
-    defs.insertAdjacentHTML("beforeend", `<linearGradient id="af-h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
-      <radialGradient id="af-h-glow"><stop offset="0.35" stop-color="${night ? "#f4f0dc" : "#fff6cc"}"/><stop offset="0.5" stop-color="${night ? "#f4f0dc" : "#fff6cc"}" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      ${cityDefs("plains")}
-      <filter id="af-h-sel" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffd76a" flood-opacity="0.95"/></filter>`);
-    // Cielo (también fuera del lienzo, por si la ventana es más alta que ancha)
-    this.#el("rect", { x: -W, y: -H, width: W * 3, height: H + HOR + 2, fill: sky[0] }, root);
-    this.#el("rect", { x: -W, y: 0, width: W * 3, height: HOR + 2, fill: "url(#af-h-sky)" }, root);
-    this.#el("circle", { cx: night ? 960 : 930, cy: 62, r: 56, fill: "url(#af-h-glow)", class: "af-pt-tile" }, root);
-    this.#el("image", { href: PANO_ART.back, x: 0, y: 0, width: W, height: H, preserveAspectRatio: "none", class: "af-pt-tile" }, root);
-    if (n0(ter.fort) > 0) this.#el("image", { href: PANO_ART.wall, x: 0, y: 0, width: W, height: H, preserveAspectRatio: "none", class: "af-pt-tile" }, root);
+    defs.insertAdjacentHTML("beforeend", `${cityDefs("plains")}
+      <filter id="af-h-sel" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ffd76a" flood-opacity="0.95"/></filter>`);
+    this.#el("rect", { x: -W, y: -H, width: W * 3, height: H * 3, class: "af-iso-bg" }, root);
+    this.#el("image", { href: ISO_ART.ground, x: 0, y: 0, width: W, height: H, class: "af-pt-tile" }, root);
+    const fort = n0(ter.fort) > 0;
+    if (fort) this.#el("image", { href: ISO_ART.wallBack, x: 0, y: 0, width: W, height: H, class: "af-pt-tile" }, root);
+    const diamond = (cx, cy, n) => `${cx},${cy - n * TH / 2} ${cx + n * TW / 2},${cy} ${cx},${cy + n * TH / 2} ${cx - n * TW / 2},${cy}`;
     const dev = Math.max(1, n0(ter.development));
-    const [hx, hy, hw] = PANO.hall;
-    const items = [{ y: hy, draw: () => {
-      const kw = hw * (0.8 + Math.min(dev, 8) * 0.04);
-      this.#el("image", { href: hallSprite(dev), x: hx - kw / 2, y: hy + kw * 0.06 - kw, width: kw, height: kw, class: "af-pt-tile af-h-hall" }, root);
-    } }];
+    const [hx, hy] = ISO.hall;
+    const items = [{ y: hy, draw: () => { const s = isoSprite(hallSprite(dev)); this.#el("image", { href: s.href, x: hx - s.w / 2, y: hy + s.n * TH / 2 - s.h, width: s.w, height: s.h, class: "af-pt-tile" }, root); } }];
     const slots = grid.cells.filter(c => !c.type).sort((a, b) => (a.locked - b.locked) || a.d - b.d);
-    const shown = [...slots.filter(c => !c.locked), ...slots.filter(c => c.locked).slice(0, 3)].slice(0, PANO.slots.length);
+    const shown = [...slots.filter(c => !c.locked), ...slots.filter(c => c.locked).slice(0, 3)].slice(0, ISO.plots.length);
     const sel = this._citySel, plates = [];
     shown.forEach((c, i) => {
-      // sz: anchura del edificio a esa distancia; sq: cuánto se aplasta un círculo del suelo (perspectiva)
-      const [x, y, sz, sq] = PANO.slots[i];
-      const k = sz / 200;
+      const [x, y] = ISO.plots[i];
       const h = c.holdingId ? holdings.find(z => z.id === c.holdingId) : null;
       items.push({ y, draw: () => {
         const g = this.#el("g", { class: `af-city-cell af-h-slot ${c.locked ? "locked" : ""} ${h ? "has-bld" : ""} ${h && h.id === sel ? "selected" : ""} ${this._cityCell === c.key ? "picked" : ""}`, "data-cell": c.key }, root);
-        const rx = sz * 0.42;
         if (c.locked) {
-          this.#el("ellipse", { cx: x, cy: y, rx, ry: rx * sq, class: "af-h-plot af-h-plot-locked" }, g);
-          this.#el("use", { href: "#af-s-lock", x: x - 14 * k, y: y - 36 * k, width: 28 * k, height: 32 * k, class: "af-city-lock" }, g);
+          this.#el("polygon", { points: diamond(x, y, plot - 0.3), class: "af-iso-plot af-iso-locked" }, g);
+          this.#el("use", { href: "#af-s-lock", x: x - 12, y: y - 16, width: 24, height: 28, class: "af-city-lock" }, g);
           return;
         }
         if (!h) {
-          // Solar: tierra removida rodeada de estacas; el «+» sale al pasar el ratón
-          this.#el("ellipse", { cx: x, cy: y, rx, ry: rx * sq, fill: "url(#af-px-blocked)", class: "af-h-plot" }, g);
-          for (const a of [0.4, 1.3, 2.2, 3.1, 4.0, 4.9]) this.#el("rect", { x: x + Math.cos(a) * rx - 1.5 * k, y: y + Math.sin(a) * rx * sq - 12 * k, width: Math.max(1.5, 3 * k), height: 13 * k, class: "af-h-stake" }, g);
-          const plus = this.#el("text", { x, y: y - 4 * k, class: "af-h-plus", style: `font-size:${Math.round(40 * k)}px` }, g); plus.textContent = "+";
+          this.#el("polygon", { points: diamond(x, y, plot - 0.3), fill: "url(#af-px-blocked)", class: "af-iso-plot" }, g);
+          const plus = this.#el("text", { x, y: y + 10, class: "af-h-plus" }, g); plus.textContent = "+";
           return;
         }
         const bp = blueprints.find(b => b.id === h.blueprintId) ?? {};
         const catc = BUILDING_CATEGORIES[bp.category] ?? BUILDING_CATEGORIES.economy;
         const b = this.#el("g", { class: `af-city-bld status-${h.status}`, "data-holding": h.id }, g);
-        this.#el("ellipse", { cx: x + sz * 0.05, cy: y - sz * 0.02, rx: sz * 0.36, ry: sz * 0.36 * sq, class: "af-h-shadow" }, b);
-        const sprite = buildingSprite(bp.img);
-        if (sprite) this.#el("image", { href: sprite, x: x - sz / 2, y: y + sz * 0.08 - sz, width: sz, height: sz, class: "af-pt-bld", filter: h.id === sel ? "url(#af-h-sel)" : null }, b);
-        else {
-          this.#el("rect", { x: x - sz * 0.28, y: y - sz * 0.62, width: sz * 0.56, height: sz * 0.56, fill: catc.color, class: "af-city-tile af-h-tile" }, b);
-          if (bp.img) this.#el("image", { href: bp.img, x: x - sz * 0.22, y: y - sz * 0.56, width: sz * 0.44, height: sz * 0.44 }, b);
-        }
-        this.#el("rect", { x: x - sz * 0.42, y: y - sz * 0.8, width: sz * 0.84, height: sz * 0.86, class: "af-h-hit" }, b);
+        // Solar del color de la categoría (se ve alrededor del edificio) y el edificio apoyado en el centro
+        this.#el("polygon", { points: diamond(x, y, plot - 0.3), fill: catc.color, class: "af-iso-lot" }, b);
+        const s = isoSprite(bp.img);
+        if (s) this.#el("image", { href: s.href, x: x - s.w / 2, y: y + s.n * TH / 2 - s.h, width: s.w, height: s.h, class: "af-pt-bld", filter: h.id === sel ? "url(#af-h-sel)" : null }, b);
+        else if (bp.img) this.#el("image", { href: bp.img, x: x - 34, y: y - 56, width: 68, height: 68 }, b);
+        this.#el("polygon", { points: diamond(x, y - TH, plot), class: "af-h-hit" }, b);
         const lvl = Math.max(1, n0(h.level));
         if (h.status === "building") {
-          this.#el("rect", { x: x - sz * 0.42, y: y - sz * 0.8, width: sz * 0.84, height: sz * 0.86, fill: "url(#af-hatch)", class: "af-pt-tile" }, b);
+          this.#el("polygon", { points: diamond(x, y, plot - 0.3), fill: "url(#af-hatch)", class: "af-pt-tile" }, b);
           const total = costFor(bp, h.upgrading ? lvl + 1 : lvl).days || 1;
-          this.#el("rect", { x: x - sz * 0.3, y: y + 4, width: sz * 0.6, height: 5, class: "af-h-bar" }, b);
-          this.#el("rect", { x: x - sz * 0.3, y: y + 4, width: sz * 0.6 * Math.max(0, Math.min(1, 1 - n0(h.remaining) / total)), height: 5, class: "af-city-progress" }, b);
+          this.#el("rect", { x: x - 40, y: y + plot * TH / 2 + 2, width: 80, height: 6, class: "af-h-bar" }, b);
+          this.#el("rect", { x: x - 40, y: y + plot * TH / 2 + 2, width: 80 * Math.max(0, Math.min(1, 1 - n0(h.remaining) / total)), height: 6, class: "af-city-progress" }, b);
         }
-        // Placa con el nombre y el nivel; la letra también baja con la distancia, sin pasar de 10 px
-        const fs = Math.max(10, Math.min(13, 9 + 4 * k));
         const label = lvl > 1 ? `${h.name} ${"I".repeat(Math.min(lvl, 3))}${lvl > 3 ? `+${lvl - 3}` : ""}` : h.name;
-        const pw = Math.min(170, label.length * fs * 0.52 + 16), ph = fs + 6, py = y + (h.status === "building" ? 12 : 6);
+        const pw = Math.min(190, label.length * 8 + 20), py = y + plot * TH / 2 - 10 + (h.status === "building" ? 12 : 0);
         const plate = this.#el("g", { class: "af-h-plate", "data-holding": h.id });
         plates.push(plate);
-        this.#el("rect", { x: x - pw / 2, y: py, width: pw, height: ph, class: "af-h-plate-bg" }, plate);
-        this.#el("rect", { x: x - pw / 2, y: py, width: 4, height: ph, fill: catc.color }, plate);
-        const tx = this.#el("text", { x: x + 2, y: py + ph - 5, class: "af-h-label", style: `font-size:${fs.toFixed(1)}px` }, plate); tx.textContent = label;
+        this.#el("rect", { x: x - pw / 2, y: py, width: pw, height: 21, class: "af-h-plate-bg" }, plate);
+        this.#el("rect", { x: x - pw / 2, y: py, width: 5, height: 21, fill: catc.color }, plate);
+        const tx = this.#el("text", { x: x + 2, y: py + 15, class: "af-h-label" }, plate); tx.textContent = label;
       } });
     });
     items.sort((a, b) => a.y - b.y).forEach(it => it.draw());
-    this.#el("image", { href: PANO_ART.front, x: 0, y: 0, width: W, height: H, preserveAspectRatio: "none", class: "af-pt-tile" }, root);
-    this.#el("rect", { x: -W, y: H - 1, width: W * 3, height: H, fill: "#1e3010", class: "af-pt-tile" }, root);
-    if (night) this.#el("rect", { x: -W, y: -H, width: W * 3, height: H * 3, fill: "#08102c", opacity: 0.32, class: "af-pt-tile" }, root);
-    else if (dusk) this.#el("rect", { x: -W, y: -H, width: W * 3, height: H * 3, fill: "#ff9a4a", opacity: 0.1, class: "af-pt-tile" }, root);
-    // Las placas, encima de los árboles y de la luz, para que siempre se lean
+    this.#el("image", { href: ISO_ART.front, x: 0, y: 0, width: W, height: H, class: "af-pt-tile" }, root);
+    if (fort) this.#el("image", { href: ISO_ART.wallFront, x: 0, y: 0, width: W, height: H, class: "af-pt-tile" }, root);
+    if (night) this.#el("rect", { x: -W, y: -H, width: W * 3, height: H * 3, fill: "#08102c", opacity: 0.34, class: "af-pt-tile" }, root);
+    else if (dusk) this.#el("rect", { x: -W, y: -H, width: W * 3, height: H * 3, fill: "#ff9a4a", opacity: 0.12, class: "af-pt-tile" }, root);
     root.append(...plates);
-    const title = this.#el("g", { class: "af-h-banner" }, root);
-    const name = terName(ter), bw = Math.max(220, name.length * 19 + 60);
-    this.#el("rect", { x: W / 2 - bw / 2, y: 14, width: bw, height: 46, class: "af-h-banner-bg" }, title);
-    const nt = this.#el("text", { x: W / 2, y: 47, class: "af-h-title" }, title); nt.textContent = name;
   }
 
   /** Vista de ciudad panorámica (estilo «Heroes»): edificios sobre un paisaje, el castillo al fondo. */

@@ -2,6 +2,8 @@
  * Adventure Forge - Mapa pintado: losetas de assets/tiles (arte de The Battle for Wesnoth, GPL-2.0-or-later,
  * compuestas con tools/tiles-wesnoth.py). Cada juego de terreno tiene VARIANTS losetas; la casilla elige una fija.
  */
+import { ISO } from "./iso-layout.js";
+
 const DIR = "modules/adventure-forge/assets/tiles";
 const VARIANTS = 3;
 const SETS = new Set(["plains", "steppe", "farmland", "forest", "taiga", "jungle", "hills", "badlands", "mountains", "tundra", "glacier",
@@ -56,12 +58,26 @@ export function buildingSprite(img) {
   return m && BLD[m[1]] ? `${DIR}/bld/${BLD[m[1]]}.webp` : null;
 }
 
-/** Casa consistorial de la vista panorámica: crece con el desarrollo (campamento, plaza de madera, de entramado, de piedra). */
-export const hallSprite = dev => `${DIR}/hall-${Math.max(0, Math.min(3, Math.ceil(dev / 2) - 1))}.webp`;
+/** Ayuntamiento de la vista isométrica: crece con el desarrollo (campamento, plaza de madera, de entramado, de piedra). */
+export const hallSprite = dev => `hall-${Math.max(0, Math.min(3, Math.ceil(dev / 2) - 1))}`;
 export const GROUND = `${DIR}/ground`;
-/** Vista panorámica: fondo con el suelo ya proyectado, muralla y árboles de primer plano (tools/tiles-pano.py). */
-export const PANO_ART = { back: `${DIR}/pano-back.webp`, wall: `${DIR}/pano-wall.webp`, front: `${DIR}/pano-front.webp` };
-export { PANO } from "./pano-layout.js";
+
+/* ---------------- Vista isométrica (tools/tiles-iso.py) ---------------- */
+export { ISO };
+export const ISO_ART = { ground: `${DIR}/iso/ground.webp`, front: `${DIR}/iso/front.webp`, wallBack: `${DIR}/iso/wall-back.webp`, wallFront: `${DIR}/iso/wall-front.webp` };
+// Los de Wesnoth no son isométricos: se apoyan como si ocuparan dos casillas
+const FLAT = new Set(["temple", "lighthouse", "mausoleum", "well", "mine", "tent", "obelisk", "portal", "stall", "ruin", "keep"]);
+/**
+ * Edificio isométrico a tamaño original: { href, w, h, n }, con n las casillas de lado que ocupa (su pie queda a n·16 px
+ * bajo el centro de la manzana). Acepta la ruta del icono del plano o una clave («hall-2»). null si no hay imagen pintada.
+ */
+export function isoSprite(img) {
+  const m = /icons\/buildings\/(\w+)\.svg$/.exec(img ?? "");
+  const key = m ? BLD[m[1]] : img;
+  const size = key && ISO.sizes[key];
+  if (!size) return null;
+  return { href: `${DIR}/iso/${key}.webp`, w: size[0], h: size[1], n: key.startsWith("hall-") ? 6 : FLAT.has(key) ? 2 : Math.max(1, Math.round(size[0] / ISO.TW)) };
+}
 
 const GROUND_OF = { desert: "sand", tundra: "snow", mountains: "rock", volcano: "rock", ruins: "dirt", swamp: "dirt" };
 const pat = (id, name, w = 54, h = 36) => `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${w}" height="${h}"><image href="${DIR}/ground/${name}.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></pattern>`;

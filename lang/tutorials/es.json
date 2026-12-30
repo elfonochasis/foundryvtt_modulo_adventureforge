@@ -230,7 +230,7 @@
         },
         {
           "title": "Ciudades",
-          "text": "En los ajustes, *Vista de las ciudades*: cuadrícula, distritos hexagonales, ranuras de edificios o vista panorámica.",
+          "text": "En los ajustes, *Vista de las ciudades*: cuadrícula, distritos hexagonales, ranuras de edificios o vista de ciudad.",
           "action": {
             "open": "realmMap"
           }

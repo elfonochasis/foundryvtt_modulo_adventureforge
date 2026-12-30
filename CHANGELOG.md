@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.38.3
+### Vista de ciudad isométrica
+
+- **Con el mapa pintado, la vista de ciudad pasa a ser isométrica**, sin horizonte. Los edificios están dibujados desde ese ángulo, así que ahora todo encaja: suelo, calles, edificios, árboles y muralla se ven igual. La perspectiva con horizonte de las versiones 2.38.1 y 2.38.2 no casaba con ellos y se ha quitado.
+- **Edificios a su tamaño real:** una plaza mayor ocupa seis casillas, una casa dos y un molino una, como en el juego original del que vienen.
+- **Trazado:** 32 manzanas en una cuadrícula con calles empedradas y el ayuntamiento en la plaza central. El ayuntamiento crece con el desarrollo, de campamento a plaza de piedra. Las manzanas se ocupan de dentro afuera.
+- **Alrededor:** campos de cultivo y bosque. Si la ciudad está fortificada, una muralla con torres por la calle de ronda; el lienzo de delante tapa lo que tiene detrás.
+- **Parcelas:** las construidas llevan un solar del color de su categoría y una placa con el nombre y el nivel. Las libres son un solar de tierra con borde discontinuo y las bloqueadas, una sombra con candado.
+- La rueda acerca y aleja y se puede arrastrar para moverse, como en las otras vistas.
+- Generada con `tools/tiles-iso.py`, que escribe también las posiciones de las manzanas (`scripts/apps/iso-layout.js`).
+
 ## 2.38.2
 ### Vista panorámica con perspectiva real
 

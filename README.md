@@ -295,7 +295,7 @@ El mapa se dibuja con **losetas pintadas**, como en los Heroes of Might and Magi
 - **Terrenos:** hierba, bosques, selvas, colinas, montañas, nieve, pantanos, desiertos, volcanes, costas y mares, con tres variantes de cada uno para que no se repitan. Los bordes entre terrenos se funden y lo alto (árboles, cumbres, tejados) asoma sobre la casilla de arriba.
 - **Terrenos que comparten estilo:** la estepa y la sabana usan hierba seca, la taiga pinos, las tierras baldías colinas áridas y el glaciar hielo. Se distinguen por el color del terreno, así que también sirve para los que crees tú.
 - **Capitales:** llevan un castillo.
-- **Ciudades:** los edificios se ven como edificios (molino, herrería, taberna, templo, cuartel… unos 60 distintos) sobre calles empedradas, y la vista panorámica tiene un paisaje con montañas y una casa consistorial que crece con el desarrollo.
+- **Ciudades:** los edificios se ven como edificios (molino, herrería, taberna, templo, cuartel… unos 60 distintos) sobre calles empedradas. La vista de ciudad es isométrica: los edificios, a su tamaño real, ocupan manzanas entre calles empedradas, con el ayuntamiento en la plaza, campos y bosque alrededor y muralla si la ciudad está fortificada.
 
 En *Configurar → Estilo del mapa* puedes volver al **pixel art** (texturas de bloques y relieve 2,5D) o al **vectorial clásico**. El arte pintado viene de dos juegos libres, The Battle for Wesnoth y Unknown Horizons, y conserva sus licencias (ver [Créditos](#notas-soporte-y-créditos)).
 
@@ -756,10 +756,10 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 | Cuadrícula | Distritos hexagonales |
 |---|---|
 | ![](docs/screenshots/ciudad-cuadricula.webp) | ![](docs/screenshots/ciudad-distritos.webp) |
-| **Ranuras de edificios** | **Vista panorámica** |
+| **Ranuras de edificios** | **Vista de ciudad** |
 | ![](docs/screenshots/ciudad-ranuras.webp) | ![](docs/screenshots/ciudad-panoramica.webp) |
 
-- Ajuste *Vista de las ciudades*: **cuadrícula** con calles, plazas y murallas; **distritos hexagonales** con adyacencias de seis vecinos, al estilo de Civilization; **ranuras de edificios** con niveles, cadena de mejoras y progreso de obra, al estilo de Total War; o **vista panorámica**, con el castillo al fondo que crece con el desarrollo, el cielo según la hora y los edificios sobre el paisaje, al estilo de Heroes of Might and Magic. La vista panorámica se dibuja entera con formas vectoriales: no usa ninguna imagen de fondo ni ilustraciones generadas por IA, sólo los iconos de edificios de siempre.
+- Ajuste *Vista de las ciudades*: **cuadrícula** con calles, plazas y murallas; **distritos hexagonales** con adyacencias de seis vecinos, al estilo de Civilization; **ranuras de edificios** con niveles, cadena de mejoras y progreso de obra, al estilo de Total War; o **vista de ciudad**, al estilo de Heroes of Might and Magic. Con el mapa pintado es isométrica: el ayuntamiento crece con el desarrollo (de campamento a plaza de piedra), los edificios ocupan manzanas alrededor de la plaza y la luz cambia con la hora. Con el pixel art o el vectorial es la panorámica de siempre, con el castillo al fondo y los edificios en filas sobre el paisaje.
 - Las cuatro usan los mismos edificios y la misma paleta: se construye arrastrando un plano o eligiendo una casilla libre y pulsando construir.
 
 ### 50. Rendimiento y parámetros
