@@ -146,51 +146,75 @@ def decor():
     return back, front
 
 
+def wall_piece(name, rot):
+    return Image.open(os.path.join(tc.UH, "pioneers", "wall", "as_claywall", name, rot, "0.png")).convert("RGBA")
+
+
+def no_grass(im):
+    """Quita la hierba del pie de una pieza (para apilarla sin que asomen franjas verdes): lo verde pasa a piedra gris."""
+    a = np.asarray(im).astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = (g > r + 12) & (g > b + 12)
+    grey = ((r + g + b) // 3 * 0.9).astype(np.int16)
+    for k in range(3):
+        a[..., k] = np.where(green, grey, a[..., k])
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+WALL0, WALL1 = TOWN0 - 2, TOWN0 + CELLS * PITCH    # casillas de la muralla (fuera de la calle de ronda)
+
+
 def wall():
-    """Muralla de piedra por la calle de ronda: los lienzos del fondo van detrás del pueblo y los de delante, encima."""
-    stone = ImageEnhance.Brightness(tc.seamless("terrain/cave/flagstones-dark", ("", "2", "3"), 0.5).convert("RGB")).enhance(1.55)
-    a, b = TOWN0 - 1.6, TOWN0 + CELLS * PITCH - 1 + 0.6
-    corners = [iso(a, a), iso(b, a), iso(b, b), iso(a, b)]   # N, E, S, O
-    hgt, thick = 26, 7
-    layers = []
-    for sides in (((3, 0), (0, 1)), ((1, 2), (2, 3))):        # fondo: O→N y N→E · delante: E→S y S→O
-        c = Image.new("RGBA", (W, H))
-        tex = Image.new("RGB", (W, H))
-        for x in range(0, W, stone.width):
-            for y in range(0, H, stone.height):
-                tex.paste(stone, (x, y))
-        for i, j in sides:
-            (x0, y0), (x1, y1) = corners[i], corners[j]
-            m = Image.new("L", (W, H), 0)
-            d = ImageDraw.Draw(m)
-            d.polygon([(x0, y0), (x1, y1), (x1, y1 - hgt), (x0, y0 - hgt)], fill=255)
-            shade = 0.72 if x1 > x0 else 0.9          # la cara que mira al sudeste, más oscura (luz desde arriba a la izquierda)
-            face = ImageEnhance.Brightness(tex).enhance(shade)
-            c.paste(face, (0, 0), m)
-            top = Image.new("L", (W, H), 0)
-            ImageDraw.Draw(top).polygon([(x0, y0 - hgt), (x1, y1 - hgt), (x1, y1 - hgt - thick / 2), (x0, y0 - hgt - thick / 2)], fill=255)
-            c.paste(ImageEnhance.Brightness(tex).enhance(1.15), (0, 0), top)
-            # almenas
-            n = int(abs(x1 - x0) / 14)
-            for k in range(n):
-                t0, t1 = k / n, (k + 0.5) / n
-                pa = (x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0 - hgt)
-                pb = (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1 - hgt)
-                mm = Image.new("L", (W, H), 0)
-                ImageDraw.Draw(mm).polygon([pa, pb, (pb[0], pb[1] - 7), (pa[0], pa[1] - 7)], fill=255)
-                c.paste(face, (0, 0), mm)
-            ImageDraw.Draw(c).line([(x0, y0), (x1, y1)], fill=(24, 18, 12, 255), width=2)
-        # torres en las esquinas de esta mitad
-        for ci in {sides[0][0], sides[0][1], sides[1][1]}:
-            x, y = corners[ci]
-            tw2 = 16
-            d = ImageDraw.Draw(c)
-            d.rectangle([x - tw2, y - hgt - 26, x, y], fill=tuple(int(v * 0.95) for v in (150, 140, 128)) + (255,))
-            d.rectangle([x, y - hgt - 26, x + tw2, y], fill=(112, 104, 94, 255))
-            d.polygon([(x - tw2 - 3, y - hgt - 26), (x, y - hgt - 54), (x + tw2 + 3, y - hgt - 26)], fill=(118, 46, 34, 255))
-            d.line([(x, y - hgt - 54), (x + tw2 + 3, y - hgt - 26)], fill=(70, 26, 18, 255), width=2)
-        layers.append(c)
-    return layers
+    """Muralla de piedra de Unknown Horizons, casilla a casilla, con torres cuadradas en las esquinas y a media
+    distancia (bloques de la misma muralla apilados). Los lienzos del fondo van detrás del pueblo; los de delante, encima."""
+    along_u, along_v, block = wall_piece("ac", "45"), wall_piece("ac", "135"), wall_piece("single", "45")
+    mid = (WALL0 + WALL1) // 2
+    towers = {(WALL0, WALL0), (WALL1, WALL0), (WALL1, WALL1), (WALL0, WALL1), (mid, WALL0), (mid, WALL1), (WALL0, mid), (WALL1, mid)}
+    cells = []
+    for u in range(WALL0, WALL1 + 1):
+        for v in range(WALL0, WALL1 + 1):
+            if u in (WALL0, WALL1) or v in (WALL0, WALL1):
+                cells.append((u, v))
+    back, front = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H))
+    for u, v in sorted(cells, key=lambda c: (c[0] + c[1], c[0])):
+        x, y = iso(u, v)                     # vértice superior de la casilla
+        layer = front if (u == WALL1 or v == WALL1) else back
+        if (u, v) in towers:
+            # torre: tres bloques apilados y almenas de un tramo de muralla encima
+            for k in range(3):
+                layer.alpha_composite(block if k == 0 else no_grass(block), (round(x - 32), round(y - 32 - k * 22)))
+            layer.alpha_composite(no_grass(wall_piece("abcd", "45")), (round(x - 32), round(y - 32 - 3 * 22 + 6)))
+        else:
+            layer.alpha_composite(along_v if u in (WALL0, WALL1) else along_u, (round(x - 32), round(y - 32)))
+    return back, front
+
+
+def keep():
+    """Fortín de 3×3 casillas con las piezas de la muralla: lienzos alrededor, torres en las esquinas y torre del homenaje."""
+    along_u, along_v, block, top = wall_piece("ac", "45"), wall_piece("ac", "135"), wall_piece("single", "45"), wall_piece("abcd", "45")
+    stacked = no_grass(block)
+    c = Image.new("RGBA", (3 * TW, 3 * TH + 200))
+    oy = 200 - 32
+    at = lambda i, j: (round(3 * TW / 2 + (i - j) * TW / 2 - 32), round(oy + (i + j) * TH / 2 - 32))
+    def tower(i, j, k):
+        x, y = at(i, j)
+        for n in range(k):
+            c.alpha_composite(block if n == 0 else stacked, (x, y - n * 22))
+        c.alpha_composite(no_grass(top), (x, y - k * 22 + 6))
+    for i, j in sorted([(i, j) for i in range(3) for j in range(3)], key=lambda t: (t[0] + t[1], t[0])):
+        if (i, j) == (1, 1):
+            tower(1, 1, 5)
+        elif i in (0, 2) and j in (0, 2):
+            tower(i, j, 2)
+        else:
+            c.alpha_composite(along_v if i in (0, 2) else along_u, at(i, j))
+    return c.crop(c.getbbox())
+
+
+# Anchura (px) y lado de la huella (casillas) de los edificios de Wesnoth, que no son isométricos: a la escala de las
+# casas de Unknown Horizons (una casa de dos casillas mide 128 px de ancho).
+WES_SCALE = {"temple": (120, 2), "lighthouse": (44, 1), "mausoleum": (118, 2), "well": (44, 1), "mine": (96, 2), "tent": (80, 2),
+             "obelisk": (40, 1), "portal": (104, 2), "stall": (72, 1), "ruin": (128, 2)}
 
 
 if __name__ == "__main__":
@@ -205,18 +229,18 @@ if __name__ == "__main__":
     wf.save(os.path.join(OUT, "wall-front.webp"), "WEBP", quality=84, method=6)
     sizes = {}
     for key, (src, rel) in tc.BUILDINGS.items():
-        # Wesnoth no es isométrico: se escala a unas dos casillas de ancho
-        im = native(src, rel, None if src == "uh" else (150 if key == "keep" else 112))
+        wes_w, n = WES_SCALE.get(key, (None, None))
         if key == "keep":
-            m = Image.new("L", (im.width * 4, im.height * 4), 0)
-            ImageDraw.Draw(m).ellipse([im.width * 0.5, im.height * 0.5, im.width * 3.5, im.height * 3.5], fill=255)
-            im.putalpha(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), m.filter(ImageFilter.GaussianBlur(im.width * 0.3)).resize(im.size, Image.LANCZOS)))
+            im, n = keep(), 3
+        else:
+            im = native(src, rel, wes_w)
         im.save(os.path.join(OUT, f"{key}.webp"), "WEBP", quality=86, method=6)
-        sizes[key] = [im.width, im.height]
+        # huella de los de Unknown Horizons: su anchura en casillas de 64 px (las imágenes vienen recortadas, se redondea al alza)
+        sizes[key] = [im.width, im.height, n or max(1, min(4, round(im.width / TW + 0.3)))]
     for i, rel in enumerate(tc.HALLS):
         im = native("uh", rel)
         im.save(os.path.join(OUT, f"hall-{i}.webp"), "WEBP", quality=86, method=6)
-        sizes[f"hall-{i}"] = [im.width, im.height]
+        sizes[f"hall-{i}"] = [im.width, im.height, 6]
     plots = [[round(c, 1) for c in iso(cu, cv)] for cu, cv in plot_cells()]
     hx, hy = iso(CENTER + 0.5, CENTER + 0.5)
     lay = {"W": W, "H": H, "TW": TW, "TH": TH, "plot": PLOT, "plots": plots, "hall": [round(hx, 1), round(hy, 1)], "sizes": sizes}

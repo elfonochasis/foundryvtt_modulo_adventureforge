@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.38.4
+### Murallas, torres y escalas de la vista de ciudad
+
+- **Muralla de piedra de verdad:** se monta casilla a casilla con las piezas de muralla almenada de Unknown Horizons, el mismo juego y la misma escala que los edificios. Sustituye a la franja dibujada a mano.
+- **Torres:** cuadradas, de piedra, con almenas, hechas apilando bloques de la misma muralla. Hay una en cada esquina y otra a mitad de cada lienzo. Antes eran rectángulos con un tejado triangular.
+- **Fortaleza, puerta y murallas** (los planos de ese tipo): ahora son un fortín de piedra con cuatro torres y torre del homenaje, montado con esas mismas piezas. Antes usaban el castillo de Wesnoth, borroso y de otro estilo.
+- **Escalas coherentes:**
+  - los edificios de Wesnoth (pozo, templo, mina, tienda, obelisco, faro, portal, puesto, ruinas, mausoleo) tienen ahora un tamaño fijo según lo que representan, medido con las casas de Unknown Horizons. El pozo y el obelisco ocupan una casilla; el templo, dos. Antes el pozo era tan ancho como una casa;
+  - la huella de los de Unknown Horizons se calcula redondeando bien, así que la atalaya de madera y el molino ya no se apoyan como si ocuparan una sola casilla.
+
 ## 2.38.3
 ### Vista de ciudad isométrica
 

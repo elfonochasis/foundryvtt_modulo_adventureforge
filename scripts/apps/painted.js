@@ -65,8 +65,6 @@ export const GROUND = `${DIR}/ground`;
 /* ---------------- Vista isométrica (tools/tiles-iso.py) ---------------- */
 export { ISO };
 export const ISO_ART = { ground: `${DIR}/iso/ground.webp`, front: `${DIR}/iso/front.webp`, wallBack: `${DIR}/iso/wall-back.webp`, wallFront: `${DIR}/iso/wall-front.webp` };
-// Los de Wesnoth no son isométricos: se apoyan como si ocuparan dos casillas
-const FLAT = new Set(["temple", "lighthouse", "mausoleum", "well", "mine", "tent", "obelisk", "portal", "stall", "ruin", "keep"]);
 /**
  * Edificio isométrico a tamaño original: { href, w, h, n }, con n las casillas de lado que ocupa (su pie queda a n·16 px
  * bajo el centro de la manzana). Acepta la ruta del icono del plano o una clave («hall-2»). null si no hay imagen pintada.
@@ -76,7 +74,7 @@ export function isoSprite(img) {
   const key = m ? BLD[m[1]] : img;
   const size = key && ISO.sizes[key];
   if (!size) return null;
-  return { href: `${DIR}/iso/${key}.webp`, w: size[0], h: size[1], n: key.startsWith("hall-") ? 6 : FLAT.has(key) ? 2 : Math.max(1, Math.round(size[0] / ISO.TW)) };
+  return { href: `${DIR}/iso/${key}.webp`, w: size[0], h: size[1], n: size[2] };
 }
 
 const GROUND_OF = { desert: "sand", tundra: "snow", mountains: "rock", volcano: "rock", ruins: "dirt", swamp: "dirt" };
