@@ -74,7 +74,7 @@
         </div>
       </header>
 
-      {{#if detail.giver}}
+      {{#if detail.giver.name}}
       <div class="af-giver" data-action="openDoc" data-uuid="{{detail.giver.uuid}}">
         <img src="{{detail.giver.img}}" alt=""> <span>{{localize "AF.Quest.Giver"}}: <strong>{{detail.giver.name}}</strong></span>
       </div>
@@ -82,7 +82,7 @@
       {{#if isGM}}{{#if detail.requiresNames}}<p class="af-hint"><i class="fa-solid fa-link"></i> {{localize "AF.Quest.Requires"}}: {{detail.requiresNames}}</p>{{/if}}{{/if}}
 
       <div class="af-description">{{{detail.descriptionHTML}}}</div>
-      {{#if detail.journal}}<p><a class="af-link" data-action="openDoc" data-uuid="{{detail.journal.uuid}}"><i class="fa-solid fa-book"></i> {{detail.journal.name}}</a></p>{{/if}}
+      {{#if detail.journal.name}}<p><a class="af-link" data-action="openDoc" data-uuid="{{detail.journal.uuid}}"><i class="fa-solid fa-book"></i> {{detail.journal.name}}</a></p>{{/if}}
 
       {{#if detail.objectives.length}}
       <h3><i class="fa-solid fa-list-check"></i> {{localize "AF.Quest.Objectives"}}
@@ -94,7 +94,7 @@
           {{#if counter}}<span class="af-counter">{{counter}}</span>
             {{#if ../isGM}}<a data-action="stepObjective" data-delta="-1" data-tooltip="−1"><i class="fa-solid fa-minus"></i></a><a data-action="stepObjective" data-delta="1" data-tooltip="+1"><i class="fa-solid fa-plus"></i></a>{{/if}}{{/if}}
           {{#if hidden}}<i class="fa-solid fa-eye-slash" data-tooltip="AF.Quest.HiddenObjective"></i>{{/if}}
-          {{#if ../isGM}}{{#if trigger.type}}<small class="af-trigger"><i class="fa-solid fa-bolt"></i> {{trigger.type}}: {{trigger.value}}</small>{{/if}}{{/if}}
+          {{#if ../isGM}}{{#if trigger.value}}<small class="af-trigger"><i class="fa-solid fa-bolt"></i> {{localize (concat "AF.Quest.Trigger." trigger.type)}}: {{trigger.value}}</small>{{/if}}{{/if}}
         </li>
         {{/each}}
       </ul>

@@ -111,3 +111,9 @@ body.af-ui-heroes #af-quest-tracker .af-tracker-handle { background: var(--hx-wo
 body.af-ui-heroes #af-quest-tracker .af-tracker-title { color: var(--hx-gold); }
 
 @media (prefers-reduced-motion: reduce) { .adventure-forge.af-theme-heroes * { transition: none !important; } }
+
+/* ---- Ajustes por ventana ---- */
+/* Cinzel es ancha: el título de la misión baja de cuerpo para no partirse en tres líneas junto a los botones */
+.adventure-forge.af-theme-heroes .af-quest-heading h2 { font-size: 1.25rem; line-height: 1.2; }
+.adventure-forge.af-theme-heroes .af-bs-banner { font-family: "AF Cinzel", serif; color: var(--hx-gold); text-shadow: 0 1px 0 #000; }
+.adventure-forge.af-theme-heroes .af-bs-banner small, .adventure-forge.af-theme-heroes .af-bs-vs { font-family: "AF Garamond", serif; color: var(--hx-cream); text-shadow: none; }

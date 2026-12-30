@@ -1,6 +1,6 @@
 /* Misiones guardadas como páginas de diario (permisos por misión), cadenas, ramas, contadores y plazos */
 import {
-  MODULE_ID, t, deepClone, partyActors, escapeHTML, enrich, worldTime, promptForm, resolveActor, ownersOf, formatDuration
+  MODULE_ID, t, deepClone, partyActors, escapeHTML, enrich, worldTime, promptForm, resolveActor, ownersOf, formatDuration, SIM
 } from "../core/utils.js";
 import { registerHandler, call } from "../core/socket.js";
 import { callPost, chat, logActivity, notify } from "../core/events.js";
@@ -88,6 +88,8 @@ export async function upsertQuest(q) {
     await existing.update({ ownership: ownershipFor(q) }, { diff: false, recursive: false });
     return toQuest(existing);
   }
+  // En la previsión (simulación en seco) no se crea nada: se devuelve la misión tal cual para que el suceso la cuente
+  if (SIM.dry) return q;
   const j = await questJournal();
   const [page] = await j.createEmbeddedDocuments("JournalEntryPage", [{
     name: q.title, type: QUEST_TYPE, system, ownership: ownershipFor(q),

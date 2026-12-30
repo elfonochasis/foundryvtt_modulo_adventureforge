@@ -27,7 +27,8 @@
     "Time": {
       "Days": "d",
       "Hours": "h",
-      "Day": "Day"
+      "Day": "Day",
+      "Ago": "{t} ago"
     },
     "Adapters": {
       "auto": "Automatic (by system)",
@@ -3235,6 +3236,7 @@
       "use": "use (trophy, practical, arcane)"
     },
     "Prof": {
+      "LvShort": "Lv {n}",
       "NewName": "New profession",
       "LevelUp": "{actor} becomes {title} ({level}) in {prof}.",
       "NoUses": "You have used this profession as many times as allowed today.",

@@ -199,7 +199,7 @@ export function formatDuration(seconds) {
   const d = Math.floor(seconds / spd);
   const h = Math.floor((seconds % spd) / (spd / hoursPerDay()));
   const txt = d ? `${d} ${t("Time.Days")}${h ? ` ${h} ${t("Time.Hours")}` : ""}` : `${h} ${t("Time.Hours")}`;
-  return neg ? `−${txt}` : txt;
+  return neg ? t("Time.Ago", { t: txt }) : txt;   // un plazo vencido se lee «hace 1 d», no «−1 d»
 }
 
 /* ---------------- Interfaz ---------------- */

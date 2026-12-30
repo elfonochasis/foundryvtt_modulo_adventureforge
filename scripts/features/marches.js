@@ -225,7 +225,11 @@ export async function mergeQuests(list) {
     const data = { ...newQuest(r), ...r, assignees, id: local?.id ?? null };
     delete data.page;
     // Quien da la misión apunta a un actor de otro mundo: se quita si no existe aquí
-    if (data.giver && !game.actors.find(a => a.uuid === data.giver)) data.giver = "";
+    // (giver es { uuid, name, img }: se busca por nombre y, si no está, se conserva el nombre sin enlace)
+    if (data.giver?.uuid && !game.actors.find(a => a.uuid === data.giver.uuid)) {
+      const a = game.actors.find(x => x.name === data.giver.name);
+      data.giver = a ? { uuid: a.uuid, name: a.name, img: a.img } : { ...data.giver, uuid: "" };
+    }
     try { await upsertQuest(data); n++; } catch (err) { console.warn("Adventure Forge | misión compartida", err); }
   }
   return n;

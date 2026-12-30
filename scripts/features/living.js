@@ -9,7 +9,7 @@
  * Todo se activa por partes (opciones «living.*»), con una intensidad global y un carácter por reino.
  */
 import { terName } from "./realms.js";
-import { t, escapeHTML, randomId, setting, setSetting, formatGameDate, worldTime } from "../core/utils.js";
+import { t, escapeHTML, randomId, setting, setSetting, formatGameDate, worldTime, SIM } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
 import { enabled, opt } from "../core/features.js";
 import { logActivity } from "../core/events.js";
@@ -545,6 +545,7 @@ export async function turnRumors(sections) {
 }
 
 export async function writeChronicle(sections, { days = 1, num = 0 } = {}) {
+  if (SIM.dry) return;   // la previsión no escribe la crónica
   const name = t("Living.ChronicleName");
   let j = game.journal?.find?.(x => x.getFlag?.("adventure-forge", "chronicle"));
   const own = { default: setting("livingChroniclePublic") ? 2 : 0 };

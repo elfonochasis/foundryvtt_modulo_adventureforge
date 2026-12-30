@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.37.0
+### Revisión, tablas más ricas y wiki
+
+- **Wiki:** toda la documentación está ahora también en páginas separadas en `docs/wiki` (instalación, inicio rápido, una página por guía, funcionalidades, referencia y preguntas frecuentes). Se genera a partir del README con `tools/build-wiki.py` y un flujo de GitHub la copia a la pestaña Wiki del repositorio.
+- **Tablas de exploración:** 129 entradas nuevas en español y en inglés. Cada tipo de lugar de interés (ruinas, cuevas, torres, santuarios, minas, puentes…) pasa de 3 o 4 nombres a 7 u 8, y cada terreno gana 4 o 5 encuentros propios.
+- **Corregido (West Marches):** al traer una misión de otro mundo se perdía quien la encargaba. Ahora se enlaza con el personaje del mismo nombre y, si no existe, se conserva el nombre.
+- **Corregido (Previsión):** un suceso que creaba una misión daba un error en la consola durante la previsión y no aparecía en el resumen. La previsión tampoco intenta ya escribir la crónica.
+- **Diario de misiones:**
+  - el disparador de cada objetivo se lee con su nombre («Conseguir objeto: piel») en vez de con su clave interna, y sólo se muestra si tiene valor;
+  - «Encargada por» ya no aparece vacío;
+  - con el tema Heroes, el título de la misión no se parte en tres líneas.
+- **Plazos vencidos:** se leen «hace 1 d» en vez de «−1 d» (panel de inicio, calendario y reposición de tiendas).
+- **Taller:** la insignia de nivel de cada oficio dice «Nv. 1» en vez de un número suelto.
+- **Simulador de batallas:** el rótulo del resultado usa la tipografía del tema Heroes.
+
 ## 2.36.1
 ### Revisión: seguridad e interfaz
 

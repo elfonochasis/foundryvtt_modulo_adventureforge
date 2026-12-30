@@ -27,7 +27,8 @@
     "Time": {
       "Days": "d",
       "Hours": "h",
-      "Day": "Día"
+      "Day": "Día",
+      "Ago": "hace {t}"
     },
     "Adapters": {
       "auto": "Automático (según el sistema)",
@@ -3235,6 +3236,7 @@
       "use": "uso (trophy, practical, arcane)"
     },
     "Prof": {
+      "LvShort": "Nv. {n}",
       "NewName": "Nuevo oficio",
       "LevelUp": "{actor} sube a {title} ({level}) en {prof}.",
       "NoUses": "Ya has usado este oficio todas las veces que permite hoy.",

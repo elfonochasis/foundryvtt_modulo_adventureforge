@@ -12,6 +12,8 @@ Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adap
 
 ![Panel del GM con el tema Heroes: pestaña Inicio](docs/screenshots/panel-inicio.webp)
 
+**Documentación por páginas:** la [wiki](docs/wiki/Home.md) tiene este mismo contenido repartido en páginas, con una por cada guía.
+
 **Manifest para instalar:**
 ```
 https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest/download/module.json

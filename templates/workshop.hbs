@@ -20,7 +20,7 @@
       <article class="af-prof-card {{#unless trained}}untrained{{/unless}}">
         <img src="{{img}}" alt="">
         <div class="af-grow">
-          <div class="af-row"><strong class="af-grow">{{name}}</strong><span class="af-prof-lv" data-tooltip="{{title}}">{{level}}</span></div>
+          <div class="af-row"><strong class="af-grow">{{name}}</strong><span class="af-prof-lv" data-tooltip="{{title}}">{{localize "AF.Prof.LvShort" n=level}}</span></div>
           <small>{{title}} · {{kindLabel}}{{#if usesLeft}} · {{localize "AF.Prof.UsesLeft" n=usesLeft}}{{/if}}</small>
           <span class="af-bar af-bar-thin"><span style="width: {{pct}}%"></span></span>
           <small class="af-hint">{{xp}}{{#if next}} / {{next}}{{/if}} XP{{#if tools}} · <i class="fa-solid fa-wrench"></i> {{tools}}{{/if}}</small>

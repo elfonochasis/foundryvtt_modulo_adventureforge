@@ -368,6 +368,7 @@ export class QuestLog extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   }
 
   static async #openDoc(event, target) {
+    if (!target.dataset.uuid) return;   // quien encarga puede venir de otro mundo y no tener ficha aquí
     const doc = await fromUuid(target.dataset.uuid);
     if (!doc) return ui.notifications.warn(t("Errors.NotFound"));
     if (doc.testUserPermission && !doc.testUserPermission(game.user, "LIMITED")) return ui.notifications.warn(t("Errors.NoPermission"));
