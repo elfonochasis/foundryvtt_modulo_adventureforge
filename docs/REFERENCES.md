@@ -148,6 +148,10 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.41
+
+Ampliación de 265 tablas con 1.592 entradas nuevas por idioma, todas de redacción propia. Los temas salen de lo ya leído (los ocho libros de *Gygaxian Fantasy Worlds* y *Engineering Towns*, *The Codex of Chaos*, *The Great Book of Random Tables*, los toolkits de taberna, ciudad, terror, piratas, wuxia y golpes de Eduardo Camps y *Return of the Lazy Dungeon Master*), sin copiar entradas de ninguno.
+
 ## Versión 2.40
 
 Texto de las tablas propio; de los libros se toman los temas, la estructura y los procesos.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.41.0
+### Un mundo más variado: 1.592 entradas nuevas por idioma
+
+Las 265 tablas más cortas o más usadas crecen; ahora hay 5.630 entradas por idioma en 367 tablas (eran 4.038). Se repiten mucho menos las mismas frases:
+
+- **Personas:** deseos, secretos, aspecto, manías y rango de los PNJ; quién encarga los trabajos, qué hay que hacer, dónde, con qué giro y qué recompensa; tramas, facciones (nombres, objetivos y métodos), compañeros, mercaderes, secretos de familia, dones de hadas y encargos de caza.
+- **Lugares:** problemas, fama, mercancías, instituciones, leyes, enseñanza y tráfico de los asentamientos; nombres y detalles de los lugares de interés; ruinas, castillos (tipo, defensas, señores, estado y secretos), barrios, posadas, aldeas y fiestas.
+- **Viaje:** encuentros y escenas de los catorce terrenos, penalidades del camino en bosque, selva, montaña, pantano, desierto y tundra, escenas urbanas y de camino, y obstáculos de persecución.
+- **Mazmorras:** salas, rasgos, ocupantes y jefes de los ocho tipos de mazmorra; acertijos, secretos, trampas, luz, sonidos y olores; monstruos (rasgos, habilidades, ataques, debilidades y motivos), maldiciones, artefactos, armas con historia y tesoros.
+- **Lo nuevo de la 2.39 y la 2.40:** encuentros en la ciudad, religiones, presagios, planos, compañías de armas, jerga, barcos piratas, escuelas marciales, golpes, preparación de la sesión, complicaciones, juergas, libros, magia desbocada, críticos, lugares encantados y cultos.
+
+Todas las entradas están en los dos idiomas, concuerdan con las plantillas que las usan (género, artículo, frase) y se han tirado sesenta veces por generador sin dejar huecos ni marcas sin resolver.
+
 ## 2.40.0
 ### Preparar la sesión, quince generadores y fallos encontrados en un mundo real
 
