@@ -158,7 +158,30 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Gygaxian Fantasy Worlds VI: Nation Builder | Formas de gobierno | Generador de reinos | lista `realm.gov` |
 | Gygaxian Fantasy Worlds V: Insidiae | Conflictos civiles por parejas de estamentos; papeles de los personajes en la trama (aliado, competidor, estorbo, comodín) | Generadores de reinos y de ganchos | listas `realm.strife`, `hook.role.*` |
 
-De los otros cinco libros de la serie (The Canting Crew, World Builder, Living Fantasy, Extraordinary Book of Names y Cosmos Builder) sólo se ha leído el índice; no se ha tomado nada todavía. El texto extraído de The Canting Crew sale ilegible y habría que leerlo página a página.
+De los otros cinco libros de la serie sólo se leyó entonces el índice. Lo que se tomó en la 2.39 está abajo.
+
+## Versión 2.39
+
+Todo el texto de las tablas es propio; de los libros se han tomado las ideas y la estructura de las tablas, no su redacción.
+
+| Fuente | Idea | Dónde | Ajuste |
+|---|---|---|---|
+| Engineering Towns, paso 12 y tabla 12.1 | Cuántos habitantes hacen falta para que viva un oficio (valores de apoyo) | Generador de asentamientos, campo «Oficios y comercios» | lista `settlement.trade` (`oficio\|plural :: habitantes`) |
+| Engineering Towns, tablas 13.1 y 13.2 | Número de lugares singulares según el tamaño, y la lista de lugares | Generador de asentamientos | lista `settlement.structure` |
+| Engineering Towns, parte cuatro | Encuentros en la ciudad en dos tiradas: tipo de personaje y situación | Generador «Encuentro en la ciudad» | listas `townenc.type`, `townenc.*` |
+| Engineering Towns, zonas y estilos | Dónde está el asentamiento y cómo se construye | Generador de asentamientos | listas `settlement.zone`, `settlement.roof` |
+| Gygaxian Fantasy Worlds V: Insidiae | Motivaciones y objetivos inmediatos | Generador de PNJ | listas `npc.motive`, `npc.goal` |
+| Gygaxian Fantasy Worlds II: Living Fantasy | Clases sociales y su peso en la población; servicios de la ciudad (agua, fuego, guardia) | Generador de PNJ; mitigación de catástrofes | lista `npc.class`; `mitigateCatastrophe` en `kingdom.js` |
+| Gygaxian Fantasy Worlds VI: Nation Builder | Religiones: forma, organización, órdenes, tabúes, herejías; calamidades y cómo se previenen | Generador «Religión»; catástrofes | listas `faith.*`; ajuste `catastropheChance` |
+| Gygaxian Fantasy Worlds VII: Cosmos Builder | Presagios celestes y planos de existencia con rasgos, accesos y habitantes | Generadores «Presagio celeste» y «Plano o semiplano» | listas `omen.*`, `plane.*` |
+| Gygaxian Fantasy Worlds IV: Extraordinary Book of Names | Nombres por pueblos y nombres de compañías militares | Generadores «Nombres por pueblo» y «Compañía de armas» | listas `name.<pueblo>.a/b`, `unit.*` |
+| Gygaxian Fantasy Worlds III: The Canting Crew | La idea de una jerga del hampa y los cargos de una banda | Generador «Jerga del hampa» | listas `cant.word`, `cant.rank` |
+
+No se ha tomado:
+- **The Canting Crew:** el texto extraído del PDF sale ilegible. Las palabras del generador vienen de la germanía española del Siglo de Oro y del *cant* inglés de los siglos XVI-XVIII, que son de dominio público, no del libro.
+- **Gygaxian Fantasy Worlds I: World Builder:** sus tablas de clima, geografía y calendario ya estaban cubiertas por el generador de mundos, el clima por estación y los calendarios propios.
+- **Engineering Towns, construcción de murallas y costes de obra:** el módulo ya tiene sus propios costes y tiempos de construcción, y cambiarlos rompería las partidas en curso.
+- **Living Fantasy, alumbrado público y prensa:** no encajan en ningún sistema del módulo sin crear uno nuevo.
 
 ## Versión 2.36
 

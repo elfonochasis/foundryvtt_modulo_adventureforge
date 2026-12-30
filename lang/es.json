@@ -2339,7 +2339,8 @@
       "NextTurn": "Turno (+{n} d)",
       "NextTurnHint": "Avanza el reloj del mundo un periodo de los territorios: producción, obras, marchas, mantenimiento, amenazas e influencia",
       "Minimap": "Minimapa",
-      "Unnamed": "{terrain} ({q}, {r})"
+      "Unnamed": "{terrain} ({q}, {r})",
+      "Mitigated": "mitigado por {name}"
     },
     "Army": {
       "Army": "Ejército",
@@ -2902,7 +2903,14 @@
         "oddjob": "Trabajo menor",
         "notice": "Aviso del tablón",
         "chase": "Complicaciones de persecución",
-        "festival": "Fiesta"
+        "festival": "Fiesta",
+        "townEncounter": "Encuentro en la ciudad",
+        "peopleNames": "Nombres por pueblo",
+        "unitName": "Compañía de armas",
+        "cant": "Jerga del hampa",
+        "religion": "Religión",
+        "omen": "Presagio celeste",
+        "plane": "Plano o semiplano"
       },
       "Field": {
         "function": "Por qué existe",
@@ -3002,7 +3010,33 @@
         "hardship": "Dificultad del terreno",
         "food": "Se come",
         "trouble": "Qué puede salir mal",
-        "when": "Cuándo"
+        "when": "Cuándo",
+        "social": "Clase social",
+        "zone": "Situación",
+        "roof": "Tejados y muros",
+        "structures": "Lugares singulares",
+        "crafts": "Oficios y comercios",
+        "who": "Quién",
+        "elf": "Élfico",
+        "dwarf": "Enano",
+        "halfling": "Mediano",
+        "orc": "Orco",
+        "draconic": "Dracónico",
+        "infernal": "Infernal",
+        "celestial": "Celestial",
+        "captain": "Capitán",
+        "colors": "Colores",
+        "rank": "Cargo en la banda",
+        "form": "Forma",
+        "org": "Organización",
+        "temple": "Templo principal",
+        "sect": "Orden o secta",
+        "taboo": "Tabú",
+        "heresy": "Herejía",
+        "reading": "Lo que dicen que significa",
+        "planeTrait": "Rasgo",
+        "access": "Cómo se llega",
+        "denizens": "Quién vive allí"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -3080,7 +3114,16 @@
         "treasure": "Tesoros",
         "world": "Mundo"
       },
-      "FestivalText": "Se celebra {occasion}. Lo típico: {custom}."
+      "FestivalText": "Se celebra {occasion}. Lo típico: {custom}.",
+      "TradesNone": "Ninguno que viva sólo de su oficio",
+      "TradesMore": "{list} y {n} oficios más",
+      "FaithTitle": "La fe de {place}",
+      "OmenWhen": {
+        "tonight": "Esta noche",
+        "week": "Dentro de una semana",
+        "season": "Al cambiar la estación",
+        "year": "Una vez al año, en la misma fecha"
+      }
     },
     "Poi": {
       "Kind": {

@@ -69,3 +69,7 @@
 - [Referencia: atajos, chat, API y hooks](Referencia-atajos-chat-API-y-hooks.md)
 - [Preguntas frecuentes y problemas](Preguntas-frecuentes-y-problemas.md)
 - [Notas, soporte y créditos](Notas-soporte-y-créditos.md)
+- Referencia generada del código
+  - [Ajustes](Referencia-ajustes.md)
+  - [Funciones activables](Referencia-funciones-activables.md)
+  - [Generadores y tablas](Referencia-generadores-y-tablas.md)

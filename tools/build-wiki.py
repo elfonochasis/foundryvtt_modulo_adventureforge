@@ -4,7 +4,11 @@ Uso: python3 tools/build-wiki.py     (falla si queda algún enlace interno roto)
 import os
 import re
 import shutil
+import sys
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wiki_ref  # noqa: E402  páginas de referencia sacadas del código
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 REPO = "https://github.com/elfonochasis/foundryvtt_modulo_adventureforge"
@@ -108,9 +112,15 @@ for grupo, titulo, cuerpo in paginas:
     pie = ["", "---", f"[Inicio de la wiki](Home.md)" + (f" · [{GUIAS}]({fichero(GUIAS)}.md)" if grupo else "")]
     escribe(fichero(titulo), [f"# {re.sub(r'^[0-9]+[.] *', '', titulo)}", "", *cuerpo, *pie])
 
+indice.append("- Referencia generada del código")
+for titulo, hacer in wiki_ref.PAGINAS:
+    indice.append(f"  - [{titulo.split(': ', 1)[1].capitalize()}]({fichero(titulo)}.md)")
+    escribe(fichero(titulo), [f"# {titulo}", "", *hacer(), "", "---",
+                             "[Inicio de la wiki](Home.md) · Página generada a partir del código con `tools/build-wiki.py`."])
+
 corte = next(i for i, l in enumerate(intro) if l.startswith("# "))
 escribe("Home", [*intro[corte:], "", "## Páginas de la wiki", "", *indice, "",
-                 "Esta wiki se genera a partir del README con `tools/build-wiki.py`; para corregirla, edita el README."])
+                 "Esta wiki se genera con `tools/build-wiki.py`: las guías salen del README y las páginas de referencia, del propio código. Para corregirla, edita el README o el código."])
 escribe("_Sidebar", ["**[Adventure Forge](Home.md)**", "", *indice])
 
 if rotos:

@@ -10,7 +10,7 @@ Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adap
 
 ![Panel del GM con el tema Heroes: pestaña Inicio](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/panel-inicio.webp)
 
-**Documentación por páginas:** la [wiki](Home.md) tiene este mismo contenido repartido en páginas, con una por cada guía.
+**Documentación por páginas:** la [wiki](Home.md) tiene este mismo contenido repartido en páginas, con una por cada guía, y tres páginas de referencia que se generan a partir del código: [todos los ajustes](docs/wiki/Referencia-ajustes.md), [todas las funciones activables](docs/wiki/Referencia-funciones-activables.md) y [todos los generadores con sus tablas](docs/wiki/Referencia-generadores-y-tablas.md).
 
 **Manifest para instalar:**
 ```
@@ -91,5 +91,9 @@ https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest
 - [Referencia: atajos, chat, API y hooks](Referencia-atajos-chat-API-y-hooks.md)
 - [Preguntas frecuentes y problemas](Preguntas-frecuentes-y-problemas.md)
 - [Notas, soporte y créditos](Notas-soporte-y-créditos.md)
+- Referencia generada del código
+  - [Ajustes](Referencia-ajustes.md)
+  - [Funciones activables](Referencia-funciones-activables.md)
+  - [Generadores y tablas](Referencia-generadores-y-tablas.md)
 
-Esta wiki se genera a partir del README con `tools/build-wiki.py`; para corregirla, edita el README.
+Esta wiki se genera con `tools/build-wiki.py`: las guías salen del README y las páginas de referencia, del propio código. Para corregirla, edita el README o el código.

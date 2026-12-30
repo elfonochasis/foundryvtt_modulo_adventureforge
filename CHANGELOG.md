@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.39.0
+### Lo que faltaba de los libros y una wiki que se escribe sola
+
+- **Siete generadores nuevos:** encuentro en la ciudad (doce tipos de personaje, con seis o siete situaciones cada uno), nombres por pueblo (siete pueblos, con sílabas propias), compañía de armas, jerga del hampa (germanía y *cant* históricos), religión, presagio celeste y plano o semiplano.
+- **PNJ:** motivación, objetivo inmediato y clase social.
+- **Asentamientos:** situación, tejados y muros, lugares singulares según el tamaño, y oficios contados según la población (52 oficios, del zapatero al librero).
+- **Catástrofes mitigadas:** un granero, un hospital, una fuente o unas murallas terminadas reducen a la mitad el daño de la catástrofe que les toca y evitan la amenaza. El informe del turno dice qué edificio la mitigó.
+- **Wiki:** tres páginas de referencia nuevas que se generan a partir del código cada vez que se reconstruye: todos los ajustes con su explicación, tipo y valor por defecto; las 44 funciones activables con sus dependencias; y los generadores con las tablas que usa cada uno y cuántas entradas tienen (308 tablas, unas 3.500 entradas por idioma).
+- 632 entradas nuevas por idioma en 52 tablas.
+
 ## 2.38.4
 ### Murallas, torres y escalas de la vista de ciudad
 

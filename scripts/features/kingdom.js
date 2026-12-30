@@ -91,6 +91,40 @@ export async function setUnrest(realmId, value) {
 const isBad = fx => !!fx.threat || n0(fx.stab) < 0 || n0(fx.treasury) < 0 || n0(fx.pop) < 0 || n0(fx.unrest) > 0;
 
 /** Aplica los efectos de un suceso a un reino. Devuelve el texto de efectos. */
+/**
+ * Qué edificios amortiguan cada clase de catástrofe (Nation Builder y Living Fantasy: graneros contra el hambre,
+ * hospitales y baños contra la peste, fuentes y pozos contra el fuego, murallas contra saqueos y monstruos).
+ * La clase sale de la amenaza que deja o, si no deja ninguna, de palabras del texto en cualquiera de los dos idiomas.
+ */
+const CATASTROPHE_GUARDS = [
+  { re: /sequía|langosta|hambre|cosecha|ratas|drought|locust|famine|harvest|rats/i, icons: ["granary", "warehouse", "mill", "watermill"] },
+  { re: /epidemia|peste|pozos.*envenen|plague|epidemic|poison/i, threat: ["plague"], icons: ["hospital", "bathhouse", "temple", "aqueduct", "monastery"] },
+  { re: /incendio|fuego|fire|blaze/i, icons: ["well", "fountain", "aqueduct"] },
+  { re: /riada|inundaci|crecida|flood/i, icons: ["aqueduct", "walls", "watermill"] },
+  { re: /terremoto|earthquake/i, icons: ["fortress", "keep", "guild"] },
+  { re: /saqueador|bandid|invas|raider|bandit|invad/i, threat: ["bandits", "invasion", "rebels"], icons: ["walls", "palisade", "fortress", "barracks", "watchtower", "gate"] },
+  { re: /muertos|dragón|monstruo|undead|dragon|monster/i, threat: ["undead", "monsters"], icons: ["walls", "fortress", "temple", "mageTower", "barracks"] }
+];
+
+/** Si el reino tiene un edificio adecuado y en uso, la catástrofe hace la mitad de daño y no deja amenaza. */
+export function mitigateCatastrophe(realmId, text = "", effects = {}) {
+  const guard = CATASTROPHE_GUARDS.find(g => g.threat?.includes(effects.threat) || g.re.test(text));
+  if (!guard) return { effects, by: "" };
+  const terIds = new Set(getList("territories").filter(x => x.realmId === realmId).map(x => x.id));
+  const bps = getList("blueprints");
+  const iconOf = h => String(bps.find(b => b.id === h.blueprintId)?.img ?? "").split("/").pop().replace(/\.\w+$/, "");
+  const h = getList("holdings").find(x => terIds.has(x.territoryId) && x.status !== "building" && x.status !== "inactive" && guard.icons.includes(iconOf(x)));
+  if (!h) return { effects, by: "" };
+  const out = {};
+  for (const [k, v] of Object.entries(effects)) {
+    if (k === "threat") continue;
+    const n = Number(v);
+    // Sólo se suaviza lo que hace daño: menos estabilidad, población o tesoro, y más descontento
+    out[k] = !Number.isFinite(n) ? v : (k === "unrest" ? (n > 0 ? Math.ceil(n / 2) : n) : (n < 0 ? Math.trunc(n / 2) : n));
+  }
+  return { effects: out, by: h.name || bps.find(b => b.id === h.blueprintId)?.name || "" };
+}
+
 export async function applyRealmEvent(realmId, effects = {}, text = "") {
   const realms = getList("realms");
   const realm = realms.find(x => x.id === realmId);
@@ -172,8 +206,10 @@ export async function kingdomTick(days) {
       for (const realm of getList("realms")) {
         if (!ters.some(x => x.realmId === realm.id) || Math.random() >= cat) continue;
         const ev = await generate("catastrophe");
-        const label = await applyRealmEvent(realm.id, ev.data.effects, ev.title);
-        lines.push(`<strong>${escapeHTML(realm.name)}</strong>: <i class="fa-solid fa-house-flood-water"></i> ${escapeHTML(ev.title)} <small>(${escapeHTML(label)})</small>`);
+        const { effects, by } = mitigateCatastrophe(realm.id, ev.title, ev.data.effects);
+        const label = await applyRealmEvent(realm.id, effects, ev.title);
+        const note = by ? ` · ${t("Realm.Mitigated", { name: by })}` : "";
+        lines.push(`<strong>${escapeHTML(realm.name)}</strong>: <i class="fa-solid fa-house-flood-water"></i> ${escapeHTML(ev.title)} <small>(${escapeHTML(label + note)})</small>`);
       }
     }
   }

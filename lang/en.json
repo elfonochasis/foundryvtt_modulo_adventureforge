@@ -2339,7 +2339,8 @@
       "NextTurn": "Turn (+{n} d)",
       "NextTurnHint": "Advances the world clock by one territory period: production, construction, marches, upkeep, threats and influence",
       "Minimap": "Minimap",
-      "Unnamed": "{terrain} ({q}, {r})"
+      "Unnamed": "{terrain} ({q}, {r})",
+      "Mitigated": "eased by {name}"
     },
     "Army": {
       "Army": "Army",
@@ -2902,7 +2903,14 @@
         "oddjob": "Odd job",
         "notice": "Notice board",
         "chase": "Chase complications",
-        "festival": "Festival"
+        "festival": "Festival",
+        "townEncounter": "Town encounter",
+        "peopleNames": "Names by people",
+        "unitName": "Company of arms",
+        "cant": "Thieves' cant",
+        "religion": "Religion",
+        "omen": "Celestial omen",
+        "plane": "Plane or demiplane"
       },
       "Field": {
         "function": "Why it exists",
@@ -3002,7 +3010,33 @@
         "hardship": "Terrain hardship",
         "food": "Food",
         "trouble": "What can go wrong",
-        "when": "When"
+        "when": "When",
+        "social": "Social class",
+        "zone": "Setting",
+        "roof": "Roofs and walls",
+        "structures": "Notable places",
+        "crafts": "Trades and shops",
+        "who": "Who",
+        "elf": "Elvish",
+        "dwarf": "Dwarvish",
+        "halfling": "Halfling",
+        "orc": "Orcish",
+        "draconic": "Draconic",
+        "infernal": "Infernal",
+        "celestial": "Celestial",
+        "captain": "Captain",
+        "colors": "Colours",
+        "rank": "Rank in the band",
+        "form": "Form",
+        "org": "Organisation",
+        "temple": "Main temple",
+        "sect": "Order or sect",
+        "taboo": "Taboo",
+        "heresy": "Heresy",
+        "reading": "What it is said to mean",
+        "planeTrait": "Trait",
+        "access": "How to get there",
+        "denizens": "Who lives there"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -3080,7 +3114,16 @@
         "treasure": "Treasure",
         "world": "World"
       },
-      "FestivalText": "It celebrates {occasion}. The tradition: {custom}."
+      "FestivalText": "It celebrates {occasion}. The tradition: {custom}.",
+      "TradesNone": "None living off a trade alone",
+      "TradesMore": "{list} and {n} more trades",
+      "FaithTitle": "The faith of {place}",
+      "OmenWhen": {
+        "tonight": "Tonight",
+        "week": "In a week",
+        "season": "When the season turns",
+        "year": "Once a year, on the same date"
+      }
     },
     "Poi": {
       "Kind": {

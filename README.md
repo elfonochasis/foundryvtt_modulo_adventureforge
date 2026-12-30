@@ -12,7 +12,7 @@ Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adap
 
 ![Panel del GM con el tema Heroes: pestaña Inicio](docs/screenshots/panel-inicio.webp)
 
-**Documentación por páginas:** la [wiki](docs/wiki/Home.md) tiene este mismo contenido repartido en páginas, con una por cada guía.
+**Documentación por páginas:** la [wiki](docs/wiki/Home.md) tiene este mismo contenido repartido en páginas, con una por cada guía, y tres páginas de referencia que se generan a partir del código: [todos los ajustes](docs/wiki/Referencia-ajustes.md), [todas las funciones activables](docs/wiki/Referencia-funciones-activables.md) y [todos los generadores con sus tablas](docs/wiki/Referencia-generadores-y-tablas.md).
 
 **Manifest para instalar:**
 ```
@@ -561,6 +561,7 @@ Cada función del módulo se activa o desactiva en *Configuración del módulo*;
 
 - **Fiestas:** en el calendario, *Cargar fiestas* añade doce fiestas repartidas por el año. Cualquier evento puede ser fiesta: al llegar el día crea un suceso de mercado temporal (los precios de las tiendas cambian mientras dura), sube la estabilidad de los territorios, baja el malestar de los reinos y puede traer un rumor.
 - **Catástrofes:** riadas, plagas, terremotos, profetas falsos o un dragón. Con la probabilidad de los ajustes, afectan al tesoro, la población, la estabilidad y el malestar, y pueden crear amenazas en el mapa.
+- **Edificios que protegen:** si el reino tiene terminado y en uso un edificio adecuado, la catástrofe hace la mitad de daño y no deja amenaza. El informe lo dice («mitigado por Granero»). Granero, almacén o molino frenan el hambre, la sequía y las plagas de langosta o de ratas; hospital, baños, templo, acueducto o monasterio, las epidemias y el agua envenenada; pozo, fuente o acueducto, los incendios; acueducto, murallas o molino de agua, las riadas; fortaleza, torreón o casa gremial, los terremotos; murallas, empalizada, fortaleza, cuartel, atalaya o puerta, los saqueos; y murallas, fortaleza, templo, torre de magia o cuartel, los muertos vivientes y los monstruos.
 - **Reloj de exploración** (*Panel → Exploración*): el día en seis tramos, el tiempo en turnos de diez minutos (ajustable), acciones con su coste (registrar, forzar una cerradura, descansar…), temporizadores para antorchas o conjuros y una comprobación de encuentro cada pocos turnos según el clima. En ciudades salen escenas urbanas; en el campo, de camino o del terreno.
 - **Clima y recolección:** el clima sube la dificultad de recolectar y el forrajeador del grupo la baja.
 
@@ -957,7 +958,11 @@ Una campaña West Marches (Ben Robbins, 2007) es una mesa abierta: no hay grupo 
 - **Tutoriales** de todas las funciones y **ejemplos** que se cargan y se quitan con un clic.
 
 ### Generadores y asistentes
-- **Treinta y ocho generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (quince lugares), se oye en la taberna, trabajo menor, aviso del tablón, complicaciones de persecución y fiesta (motivo, costumbre, comida y qué puede salir mal).
+- **Cuarenta y cinco generadores** con listas en español e inglés: PNJ (con arquetipo y rango), asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro por terreno, rumor, facción, posada, nombre de reino, clima, suceso de reino, mazmorra con plano, escena sin combate, don oscuro, suceso en la fortaleza, trampa, historia de un arma, mercado negro, escena inquietante, compañero animal, catástrofe, lesión, maldición, situación dramática, mercader, tesoro, encargo de caza, castillo, monstruo, artefacto, bolsillos por clase social, registrar un lugar (quince lugares), se oye en la taberna, trabajo menor, aviso del tablón, complicaciones de persecución, fiesta (motivo, costumbre, comida y qué puede salir mal), encuentro en la ciudad (quién y qué le pasa), nombres por pueblo (élfico, enano, mediano, orco, dracónico, infernal y celestial), compañía de armas (capitán, colores y fama), jerga del hampa (germanía en español, *cant* en inglés), religión (forma, organización, templo, orden, tabú y herejía), presagio celeste y plano o semiplano.
+- **PNJ más completos:** motivación, objetivo inmediato y clase social, con la clase repartida como en una población medieval (pocos nobles, muchos jornaleros).
+![Asentamiento con situación, lugares singulares y oficios contados por población](docs/screenshots/gen-asentamiento.webp)
+
+- **Asentamientos más completos:** dónde está (corazón del reino, frontera, cruce de rutas…), de qué son sus tejados y muros, unos cuantos lugares singulares (más cuanto mayor es) y **cuántos hay de cada oficio**. Cada oficio necesita cierta población para vivir de él: un pueblo de 1.200 vecinos tiene unos ocho zapateros y ningún librero.
 
   ![Generador de fiestas](docs/screenshots/festival.webp)
  El de asentamientos añade industria, ambiente, fama, institución, centro, ley, saber y poder local. En un mismo resultado no se repite una entrada mientras queden otras, y en español el oficio y el carácter concuerdan con el género del personaje. Resultados reproducibles con semilla, historial y conversión en actor, diario, misión, rumor o facción.

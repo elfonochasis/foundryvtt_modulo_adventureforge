@@ -151,6 +151,33 @@ function notable(rng, withRole = true) {
   return `${personName(rng, g)}${withRole ? `, ${roll("npc.role", rng, { g })}` : ""} (${roll("npc.trait", rng, { g })})`;
 }
 
+/** Varias entradas distintas de una lista (sin repetir), ya expandidas. */
+function pickDistinct(key, n, rng) {
+  const out = new Set();
+  for (let i = 0; i < n * 6 && out.size < n; i++) out.add(roll(key, rng));
+  return [...out];
+}
+
+/**
+ * Oficios y comercios de un asentamiento de «pop» habitantes. Cada oficio necesita cierta población para vivir
+ * de él (lista «settlement.trade»: «nombre|plural :: habitantes»): 1200 vecinos dan unos 8 zapateros pero ningún
+ * librero. Se tira un poco al azar (±30 %) y salen los más numerosos.
+ */
+export function tradeCounts(pop, rng = Math.random) {
+  return listEntries("settlement.trade").map(e => {
+    const [names, sv] = String(e).replace(/^\d+\|(?=\D)/, "").split(" :: ");
+    const [one, many = one] = names.split("|");
+    const n = Math.floor((Number(pop) || 0) / (Number(sv) || 1e9) * (0.7 + rng() * 0.6));
+    return { one, many, n };
+  }).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+}
+function tradesFor(pop, rng) {
+  const list = tradeCounts(pop, rng);
+  if (!list.length) return t("Gen.TradesNone");
+  const shown = list.slice(0, 10).map(x => `${x.n} ${x.n === 1 ? x.one : x.many}`).join(", ");
+  return list.length > 10 ? t("Gen.TradesMore", { list: shown, n: list.length - 10 }) : shown;
+}
+
 /** Catálogo de generadores (icono, campos y forma de crear algo con el resultado). */
 export const GEN_GROUPS = ["people", "places", "adventure", "danger", "treasure", "world"];
 export const GENERATORS = {
@@ -191,7 +218,15 @@ export const GENERATORS = {
   oddjob: { group: "adventure", icon: "fa-person-digging", img: "gens/oddjob", create: "quest" },
   notice: { group: "adventure", icon: "fa-thumbtack", img: "gens/notice", create: "rumor" },
   chase: { group: "adventure", icon: "fa-person-running", img: "gens/chase", create: null },
-  festival: { group: "world", icon: "fa-masks-theater", img: "gens/festival", create: "journal" }
+  festival: { group: "world", icon: "fa-masks-theater", img: "gens/festival", create: "journal" },
+  // v2.39: a partir de Engineering Towns y Gygaxian Fantasy Worlds
+  townEncounter: { group: "places", icon: "fa-people-arrows", img: "presets/encounter", create: null },
+  peopleNames: { group: "people", icon: "fa-signature", img: "presets/npc", create: null },
+  unitName: { group: "people", icon: "fa-flag", img: "banners/swords", create: null },
+  cant: { group: "people", icon: "fa-user-secret", img: "presets/fence", create: null },
+  religion: { group: "world", icon: "fa-place-of-worship", img: "roles/priest", create: "journal" },
+  omen: { group: "world", icon: "fa-meteor", img: "banners/star", create: null },
+  plane: { group: "world", icon: "fa-door-open", img: "banners/moon", create: "journal" }
 };
 
 /** Lugares que se pueden registrar con el generador «search». */
@@ -214,7 +249,8 @@ export async function generate(kind, opts = {}) {
       const gender = opts.gender ?? (rng() < 0.5 ? "m" : "f");
       const name = `${personName(rng, gender)} ${roll("name.surname", rng)}`;
       const g = { g: gender };
-      out = { title: name, fields: [F("role", cap(roll("npc.role", rng, g))), F("look", cap(roll("npc.look", rng, g))), F("trait", cap(roll("npc.trait", rng, g))), F("want", cap(roll("npc.want", rng, g))), F("secret", cap(roll("npc.secret", rng, g))), F("quirk", cap(roll("npc.quirk", rng, g))), F("archetype", `${cap(roll("npc.archetype", rng, g))} (${roll("npc.rank", rng, g)})`)] };
+      out = { title: name, fields: [F("role", cap(roll("npc.role", rng, g))), F("look", cap(roll("npc.look", rng, g))), F("trait", cap(roll("npc.trait", rng, g))), F("want", cap(roll("npc.want", rng, g))), F("secret", cap(roll("npc.secret", rng, g))), F("quirk", cap(roll("npc.quirk", rng, g))), F("archetype", `${cap(roll("npc.archetype", rng, g))} (${roll("npc.rank", rng, g)})`),
+        F("motive", cap(roll("npc.motive", rng, g))), F("goal", cap(roll("npc.goal", rng, g))), F("social", cap(roll("npc.class", rng, g)))] };
       break;
     }
     case "settlement": {
@@ -226,6 +262,11 @@ export async function generate(kind, opts = {}) {
       const [lo, hi] = [[80, 400], [400, 1500], [1500, 5000], [5000, 20000]][Math.min(3, sizeIdx)];
       const pop = Math.round((lo + rng() * (hi - lo)) / 10) * 10, workers = Math.round(pop * (2 + Math.floor(rng() * 8)) / 10 / 10) * 10;
       out.fields.push(F("trades", t("Gen.TradesText", { pop, workers, masters: Math.max(1, Math.round(workers / 10)) })));
+      out.fields.push(F("zone", cap(roll("settlement.zone", rng))), F("roof", cap(roll("settlement.roof", rng))));
+      // Lugares singulares: más cuanto mayor es el sitio (Engineering Towns, tabla 13.1, extendida hacia abajo)
+      const nStruct = [1, 2, 4, 7][Math.min(3, sizeIdx)] + Math.floor(rng() * [2, 3, 5, 8][Math.min(3, sizeIdx)]);
+      out.fields.push(F("structures", cap(pickDistinct("settlement.structure", nStruct, rng).join(", "))));
+      out.fields.push(F("crafts", tradesFor(pop, rng)));
       break;
     }
     case "hook": {
@@ -252,6 +293,41 @@ export async function generate(kind, opts = {}) {
     case "encounter": {
       const e = encounterFor(opts.terrain, rng);
       out = { title: cap(e), fields: [F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain")), F("attitude", t(`Gen.Attitude.${rng.pick(["hostile", "wary", "neutral", "friendly"])}`)), F("distance", t(`Gen.Distance.${rng.pick(["close", "near", "far"])}`))] };
+      break;
+    }
+    case "townEncounter": {
+      // Dos tiradas: quién (tipo) y qué le pasa (situación de ese tipo)
+      const [who, key] = String(roll("townenc.type", rng)).split(" :: ");
+      const what = roll(`townenc.${key}`, rng);
+      out = { title: cap(`${who} ${what}`), fields: [F("who", cap(who)), F("situation", cap(what)), F("attitude", t(`Gen.Attitude.${rng.pick(["hostile", "wary", "neutral", "friendly"])}`))] };
+      break;
+    }
+    case "peopleNames": {
+      const peoples = ["elf", "dwarf", "halfling", "orc", "draconic", "infernal", "celestial"];
+      const nm = k => cap(`${roll(`name.${k}.a`, rng)}${roll(`name.${k}.b`, rng)}`);
+      out = { title: t("Gen.Kind.peopleNames"), fields: peoples.map(k => F(k, `${nm(k)}, ${nm(k)}, ${nm(k)}`)) };
+      break;
+    }
+    case "unitName": {
+      out = { title: `${roll("unit.a", rng)} ${roll("unit.b", rng)}`, fields: [F("captain", `${personName(rng)} ${roll("name.surname", rng)}`), F("colors", cap(roll("unit.colors", rng))), F("fame", cap(roll("unit.fame", rng)))] };
+      break;
+    }
+    case "cant": {
+      // Cada palabra es un campo: la palabra como etiqueta y su significado como valor
+      const words = pickDistinct("cant.word", 6, rng).map(w => w.split(" :: ")).map(([w, m], i) => ({ key: `w${i}`, label: w, value: cap(m ?? "") }));
+      out = { title: t("Gen.Kind.cant"), fields: [...words, F("rank", cap(roll("cant.rank", rng)))] };
+      break;
+    }
+    case "religion": {
+      out = { title: t("Gen.FaithTitle", { place: roll("place.one", rng) }), fields: ["form", "org", "temple", "sect", "taboo", "heresy"].map(k => F(k, cap(roll(`faith.${k}`, rng)))) };
+      break;
+    }
+    case "omen": {
+      out = { title: cap(roll("omen.sign", rng)), fields: [F("reading", cap(roll("omen.reading", rng))), F("when", t(`Gen.OmenWhen.${rng.pick(["tonight", "week", "season", "year"])}`))] };
+      break;
+    }
+    case "plane": {
+      out = { title: roll("place.one", rng), fields: [F("kind", cap(roll("plane.kind", rng))), F("planeTrait", cap(roll("plane.trait", rng))), F("access", cap(roll("plane.access", rng))), F("denizens", cap(roll("plane.denizens", rng)))] };
       break;
     }
     case "rumor": out = { title: t("Gen.Kind.rumor"), text: roll("rumor", rng), fields: [F("truth", t(rng() < 0.6 ? "Gen.True" : "Gen.False"))] }; break;
