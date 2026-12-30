@@ -58,7 +58,10 @@ export function buildingSprite(img) {
 
 /** Casa consistorial de la vista panorámica: crece con el desarrollo (campamento, plaza de madera, de entramado, de piedra). */
 export const hallSprite = dev => `${DIR}/hall-${Math.max(0, Math.min(3, Math.ceil(dev / 2) - 1))}.webp`;
-export const BACKDROP = `${DIR}/backdrop.webp`;
+export const BACKDROP = `${DIR}/backdrop.webp`, FOREGROUND = `${DIR}/foreground.webp`, WALL = `${DIR}/wall.webp`, GROUND = `${DIR}/ground`;
+/** Parcelas de la vista panorámica (x, y del pie del edificio en un lienzo de 1200×700), de la más cercana al ayuntamiento a la más lejana. */
+export const PANO_SLOTS = [[380, 378], [820, 378], [330, 462], [870, 462], [440, 566], [760, 566], [225, 392], [975, 392], [190, 492], [1010, 492],
+  [270, 612], [930, 612], [130, 420], [1070, 420], [120, 556], [1080, 556], [410, 676], [790, 676], [200, 682], [1000, 682]]
 
 const GROUND_OF = { desert: "sand", tundra: "snow", mountains: "rock", volcano: "rock", ruins: "dirt", swamp: "dirt" };
 const pat = (id, name, w = 54, h = 36) => `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${w}" height="${h}"><image href="${DIR}/ground/${name}.webp" width="${w}" height="${h}" preserveAspectRatio="none"/></pattern>`;

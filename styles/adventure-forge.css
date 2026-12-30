@@ -2248,3 +2248,20 @@ svg.af-pt .af-city-heroes text.af-h-label { font-family: "AF Garamond", var(--fo
 svg.af-pt .af-city-heroes .af-h-plinth { fill: rgba(0, 0, 0, 0.3); stroke: none; }
 svg.af-pt .af-city-heroes .af-h-slot:not(.has-bld) .af-h-plinth { stroke: rgba(255, 240, 200, 0.5); stroke-dasharray: 5 4; }
 svg.af-pt .af-city-wall { stroke: #6b6258; }
+/* Vista panorámica pintada */
+svg.af-pt .af-city-painted .af-h-plot { stroke: rgba(60, 40, 20, 0.6); stroke-width: 1; }
+svg.af-pt .af-city-painted .af-h-plot-locked { fill: rgba(0, 0, 0, 0.22); stroke: none; }
+svg.af-pt .af-city-painted .af-h-stake { fill: #6b4a28; stroke: #2a1a0c; stroke-width: 0.6; }
+svg.af-pt .af-city-painted .af-h-plus { font: 700 26px "AF Cinzel", serif; fill: #ffe9a8; stroke: rgba(20, 10, 2, 0.9); stroke-width: 3px; paint-order: stroke; text-anchor: middle; opacity: 0; transition: opacity 120ms; pointer-events: none; }
+svg.af-pt .af-city-painted .af-h-slot:not(.locked):not(.has-bld):hover .af-h-plus, svg.af-pt .af-city-painted .af-h-slot.picked .af-h-plus { opacity: 1; }
+svg.af-pt .af-city-painted .af-h-slot:not(.locked):not(.has-bld):hover .af-h-plot, svg.af-pt .af-city-painted .af-h-slot.picked .af-h-plot { stroke: #ffe28a; stroke-width: 2.5; }
+svg.af-pt .af-city-painted .af-h-shadow { fill: rgba(0, 0, 0, 0.22); filter: blur(2px); pointer-events: none; }
+svg.af-pt .af-city-painted .af-h-hit { fill: transparent; cursor: pointer; }
+svg.af-pt .af-city-painted .af-h-bar { fill: rgba(0, 0, 0, 0.6); }
+svg.af-pt .af-city-painted .af-h-plate { pointer-events: none; }
+svg.af-pt .af-city-painted .af-h-plate-bg { fill: rgba(28, 14, 6, 0.82); stroke: #c99a3f; stroke-width: 1; }
+svg.af-pt .af-city-painted text.af-h-label { font: 600 12px "AF Garamond", var(--font-primary, serif); fill: #f1e3bd; stroke: none; text-anchor: middle; }
+svg.af-pt .af-city-painted .af-city-bld:hover .af-h-plate-bg, svg.af-pt .af-city-painted .af-h-slot.selected .af-h-plate-bg { stroke: #ffe28a; stroke-width: 2; }
+svg.af-pt .af-city-painted .af-h-banner-bg { fill: rgba(60, 12, 8, 0.88); stroke: #c99a3f; stroke-width: 2; }
+svg.af-pt .af-city-painted text.af-h-title { font: 700 26px "AF Cinzel", var(--font-primary, serif); fill: #ffe9a8; stroke: rgba(20, 10, 2, 0.8); stroke-width: 2px; paint-order: stroke; text-anchor: middle; letter-spacing: 0.04em; }
+@media (prefers-reduced-motion: reduce) { svg.af-pt .af-city-painted .af-h-plus { transition: none; } }

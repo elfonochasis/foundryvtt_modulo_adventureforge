@@ -85,40 +85,111 @@ def seamless(rel, variants=("", "2", "3"), scale=1.5):
     return t.resize((round(108 * scale), round(72 * scale)), Image.LANCZOS)
 
 
+def tiled(tex, w, h):
+    c = Image.new("RGBA", (w, h))
+    for x in range(0, w, tex.width):
+        for y in range(0, h, tex.height):
+            c.paste(tex, (x, y))
+    return c
+
+
+def noise_mask(w, h, cell, seed, blur):
+    """Manchas suaves (ruido de valores ampliado y desenfocado) para variar el suelo."""
+    import random
+    rnd = random.Random(seed)
+    small = Image.new("L", (w // cell + 2, h // cell + 2))
+    small.putdata([rnd.randint(0, 255) for _ in range(small.width * small.height)])
+    return small.resize((w + cell * 2, h + cell * 2), Image.BICUBIC).crop((cell, cell, w + cell, h + cell)).filter(ImageFilter.GaussianBlur(blur))
+
+
+def tree(name, k):
+    t = wes("terrain/forest/" + name)
+    t = t.crop(t.getbbox())
+    return t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS)
+
+
+HOR = 300   # horizonte de la vista panorámica (1200×700); scripts/apps/realm-map.js usa el mismo valor
+
+
 def backdrop():
-    """Paisaje de la vista panorámica (1200×700) con el cielo transparente: lo pinta el mapa según la hora."""
-    W, H, HOR = 1200, 700, 392
+    """Paisaje de la vista panorámica con el cielo transparente (lo pinta el mapa según la hora) y unas nubes."""
+    W, H = 1200, 700
     c = Image.new("RGBA", (W, H))
-    haze = Image.new("RGBA", (W, H), (150, 176, 206, 255))
+    # nubes: manchas blancas blandas, más densas cerca del horizonte
+    cl = noise_mask(W, HOR, 90, 3, 26).point(lambda v: max(0, v - 120) * 2)
+    fade = Image.linear_gradient("L").resize((W, HOR)).point(lambda v: 60 + v * 0.75)
+    cl = Image.composite(cl, Image.new("L", cl.size, 0), fade)
+    cloud = Image.new("RGBA", (W, HOR), (250, 250, 255, 0))
+    cloud.putalpha(cl.point(lambda v: int(v * 0.85)))
+    c.alpha_composite(cloud)
+    # cordillera lejana, azulada por la distancia
     far = Image.new("RGBA", (W, H))
-    peaks = [wes("terrain/mountains/" + n) for n in ["basic", "basic2", "basic3", "snow", "basic2", "snow2", "basic", "basic3"]]
-    for i, x in enumerate(range(-120, W, 165)):
+    peaks = [wes("terrain/mountains/" + n) for n in ["basic", "snow", "basic2", "basic3", "snow2", "basic", "snow3", "basic2"]]
+    for i, x in enumerate(range(-120, W, 150)):
         m = peaks[i % len(peaks)]
         m = m.crop(m.getbbox())
-        k = 2.0 + 0.5 * ((i * 7) % 3) / 2
+        k = 1.7 + 0.45 * ((i * 5) % 3) / 2
         m = m.resize((round(m.width * k), round(m.height * k)), Image.LANCZOS)
-        pos = (x, HOR + 90 - m.height)
+        pos = (x, HOR + 40 - m.height)
         far.alpha_composite(m, pos) if x >= 0 else far.paste(m, pos, m)
-    far = Image.composite(Image.blend(far.convert("RGBA"), haze, 0.3), Image.new("RGBA", (W, H)), far.getchannel("A"))
-    c.alpha_composite(far)
-    # suelo de hierba, más oscuro hacia el espectador
-    grass = seamless("terrain/grass/green", ("", "2", "3"), 2).convert("RGBA")
-    g = Image.new("RGBA", (W, H - HOR))
-    for x in range(0, W, grass.width):
-        for y in range(0, H - HOR, grass.height):
-            g.paste(grass, (x, y))
-    shade = Image.linear_gradient("L").resize((W, H - HOR)).point(lambda v: 40 + v * 0.55)
-    g = Image.composite(Image.new("RGBA", g.size, (18, 30, 12, 255)), g, shade.point(lambda v: v * 0.7))
-    c.paste(g, (0, HOR))
-    # arboledas a los lados y matas sobre el horizonte, que tapan la junta
-    trees = [wes("terrain/forest/" + n) for n in ["deciduous-summer", "mixed-summer", "deciduous-summer2", "mixed-summer2", "pine", "deciduous-summer3"]]
-    for i, x in enumerate([-60, 40, 150, 250, 880, 980, 1070, 1150, 340, 800]):
-        t = trees[i % len(trees)]
-        t = t.crop(t.getbbox())
-        k = 1.5 if i < 8 else 1.1
-        t = t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS)
-        y = HOR + (36 if i < 8 else 16) - t.height
-        c.paste(t, (x, y), t)
+    haze = Image.new("RGBA", (W, H), (160, 186, 214, 255))
+    c.alpha_composite(Image.composite(Image.blend(far, haze, 0.35), Image.new("RGBA", (W, H)), far.getchannel("A")))
+    # suelo: hierba con manchas de hierba seca y tierra, que oscurece hacia el espectador
+    gh = H - HOR + 30
+    grass = tiled(seamless("terrain/grass/green", ("", "2", "3"), 1.6).convert("RGBA"), W, gh)
+    dry = tiled(seamless("terrain/grass/semi-dry", ("", "2", "3"), 1.6).convert("RGBA"), W, gh)
+    dirt = tiled(seamless("terrain/flat/dirt", ("", "2", "3"), 1.6).convert("RGBA"), W, gh)
+    g = Image.composite(dry, grass, noise_mask(W, gh, 160, 7, 30).point(lambda v: int(min(150, max(0, (v - 120) * 3)))))
+    g = Image.composite(dirt, g, noise_mask(W, gh, 120, 11, 22).point(lambda v: int(min(120, max(0, (v - 175) * 4)))))
+    shade = Image.linear_gradient("L").resize((W, gh)).point(lambda v: int(v * 0.42))
+    g = Image.composite(Image.new("RGBA", g.size, (14, 22, 8, 255)), g, shade)
+    top = Image.linear_gradient("L").resize((W, 30)).point(lambda v: min(255, v * 3))
+    gm = Image.new("L", (W, gh), 255)
+    gm.paste(top, (0, 0))
+    c.paste(g, (0, HOR - 30), gm)
+    # bosque en el horizonte, de lado a lado, que tapa la junta del suelo con la cordillera
+    names = ["deciduous-summer", "mixed-summer", "pine", "deciduous-summer2", "mixed-summer2", "pine2", "deciduous-summer3", "mixed-summer"]
+    for i, x in enumerate(range(-60, W + 60, 70)):
+        t = tree(names[i % len(names)], 0.85 + 0.25 * ((i * 3) % 4) / 3)
+        c.paste(t, (x, HOR + 14 - t.height), t)
+    return c
+
+
+def foreground():
+    """Árboles grandes en las esquinas de abajo que enmarcan la escena (se pintan encima de todo)."""
+    W, H = 1200, 700
+    c = Image.new("RGBA", (W, H))
+    for name, k, x, y in [("deciduous-summer2", 3.4, -230, 800), ("mixed-summer", 2.8, -120, 760), ("pine", 3.0, 1000, 790), ("deciduous-summer", 3.4, 1060, 810)]:
+        t = tree(name, k)
+        dark = ImageEnhance.Brightness(t).enhance(0.72)
+        c.alpha_composite(dark, (x, y - t.height)) if x >= 0 else c.paste(dark, (x, y - t.height), dark)
+    return c
+
+
+def wall():
+    """Lienzo de muralla con almenas y dos torres, en piedra de Wesnoth; va detrás de la ciudad, sobre el horizonte."""
+    W, H = 1200, 150
+    stone = tiled(seamless("terrain/cave/flagstones-dark", ("", "2", "3"), 1.1).convert("RGBA"), W, H)
+    stone = ImageEnhance.Brightness(stone).enhance(1.5)
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    d.rectangle([0, 78, W, H], fill=255)
+    for x in range(0, W, 34):
+        d.rectangle([x, 62, x + 20, 80], fill=255)
+    for tx in (300, 900):          # torres
+        d.rectangle([tx - 46, 18, tx + 46, H], fill=255)
+        for x in range(tx - 46, tx + 46, 24):
+            d.rectangle([x, 2, x + 14, 20], fill=255)
+    c = Image.new("RGBA", (W, H))
+    c.paste(stone, (0, 0), m)
+    # luz arriba e izquierda, sombra en la base, juntas oscuras
+    sh = Image.linear_gradient("L").resize((W, H)).point(lambda v: int(v * 0.55))
+    c = Image.composite(Image.new("RGBA", (W, H), (10, 8, 6, 255)), c, Image.composite(sh, Image.new("L", (W, H), 0), m))
+    edge = m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3))
+    c.paste(Image.new("RGBA", (W, H), (38, 30, 22, 255)), (0, 0), edge.point(lambda v: v // 2))
+    for tx in (300, 900):          # puertas y saeteras
+        d2 = ImageDraw.Draw(c)
+        d2.rectangle([tx - 4, 50, tx + 4, 74], fill=(12, 10, 8, 255))
     return c
 
 
@@ -134,10 +205,12 @@ if __name__ == "__main__":
     for i, rel in enumerate(HALLS):
         save(fit(uh(rel), 384, 6), f"hall-{i}", 84)
     for name, rel, var in [("grass", "terrain/grass/green", ("", "2", "3")), ("cobble", "terrain/flat/road", ("", "2", "3")), ("plaza", "terrain/flat/stone-path", ("", "2")),
-                           ("dirt", "terrain/flat/dirt", ("", "2", "3")), ("water", "terrain/water/ocean-A01", ("",)), ("rock", "terrain/cave/floor", ("", "2", "3")),
+                           ("dirt", "terrain/flat/dirt", ("", "2", "3")), ("water", "terrain/water/ocean-A01", ("",)), ("rock", "terrain/cave/floor", ("", "2", "3")), ("road", "terrain/flat/road", ("", "2", "3")),
                            ("sand", "terrain/sand/desert", ("", "2", "3")), ("snow", "terrain/frozen/snow", ("", "2", "3"))]:
         save(seamless(rel, var).convert("RGBA"), f"ground/{name}", 84)
     save(backdrop(), "backdrop", 82)
+    save(foreground(), "foreground", 84)
+    save(wall(), "wall", 84)
     n = sum(len(f) for _, _, f in os.walk(OUT))
     kb = sum(os.path.getsize(os.path.join(d, x)) for d, _, f in os.walk(OUT) for x in f) // 1024
     print(n, "ficheros,", kb, "KB")

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.38.1
+### Vista panorámica de ciudad rehecha
+
+- **Composición de pantalla de ciudad:** el ayuntamiento al fondo sobre una plaza empedrada, con un camino que llega hasta el espectador. Los edificios se reparten alrededor en profundidad: los de delante son mayores y tapan a los de detrás. Antes iban en tres filas rectas sobre un prado.
+- **Paisaje:** cielo con nubes según la hora, cordillera, un bosque en el horizonte, hierba con manchas de hierba seca y tierra, y árboles que enmarcan las esquinas. Si la ciudad está fortificada, una muralla de piedra con dos torres cierra el fondo; antes era una franja gris delante.
+- **Parcelas:** las libres se ven como solares de tierra con estacas, y el «+» sale al pasar el ratón. Las bloqueadas son una sombra con candado.
+- **Nombres:** cada edificio lleva una placa con el filete del color de su categoría y el nivel en números romanos. Las placas van siempre por encima, así no las tapa otro edificio.
+- **Ventana:** la escena llena toda la ventana, sin franjas vacías arriba ni abajo.
+
 ## 2.38.0
 ### Mapa y ciudades pintados
 
