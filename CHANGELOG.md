@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.38.0
+### Mapa y ciudades pintados
+
+- **Nuevo estilo de mapa por defecto, «Pintado»:** losetas de terreno pintadas en lugar de texturas de bloques.
+  - 18 juegos de terreno con tres variantes cada uno: llanura, estepa, cultivos, bosque, taiga, selva, colinas, tierras baldías, montañas, tundra, glaciar, pantano, desierto, volcán, costa, mar, ciudad y ruinas.
+  - Los bordes entre terrenos se funden, y árboles, cumbres y tejados asoman sobre la casilla de arriba.
+  - Las capitales llevan un castillo.
+- **Ciudades:** unos 60 edificios pintados (molino, herrería, taberna, iglesia, cuartel, astillero, mina…) sustituyen a las fichas con icono en las vistas de cuadrícula, distritos y panorámica. Los suelos son empedrado, hierba, agua y roca pintados.
+- **Vista panorámica:** paisaje con montañas y arboledas, cielo según la hora y una casa consistorial que pasa de campamento a plaza de piedra según el desarrollo.
+- **Los estilos anteriores siguen ahí:** *Configurar → Estilo del mapa* permite elegir «Pixel art» o «Vectorial clásico».
+- **Licencias:** el arte es de The Battle for Wesnoth (GPL-2.0-or-later) y Unknown Horizons (CC BY-SA 3.0). Va en `assets/tiles` con su atribución y los guiones que lo componen.
+- **Generadores**, con ideas de los libros añadidos en esta tanda:
+  - *Asentamiento:* por qué existe (mercado, puerto, plaza fuerte, villa de estudio…), su trazado, y cuánta gente vive de oficios y cuántos maestros hay (Engineering Towns).
+  - *Reino:* forma de gobierno entre 15 (Nation Builder) y conflicto interno (Insidiae).
+  - *Gancho de aventura:* reparto con quien puede ayudar, quien compite, quien estorba y quien es imprevisible (Insidiae).
+
 ## 2.37.0
 ### Revisión, tablas más ricas y wiki
 

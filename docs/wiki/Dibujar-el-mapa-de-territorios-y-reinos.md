@@ -3,11 +3,19 @@
 
 ![Mapa del mundo con dos reinos, amenazas y ejércitos](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mapa-mundo.webp)
 
-El mapa se dibuja en **pixel art**, al estilo de los Heroes of Might and Magic y Civilization clásicos: cada terreno tiene su textura de bloques, los hexágonos tienen relieve (pared de tierra debajo y agua hundida, con la orilla asomando), y los bosques, montañas, pueblos, torres y castillos son sprites dibujados a mano. Funciona con cualquier terreno, también los que crees tú: la textura sale de su color. Si prefieres el dibujo anterior, en *Configurar* cambia **Estilo del mapa** a *Vectorial clásico*.
+El mapa se dibuja con **losetas pintadas**, como en los Heroes of Might and Magic clásicos:
+- **Terrenos:** hierba, bosques, selvas, colinas, montañas, nieve, pantanos, desiertos, volcanes, costas y mares, con tres variantes de cada uno para que no se repitan. Los bordes entre terrenos se funden y lo alto (árboles, cumbres, tejados) asoma sobre la casilla de arriba.
+- **Terrenos que comparten estilo:** la estepa y la sabana usan hierba seca, la taiga pinos, las tierras baldías colinas áridas y el glaciar hielo. Se distinguen por el color del terreno, así que también sirve para los que crees tú.
+- **Capitales:** llevan un castillo.
+- **Ciudades:** los edificios se ven como edificios (molino, herrería, taberna, templo, cuartel… unos 60 distintos) sobre calles empedradas, y la vista panorámica tiene un paisaje con montañas y una casa consistorial que crece con el desarrollo.
+
+En *Configurar → Estilo del mapa* puedes volver al **pixel art** (texturas de bloques y relieve 2,5D) o al **vectorial clásico**. El arte pintado viene de dos juegos libres, The Battle for Wesnoth y Unknown Horizons, y conserva sus licencias (ver [Créditos](Notas-soporte-y-créditos.md)).
+
+![Detalle del mapa pintado](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mapa-pintado.webp)
 
 **No todos los territorios tienen nombre.** Sólo llevan rótulo en el mapa los que lo tienen: capitales, ciudades, ruinas, parajes con algo dentro o los que tú bautices. Los demás se ven por su terreno y, en listas, avisos y crónicas, se nombran por terreno y coordenadas («Bosque (3, −2)»). Los mundos generados al azar y los hexágonos que pintas a mano nacen sin nombre; escríbelo en el panel del territorio cuando lo necesites.
 
-![Detalle del mapa en pixel art](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mapa-pixel.webp)
+![El mismo mapa con el estilo pixel art](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mapa-pixel.webp)
 
 1. Activa **Territorios y reinos** en *Configurar*. Abre el mapa con `Mayús+M`, el botón *Mapa del reino* de los controles o *Panel → Reinos → Abrir mapa*.
 2. Si no tienes terrenos, pulsa **Terrenos de ejemplo**: 14 terrenos (llanura, cultivos, bosque, selva, colinas, montaña, tundra, pantano, desierto, volcán, costa, lago, ciudad y ruinas), cada uno con su dibujo, color, coste de marcha, defensa, huecos y modificadores de combate. El campo **Dibujo** de cada terreno elige su decoración (árboles, picos, olas, casas…).

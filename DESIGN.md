@@ -31,7 +31,8 @@ Adventure Forge se usa en mitad de la sesión, así que lo primero es que se lea
   - El usuario pidió algo más cercano a Heroes III y a los Civilization de esa época.
 
 ## Reglas comunes a los dos temas
-- **Mapa en pixel art** (estilo por defecto): sin degradados suaves ni curvas. Bloques con `shape-rendering: crispEdges`, sprites con contorno oscuro, paleta saturada (`rich()`), cielos y suelos por bandas, biseles con luz arriba a la izquierda y esquinas rectas.
+- **Mapa pintado** (estilo por defecto): losetas de `assets/tiles` hechas con arte de The Battle for Wesnoth y Unknown Horizons (`tools/tiles-wesnoth.py` y `tools/tiles-city.py`). Tres variantes por terreno, bordes fundidos, sombra corta hacia abajo a la derecha. Lo alto asoma sobre la fila de arriba, así que el mapa se dibuja de arriba abajo. Encima sólo van datos: fronteras, rótulos en Cinzel con borde oscuro, fichas y avisos. Nada de arte nuevo de otro estilo mezclado con éste: un edificio sin imagen pintada usa su ficha de color.
+- **Mapa en pixel art** (opcional): sin degradados suaves ni curvas. Bloques con `shape-rendering: crispEdges`, sprites con contorno oscuro, paleta saturada (`rich()`), cielos y suelos por bandas, biseles con luz arriba a la izquierda y esquinas rectas.
 - **Color:** los colores de reino, categoría o rareza identifican cosas; no decoran.
 - **Profundidad:** sombras con desplazamiento sólo donde algo flota (fichas del mapa, ciudades, ventanas).
 - **Movimiento:** sólo para mostrar un cambio que ha provocado la persona. El único aviso animado es el de revuelta; con «reducir movimiento» se detiene.

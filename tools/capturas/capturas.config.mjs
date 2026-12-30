@@ -181,7 +181,10 @@ export default {
     }, suelto);
 
     // Mapa: detalle en pixel art, estilos de ciudad, vista del jugador con niebla y mapas del mundo
+    await foto("mapa-pintado", async () => { const app = await RealmMap.open({ fit: true }); const v = app._view; if (v) { app._view = { x: v.x + v.w * 0.1, y: v.y + v.h * 0.12, w: v.w * 0.42, h: v.h * 0.42 }; await app.render(); } return extraer(app); });
+    s.ajuste("adventure-forge.mapStyle", "pixel");
     await foto("mapa-pixel", async () => { const app = await RealmMap.open({ fit: true }); const v = app._view; if (v) { app._view = { x: v.x + v.w * 0.1, y: v.y + v.h * 0.12, w: v.w * 0.42, h: v.h * 0.42 }; await app.render(); } return extraer(app); });
+    s.ajuste("adventure-forge.mapStyle", "painted");
     if (ciudad) for (const [nombre, estilo] of [["ciudad-cuadricula", "grid"], ["ciudad-distritos", "civ"], ["ciudad-ranuras", "totalwar"], ["ciudad-panoramica", "heroes"]]) {
       s.ajuste("adventure-forge.cityStyle", estilo);
       await foto(nombre, () => mapa({ cityId: ciudad.id }));

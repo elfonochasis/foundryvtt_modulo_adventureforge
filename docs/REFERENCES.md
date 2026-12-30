@@ -148,6 +148,18 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.38
+
+| Fuente | Idea | Dónde | Ajuste |
+|---|---|---|---|
+| The Battle for Wesnoth (arte, GPL-2.0-or-later) | Losetas de terreno pintadas, castillo, suelos y paisaje | Mapa del reino y ciudades | ajuste `mapStyle` (Pintado) |
+| Unknown Horizons (arte, CC BY-SA 3.0) | Edificios pintados y casa consistorial por niveles | Vistas de ciudad | ajuste `mapStyle` (Pintado) |
+| Engineering Towns (Castles & Crusades) | Función del asentamiento, trazado, y regla de oficios: del 20 al 90 % vive de oficios y uno de cada diez es maestro | Generador de asentamientos | listas `settlement.function`, `settlement.layout` |
+| Gygaxian Fantasy Worlds VI: Nation Builder | Formas de gobierno | Generador de reinos | lista `realm.gov` |
+| Gygaxian Fantasy Worlds V: Insidiae | Conflictos civiles por parejas de estamentos; papeles de los personajes en la trama (aliado, competidor, estorbo, comodín) | Generadores de reinos y de ganchos | listas `realm.strife`, `hook.role.*` |
+
+De los otros cinco libros de la serie (The Canting Crew, World Builder, Living Fantasy, Extraordinary Book of Names y Cosmos Builder) sólo se ha leído el índice; no se ha tomado nada todavía. El texto extraído de The Canting Crew sale ilegible y habría que leerlo página a página.
+
 ## Versión 2.36
 
 | Fuente | Idea | Dónde | Ajuste |

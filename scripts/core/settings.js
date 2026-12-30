@@ -109,7 +109,7 @@ export function registerSettings() {
   // v2.18: mapas, ciudades, previsión, avisos y ritmo de la simulación
   const mapChanged = () => refreshApps("territories");
   reg("mapDetail", { type: String, default: "auto", choices: { auto: "AF.Settings.mapDetail.auto", high: "AF.Settings.mapDetail.high", low: "AF.Settings.mapDetail.low" }, onChange: mapChanged });
-  reg("mapStyle", { type: String, default: "pixel", choices: { pixel: "AF.Settings.mapStyle.pixel", vector: "AF.Settings.mapStyle.vector" }, onChange: mapChanged });
+  reg("mapStyle", { type: String, default: "painted", choices: { painted: "AF.Settings.mapStyle.painted", pixel: "AF.Settings.mapStyle.pixel", vector: "AF.Settings.mapStyle.vector" }, onChange: mapChanged });
   reg("mapRegionLabels", { type: Boolean, default: true, onChange: mapChanged });
   reg("mapSeaRing", { type: Boolean, default: true });
   reg("cityStyle", { type: String, default: "grid", choices: { grid: "AF.Settings.cityStyle.grid", civ: "AF.Settings.cityStyle.civ", totalwar: "AF.Settings.cityStyle.totalwar", heroes: "AF.Settings.cityStyle.heroes" }, onChange: mapChanged });

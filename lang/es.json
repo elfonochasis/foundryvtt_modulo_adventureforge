@@ -1664,7 +1664,8 @@
       },
       "mapStyle": {
         "Name": "Estilo del mapa",
-        "Hint": "Pixel art al estilo de los Heroes y Civilization clásicos, o el dibujo vectorial anterior.",
+        "Hint": "Losetas pintadas al estilo de los Heroes clásicos, pixel art o el dibujo vectorial anterior.",
+        "painted": "Pintado (losetas)",
         "pixel": "Pixel art",
         "vector": "Vectorial clásico"
       }
@@ -2848,6 +2849,7 @@
       }
     },
     "Gen": {
+      "TradesText": "{pop} habitantes; unos {workers} viven de oficios y servicios, con {masters} maestros de taller",
       "Title": "Generador",
       "Section": "Generadores",
       "Roll": "Tirar",
@@ -2903,6 +2905,15 @@
         "festival": "Fiesta"
       },
       "Field": {
+        "function": "Por qué existe",
+        "layout": "Trazado",
+        "trades": "Gente y oficios",
+        "regime": "Forma de gobierno",
+        "strife": "Conflicto interno",
+        "ally": "Puede ayudar",
+        "rival": "Compite",
+        "hinderer": "Estorba",
+        "wild": "Imprevisible",
         "role": "Oficio",
         "look": "Aspecto",
         "trait": "Carácter",

@@ -1664,7 +1664,8 @@
       },
       "mapStyle": {
         "Name": "Map style",
-        "Hint": "Pixel art in the style of classic Heroes and Civilization, or the previous vector drawing.",
+        "Hint": "Painted tiles in the style of the classic Heroes games, pixel art, or the earlier vector drawing.",
+        "painted": "Painted (tiles)",
         "pixel": "Pixel art",
         "vector": "Classic vector"
       }
@@ -2848,6 +2849,7 @@
       }
     },
     "Gen": {
+      "TradesText": "{pop} inhabitants; about {workers} live off trades and services, with {masters} master craftsmen",
       "Title": "Generator",
       "Section": "Generators",
       "Roll": "Roll",
@@ -2903,6 +2905,15 @@
         "festival": "Festival"
       },
       "Field": {
+        "function": "Why it exists",
+        "layout": "Layout",
+        "trades": "People and trades",
+        "regime": "Form of government",
+        "strife": "Internal conflict",
+        "ally": "May help",
+        "rival": "Competes",
+        "hinderer": "Gets in the way",
+        "wild": "Wild card",
         "role": "Trade",
         "look": "Look",
         "trait": "Personality",

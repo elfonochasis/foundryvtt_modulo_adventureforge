@@ -219,7 +219,13 @@ export async function generate(kind, opts = {}) {
     }
     case "settlement": {
       const name = roll("place", rng);
-      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", notable(rng)), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng)))] };
+      out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", notable(rng)), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng))),
+        F("function", cap(roll("settlement.function", rng))), F("layout", cap(roll("settlement.layout", rng)))] };
+      // Población y oficios: del 20 al 90 % vive de oficios y servicios, y uno de cada diez de ellos es maestro de su oficio
+      const sizeIdx = Math.max(0, listEntries("settlement.size").findIndex(e => cap(String(e).replace(/^\d+\|/, "")) === out.fields[0].value));
+      const [lo, hi] = [[80, 400], [400, 1500], [1500, 5000], [5000, 20000]][Math.min(3, sizeIdx)];
+      const pop = Math.round((lo + rng() * (hi - lo)) / 10) * 10, workers = Math.round(pop * (2 + Math.floor(rng() * 8)) / 10 / 10) * 10;
+      out.fields.push(F("trades", t("Gen.TradesText", { pop, workers, masters: Math.max(1, Math.round(workers / 10)) })));
       break;
     }
     case "hook": {
@@ -228,7 +234,9 @@ export async function generate(kind, opts = {}) {
       const job = listEntries("hook.job").length ? roll("hook.job", rng) : `${roll("hook.task", rng)} ${roll("hook.target", rng)}`;
       const target = job.replace(/^\S+\s+/, "").replace(/^((a|al|the|to|un|una|unos|unas|el|la|los|las|qué|what|who|quién)\s+)+/i, "");
       const text = expand(pickEntry("hook", rng)?.text ?? "{hook.patron}: {hook.job}, {hook.place}.", rng, 0, { "hook.patron": patron, "hook.job": job, "hook.task": job, "hook.target": "", "hook.place": place }).replace(/\s{2,}/g, " ");
-      out = { title: cap(target), text: cap(text), fields: [F("patron", cap(patron)), F("place", cap(place)), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng)))] };
+      out = { title: cap(target), text: cap(text), fields: [F("patron", cap(patron)), F("place", cap(place)), F("twist", cap(roll("hook.twist", rng))), F("reward", cap(roll("hook.reward", rng))),
+        // Reparto: quién ayuda, quién compite, quién estorba y quién puede caer de cualquier lado
+        ...["ally", "rival", "hinderer", "wild"].map(r => F(r, cap(roll(`hook.role.${r}`, rng))))] };
       break;
     }
     case "site": {
@@ -249,7 +257,7 @@ export async function generate(kind, opts = {}) {
     case "rumor": out = { title: t("Gen.Kind.rumor"), text: roll("rumor", rng), fields: [F("truth", t(rng() < 0.6 ? "Gen.True" : "Gen.False"))] }; break;
     case "faction": out = { title: roll("faction", rng), fields: [F("goal", cap(roll("faction.goal", rng))), F("method", cap(roll("faction.method", rng))), F("leader", `${personName(rng)} ${roll("name.surname", rng)}`)] }; break;
     case "inn": out = { title: roll("inn", rng), fields: [F("owner", notable(rng, false)), F("feature", cap(roll("settlement.feature", rng))), F("rumor", roll("rumor", rng))] }; break;
-    case "realmName": out = { title: roll("realm", rng), fields: [F("ruler", `${personName(rng)} ${roll("name.surname", rng)}`), F("goods", cap(roll("settlement.goods", rng)))] }; break;
+    case "realmName": out = { title: roll("realm", rng), fields: [F("ruler", `${personName(rng)} ${roll("name.surname", rng)}`), F("goods", cap(roll("settlement.goods", rng))), F("regime", cap(roll("realm.gov", rng))), F("strife", cap(roll("realm.strife", rng)))] }; break;
     case "weather": {
       const { rollWeather, WEATHER } = await import("./exploration.js");
       const w = rollWeather(opts.season ?? 0, rng);
