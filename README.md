@@ -444,6 +444,17 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 - **Asistentes:** *Nuevo mundo*, *Nuevo reino*, *Nuevo asentamiento*, *Nuevo PNJ*, *Nueva misión* y *Nueva tienda*. Cada campo tiene un dado que lo rellena al azar y cada paso un botón **Tirar todo**; la vista previa de la derecha cambia con cada valor. **Crear** está disponible desde el primer paso.
 - **Generadores:** PNJ, asentamiento, gancho de aventura, lugar de aventura, lugar de interés, encuentro (por terreno), rumor, facción, posada, nombre de reino, clima (por estación) y suceso de reino. Cada resultado se puede **enviar al chat** (sólo al GM) o convertir en actor, diario, misión, rumor o facción.
+- **Encuentros de viaje con oficio** (en el generador y en los viajes del mapa):
+  - Sólo cuatro de cada diez son criaturas. El resto son rastros que llevan a algo (a veces a un lugar ya conocido cerca), gente con un gancho (lo que sabe, quiere o lleva), peligros del entorno con dos salidas de distinto coste y hallazgos concretos.
+  - Criaturas y gente llevan una tirada de reacción de 2d6 (hostil con 2-3, amistosa con 11-12, casi siempre en medio). Cada criatura trae una forma de evitarla y lo que cuesta.
+  - De noche salen las cosas que tienen sentido a oscuras. Los peligros y las criaturas detienen el viaje; rastros, gente y hallazgos quedan anotados y el viaje sigue.
+- **Amenaza que se acerca:** un depredador, una tormenta, un río que crece o un sendero que se pierde, en tres etapas (señal, presión y crisis) que avanzan guardia a guardia.
+- **Gente corriente:** campesinos, peones, pobres y oficios de aldea, villa y ciudad, con su destreza, aspecto, dos rasgos que casan o chocan y familia.
+- **Región en una tarde:** tres hechos y un giro, dos barreras y tres edades que dejaron rastro en el paisaje.
+- **Asentamientos con papel en la sesión:** base de operaciones, centro de encargos, refugio, olla a presión, mazmorra urbana… con cómo llevarlo, qué preparar en cinco minutos, cómo se complica y un gancho, más una primera impresión lista para leer.
+
+![Encuentro de viaje](docs/screenshots/gen-encuentro.webp)
+
 - **Listas propias:** en *Listas de los generadores* sustituyes cualquier lista. Una entrada por línea; `3|texto` pesa el triple, `{clave}` inserta otra lista (`{place}`, `{name}`, `{npc.role}`…) y `{d:2d6}` tira dados. En español, `herrer{o|a}` sale en masculino o femenino según el personaje. En un mismo resultado no se repite una entrada mientras queden otras. Los sucesos de reino aceptan efectos: `texto => stab:+2, treasury:-10, unrest:+1, pop:+5, threat:bandits`.
 
 ![Asistente Nuevo mundo con vista previa](docs/screenshots/asistente-mundo.webp)

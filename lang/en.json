@@ -2942,7 +2942,10 @@
         "wildMagic": "Wild magic",
         "tome": "Book or tome",
         "pirateShip": "Pirate ship",
-        "martialSchool": "Martial school"
+        "martialSchool": "Martial school",
+        "commoner": "Ordinary folk",
+        "creep": "Creeping threat",
+        "regionSeed": "Region in an evening"
       },
       "Field": {
         "function": "Why it exists",
@@ -2969,7 +2972,7 @@
         "notable": "Notable person",
         "patron": "Patron",
         "place": "Where",
-        "twist": "Twist",
+        "twist": "The twist",
         "reward": "Reward",
         "danger": "Danger",
         "loot": "Loot",
@@ -3121,7 +3124,30 @@
         "prepRewards": "Rewards",
         "flag": "Flag",
         "crew": "Crew",
-        "cargo": "Cargo"
+        "cargo": "Cargo",
+        "category": "Type",
+        "leads": "Leads to",
+        "hook": "Hook",
+        "optionA": "One way out",
+        "optionB": "The other",
+        "reaction": "Reaction (2d6)",
+        "exit": "How to avoid it",
+        "stage1": "Sign",
+        "stage2": "Pressure",
+        "stage3": "Crisis",
+        "creepRule": "How it advances",
+        "tier": "Tier",
+        "trade": "Trade",
+        "family": "Family",
+        "facts": "Three facts",
+        "barriers": "Barriers",
+        "ages": "Three ages",
+        "firstImpression": "First impression",
+        "sessionRole": "Role this session",
+        "roleRun": "How to run it",
+        "rolePrep": "Five-minute prep",
+        "roleEscalate": "If it escalates",
+        "roleHook": "Hook"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -3220,7 +3246,33 @@
         "next": "Next session",
         "midway": "Halfway through this session",
         "found": "When the party goes looking"
-      }
+      },
+      "EncCat": {
+        "creature": "Creature",
+        "sign": "Sign",
+        "npc": "People",
+        "hazard": "Environmental hazard",
+        "discovery": "Discovery",
+        "night": "At night"
+      },
+      "Hook": {
+        "knows": "Knows",
+        "wants": "Wants",
+        "carries": "Carries"
+      },
+      "Tier": {
+        "farm": "Countryside",
+        "labor": "Labourers",
+        "pauper": "Paupers",
+        "village": "Village trade",
+        "town": "Town trade",
+        "city": "City trade"
+      },
+      "And": "and",
+      "Though": "though",
+      "LeadsTo": "leads to {place}",
+      "CreepRule": "It advances one stage per watch. To let the dice decide, roll 2d6 each watch: 2-5 it worsens, 6-8 it holds, 9-12 it starts to pass. Acting early costs less; waiting can also be the wise call.",
+      "AgeLine": "{people}; they fell to {fall}. What remains: {evidence}"
     },
     "Poi": {
       "Kind": {

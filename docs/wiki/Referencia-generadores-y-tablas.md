@@ -6,6 +6,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 - **PNJ** · tablas: `name.surname` (20), `npc.archetype` (36), `npc.class` (6), `npc.goal` (27), `npc.look` (31), `npc.motive` (37), `npc.quirk` (31), `npc.rank` (13), `npc.role` (24), `npc.secret` (30), `npc.trait` (20), `npc.want` (32)
 - **Facción** · tablas: `faction.goal` (22), `faction.method` (17), `name.surname` (20)
+- **Gente corriente** · tablas: `commoner.build` (12), `commoner.city` (24), `commoner.eyes` (12), `commoner.face` (12), `commoner.family` (8), `commoner.farm` (10), `commoner.hair` (12), `commoner.labor` (12), `commoner.pauper` (8), `commoner.skill` (13), `commoner.town` (18), `commoner.trait` (30), `commoner.village` (15), `name.surname` (20)
 - **Compañero animal** · tablas: `companion.name` (16), `companion.quirk` (21), `companion.scar` (8)
 - **Mercader** · tablas: `bm.place` (6), `merchant.quirk` (20), `merchant.special` (19), `merchant.specialty` (22), `name.surname` (20)
 - **Nombres por pueblo** · tablas: `name.celestial.a` (12), `name.celestial.b` (12), `name.draconic.a` (12), `name.draconic.b` (12), `name.dwarf.a` (12), `name.dwarf.b` (12), `name.elf.a` (16), `name.elf.b` (12), `name.halfling.a` (12), `name.halfling.b` (12), `name.infernal.a` (12), `name.infernal.b` (12), `name.orc.a` (12), `name.orc.b` (12)
@@ -50,6 +51,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 ## Peligros
 
 - **Encuentro** · tablas: —
+- **Amenaza que se acerca** · tablas: `wild.creep` (9)
 - **Don oscuro** · tablas: `gift.boon` (20), `gift.giver` (16), `gift.price` (19)
 - **Trampa** · tablas: `trap.action` (10), `trap.bypass` (14), `trap.effect` (16), `trap.object` (19), `trap.severity` (3), `trap.sign` (16)
 - **Escena inquietante** · tablas: `scene.dread` (18)
@@ -75,6 +77,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 - **Clima** · tablas: —
 - **Suceso de reino** · tablas: —
+- **Región en una tarde** · tablas: `region.age.fall` (10), `region.age.people` (12), `region.barrier` (8), `region.evidence` (14), `region.fact` (16), `region.twist` (12)
 - **Fiesta** · tablas: `festival` (5), `festival.custom` (19), `festival.food` (20), `festival.occasion` (18), `festival.season` (12), `festival.trouble` (20)
 - **Religión** · tablas: `faith.form` (12), `faith.heresy` (12), `faith.org` (10), `faith.sect` (15), `faith.taboo` (15), `faith.temple` (12), `place.one` (20)
 - **Presagio celeste** · tablas: `omen.reading` (16), `omen.sign` (18)
@@ -82,7 +85,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 ## Todas las tablas
 
-407 tablas con 5888 entradas en español (y las mismas en inglés).
+443 tablas con 6305 entradas en español (y las mismas en inglés).
 
 | Tabla | Entradas | Ejemplo |
 |---|---|---|
@@ -113,6 +116,19 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `catastrophe` | 19 | Una riada arrasa los campos junto al río. |
 | `chase.urban` | 20 | un carro de fruta vuelca en medio de la calle |
 | `chase.wild` | 20 | un arroyo crecido cruza el camino |
+| `commoner.build` | 12 | complexión normal |
+| `commoner.city` | 24 | alquimista |
+| `commoner.eyes` | 12 | ojos azules cansados |
+| `commoner.face` | 12 | cara lisa |
+| `commoner.family` | 8 | casad{o\|a} y con {d:2d2} hijos |
+| `commoner.farm` | 10 | campesin{o\|a} |
+| `commoner.hair` | 12 | pelo negro rizado |
+| `commoner.labor` | 12 | jornaler{o\|a} |
+| `commoner.pauper` | 8 | mendig{o\|a} |
+| `commoner.skill` | 13 | competente |
+| `commoner.town` | 18 | boticari{o\|a} |
+| `commoner.trait` | 30 | amable |
+| `commoner.village` | 15 | herrer{o\|a} |
 | `companion.name` | 16 | Ceniza |
 | `companion.quirk` | 21 | roba objetos brillantes |
 | `companion.scar` | 8 | una oreja mordida |
@@ -397,6 +413,12 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `realm.culture.volcano` | 5 | herreros que forjan con el fuego de la montaña |
 | `realm.gov` | 15 | monarquía hereditaria |
 | `realm.strife` | 16 | la nobleza contra la nobleza: dos casas se disputan un título |
+| `region.age.fall` | 10 | una plaga |
+| `region.age.people` | 12 | gigantes que tallaban la roca |
+| `region.barrier` | 8 | una cordillera sin pasos en invierno |
+| `region.evidence` | 14 | estatuas sin cara a lo largo del camino |
+| `region.fact` | 16 | la costa está llena de islas que aparecen y desaparecen con la marea |
+| `region.twist` | 12 | los barcos desaparecen entre las islas, pero nunca aparecen restos |
 | `scene.coast` | 18 | una botella con un mapa varada en la arena |
 | `scene.common` | 22 | un viejo poste indicador señala un lugar que no aparece en ningún mapa |
 | `scene.desert` | 17 | un oasis que sólo aparece al atardecer |
@@ -436,6 +458,11 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `search.tomb` | 12 | una corona de bronce verdoso |
 | `search.warehouse` | 12 | sacos de grano con el sello de otra ciudad |
 | `search.wizard` | 13 | un tintero con tinta que cambia de color |
+| `settle.hook` | 8 | un escribano bajo un toldo os hace señas |
+| `settle.layout` | 6 | una sola puerta da al camino del río |
+| `settle.role` | 10 | base de operaciones |
+| `settle.sense` | 10 | el hedor de la curtiduría |
+| `settle.sight` | 10 | banderas raídas sobre muros bajos de piedra |
 | `settlement.base` | 16 | un castillo con su señor |
 | `settlement.center` | 14 | una plaza pequeña con un pozo |
 | `settlement.fame` | 24 | la mejor cerveza de la comarca |
@@ -493,6 +520,18 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `village.legend` | 14 | la dama blanca del lago, que ahoga a los mentirosos |
 | `village.problem` | 18 | algo se lleva las ovejas cada luna llena |
 | `village.superstition` | 16 | nunca se silba de noche: llama a los muertos |
+| `wild.creep` | 9 | un depredador |
+| `wild.discovery` | 14 | un mirador en un risco desde el que se ven dos hexágonos alrededor |
+| `wild.exit` | 10 | no os ha visto: rodear por el sur añade cuatro horas |
+| `wild.hazard` | 12 | una riada convierte el vado en un torrente |
+| `wild.hook.carries` | 8 | un mapa a medio dibujar |
+| `wild.hook.knows` | 8 | que el puente del río se ha hundido |
+| `wild.hook.wants` | 8 | escolta hasta el siguiente valle |
+| `wild.night` | 10 | un depredador nocturno ronda el campamento |
+| `wild.npc.complication` | 6 | otra compañía de aventureros |
+| `wild.npc.local` | 8 | un carbonero tiznado |
+| `wild.npc.traveler` | 8 | un buhonero con su mula |
+| `wild.sign` | 14 | un carro volcado, una rueda arrancada y la carga esparcida |
 
 ---
 [Inicio de la wiki](Home.md) · Página generada a partir del código con `tools/build-wiki.py`.

@@ -79,6 +79,8 @@ export default {
     await foto("crafts-hub-dungeon", () => conGenerador("dungeon"));
     await foto("gen-asentamiento", () => conGenerador("settlement", {}, { alto: 1180 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-preparar-sesion", () => conGenerador("sessionPrep", {}, { alto: 1000 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
+    await foto("gen-encuentro", () => conGenerador("encounter", { terrain: "forest" }, { alto: 900 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
+    await foto("gen-gente", () => conGenerador("commoner", {}, { alto: 900 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-posada", () => conGenerador("inn", {}, { alto: 1000 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-encuentro-ciudad", () => conGenerador("townEncounter"), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("system-integration", () => hub("data"));

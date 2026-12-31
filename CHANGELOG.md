@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.46.0
+### Encuentros de viaje, gente corriente y regiones
+
+- **Encuentros con la regla 60/40,** en el generador y en los viajes del mapa:
+  - criaturas en cuatro de cada diez, con su forma de evitarlas y lo que cuesta;
+  - rastros que llevan a algo, a veces a un lugar ya conocido cerca;
+  - gente con un gancho (lo que sabe, quiere o lleva);
+  - peligros del entorno con dos salidas de distinto coste;
+  - hallazgos concretos.
+- Tirada de reacción de 2d6 para criaturas y gente. De noche, sólo lo que tiene sentido a oscuras.
+- **Generadores nuevos:**
+  - *Amenaza que se acerca:* señal, presión y crisis, con la regla de 2d6 por guardia.
+  - *Gente corriente:* estrato, oficio y destreza, aspecto, carácter y familia.
+  - *Región en una tarde:* tres hechos, un giro, barreras y tres edades con sus vestigios.
+- **Asentamientos:** papel que tiene el lugar en esta sesión, con cómo llevarlo, qué preparar, cómo se complica y un gancho, y una primera impresión lista para leer.
+- Nuevas tablas en español e inglés para todo lo anterior.
+
 ## 2.45.0
 ### Interiores, pisos que encajan y escenas con niveles
 

@@ -13,7 +13,7 @@ import { t, escapeHTML, setting, partyActors, secondsPerDay } from "../core/util
 import { getList, saveList } from "../core/store.js";
 import { opt, enabled } from "../core/features.js";
 import { territoryIndex, findPath, terrainOf, patternOf, HEX_DIRS, hexKey, chaseChance, fleeModOf } from "./realms.js";
-import { makeRng, randomSeed, encounterFor, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
+import { makeRng, randomSeed, wildEncounter, wildEncounterText, poiFor, loadDefaults, listEntries, roll } from "./generators.js";
 
 const n0 = v => Number(v) || 0;
 
@@ -263,10 +263,21 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
       const what = sceneFor(ter, rng);
       if (what) entry.events.push({ icon: "fa-eye", text: t("Explore.Scene", { what }) });
     } else if (hit) {
-      const what = here.length && rng() < 0.6 ? here[0].name : encounterFor(terrainKey, rng);
-      const surprise = !has("watch") && rng() < 0.4;
-      entry.events.push({ icon: "fa-dragon", text: t(surprise ? "Explore.Ambush" : "Explore.Encounter", { what }), encounter: true });
-      if (stopOnEncounter) stopped = true;
+      if (here.length && rng() < 0.6) {
+        const surprise = !has("watch") && rng() < 0.4;
+        entry.events.push({ icon: "fa-dragon", text: t(surprise ? "Explore.Ambush" : "Explore.Encounter", { what: here[0].name }), encounter: true });
+        if (stopOnEncounter) stopped = true;
+      } else {
+        // Regla 60/40: rastros, gente, peligros y hallazgos; los rastros pueden llevar a un lugar cercano ya conocido
+        const near = list.filter(o => o.id !== ter.id && Math.abs((o.q ?? 0) - (ter.q ?? 0)) + Math.abs((o.r ?? 0) - (ter.r ?? 0)) <= 3).flatMap(o => (o.pois ?? []).map(x => x.name)).filter(Boolean);
+        const e = wildEncounter(terrainKey, rng, { near });
+        const extra = e.leads ?? e.hook ?? (e.options ? e.options.join(" / ") : e.exit) ?? "";
+        const fight = e.category === "creature";
+        const surprise = fight && !has("watch") && rng() < 0.4;
+        entry.events.push({ icon: { creature: "fa-dragon", sign: "fa-shoe-prints", npc: "fa-user", hazard: "fa-triangle-exclamation", discovery: "fa-gem" }[e.category] ?? "fa-dragon",
+          text: `${t(surprise ? "Explore.Ambush" : "Explore.Encounter", { what: `${t(`Gen.EncCat.${e.category}`)}: ${e.what}` })}${extra ? ` (${extra})` : ""}${e.reaction ? ` · ${t("Gen.Field.reaction")} ${e.reaction}` : ""}`, encounter: fight || e.category === "hazard" });
+        if (stopOnEncounter && (fight || e.category === "hazard")) stopped = true;
+      }
     }
     // Forrajeo y caza
     if (has("forager") && rng() < 0.5) forage += 1 + Math.floor(rng() * 2);
@@ -345,7 +356,7 @@ export async function rollEncounterAt(territoryId) {
   const ter = getList("territories").find(x => x.id === territoryId);
   if (!ter) return null;
   const rng = makeRng(randomSeed());
-  const what = encounterFor(patternOf(terrainOf(ter)), rng);
+  const what = wildEncounterText(patternOf(terrainOf(ter)), rng);
   await ChatMessage.create({
     content: `<div class="af-journey"><h3><i class="fa-solid fa-dragon"></i> ${escapeHTML(terName(ter))}</h3><p>${escapeHTML(t("Explore.Encounter", { what }))}</p></div>`,
     speaker: ChatMessage.getSpeaker({ alias: t("Explore.Journal") }), whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id)
@@ -438,7 +449,7 @@ export async function spendTime(segments = 1, label = "", { random = Math.random
       const ter = getList("territories").find(x => x.id === getParty().territoryId);
       await loadDefaults();
       if (random() < 0.5) { const sc = sceneFor(ter, random); if (sc) out.events.push({ icon: "fa-eye", text: sc }); }
-      else out.events.push({ icon: "fa-dragon", text: t("Explore.Encounter", { what: encounterFor(patternOf(terrainOf(ter ?? {})), random) }) });
+      else out.events.push({ icon: "fa-dragon", text: t("Explore.Encounter", { what: wildEncounterText(patternOf(terrainOf(ter ?? {})), random, { night: ["night", "lateNight"].includes(DAY_STAGES[s.spent % DAY_STAGES.length]) }) }) });
     }
   }
   out.expired = s.timers.filter(tm => tm.left <= 0).map(tm => tm.label);

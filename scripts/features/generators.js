@@ -231,6 +231,9 @@ export const GENERATORS = {
   weather: { group: "world", icon: "fa-cloud-sun", img: "weather/clear", create: null },
   realmEvent: { group: "world", icon: "fa-bolt", img: "presets/event", create: null },
   dungeon: { group: "places", icon: "fa-dungeon", img: "gens/dungeon", create: "dungeon" },
+  commoner: { group: "people", icon: "fa-person", img: "presets/npc", create: "actor" },
+  creep: { group: "danger", icon: "fa-shoe-prints", img: "presets/encounter", create: null },
+  regionSeed: { group: "world", icon: "fa-mountain-sun", img: "presets/settlement", create: "journal" },
   scene: { group: "adventure", icon: "fa-eye", img: "gens/vignette", create: null },
   darkGift: { group: "danger", icon: "fa-hand-holding-droplet", img: "gens/darkGift", create: "journal" },
   stronghold: { group: "places", icon: "fa-chess-rook", img: "gens/stronghold", create: null },
@@ -309,7 +312,7 @@ export async function generate(kind, opts = {}) {
     case "settlement": {
       const name = roll("place", rng);
       out = { title: name, fields: [F("size", cap(roll("settlement.size", rng))), F("gov", cap(roll("settlement.gov", rng))), F("feature", cap(roll("settlement.feature", rng))), F("problem", cap(roll("settlement.problem", rng))), F("goods", cap(roll("settlement.goods", rng))), F("inn", roll("inn", rng)), F("notable", notable(rng)), F("industry", cap(roll("settlement.industry", rng))), F("traffic", cap(roll("settlement.traffic", rng))), F("fame", cap(roll("settlement.fame", rng))), F("institution", cap(roll("settlement.institution", rng))), F("center", cap(roll("settlement.center", rng))), F("law", cap(roll("settlement.law", rng))), F("learning", cap(roll("settlement.learning", rng))), F("bases", cap(roll("settlement.base", rng))),
-        F("function", cap(roll("settlement.function", rng))), F("layout", cap(roll("settlement.layout", rng)))] };
+        F("function", cap(roll("settlement.function", rng))), F("layout", cap(roll("settlement.layout", rng))), ...settleSession(rng)] };
       // Población y oficios: del 20 al 90 % vive de oficios y servicios, y uno de cada diez de ellos es maestro de su oficio
       const sizeIdx = Math.max(0, listEntries("settlement.size").findIndex(e => cap(String(e).replace(/^\d+\|/, "")) === out.fields[0].value));
       const [lo, hi] = [[80, 400], [400, 1500], [1500, 5000], [5000, 20000]][Math.min(3, sizeIdx)];
@@ -344,8 +347,38 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "encounter": {
-      const e = encounterFor(opts.terrain, rng);
-      out = { title: cap(e), fields: [F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain")), F("attitude", t(`Gen.Attitude.${rng.pick(["hostile", "wary", "neutral", "friendly"])}`)), F("distance", t(`Gen.Distance.${rng.pick(["close", "near", "far"])}`))] };
+      // Encuentro de viaje con oficio: seis de cada diez no empiezan con iniciativa
+      const e = wildEncounter(opts.terrain, rng);
+      out = { title: cap(e.what), fields: [F("category", t(`Gen.EncCat.${e.category}`)), F("terrain", opts.terrain ? t(`Realm.TerrainName.${opts.terrain}`) : t("Gen.AnyTerrain")),
+        ...(e.leads ? [F("leads", cap(e.leads))] : []), ...(e.hook ? [F("hook", e.hook)] : []), ...(e.options ? [F("optionA", cap(e.options[0])), F("optionB", cap(e.options[1]))] : []),
+        ...(e.reaction ? [F("reaction", e.reaction)] : []), ...(e.exit ? [F("exit", cap(e.exit))] : []), F("distance", t(`Gen.Distance.${rng.pick(["close", "near", "far"])}`))] };
+      break;
+    }
+    case "creep": {
+      // Amenaza que crece guardia a guardia: señal, presión, crisis; 2d6 cada guardia decide si avanza
+      const [name, a, b, c] = String(roll("wild.creep", rng)).split(" :: ");
+      out = { title: cap(name), fields: [F("stage1", cap(a)), F("stage2", cap(b)), F("stage3", cap(c)), F("creepRule", t("Gen.CreepRule"))] };
+      break;
+    }
+    case "commoner": {
+      // Gente corriente: oficio según su estrato, aspecto, dos rasgos (que casan o chocan) y familia
+      const gender = opts.gender ?? (rng() < 0.5 ? "m" : "f"), g = { g: gender };
+      const tier = rng.pick(["farm", "farm", "farm", "labor", "labor", "pauper", "village", "village", "town", "town", "city"]);
+      const name = `${personName(rng, gender)} ${roll("name.surname", rng)}`;
+      const t1 = roll("commoner.trait", rng, g);
+      let t2 = roll("commoner.trait", rng, g);
+      for (let i = 0; i < 5 && t2 === t1; i++) t2 = roll("commoner.trait", rng, g);
+      out = { title: name, fields: [F("tier", t(`Gen.Tier.${tier}`)), F("trade", cap(`${roll(`commoner.${tier}`, rng, g)}, ${roll("commoner.skill", rng, g)}`)),
+        F("look", cap(`${roll("commoner.eyes", rng)}, ${roll("commoner.hair", rng)}, ${roll("commoner.face", rng)} ${t("Gen.And")} ${roll("commoner.build", rng)}`)),
+        F("trait", cap(`${t1} ${rng() < 0.5 ? t("Gen.And") : t("Gen.Though")} ${t2}`)), F("family", cap(roll("commoner.family", rng, g)))] };
+      break;
+    }
+    case "regionSeed": {
+      // Región en una tarde: tres hechos y un giro, dos barreras y tres edades que dejaron rastro
+      const facts = pickDistinct("region.fact", 3, rng);
+      const ages = [1, 2, 3].map(n => t("Gen.AgeLine", { n, people: roll("region.age.people", rng), fall: roll("region.age.fall", rng), evidence: roll("region.evidence", rng) }));
+      out = { title: cap(roll("place", rng)), fields: [F("facts", facts.map((f, i) => `${i + 1}. ${cap(f)}`).join(" · ")), F("twist", cap(roll("region.twist", rng))),
+        F("barriers", pickDistinct("region.barrier", 2, rng).map(cap).join(" · ")), F("ages", ages.map((a, i) => `${i + 1}. ${a}`).join(" · "))] };
       break;
     }
     case "townEncounter": {
@@ -636,6 +669,56 @@ export function poiFor(terrainKey, rng = Math.random) {
     danger: roll("poi.danger", rng), loot: roll("poi.loot", rng), discovered: false, visited: false, notes: ""
   };
 }
+/** 2d6 de reacción: hostil con 2-3, recelosa hasta 6, neutral hasta 10, amistosa con 11-12. Devuelve "7 (Neutral)". */
+export function reactionRoll(rng = Math.random) {
+  const n = 2 + Math.floor(rng() * 6) + Math.floor(rng() * 6);
+  return `${n} (${t(`Gen.Attitude.${n <= 3 ? "hostile" : n <= 6 ? "wary" : n <= 10 ? "neutral" : "friendly"}`)})`;
+}
+
+/**
+ * Encuentro de viaje (regla 60/40): criatura (4 de 10), rastro que lleva a algo, gente con un gancho, peligro del
+ * entorno con dos salidas de distinto coste o hallazgo. Las criaturas y la gente llevan tirada de reacción; las
+ * criaturas, una forma de evitarlas con su precio. De noche, lo que tiene sentido a oscuras. near: lugares cercanos
+ * a los que puede llevar un rastro (técnica de capas).
+ */
+export function wildEncounter(terrainKey, rng = Math.random, { night = false, near = [] } = {}) {
+  const pick = a => a[Math.floor(rng() * a.length)];
+  const cat = night ? pick(["night", "night", "night", "creature", "creature", "sign"]) : pick(["creature", "creature", "creature", "creature", "sign", "sign", "npc", "npc", "hazard", "discovery"]);
+  if (cat === "creature" || cat === "night") {
+    const what = cat === "night" ? roll("wild.night", rng) : encounterFor(terrainKey, rng);
+    return { category: cat, what, reaction: reactionRoll(rng), exit: roll("wild.exit", rng) };
+  }
+  if (cat === "sign") {
+    const [what, leads] = String(roll("wild.sign", rng)).split(" :: ");
+    const place = near.length && rng() < 0.5 ? pick(near) : null;
+    return { category: cat, what, leads: place ? t("Gen.LeadsTo", { place }) : leads };
+  }
+  if (cat === "npc") {
+    const kind = pick(["traveler", "traveler", "local", "local", "complication"]), hk = pick(["knows", "wants", "carries"]);
+    return { category: cat, what: roll(`wild.npc.${kind}`, rng), hook: `${t(`Gen.Hook.${hk}`)} ${roll(`wild.hook.${hk}`, rng)}`, reaction: reactionRoll(rng) };
+  }
+  if (cat === "hazard") {
+    const [what, a, b] = String(roll("wild.hazard", rng)).split(" :: ");
+    return { category: cat, what, options: [a, b] };
+  }
+  return { category: "discovery", what: roll("wild.discovery", rng) };
+}
+
+/** Encuentro de viaje en una frase, para el diario de viaje. */
+export function wildEncounterText(terrainKey, rng = Math.random, opts = {}) {
+  const e = wildEncounter(terrainKey, rng, opts);
+  const extra = e.leads ? ` (${e.leads})` : e.hook ? ` (${e.hook})` : e.options ? ` (${t("Gen.Field.optionA")}: ${e.options[0]}; ${t("Gen.Field.optionB")}: ${e.options[1]})` : e.exit ? ` (${e.exit})` : "";
+  return `${t(`Gen.EncCat.${e.category}`)}: ${e.what}${extra}`;
+}
+
+/** Papel del asentamiento en esta sesión y primera impresión (imagen, otro sentido, orientación y gancho). */
+function settleSession(rng) {
+  const F = (key, value) => ({ key, label: t(`Gen.Field.${key}`), value: String(value ?? "") });
+  const [role, run, prep, esc, hook] = String(roll("settle.role", rng)).split(" :: ");
+  const first = `${cap(roll("settle.sight", rng))}; ${roll("settle.sense", rng)}. ${cap(roll("settle.layout", rng))}. ${cap(roll("settle.hook", rng))}.`;
+  return [F("firstImpression", first), F("sessionRole", cap(role)), F("roleRun", cap(run)), F("rolePrep", cap(prep)), F("roleEscalate", cap(esc)), F("roleHook", `«${cap(hook)}»`)];
+}
+
 export function encounterFor(terrainKey, rng = Math.random) {
   const own = terrainKey ? listEntries(`enc.${terrainKey}`) : [];
   return own.length && rng() < 0.65 ? roll(`enc.${terrainKey}`, rng) : roll("enc.common", rng);

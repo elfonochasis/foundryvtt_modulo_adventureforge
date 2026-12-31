@@ -148,6 +148,15 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.46
+
+- **Hexcrawl Encounter Design Guidebook** (Matthijs Holter, KR1): regla 60/40 de encuentros, rastros en dos partes (lo que se ve y a qué lleva), gente con gancho y tirada de reacción de 2d6, peligros del entorno con dos salidas, hallazgos concretos, técnica de capas, amenazas que crecen en tres etapas, salida para cada encuentro y qué tiene sentido de noche.
+- **Hexcrawl Worldbuilding Design Guidebook**: región a partir de tres hechos y un giro, barreras, tres edades de historia con vestigios.
+- **Hexcrawl Campaign Style Guidebook** y **Player's Field Guide**: confirman el turno de exploración por guardias y la reacción 2d6, que el módulo ya usaba.
+- **A Kiwi GM's Ready-To-Use Villages** (Matt Belcher): papeles que puede tener un asentamiento en una sesión y la primera impresión en cuatro piezas (imagen, otro sentido, orientación y gancho). No se copia ningún asentamiento del libro.
+- **15,000 NPCs** (M. T. Black): estructura de la gente corriente por estrato (oficio con su destreza, ojos, pelo, cara, complexión, dos rasgos unidos por «y» o «aunque», familia). Las listas del módulo son propias.
+- **West Marches Game Master Workbook, Player Journal y Party Ledger** (Karl Otto Kristoffersen): el módulo ya cubre casi todos sus registros (misiones, facciones, PNJ, rumores, relaciones, logros y diario). Quedan pendientes los contratados, la lista de rencillas personales y un registro de caídos.
+
 ## Versión 2.44
 
 El dibujo a tinta de las mazmorras toma el tratamiento de los mapas de referencia que aportó el usuario (planos en blanco y negro al estilo de Dyson Logos, Patka y MapEffects): roca rayada o punteada junto al muro, hilera de sillares por fuera de los muros de piedra, puertas con jambas en el hueco del muro y agua de orilla blanda. Se copia la técnica, no el arte: todo el dibujo se genera en el código.

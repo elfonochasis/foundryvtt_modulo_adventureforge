@@ -2942,7 +2942,10 @@
         "wildMagic": "Magia desbocada",
         "tome": "Libro o tomo",
         "pirateShip": "Barco pirata",
-        "martialSchool": "Escuela marcial"
+        "martialSchool": "Escuela marcial",
+        "commoner": "Gente corriente",
+        "creep": "Amenaza que se acerca",
+        "regionSeed": "Región en una tarde"
       },
       "Field": {
         "function": "Por qué existe",
@@ -2969,7 +2972,7 @@
         "notable": "Personaje notable",
         "patron": "Quién lo pide",
         "place": "Dónde",
-        "twist": "Giro",
+        "twist": "El giro",
         "reward": "Recompensa",
         "danger": "Peligro",
         "loot": "Botín",
@@ -3121,7 +3124,30 @@
         "prepRewards": "Recompensas",
         "flag": "Bandera",
         "crew": "Tripulación",
-        "cargo": "Carga"
+        "cargo": "Carga",
+        "category": "Tipo",
+        "leads": "Lleva a",
+        "hook": "Gancho",
+        "optionA": "Una salida",
+        "optionB": "La otra",
+        "reaction": "Reacción (2d6)",
+        "exit": "Cómo evitarlo",
+        "stage1": "Señal",
+        "stage2": "Presión",
+        "stage3": "Crisis",
+        "creepRule": "Cómo avanza",
+        "tier": "Estrato",
+        "trade": "Oficio",
+        "family": "Familia",
+        "facts": "Tres hechos",
+        "barriers": "Barreras",
+        "ages": "Tres edades",
+        "firstImpression": "Primera impresión",
+        "sessionRole": "Papel en esta sesión",
+        "roleRun": "Cómo llevarlo",
+        "rolePrep": "Preparar en cinco minutos",
+        "roleEscalate": "Si se complica",
+        "roleHook": "Gancho"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -3220,7 +3246,33 @@
         "next": "La sesión que viene",
         "midway": "A mitad de esta sesión",
         "found": "Cuando el grupo vaya a buscarlo"
-      }
+      },
+      "EncCat": {
+        "creature": "Criatura",
+        "sign": "Rastro",
+        "npc": "Gente",
+        "hazard": "Peligro del entorno",
+        "discovery": "Hallazgo",
+        "night": "De noche"
+      },
+      "Hook": {
+        "knows": "Sabe",
+        "wants": "Quiere",
+        "carries": "Lleva"
+      },
+      "Tier": {
+        "farm": "Campo",
+        "labor": "Peones",
+        "pauper": "Pobres",
+        "village": "Oficio de aldea",
+        "town": "Oficio de villa",
+        "city": "Oficio de ciudad"
+      },
+      "And": "y",
+      "Though": "aunque",
+      "LeadsTo": "lleva hasta {place}",
+      "CreepRule": "Avanza una etapa por guardia. Si queréis que lo decida el azar, tirad 2d6 cada guardia: de 2 a 5 empeora, de 6 a 8 se queda igual y de 9 a 12 empieza a remitir. Quien actúa pronto paga menos; esperar también puede ser lo sensato.",
+      "AgeLine": "{people}; cayeron por {fall}. Queda: {evidence}"
     },
     "Poi": {
       "Kind": {
