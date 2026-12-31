@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.1
+### Textos pequeños
+
+- Ningún texto de las ventanas baja ya de 11 px: tablas de encuentros, casillas de filtro, matriz de fases, ajustes de los relojes y rondas de batalla. Los rótulos de los mapas no cambian: crecen con el zoom.
 ## 2.47.0
 ### Libro del grupo, cargos de expedición y estaciones
 
