@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.43.0
+### Mazmorras a tinta
+
+- **Nuevo dibujo en blanco y negro:**
+  - roca rayada a haces de trazos junto a muros y pasillos, con un halo gris de sombra;
+  - muros negros gruesos que siguen el contorno real de cada sala;
+  - cuadrícula sólo en el suelo;
+  - agua con ondas, columnas, escombros y escaleras con peldaños.
+- **Mobiliario según el tema:** sarcófagos, estatuas, altares, braseros, mesas, camas, cajas, toneles, carretillas, rejillas, estanterías, círculos de invocación, huesos, rocas y nidos.
+- **Formas de sala:** redondas, en cruz y en L además de rectangulares. Hay columnatas en las salas grandes, el patio de armas y la nave del templo, y nichos funerarios en las criptas. Las salas centrales de la torre y el santuario del templo son redondos.
+- **Pasillos de dos casillas** en cripta, templo, fortaleza y torre, con puertas dobles (también en la escena de Foundry). Los pasillos de las cuevas se ensanchan de forma irregular.
+- **Cuevas con contorno quebrado,** y los muros de su escena siguen ese mismo contorno, de modo que la visión coincide con el dibujo.
+- Si el terreno pide agua y ninguna sala la recibe por azar, se encharca la más grande.
+
 ## 2.42.0
 ### Mazmorras con arquitectura y mundos con ríos, caminos y pueblos
 
