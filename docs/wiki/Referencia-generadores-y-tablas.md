@@ -7,6 +7,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 - **PNJ** · tablas: `name.surname` (20), `npc.archetype` (36), `npc.class` (6), `npc.goal` (27), `npc.look` (31), `npc.motive` (37), `npc.quirk` (31), `npc.rank` (13), `npc.role` (24), `npc.secret` (30), `npc.trait` (20), `npc.want` (32)
 - **Facción** · tablas: `faction.goal` (22), `faction.method` (17), `name.surname` (20)
 - **Gente corriente** · tablas: `commoner.build` (12), `commoner.city` (24), `commoner.eyes` (12), `commoner.face` (12), `commoner.family` (8), `commoner.farm` (10), `commoner.hair` (12), `commoner.labor` (12), `commoner.pauper` (8), `commoner.skill` (13), `commoner.town` (18), `commoner.trait` (30), `commoner.village` (15), `name.surname` (20)
+- **Contratado** · tablas: `hireling.quirk` (12), `hireling.want` (8), `name.surname` (20)
 - **Compañero animal** · tablas: `companion.name` (16), `companion.quirk` (21), `companion.scar` (8)
 - **Mercader** · tablas: `bm.place` (6), `merchant.quirk` (20), `merchant.special` (19), `merchant.specialty` (22), `name.surname` (20)
 - **Nombres por pueblo** · tablas: `name.celestial.a` (12), `name.celestial.b` (12), `name.draconic.a` (12), `name.draconic.b` (12), `name.dwarf.a` (12), `name.dwarf.b` (12), `name.elf.a` (16), `name.elf.b` (12), `name.halfling.a` (12), `name.halfling.b` (12), `name.infernal.a` (12), `name.infernal.b` (12), `name.orc.a` (12), `name.orc.b` (12)
@@ -77,6 +78,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 - **Clima** · tablas: —
 - **Suceso de reino** · tablas: —
+- **Rastros de una facción** · tablas: `faction.trace1` (6), `faction.trace2` (6), `faction.trace3` (6)
 - **Región en una tarde** · tablas: `region.age.fall` (10), `region.age.people` (12), `region.barrier` (8), `region.evidence` (14), `region.fact` (16), `region.twist` (12)
 - **Fiesta** · tablas: `festival` (5), `festival.custom` (19), `festival.food` (20), `festival.occasion` (18), `festival.season` (12), `festival.trouble` (20)
 - **Religión** · tablas: `faith.form` (12), `faith.heresy` (12), `faith.org` (10), `faith.sect` (15), `faith.taboo` (15), `faith.temple` (12), `place.one` (20)
@@ -85,7 +87,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 ## Todas las tablas
 
-443 tablas con 6305 entradas en español (y las mismas en inglés).
+448 tablas con 6343 entradas en español (y las mismas en inglés).
 
 | Tabla | Entradas | Ejemplo |
 |---|---|---|
@@ -248,6 +250,9 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `faction.b` | 17 | del Alba |
 | `faction.goal` | 22 | controlar el comercio de sal |
 | `faction.method` | 17 | sobornos |
+| `faction.trace1` | 6 | marcas de tiza en los mojones del camino |
+| `faction.trace2` | 6 | un puesto de vigía que pide un peaje |
+| `faction.trace3` | 6 | han tomado el vado y nadie cruza sin su permiso |
 | `faith.form` | 12 | un panteón de dioses que se reparten el mundo |
 | `faith.heresy` | 12 | dicen que el dios ha muerto y el templo lo oculta |
 | `faith.org` | 10 | una jerarquía estricta con un sumo sacerdote |
@@ -275,6 +280,8 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `heist.prize` | 12 | una corona que alguien necesita para una coronación |
 | `heist.snag` | 12 | otra banda ha elegido la misma noche |
 | `heist.target` | 12 | la cámara del banco de los enanos |
+| `hireling.quirk` | 12 | canta sin parar mientras camina |
+| `hireling.want` | 8 | ahorrar para comprar una granja |
 | `hist.deed` | 13 | mató a un tirano en su coronación |
 | `hist.mark` | 12 | un nombre grabado y tachado |
 | `hist.now` | 12 | alguien la busca para vengarse |

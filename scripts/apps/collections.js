@@ -27,6 +27,8 @@ import { newUpgrade } from "../features/upgrades.js";
 import { UPGRADE_CATEGORIES, MATERIAL_TAGS } from "../data/crafts.js";
 import { newRoom } from "../features/buildings.js";
 import { newEssenceSource, ESSENCES } from "../features/essences.js";
+import { newHireling, newGrudge, newFallen, HIRELING_ROLES, HIRELING_STATUS, GRUDGE_STATUS } from "../features/ledger.js";
+const keyed = (keys, prefix) => () => Object.fromEntries(keys.map(k => [k, t(`${prefix}.${k}`)]));
 const essenceOptions = () => Object.fromEntries(ESSENCES.map(k => [k, t(`Essence.Name.${k}`)]));
 
 const tagOptions = () => ({ "": "—", ...Object.fromEntries(MATERIAL_TAGS.map(k => [k, t(`Tag.${k}`)])) });
@@ -136,6 +138,49 @@ export const COLLECTIONS = {
       { name: "name", type: "text", label: "Common.Name" },
       { name: "hidden", type: "checkbox", label: "Achievement.Secret" },
       { name: "description", type: "textarea", label: "Common.Description", wide: true }
+    ]
+  },
+  hirelings: {
+    feature: "ledger",
+    icon: "fa-person-walking-luggage",
+    create: () => newHireling(),
+    title: h => h.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "role", type: "select", label: "Ledger.Role", options: keyed(HIRELING_ROLES, "Ledger.HRole") },
+      { name: "wage", type: "number", label: "Ledger.Wage", hint: "Ledger.WageHint", step: 0.1 },
+      { name: "loyalty", type: "number", label: "Ledger.Loyalty", hint: "Ledger.LoyaltyHint" },
+      { name: "status", type: "select", label: "Ledger.Status", options: keyed(HIRELING_STATUS, "Ledger.HStatus") },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  grudges: {
+    feature: "ledger",
+    icon: "fa-hand-fist",
+    create: () => newGrudge(),
+    title: g => g.name,
+    fields: [
+      { name: "name", type: "text", label: "Ledger.Who" },
+      { name: "holder", type: "text", label: "Ledger.Holder", hint: "Ledger.HolderHint" },
+      { name: "offense", type: "text", label: "Ledger.Offense", wide: true },
+      { name: "status", type: "select", label: "Ledger.Status", options: keyed(GRUDGE_STATUS, "Ledger.GStatus") },
+      { name: "notes", type: "textarea", label: "Common.Notes", wide: true }
+    ]
+  },
+  fallen: {
+    feature: "ledger",
+    icon: "fa-skull",
+    create: () => newFallen(),
+    title: f => f.name,
+    fields: [
+      { name: "img", type: "image" },
+      { name: "name", type: "text", label: "Common.Name" },
+      { name: "player", type: "text", label: "Ledger.Player" },
+      { name: "death", type: "text", label: "Ledger.Death", wide: true },
+      { name: "place", type: "text", label: "Ledger.Place" },
+      { name: "date", type: "text", label: "Ledger.Date" },
+      { name: "epitaph", type: "textarea", label: "Ledger.Epitaph", wide: true }
     ]
   },
   terrains: {

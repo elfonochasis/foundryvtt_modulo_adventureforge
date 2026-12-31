@@ -10,6 +10,7 @@ import { terName } from "./realms.js";
 import { MODULE_ID, t, setting, setSetting, randomId, escapeHTML, worldTime, formatGameDate, partyActors, refreshApps } from "../core/utils.js";
 import { buildPackage, readPackage, applyPackage } from "./share.js";
 import { registerHandler, requestGM, isResponsibleGM } from "../core/socket.js";
+import { enabled } from "../core/features.js";
 
 export const SHARED_DIR = "adventure-forge-shared";
 /** Lo que se puede compartir entre mundos: las categorías del paquete sin actores ni misiones (se duplicarían). */
@@ -388,6 +389,13 @@ export async function endExpedition({ report = "", fates = {} } = {}) {
   for (const c of done.characters) roster[c.name] = { ...(roster[c.name] ?? {}), status: c.fate, world: game.world.id, worldTitle: game.world.title, exp: done.id, since: Date.now(), sessions: (roster[c.name]?.sessions ?? 0) + 1 };
   await setSetting("marchesRoster", roster);
   await setSetting("marchesLog", getLog().map(e => (e.id === done.id ? done : e)));
+  // Los que no vuelven pasan al registro de caídos del libro del grupo
+  const dead = done.characters.filter(c => c.fate === "dead");
+  if (dead.length && enabled("ledger")) {
+    const { addFallen } = await import("./ledger.js");
+    const where = done.route.at(-1) ?? "";
+    for (const c of dead) await addFallen({ name: c.name, img: game.actors?.getName?.(c.name)?.img ?? "icons/svg/skull.svg", player: c.player ?? "", place: where, death: done.goal || "" });
+  }
   const { chat } = await import("../core/events.js");
   await chat(expeditionCard(done));
   await tryPush();

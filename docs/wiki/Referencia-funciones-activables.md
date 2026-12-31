@@ -31,7 +31,7 @@ Cada parte del módulo se enciende o se apaga por separado en **Ajustes → Func
 | **Construcción y dominios** <br>`buildings` | Edificios con obras, costes, mantenimiento y beneficios periódicos. Opciones: Personal, Estancias, Fincas, Minas, Precio del terreno. | — |
 | **Calendarios personalizados** <br>`calendar` | Calendarios propios con meses, semanas, bisiestos, estaciones, lunas y eventos, con vista mensual e indicador de fecha. Opciones: Fiestas. | — |
 | **Recursos personalizados** <br>`resources` | Define recursos propios (madera, suministros, influencia, maná…) por personaje, grupo, facción o mundo, y úsalos en recetas, construcción, recompensas y generación automática. | — |
-| **Territorios y reinos** <br>`realms` | Mapa hexagonal al estilo 4X: terrenos dibujados, reinos, influencia, ciudades con edificios y amenazas. Opciones: Corte, Malestar y revueltas, Edictos, Sucesos de reino, Catástrofes, Vasallaje y títulos, Reloj de exploración, Escenas de viaje, Influencia local, Perderse en el viaje, Transportes (monturas y carros). | — |
+| **Territorios y reinos** <br>`realms` | Mapa hexagonal al estilo 4X: terrenos dibujados, reinos, influencia, ciudades con edificios y amenazas. Opciones: Corte, Malestar y revueltas, Edictos, Sucesos de reino, Catástrofes, Vasallaje y títulos, Reloj de exploración, Escenas de viaje, Influencia local, Perderse en el viaje, Transportes (monturas y carros), Terreno según la estación. | — |
 | **Ejércitos y batallas** <br>`armies` | Tipos de unidad, ejércitos con reclutamiento, marcha y mantenimiento, y simulador de batallas. Opciones: Estratagemas, Sucesos de batalla, Experiencia de las tropas, Héroes al mando, Lesiones. | — |
 | **Oficios y recolección** <br>`professions` | Oficios con niveles por personaje y recolección por terreno. Opciones: Usos por día, Herramientas, Hallazgos raros, Clima y forrajeador, Sobreexplotación, Comidas, Caducidad. | — |
 | **Despiece de criaturas** <br>`harvest` | Obtener componentes de criaturas derrotadas según su tipo. Opciones: Tasación, Descomposición, Veneno, Valor por nivel. | — |
@@ -48,8 +48,9 @@ Cada parte del módulo se enciende o se apaga por separado en **Ajustes → Func
 | **Momentos de la partida** <br>`phases` | El GM elige el momento y eso abre o cierra los paneles de los jugadores. | — |
 | **Mundo vivo** <br>`living` | El mundo se mueve solo entre sesiones: reinos con IA, batallas, sucesos, mercado, recompensas, rumores y crónica. Opciones: Reinos con IA, Batallas automáticas, Sucesos del mundo, Mercado que reacciona, Recompensas, Rumores del turno, Crónica, Tiempo diario, Acontecimientos del mundo, Acontecimientos del grupo, Acontecimientos personales. | — |
 | **West Marches** <br>`marches` | Mesa abierta con varios grupos: un mundo compartido entre mundos de Foundry, expediciones, registro de personajes y peligro según la distancia a la base. | — |
+| **Libro del grupo** <br>`ledger` | Contratados con sueldo y lealtad, rencillas y caídos. | — |
 
-44 funciones.
+45 funciones.
 
 ---
 [Inicio de la wiki](Home.md) · Página generada a partir del código con `tools/build-wiki.py`.

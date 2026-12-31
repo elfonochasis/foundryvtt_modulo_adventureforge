@@ -81,7 +81,7 @@ export function registerSettings() {
   for (const p of CHECK_PURPOSES) reg(`check.${p}`, { ...hidden, type: String, default: "" });
 
   /* ---- Datos internos ---- */
-  for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
+  for (const key of ["factions", "rumors", "recipes", "downtime", "achievements", "hirelings", "grudges", "fallen", "terrains", "economyEvents", "customFields", "orders", "activity", "quests"]) {
     reg(key, { ...hidden, type: Array, default: [], onChange: () => { refreshApps(key); refreshApps("collections"); } });
   }
   for (const key of ["clocks", "networks", "blueprints", "holdings", "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "sieges", "companions", "upgrades", "rooms", "ships", "families", "mail", "essenceSources", "lifeEvents"]) {

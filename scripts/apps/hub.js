@@ -134,6 +134,9 @@ const TABS = [
   { id: "calendar", group: "story", icon: "fa-calendar-days", feature: "calendar" },
   { id: "rumors", group: "story", icon: "fa-ear-listen", feature: "rumors" },
   { id: "achievements", group: "story", icon: "fa-trophy", feature: "achievements" },
+  { id: "hirelings", group: "story", icon: "fa-person-walking-luggage", feature: "ledger" },
+  { id: "grudges", group: "story", icon: "fa-hand-fist", feature: "ledger" },
+  { id: "fallen", group: "story", icon: "fa-skull", feature: "ledger" },
   { id: "marches", group: "story", icon: "fa-compass", feature: "marches" },
   { id: "resources", group: "economy", icon: "fa-cubes", feature: "resources" },
   { id: "market", group: "economy", icon: "fa-scale-unbalanced-flip", feature: "market" },
@@ -162,7 +165,7 @@ const TABS = [
 ];
 
 export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  static refreshOn = ["marches", "living", "lifeEvents", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
+  static refreshOn = ["marches", "living", "lifeEvents", "realms", "territories", "territoryTraits", "terrains", "armies", "unitTypes", "resources", "calendar", "time", "market", "clocks", "networks", "blueprints", "holdings", "simulation", "forge", "quests", "factions", "relations", "rumors", "recipes", "downtime", "achievements", "hirelings", "grudges", "fallen", "terrains", "economyEvents", "bank", "collections", "activity", "professions", "gatherNodes", "harvestTables", "materials", "craftProjects", "guilds", "threats", "exploration", "generators", "sieges", "companions", "upgrades", "rooms", "ships", "essenceSources"];
 
   static DEFAULT_OPTIONS = {
     id: "af-hub",

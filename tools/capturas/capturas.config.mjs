@@ -79,6 +79,12 @@ export default {
     await foto("crafts-hub-dungeon", () => conGenerador("dungeon"));
     await foto("gen-asentamiento", () => conGenerador("settlement", {}, { alto: 1180 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-preparar-sesion", () => conGenerador("sessionPrep", {}, { alto: 1000 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
+    await foto("contratados", async () => {
+      await game.settings.set("adventure-forge", "feature.ledger", true);
+      const { newHireling } = await R("features/ledger.js");
+      await saveList("hirelings", [{ ...newHireling("guide"), name: "Bram Zarzal", loyalty: 8, notes: "Conoce todos los vados del Arroyo Negro. Quiere volver antes del invierno." }, { ...newHireling("torchbearer"), name: "Tess Molinar", loyalty: 6, notes: "Canta sin parar mientras camina." }, { ...newHireling("guard"), name: "Ida la Roja", loyalty: 9 }]);
+      return hub("hirelings", { alto: 900 });
+    });
     await foto("gen-encuentro", () => conGenerador("encounter", { terrain: "forest" }, { alto: 900 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-gente", () => conGenerador("commoner", {}, { alto: 900 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");
     await foto("gen-posada", () => conGenerador("inn", {}, { alto: 1000 }), ".af-wiz-launchers, .af-wiz-launchers + .af-section-title, .af-hub-head + .af-section-title { display: none !important; }");

@@ -17,7 +17,7 @@ const PROFILE_KEYS = [
   "check.haggle", "check.lock", "check.detect", "check.disarm", "check.save", "check.search", "check.craft", "check.downtime", "check.rumor"
 ];
 const LIST_KEYS = [
-  "factions", "rumors", "recipes", "downtime", "achievements", "terrains", "economyEvents", "customFields",
+  "factions", "rumors", "recipes", "downtime", "achievements", "hirelings", "grudges", "fallen", "terrains", "economyEvents", "customFields",
   "clocks", "networks", "blueprints", "holdings", "calendars", "resourceDefs", "orders",
   "realms", "territories", "territoryTraits", "unitTypes", "armies", "threats", "lifeEvents"
 ];

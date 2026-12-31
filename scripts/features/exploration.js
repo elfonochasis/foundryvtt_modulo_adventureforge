@@ -102,8 +102,21 @@ export const TRAVEL_ROLES = {
   watch: { icon: "fa-eye", img: "roles/watch" },
   forager: { icon: "fa-basket-shopping", img: "roles/forager" },
   hunter: { icon: "fa-crosshairs", img: "roles/hunter" },
-  scout: { icon: "fa-binoculars", img: "roles/scout" }
+  scout: { icon: "fa-binoculars", img: "roles/scout" },
+  mapper: { icon: "fa-map", img: "roles/diplomat" },
+  quartermaster: { icon: "fa-box", img: "roles/steward" },
+  chronicler: { icon: "fa-feather", img: "roles/counselor" }
 };
+
+/**
+ * Fichas de terreno por estación: cada terreno tiene su mala época (el invierno cierra los pasos, la primavera
+ * desborda las ciénagas, el verano abrasa el desierto). Multiplica los días de marcha. 0 primavera … 3 invierno.
+ */
+export const SEASON_TERRAIN = {
+  mountains: [1.1, 1, 1.1, 1.5], hills: [1.05, 1, 1.05, 1.2], tundra: [1.1, 1, 1.15, 1.4], swamp: [1.35, 1.1, 1.15, 1],
+  marsh: [1.35, 1.1, 1.15, 1], desert: [1, 1.4, 1, 0.9], jungle: [1.15, 1.2, 1.1, 1], forest: [1.05, 1, 1.1, 1.15], farmland: [1.1, 1, 1, 1.05]
+};
+export const seasonFactor = (terrainKey, season) => SEASON_TERRAIN[terrainKey]?.[season] ?? 1;
 export const PACES = { slow: 0.67, normal: 1, fast: 1.33 };
 
 export const getParty = () => ({ territoryId: "", trail: [], roles: {}, pace: "normal", ...(setting("party") ?? {}) });
@@ -126,8 +139,9 @@ export async function placeParty(territoryId) {
 /** Terrenos húmedos que desgastan el equipo (opción «durability.climateWear»). */
 export const WET_TERRAINS = ["jungle", "swamp", "coast", "marsh"];
 
-export function hexDays(ter, { weather = currentWeather(), pace = "normal" } = {}) {
-  return hexDaysBase(ter, { weather, pace }) * travelSpeedFactor(ter);
+export function hexDays(ter, { weather = currentWeather(), pace = "normal", season = null } = {}) {
+  const sf = season === null || !opt("realms.seasonTerrain") ? 1 : seasonFactor(patternOf(terrainOf(ter)), season);
+  return hexDaysBase(ter, { weather, pace }) * travelSpeedFactor(ter) * sf;
 }
 
 /** Establos del grupo (×0,9) y barco activo en hexágonos de agua (según su velocidad). */
@@ -199,16 +213,20 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
   const log = [];
   const trail = [...(p.trail ?? [])];
   let at = p.territoryId, stopped = false, forage = 0;
+  const seasonNoted = new Set();
   const marches = enabled("marches") ? await import("./marches.js") : null;
   let lastRing = marches ? (marches.dangerRing(byId.get(p.territoryId), list) ?? 0) : 0;
   for (const step of trip.steps) {
     const ter = byId.get(step.id);
     const terrainKey = patternOf(terrainOf(ter));
-    const days = hexDays(ter, { weather, pace: p.pace });
+    const days = hexDays(ter, { weather, pace: p.pace, season });
     totalDays += days; dayClock += days;
     // Un cambio de clima por día completo
     while (dayClock >= 1) { dayClock -= 1; weather = rollWeather(season, rng); }
     const entry = { id: ter.id, name: terName(ter), days: Math.round(days * 10) / 10, weather, events: [] };
+    // La mala estación del terreno, una vez por viaje y terreno
+    const sf = opt("realms.seasonTerrain") ? seasonFactor(terrainKey, season) : 1;
+    if (sf >= 1.15 && !seasonNoted.has(terrainKey)) { seasonNoted.add(terrainKey); entry.events.push({ icon: "fa-snowflake", text: t(`Explore.SeasonHard.${terrainKey}`, { pct: Math.round((sf - 1) * 100) }) }); }
     // Perderse (opción «realms.getLost»): según el terreno y el clima; el guía reduce el riesgo a la mitad
     if (opt("realms.getLost")) {
       const { lostChanceOf } = await import("./realms.js");
@@ -248,7 +266,7 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
     // Descubrimientos: el guía aumenta la probabilidad
     for (const poi of ter.pois ?? []) {
       if (poi.discovered) continue;
-      if (rng() < (has("guide") ? 0.75 : 0.45)) { poi.discovered = true; entry.events.push({ icon: "fa-location-dot", text: t("Explore.Found", { name: poi.name }), poi: true }); }
+      if (rng() < (has("guide") ? 0.75 : 0.45) + (has("mapper") ? 0.15 : 0)) { poi.discovered = true; entry.events.push({ icon: "fa-location-dot", text: t("Explore.Found", { name: poi.name }), poi: true }); }
     }
     // Encuentro: más probable con amenazas, menos con ritmo lento; el vigía evita la sorpresa
     const here = threats.filter(x => x.territoryId === ter.id);
@@ -298,7 +316,25 @@ export async function travelParty(toId, { advanceTime = setting("travelAdvancesT
   }
   // Comida: cada miembro consume una ración por día; el forrajeo suma
   const food = await applyFood(totalDays, forage);
-  const html = journeyHTML(log, { totalDays, food, stopped, forage });
+  // Contratados: cobran por día empezado; si el viaje se torció, alguno puede plantarse
+  let wages = null, wavering = [];
+  if (enabled("ledger")) {
+    const { wagesFor, loyaltyChecks } = await import("./ledger.js");
+    wages = wagesFor(totalDays);
+    if (!wages.count) wages = null;
+    if (stopped) wavering = loyaltyChecks(rng);
+  }
+  // Intendente: cuánto queda y cuánto cuesta volver a la base (el punto de no retorno)
+  let supply = null;
+  if (has("quartermaster") && food?.left !== undefined) {
+    const baseId = setting("marchesBase");
+    const back = baseId && baseId !== at ? planTrip(baseId)?.days ?? null : 0;
+    const daysLeft = Math.floor(food.left / Math.max(1, partyActors().length));
+    supply = { daysLeft, back, turn: back !== null && daysLeft <= Math.ceil(back) + 1 };
+  }
+  const html = journeyHTML(log, { totalDays, food, stopped, forage, wages, wavering, supply });
+  // Cronista: el viaje queda escrito en el informe de expedición
+  if (has("chronicler")) { try { const { chronicle } = await import("./ledger.js"); await chronicle(html, { title: `${terName(byId.get(p.territoryId)) ?? ""} → ${terName(byId.get(at)) ?? ""}` }); } catch (err) { console.warn(err); } }
   await ChatMessage.create({ content: html, speaker: ChatMessage.getSpeaker({ alias: t("Explore.Journal") }), whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id) });
   if (advanceTime && totalDays > 0) await game.time.advance(Math.round(totalDays * secondsPerDay()));
   Hooks.callAll("adventure-forge.partyTravel", { log, totalDays, at });
@@ -314,17 +350,22 @@ async function applyFood(days, forage) {
     if (!def) return null;
     const members = Math.max(1, partyActors().length);
     const delta = Math.round(forage - Math.ceil(days) * members);
-    if (delta) await changeResource(def.id, resolveOwner(def, {}), { delta, reason: t("Explore.Journal") });
-    return { name: def.name, delta };
+    const owner = resolveOwner(def, {});
+    if (delta) await changeResource(def.id, owner, { delta, reason: t("Explore.Journal") });
+    const { getValue } = await import("./resources.js");
+    return { name: def.name, delta, left: Number(getValue(def, owner)) || 0 };
   } catch (err) { console.warn(err); return null; }
 }
 
-function journeyHTML(log, { totalDays, food, stopped, forage }) {
+function journeyHTML(log, { totalDays, food, stopped, forage, wages = null, wavering = [], supply = null }) {
   const rows = log.map(e => `<li><strong>${escapeHTML(e.name)}</strong> <small>${e.days} d · ${escapeHTML(t(`Weather.${e.weather}`))}</small>${e.events.length ? `<ul>${e.events.map(ev => `<li><i class="fa-solid ${ev.icon}"></i> ${escapeHTML(ev.text)}</li>`).join("")}</ul>` : ""}</li>`).join("");
   const foot = [t("Explore.TotalDays", { days: totalDays })];
   if (forage) foot.push(t("Explore.Foraged", { n: forage }));
   if (food) foot.push(`${escapeHTML(food.name)}: ${food.delta > 0 ? "+" : ""}${food.delta}`);
   if (stopped) foot.push(t("Explore.Stopped"));
+  if (wages) foot.push(t("Ledger.WagesPaid", { n: wages.count, total: wages.total }));
+  if (wavering.length) foot.push(t("Ledger.Wavering", { names: wavering.join(", ") }));
+  if (supply) foot.push(supply.back === null ? t("Explore.SupplyNoBase", { days: supply.daysLeft }) : t(supply.turn ? "Explore.SupplyTurn" : "Explore.Supply", { days: supply.daysLeft, back: Math.round(supply.back * 10) / 10 }));
   return `<div class="af-journey"><h3><i class="fa-solid fa-person-hiking"></i> ${escapeHTML(t("Explore.Journal"))}</h3><ol>${rows}</ol><p>${foot.join(" · ")}</p></div>`;
 }
 

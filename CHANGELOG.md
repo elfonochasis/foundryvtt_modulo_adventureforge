@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.47.0
+### Libro del grupo, cargos de expedición y estaciones
+
+- **Libro del grupo** (función nueva, activa por defecto), con tres pestañas:
+  - **Contratados:** sueldo diario, lealtad y estado. Cobran en cada viaje, y si el viaje se detiene tiran 2d6 contra su lealtad: quien saca más se planta.
+  - **Rencillas:** quién, qué pasó y en qué quedó.
+  - **Caídos:** los muertos en una expedición de West Marches entran solos.
+- **Cargos de viaje nuevos:**
+  - *cartógrafo:* encuentra más lugares;
+  - *intendente:* comida restante, días hasta la base y aviso del punto de no retorno;
+  - *cronista:* informe de expedición automático en un diario.
+- **Terreno según la estación:** cada terreno tiene su mala época y el diario lo avisa. Se puede apagar en *Funciones*.
+- **Generadores nuevos:** *Contratado* (se añade a la lista) y *Rastros de una facción* (rastro, contacto y reclamación).
+
 ## 2.46.0
 ### Encuentros de viaje, gente corriente y regiones
 

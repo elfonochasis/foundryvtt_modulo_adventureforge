@@ -217,6 +217,10 @@
       "marches": {
         "Name": "West Marches",
         "Hint": "Mesa abierta con varios grupos: un mundo compartido entre mundos de Foundry, expediciones, registro de personajes y peligro según la distancia a la base."
+      },
+      "ledger": {
+        "Name": "Libro del grupo",
+        "Hint": "Contratados con sueldo y lealtad, rencillas y caídos."
       }
     },
     "Checks": {
@@ -669,7 +673,10 @@
         "sieges": "Asedios",
         "ships": "Barcos",
         "living": "Mundo vivo",
-        "marches": "West Marches"
+        "marches": "West Marches",
+        "hirelings": "Contratados",
+        "grudges": "Rencillas",
+        "fallen": "Caídos"
       },
       "Hint": {
         "rumors": "Cada rumor puede venderse en una tienda, averiguarse con una tirada o ser público.",
@@ -687,7 +694,10 @@
         "companions": "Animales ligados a un personaje, con órdenes, dones, vínculo y niveles. Los jugadores los manejan desde el Taller.",
         "upgrades": "Catálogo de mejoras que hace un maestro artesano. Los jugadores las compran desde el Taller, pestaña Equipo.",
         "sieges": "Rodea un territorio fortificado, coloca máquinas, elige táctica y deja pasar los días. Cuando haya brecha, asalta desde el simulador.",
-        "ships": "Barcos del grupo. El barco a bordo acelera los viajes por agua; la tripulación cobra y las mejoras ocupan el casco."
+        "ships": "Barcos del grupo. El barco a bordo acelera los viajes por agua; la tripulación cobra y las mejoras ocupan el casco.",
+        "hirelings": "Porteadores, portaantorchas, guías y guardias. Cobran su sueldo en cada viaje; si el viaje se tuerce, pueden plantarse.",
+        "grudges": "Quién os la tiene jurada, o a quién se la tenéis, y en qué quedó.",
+        "fallen": "Los que no volvieron. Cómo, dónde y cuándo, y unas palabras para recordarlos."
       },
       "Collapse": "Plegar menú",
       "Expand": "Desplegar menú",
@@ -2945,7 +2955,9 @@
         "martialSchool": "Escuela marcial",
         "commoner": "Gente corriente",
         "creep": "Amenaza que se acerca",
-        "regionSeed": "Región en una tarde"
+        "regionSeed": "Región en una tarde",
+        "hireling": "Contratado",
+        "factionTrace": "Rastros de una facción"
       },
       "Field": {
         "function": "Por qué existe",
@@ -3147,7 +3159,14 @@
         "roleRun": "Cómo llevarlo",
         "rolePrep": "Preparar en cinco minutos",
         "roleEscalate": "Si se complica",
-        "roleHook": "Gancho"
+        "roleHook": "Gancho",
+        "hRole": "Oficio",
+        "wage": "Sueldo al día",
+        "loyalty": "Lealtad",
+        "trace1": "Rastro",
+        "trace2": "Contacto",
+        "trace3": "Reclamación",
+        "traceRule": "Cómo usarlo"
       },
       "Attitude": {
         "hostile": "Hostil",
@@ -3173,7 +3192,8 @@
         "shop": "Crear tienda",
         "container": "Crear cofre",
         "bounty": "Crear encargo",
-        "dungeon": "Crear escena y diario"
+        "dungeon": "Crear escena y diario",
+        "hireling": "Añadir a contratados"
       },
       "LakeName": "Lago de {name}",
       "CoastName": "Costa de {name}",
@@ -3272,7 +3292,8 @@
       "Though": "aunque",
       "LeadsTo": "lleva hasta {place}",
       "CreepRule": "Avanza una etapa por guardia. Si queréis que lo decida el azar, tirad 2d6 cada guardia: de 2 a 5 empeora, de 6 a 8 se queda igual y de 9 a 12 empieza a remitir. Quien actúa pronto paga menos; esperar también puede ser lo sensato.",
-      "AgeLine": "{people}; cayeron por {fall}. Queda: {evidence}"
+      "AgeLine": "{people}; cayeron por {fall}. Queda: {evidence}",
+      "TraceRule": "Pon el primer rastro en un hexágono cercano a su territorio. Si el grupo no hace nada, entre sesiones la facción avanza: el contacto aparece más cerca y después reclama la zona. La facción existe aunque nadie la mire."
     },
     "Poi": {
       "Kind": {
@@ -3327,14 +3348,20 @@
         "watch": "Vigía",
         "forager": "Forrajeador",
         "hunter": "Cazador",
-        "scout": "Explorador"
+        "scout": "Explorador",
+        "mapper": "Cartógrafo",
+        "quartermaster": "Intendente",
+        "chronicler": "Cronista"
       },
       "RoleHint": {
         "guide": "Más probabilidad de descubrir lugares al entrar en un hexágono.",
         "watch": "El grupo nunca es sorprendido en un encuentro.",
         "forager": "Consigue comida durante el viaje.",
         "hunter": "Consigue más comida, con menos frecuencia.",
-        "scout": "Avista los hexágonos a dos pasos en vez de uno."
+        "scout": "Avista los hexágonos a dos pasos en vez de uno.",
+        "mapper": "Más probabilidad de encontrar los lugares de cada hexágono.",
+        "quartermaster": "Al acabar el viaje dice para cuántos días queda comida y cuánto cuesta volver a la base.",
+        "chronicler": "Cada viaje queda escrito en el diario «Informe de expedición»."
       },
       "Pace": {
         "slow": "Lento",
@@ -3389,6 +3416,20 @@
         "sw": "suroeste",
         "w": "oeste",
         "nw": "noroeste"
+      },
+      "Supply": "Intendente: hay comida para {days} días; volver a la base cuesta {back}",
+      "SupplyTurn": "Intendente: comida para {days} días y volver cuesta {back}. Es el punto de no retorno: toca volver",
+      "SupplyNoBase": "Intendente: hay comida para {days} días",
+      "SeasonHard": {
+        "mountains": "La estación cierra los pasos de montaña: +{pct} % de marcha",
+        "hills": "Las colinas se embarran: +{pct} % de marcha",
+        "tundra": "La tundra está en su peor época: +{pct} % de marcha",
+        "swamp": "La ciénaga se desborda: +{pct} % de marcha",
+        "marsh": "La marisma se desborda: +{pct} % de marcha",
+        "desert": "El desierto abrasa: +{pct} % de marcha",
+        "jungle": "La selva está en su época de lluvias: +{pct} % de marcha",
+        "forest": "El bosque está embarrado y helado: +{pct} % de marcha",
+        "farmland": "Los caminos de labranza están hechos un barrizal: +{pct} % de marcha"
       }
     },
     "Kingdom": {
@@ -4129,7 +4170,9 @@
         "influence": "Influencia local",
         "influenceHint": "Puntos por territorio para pedir favores.",
         "getLost": "Perderse en el viaje",
-        "transports": "Transportes (monturas y carros)"
+        "transports": "Transportes (monturas y carros)",
+        "seasonTerrain": "Terreno según la estación",
+        "seasonTerrainHint": "Cada terreno tiene su mala época: el invierno cierra los pasos, la primavera desborda las ciénagas, el verano abrasa el desierto."
       },
       "calendar": {
         "festivals": "Fiestas",
@@ -5814,6 +5857,51 @@
       "PullLoses": "Este mundo tiene cambios sin guardar. Si traes la versión compartida, se perderán. ¿Traerla igualmente?",
       "CatCharacters": "Personajes de los jugadores",
       "Folder": "West Marches"
+    },
+    "Ledger": {
+      "NewHireling": "Contratado nuevo",
+      "NewGrudge": "Rencilla nueva",
+      "NewFallen": "Caído",
+      "Report": "Informe de expedición",
+      "Role": "Oficio",
+      "Wage": "Sueldo al día",
+      "WageHint": "Se cobra por cada día de viaje empezado.",
+      "Loyalty": "Lealtad",
+      "LoyaltyHint": "De 2 a 12. Cuando el viaje se tuerce se tira 2d6: si sale por encima, se planta.",
+      "Status": "Estado",
+      "HRole": {
+        "porter": "Porteador",
+        "torchbearer": "Portaantorchas",
+        "guide": "Guía",
+        "guard": "Guardia",
+        "cook": "Cocinero",
+        "scout": "Batidor",
+        "healer": "Sanador",
+        "sage": "Sabio"
+      },
+      "HStatus": {
+        "active": "En activo",
+        "resting": "Descansando",
+        "gone": "Se fue",
+        "dead": "Muerto"
+      },
+      "Who": "Quién",
+      "Holder": "Quién la guarda",
+      "HolderHint": "El personaje que no olvida, o «el grupo».",
+      "Offense": "Qué pasó",
+      "GStatus": {
+        "open": "Pendiente",
+        "revenge": "Buscando venganza",
+        "settled": "Saldada",
+        "forgiven": "Perdonada"
+      },
+      "Player": "Jugador",
+      "Death": "Cómo murió",
+      "Place": "Dónde",
+      "Date": "Cuándo",
+      "Epitaph": "Epitafio",
+      "WagesPaid": "Sueldos de {n} contratados: {total}",
+      "Wavering": "Flaquean y piden más paga o se van: {names}"
     }
   }
 }

@@ -217,6 +217,10 @@
       "marches": {
         "Name": "West Marches",
         "Hint": "Open table with several groups: a world shared between Foundry worlds, expeditions, a character roster and danger by distance from home base."
+      },
+      "ledger": {
+        "Name": "Party ledger",
+        "Hint": "Hirelings with wages and loyalty, grudges and the fallen."
       }
     },
     "Checks": {
@@ -669,7 +673,10 @@
         "sieges": "Sieges",
         "ships": "Ships",
         "living": "Living world",
-        "marches": "West Marches"
+        "marches": "West Marches",
+        "hirelings": "Hirelings",
+        "grudges": "Grudges",
+        "fallen": "The fallen"
       },
       "Hint": {
         "rumors": "Each rumor can be sold at a shop, found out with a check, or be public.",
@@ -687,7 +694,10 @@
         "companions": "Animals bound to a character, with orders, gifts, bond and levels. Players handle them from the Workshop.",
         "upgrades": "Catalogue of upgrades a master crafter makes. Players buy them from the Workshop, Gear tab.",
         "sieges": "Surround a fortified territory, place engines, pick a tactic and let the days pass. Once there is a breach, assault from the simulator.",
-        "ships": "The party's ships. The ship aboard speeds up water travel; the crew is paid and upgrades take hull space."
+        "ships": "The party's ships. The ship aboard speeds up water travel; the crew is paid and upgrades take hull space.",
+        "hirelings": "Porters, torchbearers, guides and guards. They draw wages on every journey; if it goes wrong, they may balk.",
+        "grudges": "Who has sworn vengeance on you, or you on them, and how it ended.",
+        "fallen": "Those who didn't come back. How, where and when, and a few words to remember them."
       },
       "Collapse": "Collapse menu",
       "Expand": "Expand menu",
@@ -2945,7 +2955,9 @@
         "martialSchool": "Martial school",
         "commoner": "Ordinary folk",
         "creep": "Creeping threat",
-        "regionSeed": "Region in an evening"
+        "regionSeed": "Region in an evening",
+        "hireling": "Hireling",
+        "factionTrace": "Faction traces"
       },
       "Field": {
         "function": "Why it exists",
@@ -3147,7 +3159,14 @@
         "roleRun": "How to run it",
         "rolePrep": "Five-minute prep",
         "roleEscalate": "If it escalates",
-        "roleHook": "Hook"
+        "roleHook": "Hook",
+        "hRole": "Job",
+        "wage": "Daily wage",
+        "loyalty": "Loyalty",
+        "trace1": "Trace",
+        "trace2": "Contact",
+        "trace3": "Claim",
+        "traceRule": "How to use it"
       },
       "Attitude": {
         "hostile": "Hostile",
@@ -3173,7 +3192,8 @@
         "shop": "Create shop",
         "container": "Create chest",
         "bounty": "Create bounty",
-        "dungeon": "Create scene and journal"
+        "dungeon": "Create scene and journal",
+        "hireling": "Add to hirelings"
       },
       "LakeName": "Lake {name}",
       "CoastName": "{name} Coast",
@@ -3272,7 +3292,8 @@
       "Though": "though",
       "LeadsTo": "leads to {place}",
       "CreepRule": "It advances one stage per watch. To let the dice decide, roll 2d6 each watch: 2-5 it worsens, 6-8 it holds, 9-12 it starts to pass. Acting early costs less; waiting can also be the wise call.",
-      "AgeLine": "{people}; they fell to {fall}. What remains: {evidence}"
+      "AgeLine": "{people}; they fell to {fall}. What remains: {evidence}",
+      "TraceRule": "Put the first trace in a hex near their territory. If the party does nothing, the faction advances between sessions: contact appears closer, then it claims the area. The faction exists whether anyone looks or not."
     },
     "Poi": {
       "Kind": {
@@ -3327,14 +3348,20 @@
         "watch": "Lookout",
         "forager": "Forager",
         "hunter": "Hunter",
-        "scout": "Scout"
+        "scout": "Scout",
+        "mapper": "Mapper",
+        "quartermaster": "Quartermaster",
+        "chronicler": "Chronicler"
       },
       "RoleHint": {
         "guide": "Better chance to discover places when entering a hex.",
         "watch": "The party is never surprised in an encounter.",
         "forager": "Gathers food during the journey.",
         "hunter": "Gathers more food, less often.",
-        "scout": "Sights hexes two steps away instead of one."
+        "scout": "Sights hexes two steps away instead of one.",
+        "mapper": "Better chance of finding each hex's places.",
+        "quartermaster": "After the journey, says how many days of food remain and how long the way back to base takes.",
+        "chronicler": "Each journey is written into the \"Expedition report\" journal."
       },
       "Pace": {
         "slow": "Slow",
@@ -3389,6 +3416,20 @@
         "sw": "south-west",
         "w": "west",
         "nw": "north-west"
+      },
+      "Supply": "Quartermaster: food for {days} days; the way back to base takes {back}",
+      "SupplyTurn": "Quartermaster: food for {days} days and the way back takes {back}. This is the point of no return: time to head back",
+      "SupplyNoBase": "Quartermaster: food for {days} days",
+      "SeasonHard": {
+        "mountains": "The season closes the mountain passes: +{pct}% travel",
+        "hills": "The hills turn to mud: +{pct}% travel",
+        "tundra": "The tundra is at its worst: +{pct}% travel",
+        "swamp": "The swamp floods: +{pct}% travel",
+        "marsh": "The marsh floods: +{pct}% travel",
+        "desert": "The desert scorches: +{pct}% travel",
+        "jungle": "The jungle is in its rainy season: +{pct}% travel",
+        "forest": "The forest is muddy and frozen: +{pct}% travel",
+        "farmland": "The farm tracks are a quagmire: +{pct}% travel"
       }
     },
     "Kingdom": {
@@ -4129,7 +4170,9 @@
         "influence": "Local influence",
         "influenceHint": "Points per territory to ask for favours.",
         "getLost": "Getting lost while travelling",
-        "transports": "Transport (mounts and carts)"
+        "transports": "Transport (mounts and carts)",
+        "seasonTerrain": "Terrain by season",
+        "seasonTerrainHint": "Each terrain has its bad season: winter closes the passes, spring floods the swamps, summer scorches the desert."
       },
       "calendar": {
         "festivals": "Festivals",
@@ -5814,6 +5857,51 @@
       "PullLoses": "This world has unsaved changes. Pulling the shared version will discard them. Pull anyway?",
       "CatCharacters": "Player characters",
       "Folder": "West Marches"
+    },
+    "Ledger": {
+      "NewHireling": "New hireling",
+      "NewGrudge": "New grudge",
+      "NewFallen": "Fallen",
+      "Report": "Expedition report",
+      "Role": "Job",
+      "Wage": "Daily wage",
+      "WageHint": "Paid for each started day of travel.",
+      "Loyalty": "Loyalty",
+      "LoyaltyHint": "From 2 to 12. When a journey goes wrong, roll 2d6: above it, they balk.",
+      "Status": "Status",
+      "HRole": {
+        "porter": "Porter",
+        "torchbearer": "Torchbearer",
+        "guide": "Guide",
+        "guard": "Guard",
+        "cook": "Cook",
+        "scout": "Scout",
+        "healer": "Healer",
+        "sage": "Sage"
+      },
+      "HStatus": {
+        "active": "Active",
+        "resting": "Resting",
+        "gone": "Left",
+        "dead": "Dead"
+      },
+      "Who": "Who",
+      "Holder": "Who holds it",
+      "HolderHint": "The character who won't forget, or \"the party\".",
+      "Offense": "What happened",
+      "GStatus": {
+        "open": "Open",
+        "revenge": "Seeking revenge",
+        "settled": "Settled",
+        "forgiven": "Forgiven"
+      },
+      "Player": "Player",
+      "Death": "How they died",
+      "Place": "Where",
+      "Date": "When",
+      "Epitaph": "Epitaph",
+      "WagesPaid": "Wages for {n} hirelings: {total}",
+      "Wavering": "Wavering, asking for more pay or leaving: {names}"
     }
   }
 }

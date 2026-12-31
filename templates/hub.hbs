@@ -1137,7 +1137,7 @@
       </ol>
     {{/if}}
 
-    {{#if (or (eq tab "rumors") (eq tab "recipes") (eq tab "downtime") (eq tab "achievements") (eq tab "economyEvents") (eq tab "customFields"))}}
+    {{#if (or (eq tab "rumors") (eq tab "recipes") (eq tab "downtime") (eq tab "achievements") (eq tab "hirelings") (eq tab "grudges") (eq tab "fallen") (eq tab "economyEvents") (eq tab "customFields"))}}
       <div class="af-hub-head"><h2>{{localize (concat "AF.Hub.Tab." tab)}}</h2>
         {{#if (eq tab "recipes")}}<div class="af-hub-actions"><button type="button" data-action="loadAlchemyPack"><i class="fa-solid fa-flask"></i> {{localize "AF.Alchemy.LoadPack"}}</button><button type="button" data-action="makeSchematics" data-tooltip="AF.Schematic.MakeHint"><i class="fa-solid fa-scroll"></i> {{localize "AF.Schematic.Make"}}</button><button type="button" data-action="loadSmithCookPack"><i class="fa-solid fa-fire-burner"></i> {{localize "AF.Smith.LoadPack"}}</button></div>{{/if}}</div>
       <p class="af-hint">{{localize (concat "AF.Hub.Hint." tab)}}</p>

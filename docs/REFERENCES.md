@@ -148,6 +148,13 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.47
+
+- **West Marches Party Ledger y Player Journal** (Karl Otto Kristoffersen): contratados, rencillas y registro de caídos.
+- **Hexcrawl Player's Field Guide** (Matthijs Holter): cargos de cartógrafo, intendente (comida restante y punto de no retorno) y cronista (informe de expedición). El de guía ya existía.
+- **Hexcrawl Worldbuilding Design Guidebook**: rastros de facción que van a más y terreno con su buena y su mala estación.
+- La tirada de lealtad de los contratados es la de reacción de 2d6 de los mismos libros.
+
 ## Versión 2.46
 
 - **Hexcrawl Encounter Design Guidebook** (Matthijs Holter, KR1): regla 60/40 de encuentros, rastros en dos partes (lo que se ve y a qué lleva), gente con gancho y tirada de reacción de 2d6, peligros del entorno con dos salidas, hallazgos concretos, técnica de capas, amenazas que crecen en tres etapas, salida para cada encuentro y qué tiene sentido de noche.
@@ -155,7 +162,7 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 - **Hexcrawl Campaign Style Guidebook** y **Player's Field Guide**: confirman el turno de exploración por guardias y la reacción 2d6, que el módulo ya usaba.
 - **A Kiwi GM's Ready-To-Use Villages** (Matt Belcher): papeles que puede tener un asentamiento en una sesión y la primera impresión en cuatro piezas (imagen, otro sentido, orientación y gancho). No se copia ningún asentamiento del libro.
 - **15,000 NPCs** (M. T. Black): estructura de la gente corriente por estrato (oficio con su destreza, ojos, pelo, cara, complexión, dos rasgos unidos por «y» o «aunque», familia). Las listas del módulo son propias.
-- **West Marches Game Master Workbook, Player Journal y Party Ledger** (Karl Otto Kristoffersen): el módulo ya cubre casi todos sus registros (misiones, facciones, PNJ, rumores, relaciones, logros y diario). Quedan pendientes los contratados, la lista de rencillas personales y un registro de caídos.
+- **West Marches Game Master Workbook, Player Journal y Party Ledger** (Karl Otto Kristoffersen): el módulo ya cubre casi todos sus registros (misiones, facciones, PNJ, rumores, relaciones, logros y diario). Los contratados, las rencillas y los caídos llegan en la 2.47.
 
 ## Versión 2.44
 

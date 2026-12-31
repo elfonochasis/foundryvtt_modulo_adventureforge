@@ -232,6 +232,8 @@ export const GENERATORS = {
   realmEvent: { group: "world", icon: "fa-bolt", img: "presets/event", create: null },
   dungeon: { group: "places", icon: "fa-dungeon", img: "gens/dungeon", create: "dungeon" },
   commoner: { group: "people", icon: "fa-person", img: "presets/npc", create: "actor" },
+  hireling: { group: "people", icon: "fa-person-walking-luggage", img: "presets/npc", create: "hireling" },
+  factionTrace: { group: "world", icon: "fa-flag", img: "presets/faction", create: null },
   creep: { group: "danger", icon: "fa-shoe-prints", img: "presets/encounter", create: null },
   regionSeed: { group: "world", icon: "fa-mountain-sun", img: "presets/settlement", create: "journal" },
   scene: { group: "adventure", icon: "fa-eye", img: "gens/vignette", create: null },
@@ -371,6 +373,20 @@ export async function generate(kind, opts = {}) {
       out = { title: name, fields: [F("tier", t(`Gen.Tier.${tier}`)), F("trade", cap(`${roll(`commoner.${tier}`, rng, g)}, ${roll("commoner.skill", rng, g)}`)),
         F("look", cap(`${roll("commoner.eyes", rng)}, ${roll("commoner.hair", rng)}, ${roll("commoner.face", rng)} ${t("Gen.And")} ${roll("commoner.build", rng)}`)),
         F("trait", cap(`${t1} ${rng() < 0.5 ? t("Gen.And") : t("Gen.Though")} ${t2}`)), F("family", cap(roll("commoner.family", rng, g)))] };
+      break;
+    }
+    case "hireling": {
+      // Contratado: oficio con su sueldo, lealtad (4 + 1d6), una manía y lo que quiere de verdad
+      const { HIRELING_ROLES } = await import("./ledger.js");
+      const gender = rng() < 0.5 ? "m" : "f";
+      const role = rng.pick(HIRELING_ROLES);
+      const wage = { porter: 1, torchbearer: 1, cook: 1, guard: 2, guide: 3, scout: 3, healer: 4, sage: 5 }[role];
+      out = { title: `${personName(rng, gender)} ${roll("name.surname", rng)}`, role, fields: [F("hRole", t(`Ledger.HRole.${role}`)), F("wage", String(wage)), F("loyalty", String(4 + Math.floor(rng() * 6) + 1)), F("quirk", cap(roll("hireling.quirk", rng))), F("want", cap(roll("hireling.want", rng)))] };
+      break;
+    }
+    case "factionTrace": {
+      // Una facción deja huella antes de aparecer: rastro, contacto y reclamación
+      out = { title: roll("faction", rng), fields: [F("trace1", cap(roll("faction.trace1", rng))), F("trace2", cap(roll("faction.trace2", rng))), F("trace3", cap(roll("faction.trace3", rng))), F("traceRule", t("Gen.TraceRule"))] };
       break;
     }
     case "regionSeed": {
@@ -1153,6 +1169,12 @@ export async function createFromResult(res, { territoryId = null } = {}) {
         description: `<p>${escapeHTML(res.text)}</p><p><strong>${escapeHTML(t("Gen.Field.reward"))}:</strong> ${escapeHTML(field("reward"))}</p>`,
         gmNotes: `<p><strong>${escapeHTML(t("Gen.Field.twist"))}:</strong> ${escapeHTML(field("twist"))}</p>` + (field("situation") ? `<p><strong>${escapeHTML(t("Gen.Field.situation"))}:</strong> ${escapeHTML(field("situation"))}</p>` : "")
       }));
+    }
+    case "hireling": {
+      const { newHireling } = await import("./ledger.js");
+      const list = getList("hirelings");
+      const h = { ...newHireling(res.role), name: res.title, wage: Number(field("wage")) || 1, loyalty: Number(field("loyalty")) || 7, notes: `${field("quirk")}. ${field("want")}.` };
+      list.push(h); await saveList("hirelings", list); return h;
     }
     case "rumor": {
       const { newRumor } = await import("./rumors.js");
