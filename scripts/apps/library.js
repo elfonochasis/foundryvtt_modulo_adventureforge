@@ -17,7 +17,7 @@ export class LibraryWindow extends AFMixin(HandlebarsApplicationMixin(Applicatio
     window: { title: "AF.Library.Title", icon: "fa-solid fa-book-atlas", resizable: true },
     actions: {
       import: LibraryWindow.#import,
-      openPack: function (event, target) { game.packs.get(target.dataset.pack)?.render(true); },
+      openPack: function (event, target) { game.packs.get(target.dataset.pack)?.render({ force: true }); },
       all: function (event, target) { for (const c of this.element.querySelectorAll("[name^='part.']")) c.checked = target.dataset.on === "1"; }
     }
   };

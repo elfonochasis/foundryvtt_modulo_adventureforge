@@ -78,7 +78,7 @@ function index() {
     const kinds = { shop: ["fa-store", "Hub.Tab.shops"], container: ["fa-box-open", "Hub.Tab.containers"], board: ["fa-thumbtack", "Hub.Tab.boards"] };
     for (const a of game.actors) {
       const k = a.getFlag(MODULE_ID, "kind");
-      if (kinds[k]) push(k, kinds[k][0], a.name, () => a.sheet.render(true), t(kinds[k][1]));
+      if (kinds[k]) push(k, kinds[k][0], a.name, () => a.sheet.render({ force: true }), t(kinds[k][1]));
     }
   }
   // Colecciones del GM que se abren en su pestaña del panel

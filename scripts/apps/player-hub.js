@@ -28,7 +28,7 @@ export async function openPanel(panel, { actor = null, data = {} } = {}) {
     }
     case "shops": {
       const shop = data.shopId ? game.actors.get(data.shopId) : null;
-      if (shop) return shop.sheet.render(true);
+      if (shop) return shop.sheet.render({ force: true });
       return null;
     }
     case "tavern": { const { Tavern } = await import("./tavern.js"); return Tavern.open(); }

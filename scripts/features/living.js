@@ -604,6 +604,6 @@ export async function setRealmLiving(realmId, patch) {
 
 export async function openChronicle() {
   const j = game.journal?.find?.(x => x.getFlag?.("adventure-forge", "chronicle"));
-  if (j) return j.sheet?.render(true);
+  if (j) return j.sheet?.render({ force: true });
   ui.notifications?.info(t("Living.NoChronicle"));
 }
