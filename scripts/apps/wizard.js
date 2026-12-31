@@ -270,7 +270,7 @@ export const WIZARDS = {
       const actor = await createFromPreset("shop", d.preset);
       if (actor && d.name) await actor.update({ name: d.name });
       if (actor && d.keeper) await actor.setFlag("adventure-forge", "keeper", d.keeper);
-      actor?.sheet?.render(true);
+      actor?.sheet?.render({ force: true });
       return true;
     }
   }
