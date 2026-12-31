@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.42.0
+### Mazmorras con arquitectura y mundos con ríos, caminos y pueblos
+
+**Mazmorras**
+- **Cada tema tiene su planta:**
+  - cripta y templo, planta de iglesia (vestíbulo, nave, capillas simétricas, crucero en el templo, santuario y cripta debajo);
+  - fortaleza, puerta fortificada, patio de armas, torreones, alas unidas por el adarve y torre del homenaje;
+  - mina, galería principal con ramales;
+  - cloacas, retícula de cámaras unidas por canales de agua con andén;
+  - torre de mago, varias plantas unidas por escaleras;
+  - guarida, con una gran caverna para el jefe.
+- **Terreno:** nueva opción en el generador. Si no se elige tema, el terreno lo decide. Además pone agua, lava o hielo en algunas salas y añade detalles propios: 14 tablas nuevas.
+- **Dos facciones** se reparten las salas desde dos bases alejadas, con una relación entre ellas (tabla nueva). En el plano se distinguen por el color del aro del número.
+- **Hasta tres niveles,** cada uno con su plano y su escena, con bajada y llegada entre ellos. Los niveles hondos de criptas, templos y fortalezas pueden acabar en cuevas.
+- El plano se recorta a lo que se usa: escenas más pequeñas y sin roca sobrante.
+
+**Mundos**
+- **Formas nuevas:** archipiélago y tierras altas.
+- **Clima:** templado, frío, cálido, árido o húmedo.
+- **Ríos** que nacen en las montañas y bajan al mar, con lagos donde se atascan y orillas de cultivo.
+- **Capitales junto al agua y pueblos** en cada reino (opción nueva).
+- **Caminos** entre capitales y pueblos, por la ruta más fácil, que se juntan en una red.
+- **Montañas en cordilleras.**
+- **Amenazas según el terreno.**
+- **Carácter de cada reino:** su descripción sale del terreno dominante; 13 tablas nuevas.
+- El mapa del reino y la vista previa del asistente dibujan ríos, caminos y pueblos.
+
+**Corregido:** el relieve de los mundos salía en franjas verticales, porque el ruido apenas cambiaba de una fila a otra. Por eso, una semilla de mundo guardada antes de esta versión da ahora un mapa distinto.
+
 ## 2.41.0
 ### Un mundo más variado: 1.592 entradas nuevas por idioma
 

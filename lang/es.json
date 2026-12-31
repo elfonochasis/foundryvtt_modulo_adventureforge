@@ -2667,24 +2667,40 @@
           "threats": "Amenazas",
           "poiDensity": "Lugares de interés",
           "fog": "Empezar con niebla de guerra",
-          "replace": "Sustituir el mapa actual"
+          "replace": "Sustituir el mapa actual",
+          "climate": "Clima",
+          "rivers": "Ríos",
+          "towns": "Pueblos por reino",
+          "roads": "Caminos entre ciudades"
         },
         "Choice": {
           "continent": "Continente",
           "open": "Tierra abierta",
-          "coast": "Costa"
+          "coast": "Costa",
+          "archipelago": "Archipiélago",
+          "highlands": "Tierras altas",
+          "temperate": "Templado",
+          "cold": "Frío",
+          "warm": "Cálido",
+          "arid": "Árido",
+          "wet": "Húmedo"
         },
         "Hint": {
           "seed": "Apunta la semilla si quieres repetir este mapa.",
           "realmShare": "Parte de la tierra que se reparten los reinos.",
           "poiDensity": "Probabilidad de que un hexágono tenga algo que descubrir.",
           "fog": "Cada reino conoce su territorio y lo que lo rodea; el resto queda por explorar.",
-          "replace": "Si no lo marcas, el mapa nuevo se añade a la derecha del actual."
+          "replace": "Si no lo marcas, el mapa nuevo se añade a la derecha del actual.",
+          "rivers": "Nacen en las montañas y bajan hasta el mar o un lago; sus orillas se vuelven tierra de cultivo.",
+          "towns": "Junto a ríos y costas, lejos de la capital.",
+          "roads": "Unen cada capital con sus pueblos y con la capital vecina por donde menos cuesta marchar.",
+          "climate": "Desplaza la temperatura y la humedad de todo el mapa: más tundra, más desierto o más selva."
         },
         "Preview": "Vista previa del mapa",
         "Stats": "{land} hexágonos de tierra · {realms} reinos · {threats} amenazas · {pois} lugares",
         "ReplaceWarn": "Se borrarán los territorios, reinos y amenazas actuales. ¿Continuar?",
-        "Done": "Mundo creado: {territories} territorios, {realms} reinos y {threats} amenazas."
+        "Done": "Mundo creado: {territories} territorios, {realms} reinos y {threats} amenazas.",
+        "StatsExtra": " · {rivers} ríos · {towns} pueblos"
       },
       "Realm": {
         "Title": "Nuevo reino",
@@ -5540,7 +5556,9 @@
         "puzzle": "Prueba",
         "secret": "Secreta",
         "treasure": "Tesoro",
-        "boss": "Jefe"
+        "boss": "Jefe",
+        "arrival": "Llegada",
+        "descent": "Bajada"
       },
       "Feature": "Detalle",
       "Occupant": "Ocupantes",
@@ -5554,7 +5572,7 @@
       "Smell": "Huele a",
       "Wandering": "Monstruos errantes (1d6)",
       "Key": "Leyenda",
-      "KeyText": "Puerta: rectángulo. Cerrada con llave: rectángulo con punto. Con trampa: rectángulo rojo. Secreta: S (sólo en el diario; en la escena es una puerta secreta). Arco: hueco sin puerta. Escaleras: rayas en la sala del jefe.",
+      "KeyText": "Puerta: rectángulo. Cerrada con llave: rectángulo con punto. Con trampa: rectángulo rojo. Secreta: S (sólo en el diario; en la escena es una puerta secreta). Arco: hueco sin puerta. Escaleras: rayas. Azul, rojo o blanco: agua, lava o hielo. Números con aro azul o morado: salas de cada facción.",
       "TrapCombo": "si alguien {action} {object}, {result}",
       "TrapLevel": {
         "setback": "leve",
@@ -5564,7 +5582,41 @@
       "Junk": "Por el suelo",
       "Traps": "Trampas",
       "TrapGuide": "Leve: un susto o un rasguño, fácil de ver y de desactivar. Peligrosa: puede dejar a alguien fuera de combate; cuesta verla. Mortal: puede matar a un personaje de su nivel y casi no se ve. Ajusta la dificultad y el daño a tu sistema.",
-      "WanderingRule": "Cada dos turnos de exploración (unos 20 minutos), tira 1d6: con un 1, aparece lo que indique la tabla."
+      "WanderingRule": "Cada dos turnos de exploración (unos 20 minutos), tira 1d6: con un 1, aparece lo que indique la tabla.",
+      "Arrival": "Llegada desde el nivel de arriba",
+      "FloorN": "Planta {n}",
+      "TerrainFeature": "El terreno",
+      "FactionN": "facción {n}",
+      "StairsTo": "Escalera a la sala {n}",
+      "StairsFrom": "Escalera desde la sala {n}",
+      "LevelShort": "N{n}",
+      "LevelN": "Nivel {n}",
+      "LevelsLabel": "Niveles",
+      "Factions": "{a} (base en la sala {na}) y {b} (base en la sala {nb}): {rel}.",
+      "FactionsTitle": "Quién manda aquí",
+      "TerrainLabel": "Terreno",
+      "AnyLevels": "Un nivel",
+      "LevelsOpt": "{n} niveles",
+      "Liquid": {
+        "water": "Agua encharcada",
+        "lava": "Lava",
+        "ice": "Hielo resbaladizo"
+      },
+      "Fixed": {
+        "vestibule": "Vestíbulo",
+        "nave": "Nave",
+        "sanctum": "Santuario",
+        "transept": "Crucero",
+        "courtyard": "Patio de armas",
+        "gatehouse": "Puerta fortificada",
+        "keep": "Torre del homenaje",
+        "tower": "Torreón",
+        "adit": "Bocamina",
+        "manhole": "Pozo de registro",
+        "groundHall": "Planta baja",
+        "topHall": "Sala de la cima",
+        "greatCave": "Gran caverna"
+      }
     },
     "Integration": {
       "Title": "Integración con el sistema",

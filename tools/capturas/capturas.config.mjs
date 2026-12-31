@@ -107,7 +107,7 @@ export default {
     await foto("tutoriales", () => ventana(Tutorials, { _topic: "cities" }));
     const { Wizard } = await R("apps/wizard.js");
     await foto("setup", async () => extraer(Wizard.open("setup")));
-    await foto("asistente-mundo", async () => { const app = await Wizard.open("world"); app._step = 2; await app.render(); return extraer(app); });
+    await foto("asistente-mundo", async () => { const app = await Wizard.open("world"); app._step = 2; await app.render(); await new Promise(r => setTimeout(r, 1500)); return extraer(app); });
     await foto("asistente-reino", async () => extraer(Wizard.open("realm")));
     const { QuestLog } = await R("apps/diary.js");
     const { getQuests } = await R("features/quests.js");
@@ -171,7 +171,10 @@ export default {
     // Mazmorras generadas y su diario
     const D = await R("features/dungeon.js");
     const azar = n => () => ((n = (n * 16807) % 2147483647) / 2147483647);
-    await foto("dungeons", async () => `<div style="display:grid;grid-template-columns:repeat(2,auto);gap:14px;align-items:start">${[11, 23, 37, 51].map(n => `<div style="background:#efe6cf;padding:10px;border-radius:4px">${D.dungeonSVG(D.dungeonPlan(azar(n)))}</div>`).join("")}</div>`);
+    // Una mazmorra de cada arquitectura, con su terreno (v2.42)
+    const DG = [["crypt", "swamp"], ["temple", "jungle"], ["fortress", "hills"], ["mine", "mountains"], ["sewer", "city"], ["tower", "ruins"]];
+    await foto("dungeons", async () => `<div style="display:grid;grid-template-columns:repeat(3,auto);gap:12px;align-items:start;font:600 15px Signika,sans-serif;color:#2b2a33">${DG.map(([th, te], i) => { const d = D.dungeonPlan(azar(60 + i), { theme: th, terrain: te, size: "large" }); return `<div style="background:#efe6cf;padding:8px;border-radius:4px">${game.i18n.localize(`AF.Dungeon.ThemeName.${th}`)} · ${game.i18n.localize(`AF.Realm.TerrainName.${te}`)}<br>${D.dungeonSVG(d, { cell: 12 })}</div>`; }).join("")}</div>`);
+    await foto("mundo-rios", async () => { const G = await R("features/generators.js"); const p = await G.planWorld({ seed: 104, cols: 24, rows: 16, rivers: 6, towns: 2, realms: 3 }); return `<div style="background:#efe6cf;padding:10px;width:900px">${G.planPreviewSVG(p, { size: 18 }).replace("<svg", '<svg width="880"')}</div>`; });
     await foto("dungeon-traps", async () => `<div class="application journal-sheet" style="width:620px"><header class="window-header"><i class="window-icon fa-solid fa-book-open"></i><h1 class="window-title">Cripta de Espinar</h1><button type="button" class="header-control icon fa-solid fa-xmark"></button></header><section class="window-content" style="background:#f4ecd8;color:#222">${D.overviewHTML(D.dungeonPlan(azar(7), { theme: "crypt" }), "Cripta de Espinar")}</section></div>`);
     await foto("festival", () => conGenerador("festival"));
 

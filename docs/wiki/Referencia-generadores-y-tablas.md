@@ -82,7 +82,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 ## Todas las tablas
 
-367 tablas con 5630 entradas en español (y las mismas en inglés).
+395 tablas con 5789 entradas en español (y las mismas en inglés).
 
 | Tabla | Entradas | Ejemplo |
 |---|---|---|
@@ -164,6 +164,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `dungeon.motive` | 13 | por codicia |
 | `dungeon.occupant` | 8 | vacía |
 | `dungeon.puzzle` | 12 | palancas que hay que mover en orden |
+| `dungeon.relation` | 10 | están en guerra abierta por el control de la mazmorra |
 | `dungeon.room` | 15 | pasillo |
 | `dungeon.secret` | 11 | un pasadizo tras un tapiz |
 | `dungeon.sewer.boss` | 9 | el rey de las ratas |
@@ -176,6 +177,20 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `dungeon.temple.feature` | 18 | incienso viejo |
 | `dungeon.temple.occupant` | 13 | vacía |
 | `dungeon.temple.room` | 14 | nave |
+| `dungeon.terrain.city` | 6 | cimientos de casas de arriba |
+| `dungeon.terrain.coast` | 6 | algas y conchas en el suelo |
+| `dungeon.terrain.desert` | 6 | arena que entra por cualquier hueco |
+| `dungeon.terrain.farmland` | 6 | sacos de grano podrido |
+| `dungeon.terrain.forest` | 6 | raíces que han reventado las losas |
+| `dungeon.terrain.hills` | 6 | galerías de tejón que se cruzan con los pasillos |
+| `dungeon.terrain.jungle` | 6 | lianas que bajan por los respiraderos |
+| `dungeon.terrain.lake` | 6 | filtraciones de agua dulce |
+| `dungeon.terrain.mountains` | 6 | escarcha en las paredes |
+| `dungeon.terrain.plains` | 6 | hierba que se cuela por las grietas del techo |
+| `dungeon.terrain.ruins` | 6 | columnas caídas atravesadas |
+| `dungeon.terrain.swamp` | 6 | agua estancada hasta los tobillos |
+| `dungeon.terrain.tundra` | 6 | hielo que cubre el suelo |
+| `dungeon.terrain.volcano` | 6 | suelo caliente al tacto |
 | `dungeon.tower.boss` | 10 | el mago de la torre |
 | `dungeon.tower.feature` | 17 | olor a ozono |
 | `dungeon.tower.occupant` | 13 | vacía |
@@ -355,6 +370,19 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `prep.aspect` | 15 | con el suelo inundado hasta las rodillas |
 | `prep.secret` | 18 | alguien de confianza trabaja para el enemigo |
 | `prep.start` | 15 | la sesión empieza en mitad de una emboscada |
+| `realm.culture.coast` | 5 | marinos, pescadores y una flota que es su orgullo |
+| `realm.culture.desert` | 5 | caravanas, oasis y ciudades amuralladas de adobe |
+| `realm.culture.farmland` | 5 | campesinos ricos, graneros llenos y fiestas de cosecha |
+| `realm.culture.forest` | 5 | leñadores, cazadores y señores que viven en fortalezas de madera |
+| `realm.culture.hills` | 5 | castillos en cada colina y señores que se vigilan entre sí |
+| `realm.culture.jungle` | 5 | ciudades de piedra entre lianas y templos escalonados |
+| `realm.culture.lake` | 5 | pueblos de pescadores y una ciudad en una isla |
+| `realm.culture.mountains` | 5 | clanes mineros y fortalezas que guardan los pasos |
+| `realm.culture.plains` | 5 | un reino de jinetes y grandes ferias de ganado |
+| `realm.culture.ruins` | 5 | un reino nacido sobre las ruinas de un imperio |
+| `realm.culture.swamp` | 5 | aldeas sobre pilotes y barqueros que conocen cada canal |
+| `realm.culture.tundra` | 5 | un pueblo duro de cazadores, trineos y largas noches |
+| `realm.culture.volcano` | 5 | herreros que forjan con el fuego de la montaña |
 | `realm.gov` | 15 | monarquía hereditaria |
 | `realm.strife` | 16 | la nobleza contra la nobleza: dos casas se disputan un título |
 | `scene.coast` | 18 | una botella con un mapa varada en la arena |

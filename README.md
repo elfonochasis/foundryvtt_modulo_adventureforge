@@ -89,9 +89,19 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
 
 ![Mazmorras generadas](docs/screenshots/dungeons.webp)
 
-*Panel → Crear → Generadores → Mazmorra.* Elige el **tamaño** (pequeña, mediana, grande o enorme) y el **tema** (cripta, cuevas, mina, templo, fortaleza, guarida, cloacas o torre de mago), o deja que salgan al azar.
+*Panel → Crear → Generadores → Mazmorra.* Elige el **tamaño** (pequeña, mediana, grande o enorme), el **tema** (cripta, cuevas, mina, templo, fortaleza, guarida, cloacas o torre de mago), el **terreno** donde está y cuántos **niveles** tiene (uno, dos o tres), o deja que salgan al azar.
 
-- **Plano de verdad:** salas de distintos tamaños sobre una retícula, pasillos que las unen con algún bucle, y puertas normales, cerradas con llave, con trampa, secretas o arcos abiertos. Las cuevas y guaridas tienen paredes irregulares y casi no tienen puertas.
+- **Cada tema tiene su arquitectura:**
+  - **Cripta y templo:** planta de iglesia. Un vestíbulo, una nave larga, capillas en parejas a los lados (el templo, con crucero), el santuario al fondo y una cripta debajo.
+  - **Fortaleza:** puerta fortificada, patio de armas, torreones en las esquinas, alas unidas por el adarve, torre del homenaje y una cámara detrás.
+  - **Mina:** bocamina, una galería principal que serpentea y ramales hacia cámaras, algunos sin salida.
+  - **Cloacas:** cámaras en retícula unidas por canales de agua con andén; casi todo se comunica con todo.
+  - **Torre de mago:** varias plantas una al lado de otra, cada una con su sala central y estancias, unidas por escaleras.
+  - **Cuevas y guarida:** paredes irregulares y casi sin puertas; la guarida tiene una gran caverna para el jefe.
+- **El terreno se nota:** si no eliges tema, el terreno lo decide (en el desierto, criptas, templos o torres; en la montaña, minas y fortalezas). El pantano, la costa, el lago y la selva encharcan algunas salas, el volcán las cruza con lava y la tundra y la montaña las hielan. Cada terreno añade detalles propios: raíces en el bosque, arena en el desierto, cimientos de casas en la ciudad.
+- **Dos facciones** se reparten las salas desde dos bases alejadas, con su relación (en guerra, en tregua, una sirve a la otra…). En el plano, las salas de cada una llevan el número con un aro azul o morado.
+- **Varios niveles:** cada uno con su plano y su escena. Los de arriba terminan en una bajada guardada y empiezan en una llegada; el jefe está en el último. Los niveles hondos de una cripta, un templo o una fortaleza pueden acabar en cuevas.
+- **Plano de verdad:** el plano se recorta a lo que se usa. Las puertas pueden ser normales, cerradas con llave, con trampa, secretas o arcos abiertos; en la fortaleza abundan las cerradas y en la cripta, las trampas y las secretas.
 - **Cada sala tiene un papel** según lo lejos que está de la entrada: guardia junto a la entrada, una prueba a media altura, una sala secreta escondida, el tesoro y el jefe al fondo (con escaleras hacia abajo).
 - **Contenido según el tema:** tipo de sala, detalle, ocupantes, trampas, pruebas, secretos y tesoros; además la historia (quién la hizo, por qué y qué pasó), luz, sonidos, olores y una tabla de monstruos errantes de 1d6.
 - **Crear escena y diario:** genera una escena de Foundry con el plano de fondo (una casilla por cuadro), **muros, puertas** (las cerradas, cerradas con llave y las secretas como puertas secretas) y una **nota en cada sala** enlazada a su página del diario. El diario trae el resumen, la leyenda y una página por sala.
@@ -427,7 +437,19 @@ Las amenazas de nivel 3 o más aparecen en *Inicio*, y los jugadores ven las vis
 
 ![Asistente Nuevo reino: estandarte y vista previa](docs/screenshots/asistente-reino.webp)
 
-El asistente **Nuevo mundo** genera un mapa de hexágonos con ruido de elevación y humedad: elige forma (continente, tierra abierta o costa), tamaño, porcentaje de agua, montañas, bosques y ruinas, número de reinos y la tierra que se reparten, amenazas y densidad de lugares de interés. La **semilla** repite el mismo mapa. Puede sustituir el mapa actual o añadirse a su derecha, y empezar con niebla de guerra.
+El asistente **Nuevo mundo** genera un mapa de hexágonos con ruido de elevación y humedad. Estas son sus opciones:
+- **Forma:** continente, tierra abierta, costa, archipiélago (muchas islas) o tierras altas (lagos de valle).
+- **Clima:** templado, frío, cálido, árido o húmedo. Cambia la temperatura y la humedad de todo el mapa: más tundra, más desierto o más selva.
+- **Tamaño** del mapa y porcentaje de agua, montañas, bosques y ruinas.
+- **Ríos:** nacen en las montañas y bajan hasta el mar o un lago; si se atascan en un hoyo, allí queda un lago. Sus orillas se vuelven tierra de cultivo, también en el desierto.
+- **Reinos y la tierra que se reparten.** Las capitales nacen junto a ríos o costas, y cada reino recibe un carácter según el terreno que más abunda en sus tierras (clanes mineros en la montaña, caravanas en el desierto…).
+- **Pueblos por reino:** junto al agua, lejos de la capital.
+- **Caminos:** unen cada capital con sus pueblos y con la capital vecina por donde menos cuesta marchar, y se juntan en una red.
+- **Amenazas** según el terreno (no muertos en pantanos y ruinas, bandidos en colinas y llanos, cultos en desiertos y volcanes) y densidad de lugares de interés.
+
+Las montañas salen en cordilleras. Ríos, caminos y pueblos se dibujan en el mapa del reino con cualquier estilo y en la vista previa del asistente. La **semilla** repite el mismo mapa. El mundo puede sustituir al mapa actual o añadirse a su derecha, y empezar con niebla de guerra.
+
+![Mundo con ríos, caminos y pueblos](docs/screenshots/mundo-rios.webp)
 
 ### 17. Explorar: niebla de guerra, viajes y lugares de interés
 
@@ -504,7 +526,7 @@ Inspirado en *Kingmaker*, *Strongholds & Followers* y el Arca de *Mutant: Year Z
 
 ![Mazmorra generada con su plano](docs/screenshots/crafts-hub-dungeon.webp)
 
-- **Mazmorra:** constructor, propósito y destino, de 4 a 24 salas según el tamaño, con su plano dibujado y una línea por sala (rasgo, ocupante y botín).
+- **Mazmorra:** constructor, propósito y destino, de 4 a 24 salas por nivel según el tamaño, con la arquitectura de su tema, su plano dibujado y una línea por sala (rasgo, terreno, ocupante, facción y botín). Detalle en la guía «Generador de mazmorras».
 - **Escena sin combate:** encuentros por terreno que no son peleas; también aparecen durante los viajes cuando el hexágono no tiene amenaza.
 - **Don oscuro:** quién lo ofrece, qué da y qué precio pide.
 - **Suceso en la fortaleza:** lo que pasa en la sede del grupo entre aventuras.

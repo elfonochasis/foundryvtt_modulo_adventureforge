@@ -67,7 +67,8 @@
             {{#if gen.needsWealth}}<label>{{localize "AF.Gen.Field.wealth"}} <select data-gen-opt="wealth">{{#each gen.wealths}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsPlace}}<label>{{localize "AF.Gen.Field.place"}} <select data-gen-opt="place">{{#each gen.places}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsDungeon}}<label>{{localize "AF.Dungeon.SizeLabel"}} <select data-gen-opt="dsize">{{#each gen.dsizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label>{{localize "AF.Dungeon.Theme"}} <select data-gen-opt="dtheme">{{#each gen.dthemes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+            <label>{{localize "AF.Dungeon.Theme"}} <select data-gen-opt="dtheme">{{#each gen.dthemes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <label>{{localize "AF.Dungeon.LevelsLabel"}} <select data-gen-opt="dlevels">{{#each gen.dlevels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             {{#if gen.needsSeason}}<label>{{localize "AF.Gen.Field.season"}} <select data-gen-opt="season">{{#each gen.seasons}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
             <button type="button" class="af-primary" data-action="genRoll"><i class="fa-solid fa-dice"></i> {{localize "AF.Gen.Roll"}}</button>
           </div>

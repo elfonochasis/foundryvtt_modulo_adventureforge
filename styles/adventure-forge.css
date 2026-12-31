@@ -2269,3 +2269,9 @@ svg.af-pt .af-city-iso .af-h-slot:not(.locked):not(.has-bld):hover .af-iso-plot,
 svg.af-pt .af-city-iso .af-h-slot.selected .af-iso-lot { fill-opacity: 0.6; stroke: #ffd76a; stroke-width: 2.5; }
 svg.af-pt .af-city-iso .af-h-plus { font-size: 34px; }
 svg.af-pt .af-city-iso text.af-h-label { font-size: 14px; }
+
+/* v2.42: ríos, caminos y pueblos del mapa del mundo */
+.af-rm-routes { pointer-events: none; }
+.af-rm-river { stroke: #2f6fb3; stroke-width: 5; stroke-linecap: round; opacity: 0.9; }
+.af-rm-road { stroke: #6b4a2a; stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linecap: round; opacity: 0.85; }
+.af-rm-town { fill: #f0e2c0; stroke: #2b2016; stroke-width: 1.5; }

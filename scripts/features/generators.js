@@ -7,7 +7,7 @@
  */
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { dungeonPlan, dungeonSVG, roomLines } from "./dungeon.js";
+import { dungeonPlan, dungeonSVG, roomLines, allLevels, factionLine } from "./dungeon.js";
 import { TERRAIN_PACK, newTerritory, newRealm, hexKey, HEX_DIRS, REALM_BANNERS, addTerrainPack } from "./realms.js";
 const scaleDC = dc => Math.round((Number(dc) || 0) * (Number(setting("dcScale")) || 1) + (Number(setting("dcOffset")) || 0));
 
@@ -414,13 +414,15 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "dungeon": {
-      const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme });
+      const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme, terrain: opts.terrain, levels: opts.levels });
+      const levels = allLevels(d), many = levels.length > 1;
+      const roomField = l => r => ({ key: `room${l.level}-${r.n}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${cap(r.type)}`, value: roomLines(r, l).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: ["entrance", "arrival"].includes(r.role) ? "" : r.role });
       out = {
         title: roll("poi.dungeon", rng), text: t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }),
-        data: d, html: dungeonSVG(d),
+        data: d, html: levels.map(l => `${many ? `<h4>${escapeHTML(t("Dungeon.LevelN", { n: l.level }))} · ${escapeHTML(t(`Dungeon.ThemeName.${l.theme}`))}</h4>` : ""}${dungeonSVG(l)}`).join(""),
         fields: [
-          F("theme", t(`Dungeon.ThemeName.${d.theme}`)), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
-          ...d.rooms.map(r => ({ key: `room${r.n}`, label: `${r.n}. ${cap(r.type)}`, value: roomLines(r).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: r.role === "entrance" ? "" : r.role }))
+          F("theme", t(`Dungeon.ThemeName.${d.theme}`) + (d.terrain ? ` · ${t(`Realm.TerrainName.${d.terrain}`)}` : "")), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
+          ...levels.flatMap(l => [...(factionLine(l) ? [{ key: `factions${l.level}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${t("Dungeon.FactionsTitle")}`, value: factionLine(l) }] : []), ...l.rooms.map(roomField(l))])
         ]
       };
       break;
@@ -643,7 +645,12 @@ export function encounterFor(terrainKey, rng = Math.random) {
 
 /** Ruido de valor 2D suavizado con varias octavas, con semilla. */
 function noise2D(seed) {
-  const h = (x, y) => { const n = hashString(`${seed}:${x}:${y}`); return n / 4294967296; };
+  // Mezcla final (la de MurmurHash3): sin ella la fila apenas cambiaba el valor y el relieve salía en franjas verticales
+  const h = (x, y) => {
+    let n = hashString(`${seed}:${x}:${y}`);
+    n ^= n >>> 16; n = Math.imul(n, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16;
+    return (n >>> 0) / 4294967296;
+  };
   const sm = v => v * v * (3 - 2 * v);
   const val = (x, y) => {
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0);
@@ -653,7 +660,15 @@ function noise2D(seed) {
   return (x, y) => (val(x, y) * 0.55 + val(x * 2.1, y * 2.1) * 0.3 + val(x * 4.3, y * 4.3) * 0.15);
 }
 
-export const WORLD_DEFAULTS = { cols: 14, rows: 10, seed: 0, shape: "continent", water: 25, mountains: 15, forest: 30, realms: 3, realmShare: 45, threats: 4, poiDensity: 18, fog: false, ruins: 4 };
+export const WORLD_DEFAULTS = { cols: 14, rows: 10, seed: 0, shape: "continent", climate: "temperate", water: 25, mountains: 15, forest: 30, rivers: 3, realms: 3, realmShare: 45, towns: 2, roads: true, threats: 4, poiDensity: 18, fog: false, ruins: 4 };
+/** Clima: desplaza temperatura y humedad de todo el mapa. */
+const CLIMATES = { temperate: [0, 0], cold: [-0.35, 0.05], warm: [0.25, 0.05], arid: [0.2, -0.3], wet: [0.05, 0.3] };
+/** Amenazas probables en cada terreno (se repite la clave para darle más peso). */
+const THREATS_BY_TERRAIN = {
+  swamp: ["undead", "undead", "monsters", "cult"], ruins: ["undead", "cult", "monsters"], forest: ["monsters", "bandits", "monsters"], jungle: ["monsters", "cult"],
+  mountains: ["monsters", "monsters", "bandits"], hills: ["bandits", "bandits", "monsters"], plains: ["bandits", "rebels", "monsters"], farmland: ["rebels", "bandits"],
+  desert: ["cult", "bandits", "undead"], volcano: ["cult", "monsters"], tundra: ["monsters", "undead"], coast: ["bandits", "monsters"]
+};
 
 /**
  * Plan de mundo sin guardar: territorios, reinos, amenazas y lugares de interés.
@@ -665,7 +680,8 @@ export async function planWorld(opts = {}) {
   const cols = Math.max(4, Math.min(40, Number(o.cols) || 14)), rows = Math.max(4, Math.min(30, Number(o.rows) || 10));
   const seed = Number(o.seed) || randomSeed();
   const rng = makeRng(seed);
-  const elev = noise2D(`${seed}e`), moist = noise2D(`${seed}m`);
+  const elev = noise2D(`${seed}e`), moist = noise2D(`${seed}m`), ridgeN = noise2D(`${seed}r`), isles = noise2D(`${seed}i`);
+  const [dT, dM] = CLIMATES[o.climate] ?? CLIMATES.temperate;
   const scale = 4.2 / Math.max(cols, rows);
   const cells = [];
   for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
@@ -675,14 +691,23 @@ export async function planWorld(opts = {}) {
       const dx = (col + 0.5) / cols - 0.5, dy = (row + 0.5) / rows - 0.5;
       e = e * 0.75 + (0.5 - Math.sqrt(dx * dx + dy * dy)) * 0.9;
     } else if (o.shape === "coast") e = e * 0.8 + ((col + 0.5) / cols) * 0.45 - 0.1;
-    const m = moist(col * scale * 2 + 7, row * scale * 2 + 3);
-    const temp = 1 - row / Math.max(1, rows - 1) * 0.8 - Math.max(0, e - 0.6) * 0.6;
-    cells.push({ q, r, col, row, e, m, temp });
+    // Archipiélago: muchas islas pequeñas (ruido fino que corta la tierra en pedazos)
+    else if (o.shape === "archipelago") e = e * 0.45 + isles(col * scale * 4.5, row * scale * 4.5) * 0.55;
+    // Tierras altas: todo sube y el agua queda en lagos de valle
+    else if (o.shape === "highlands") e = e * 0.7 + 0.25;
+    // Cordilleras: un ruido «de cresta» alarga las montañas en cadenas en vez de manchas
+    // (se aplica después de fijar el nivel del mar, para que las crestas no dejen valles inundados en franjas)
+    const rn = ridgeN(col * scale * 1.3 + 11, row * scale * 1.3 + 5), ridge = 1 - Math.abs(2 * rn - 1);
+    const m = Math.max(0, Math.min(1, moist(col * scale * 2 + 7, row * scale * 2 + 3) + dM));
+    const temp = 1 - row / Math.max(1, rows - 1) * 0.8 - Math.max(0, e - 0.6) * 0.6 + dT;
+    cells.push({ q, r, col, row, e, m, temp, ridge });
   }
   // Umbrales por percentil para respetar los porcentajes pedidos
   const sortedE = cells.map(c => c.e).sort((a, b) => a - b);
   const pct = p => sortedE[Math.max(0, Math.min(sortedE.length - 1, Math.floor(sortedE.length * p)))];
-  const sea = pct(Math.max(0, Math.min(0.7, Number(o.water) / 100)));
+  // Un archipiélago necesita mucha agua para que las islas se separen; en las tierras altas sólo quedan lagos de valle
+  const waterPct = o.shape === "archipelago" ? Math.max(Number(o.water), 55) : o.shape === "highlands" ? Math.min(Number(o.water), 12) : Number(o.water);
+  const sea = pct(Math.max(0, Math.min(0.7, waterPct / 100)));
   const mount = pct(Math.max(0.3, 1 - Math.max(0, Math.min(0.5, Number(o.mountains) / 100))));
   const hill = pct(Math.max(0.3, 1 - Math.max(0, Math.min(0.6, Number(o.mountains) / 100 * 1.8))));
   const land = cells.filter(c => c.e >= sea);
@@ -699,6 +724,11 @@ export async function planWorld(opts = {}) {
     else if (c.m < 0.3 && c.temp > 0.6) c.terrain = "desert";
     else if (c.e < sea + 0.03 && c.m > 0.55) c.terrain = "swamp";
     else c.terrain = "plains";
+    // Cordilleras: en tierra ya alta, la cresta del ruido alarga montañas y colinas en cadenas
+    if (c.e >= sea + 0.06 && !["mountains", "volcano"].includes(c.terrain) && Number(o.mountains) > 0) {
+      if (c.ridge > 0.9) c.terrain = c.temp < 0.25 ? "tundra" : "mountains";
+      else if (c.ridge > 0.8 && c.terrain !== "tundra") c.terrain = "hills";
+    }
   }
   // La costa sólo junto a tierra; el agua interior que no toca el borde es lago
   const isWater = c => c.terrain === "lake" || c.terrain === "coast";
@@ -706,10 +736,44 @@ export async function planWorld(opts = {}) {
   const landCells = cells.filter(c => !isWater(c));
   for (const c of landCells) if (c.terrain !== "mountains" && rng() < Number(o.ruins) / 100) c.terrain = "ruins";
 
+  // Ríos: nacen en lo alto (montañas y colinas) y bajan siempre hacia el vecino más bajo hasta el agua;
+  // si se atascan en un hoyo, allí queda un lago. Las orillas fértiles se vuelven cultivo (también en el desierto).
+  const dirTo = (a, b) => HEX_DIRS.findIndex(([dq, dr]) => a.q + dq === b.q && a.r + dr === b.r);
+  const sources = landCells.filter(c => ["mountains", "hills"].includes(c.terrain)).sort((a, b) => b.e - a.e);
+  const nRivers = Math.max(0, Math.min(12, Number(o.rivers) || 0));
+  const riverCells = new Set();
+  let made = 0;
+  for (let i = 0; i < sources.length && made < nRivers; i++) {
+    const src = sources[i];
+    if (riverCells.has(src) || nbs(src).some(n => riverCells.has(n))) continue;
+    const path = [src];
+    let cur = src;
+    for (let steps = 0; steps < cols + rows; steps++) {
+      const next = nbs(cur).filter(n => !path.includes(n)).sort((a, b) => a.e - b.e + (rng() - 0.5) * 0.02)[0];
+      if (!next) break;
+      if (next.e > cur.e + 0.02 && !isWater(next)) { if (path.length > 2 && cur.terrain !== "mountains") cur.terrain = "lake"; break; }
+      path.push(next);
+      if (isWater(next) || riverCells.has(next)) break;
+      cur = next;
+    }
+    if (path.length < 3) continue;
+    made++;
+    for (let k = 0; k < path.length - 1; k++) {
+      const a = path[k], b = path[k + 1];
+      (a.rivers ??= []).push(dirTo(a, b));
+      (b.rivers ??= []).push(dirTo(b, a));
+      if (!isWater(a)) riverCells.add(a);
+    }
+  }
+  for (const c of riverCells) if (["plains", "desert"].includes(c.terrain) && rng() < 0.55) c.terrain = "farmland";
+
   // Reinos: capitales lejos entre sí (muestreo del punto más lejano) y crecimiento por coste de marcha
   const moveCost = Object.fromEntries(TERRAIN_PACK.map(x => [x.key, x.moveCost]));
   const nRealms = Math.max(0, Math.min(10, Number(o.realms) || 0));
-  const candidates = landCells.filter(c => ["plains", "hills", "forest", "farmland"].includes(c.terrain));
+  const nearWater = c => riverCells.has(c) || nbs(c).some(isWater);
+  const okCap = landCells.filter(c => ["plains", "hills", "forest", "farmland"].includes(c.terrain));
+  // Las ciudades nacen junto a ríos y costas: si hay sitios así, se prefieren
+  const candidates = okCap.filter(nearWater).length >= Math.max(1, nRealms) ? okCap.filter(nearWater) : okCap;
   const dist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.q + a.r - b.q - b.r) + Math.abs(a.r - b.r)) / 2;
   const capitals = [];
   if (nRealms && candidates.length) {
@@ -752,17 +816,70 @@ export async function planWorld(opts = {}) {
     c.stability = c.realmIdx >= 0 ? 50 + Math.floor(rng() * 25) : 40;
     c.development = c.terrain === "city" ? 3 : 1;
   }
-  // Amenazas en tierra libre, lejos de las capitales
+  // Pueblos: en cada reino, junto a ríos o costas, lejos de la capital y entre sí
+  const nTowns = Math.max(0, Math.min(6, Number(o.towns) || 0));
+  for (const rl of realms) {
+    const mine = landCells.filter(c => c.realmIdx === rl.idx && c !== rl.capital && !["city", "mountains", "volcano", "ruins"].includes(c.terrain));
+    const spots = mine.filter(nearWater).concat(mine.filter(c => !nearWater(c)));
+    rl.towns = [];
+    for (const c of spots) {
+      if (rl.towns.length >= nTowns) break;
+      if (dist(c, rl.capital) < 2 || rl.towns.some(tw => dist(tw, c) < 2)) continue;
+      c.town = true; c.development = 2; c.population = Math.round((1400 + rng() * 1400) / 50) * 50;
+      if (!c.name) c.name = uniqueName();
+      rl.towns.push(c);
+    }
+  }
+  // Caminos: de cada capital a sus pueblos y a la capital más cercana, por donde menos cuesta marchar
+  const roadPath = (from, to) => {
+    const best = new Map([[from, 0]]), prev = new Map(), open = [[0, from]];
+    while (open.length) {
+      open.sort((a, b) => a[0] - b[0]);
+      const [d, c] = open.shift();
+      if (c === to) break;
+      if (d > (best.get(c) ?? Infinity)) continue;
+      for (const n of nbs(c)) {
+        if (isWater(n)) continue;
+        // Reusar un camino ya hecho sale más barato: la red se junta en vez de duplicarse
+        const nd = d + (n.roads?.length ? 0.4 : (moveCost[n.terrain] ?? 1));
+        if (nd < (best.get(n) ?? Infinity)) { best.set(n, nd); prev.set(n, c); open.push([nd, n]); }
+      }
+    }
+    if (!prev.has(to)) return;
+    for (let c = to; prev.has(c); c = prev.get(c)) {
+      const p = prev.get(c);
+      const a = dirTo(p, c), b = dirTo(c, p);
+      if (!(p.roads ??= []).includes(a)) p.roads.push(a);
+      if (!(c.roads ??= []).includes(b)) c.roads.push(b);
+    }
+  };
+  if (o.roads !== false && o.roads !== "false") {
+    for (const rl of realms) for (const tw of rl.towns) roadPath(rl.capital, tw);
+    for (const rl of realms) {
+      const other = realms.filter(x => x !== rl).sort((a, b) => dist(a.capital, rl.capital) - dist(b.capital, rl.capital))[0];
+      if (other && rl.idx < other.idx) roadPath(rl.capital, other.capital);
+    }
+  }
+  // Carácter de cada reino según el terreno que más abunda en sus tierras
+  for (const rl of realms) {
+    const count = {};
+    for (const c of landCells) if (c.realmIdx === rl.idx && c.terrain !== "city") count[c.terrain] = (count[c.terrain] ?? 0) + 1;
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "plains";
+    rl.terrain = top;
+    rl.description = cap(roll(`realm.culture.${top}`, rng) || roll("realm.culture.plains", rng));
+  }
+  // Amenazas en tierra libre, lejos de las capitales; su tipo depende del terreno
   const kinds = ["bandits", "monsters", "undead", "cult", "rebels"];
   const free = landCells.filter(c => c.realmIdx < 0 && c.terrain !== "city");
   const threats = [];
   for (let i = 0; i < Math.min(Number(o.threats) || 0, free.length); i++) {
     const c = free.splice(Math.floor(rng() * free.length), 1)[0];
-    threats.push({ cell: c, kind: rng.pick(kinds), level: 1 + Math.floor(rng() * 2) });
+    const pool = THREATS_BY_TERRAIN[c.terrain] ?? kinds;
+    threats.push({ cell: c, kind: pool[Math.floor(rng() * pool.length)], level: 1 + Math.floor(rng() * 2) });
   }
   // Lugares de interés (un paraje con algo dentro merece nombre)
   for (const c of landCells) if (rng() < Number(o.poiDensity) / 100) { c.pois = [poiFor(c.terrain, rng)]; if (!c.name) c.name = uniqueName(); }
-  return { seed, cols, rows, cells, realms, threats, fog: !!o.fog, opts: o };
+  return { seed, cols, rows, cells, realms, threats, riverCount: made, fog: !!o.fog, opts: o };
 }
 
 /** SVG pequeño con la vista previa de un plan (para el asistente). */
@@ -779,6 +896,11 @@ export function planPreviewSVG(plan, { size = 12 } = {}) {
     if (c.realmIdx >= 0) body += `<polygon points="${hex(x, y, size - 2.5)}" fill="${realmColors[c.realmIdx % realmColors.length]}" fill-opacity="0.35"/>`;
     if (c.pois?.length) body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff" stroke="#000" stroke-width="0.6"/>`;
   }
+  // Ríos y caminos: del centro al borde compartido con el vecino
+  const at = new Map(pts.map(p => [`${p.c.q},${p.c.r}`, p]));
+  const lines = (prop, style) => pts.flatMap(({ c, x, y }) => (c[prop] ?? []).map(d => { const n = at.get(`${c.q + HEX_DIRS[d][0]},${c.r + HEX_DIRS[d][1]}`); return n ? `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${((x + n.x) / 2).toFixed(1)}" y2="${((y + n.y) / 2).toFixed(1)}" ${style}/>` : ""; })).join("");
+  body += lines("rivers", `stroke="#2f6fb3" stroke-width="2" stroke-linecap="round"`) + lines("roads", `stroke="#6b4a2a" stroke-width="1.2" stroke-dasharray="2 1.5"`);
+  for (const { c, x, y } of pts) if (c.town) body += `<rect x="${(x - 2).toFixed(1)}" y="${(y - 2).toFixed(1)}" width="4" height="4" fill="#f0e2c0" stroke="#000" stroke-width="0.6"/>`;
   for (const th of plan.threats) {
     const p = pts.find(p => p.c === th.cell);
     if (p) body += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#a02a2a" stroke="#fff" stroke-width="0.8"/>`;
@@ -810,7 +932,7 @@ export async function applyWorldPlan(plan, { replace = false, offset = { q: 0, r
   for (const rl of plan.realms) {
     const f = { ...newFaction(), name: rl.name };
     factions.push(f);
-    const r = { ...newRealm(), name: rl.name, factionId: f.id, color: COLORS[(realms.length) % COLORS.length], img: `modules/adventure-forge/assets/icons/banners/${rl.banner}.svg` };
+    const r = { ...newRealm(), name: rl.name, factionId: f.id, color: COLORS[(realms.length) % COLORS.length], img: `modules/adventure-forge/assets/icons/banners/${rl.banner}.svg`, description: rl.description ?? "" };
     realms.push(r); realmIds.push(r);
   }
   const cellIds = new Map();
@@ -819,6 +941,7 @@ export async function applyWorldPlan(plan, { replace = false, offset = { q: 0, r
     const ter = newTerritory({
       name: c.name, q: c.q + Math.round(offset.q - offset.r / 2), r: c.r + offset.r, terrainId: terrainId(c.terrain), realmId: realm?.id ?? "",
       population: c.population, stability: c.stability, development: c.development, pois: c.pois ?? [], visible: true,
+      ...(c.rivers?.length ? { rivers: [...new Set(c.rivers)] } : {}), ...(c.roads?.length ? { roads: c.roads } : {}), ...(c.town ? { town: true } : {}),
       ...(plan.fog ? { explored: 0 } : {})
     });
     if (realm && c === plan.realms[c.realmIdx].capital) realm.capitalId = ter.id;

@@ -13,7 +13,19 @@
 
 ![Asistente Nuevo reino: estandarte y vista previa](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/asistente-reino.webp)
 
-El asistente **Nuevo mundo** genera un mapa de hexágonos con ruido de elevación y humedad: elige forma (continente, tierra abierta o costa), tamaño, porcentaje de agua, montañas, bosques y ruinas, número de reinos y la tierra que se reparten, amenazas y densidad de lugares de interés. La **semilla** repite el mismo mapa. Puede sustituir el mapa actual o añadirse a su derecha, y empezar con niebla de guerra.
+El asistente **Nuevo mundo** genera un mapa de hexágonos con ruido de elevación y humedad. Estas son sus opciones:
+- **Forma:** continente, tierra abierta, costa, archipiélago (muchas islas) o tierras altas (lagos de valle).
+- **Clima:** templado, frío, cálido, árido o húmedo. Cambia la temperatura y la humedad de todo el mapa: más tundra, más desierto o más selva.
+- **Tamaño** del mapa y porcentaje de agua, montañas, bosques y ruinas.
+- **Ríos:** nacen en las montañas y bajan hasta el mar o un lago; si se atascan en un hoyo, allí queda un lago. Sus orillas se vuelven tierra de cultivo, también en el desierto.
+- **Reinos y la tierra que se reparten.** Las capitales nacen junto a ríos o costas, y cada reino recibe un carácter según el terreno que más abunda en sus tierras (clanes mineros en la montaña, caravanas en el desierto…).
+- **Pueblos por reino:** junto al agua, lejos de la capital.
+- **Caminos:** unen cada capital con sus pueblos y con la capital vecina por donde menos cuesta marchar, y se juntan en una red.
+- **Amenazas** según el terreno (no muertos en pantanos y ruinas, bandidos en colinas y llanos, cultos en desiertos y volcanes) y densidad de lugares de interés.
+
+Las montañas salen en cordilleras. Ríos, caminos y pueblos se dibujan en el mapa del reino con cualquier estilo y en la vista previa del asistente. La **semilla** repite el mismo mapa. El mundo puede sustituir al mapa actual o añadirse a su derecha, y empezar con niebla de guerra.
+
+![Mundo con ríos, caminos y pueblos](https://raw.githubusercontent.com/elfonochasis/foundryvtt_modulo_adventureforge/main/docs/screenshots/mundo-rios.webp)
 
 
 ---

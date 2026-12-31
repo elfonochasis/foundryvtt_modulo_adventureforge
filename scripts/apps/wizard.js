@@ -79,22 +79,25 @@ export const WIZARDS = {
     icon: "fa-earth-europe", img: "presets/map",
     steps: [
       { id: "shape", fields: [
-        { name: "shape", type: "choice", options: ["continent", "open", "coast"], icons: { continent: "fa-earth-europe", open: "fa-mountain-sun", coast: "fa-water" } },
+        { name: "shape", type: "choice", options: ["continent", "open", "coast", "archipelago", "highlands"], icons: { continent: "fa-earth-europe", open: "fa-mountain-sun", coast: "fa-water", archipelago: "fa-umbrella-beach", highlands: "fa-mountain" } },
+        { name: "climate", type: "choice", options: ["temperate", "cold", "warm", "arid", "wet"], icons: { temperate: "fa-cloud-sun", cold: "fa-snowflake", warm: "fa-sun", arid: "fa-sun-plant-wilt", wet: "fa-cloud-showers-heavy" } },
         { name: "cols", type: "range", min: 6, max: 30, step: 1 }, { name: "rows", type: "range", min: 5, max: 22, step: 1 },
         { name: "seed", type: "number", dice: () => randomSeed() }
       ] },
       { id: "terrain", fields: [
         { name: "water", type: "range", min: 0, max: 60, step: 5, unit: "%" }, { name: "mountains", type: "range", min: 0, max: 40, step: 5, unit: "%" },
-        { name: "forest", type: "range", min: 0, max: 70, step: 5, unit: "%" }, { name: "ruins", type: "range", min: 0, max: 15, step: 1, unit: "%" }
+        { name: "forest", type: "range", min: 0, max: 70, step: 5, unit: "%" }, { name: "ruins", type: "range", min: 0, max: 15, step: 1, unit: "%" },
+        { name: "rivers", type: "range", min: 0, max: 10, step: 1 }
       ] },
       { id: "realms", fields: [
         { name: "realms", type: "range", min: 0, max: 8, step: 1 }, { name: "realmShare", type: "range", min: 10, max: 90, step: 5, unit: "%" },
+        { name: "towns", type: "range", min: 0, max: 5, step: 1 }, { name: "roads", type: "checkbox" },
         { name: "threats", type: "range", min: 0, max: 15, step: 1 }, { name: "poiDensity", type: "range", min: 0, max: 50, step: 2, unit: "%" },
         { name: "fog", type: "checkbox" }, { name: "replace", type: "checkbox" }
       ] }
     ],
     defaults: () => ({ ...WORLD_DEFAULTS, seed: randomSeed(), replace: !getList("territories").length }),
-    preview: async d => { const plan = await planWorld(d); return `${planPreviewSVG(plan)}<p class="af-wiz-stats">${t("Wizard.World.Stats", { land: plan.cells.filter(c => !["lake", "coast"].includes(c.terrain)).length, realms: plan.realms.length, threats: plan.threats.length, pois: plan.cells.filter(c => c.pois?.length).length })}</p>${plan.realms.length ? `<ul class="af-wiz-realms">${plan.realms.map(r => `<li><img src="${ICON(`banners/${r.banner}`)}" alt=""> ${escapeHTML(r.name)}</li>`).join("")}</ul>` : ""}`; },
+    preview: async d => { const plan = await planWorld(d); return `${planPreviewSVG(plan)}<p class="af-wiz-stats">${t("Wizard.World.Stats", { land: plan.cells.filter(c => !["lake", "coast"].includes(c.terrain)).length, realms: plan.realms.length, threats: plan.threats.length, pois: plan.cells.filter(c => c.pois?.length).length })}${t("Wizard.World.StatsExtra", { rivers: plan.riverCount ?? 0, towns: plan.cells.filter(c => c.town).length })}</p>${plan.realms.length ? `<ul class="af-wiz-realms">${plan.realms.map(r => `<li><img src="${ICON(`banners/${r.banner}`)}" alt=""> ${escapeHTML(r.name)}</li>`).join("")}</ul>` : ""}`; },
     finish: async d => {
       if (d.replace && getList("territories").length && !(await foundry.applications.api.DialogV2.confirm({ classes: dialogClasses(), window: { title: t("Wizard.World.Title") }, content: `<p>${t("Wizard.World.ReplaceWarn")}</p>` }))) return false;
       const plan = await planWorld(d);

@@ -650,6 +650,24 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       }
     }
 
+    // Ríos y caminos (del centro de cada hexágono al borde que comparte con el vecino) y pueblos
+    const gR = this.#el("g", { class: "af-rm-routes" }, root);
+    gTop.before(gR);
+    for (const kind of ["rivers", "roads"]) for (const ter of list) {
+      if (!ter[kind]?.length || hiddenDetail.has(ter.id)) continue;
+      const p = hexToPixel(ter.q, ter.r, SIZE);
+      for (const d of ter[kind]) {
+        const dir = HEX_DIRS[d];
+        if (!dir) continue;
+        const n = hexToPixel(ter.q + dir[0], ter.r + dir[1], SIZE);
+        this.#el("line", { x1: p.x, y1: p.y, x2: (p.x + n.x) / 2, y2: (p.y + n.y) / 2, class: kind === "rivers" ? "af-rm-river" : "af-rm-road" }, gR);
+      }
+    }
+    for (const ter of list) if (ter.town && !capitals.has(ter.id) && !hiddenDetail.has(ter.id)) {
+      const p = hexToPixel(ter.q, ter.r, SIZE);
+      this.#el("path", { d: `M${p.x - 7},${p.y + 9}v-7l7,-6l7,6v7z`, class: "af-rm-town" }, gR);
+    }
+
     // Fronteras entre reinos distintos
     const gB = this.#el("g", { class: "af-rm-borders" }, root);
     gTop.before(gB);

@@ -148,6 +148,10 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.42
+
+Los criterios de diseño de las mazmorras salen de la guía de mapas propia del proyecto: el plano nace de la historia (quién lo construyó y para qué), tiene más de un camino, bucles, atajos secretos y salas de tamaños distintos. Las facciones que se reparten una mazmorra son una idea de *Return of the Lazy Dungeon Master* y del *Codex of Chaos* (quién vive allí y cómo se llevan). La disposición de iglesias, fortalezas con patio y torres de varias plantas sigue la arquitectura histórica, no un libro concreto. Ríos que bajan de las montañas y ciudades junto al agua siguen la misma guía de mapas de región.
+
 ## Versión 2.41
 
 Ampliación de 265 tablas con 1.592 entradas nuevas por idioma, todas de redacción propia. Los temas salen de lo ya leído (los ocho libros de *Gygaxian Fantasy Worlds* y *Engineering Towns*, *The Codex of Chaos*, *The Great Book of Random Tables*, los toolkits de taberna, ciudad, terror, piratas, wuxia y golpes de Eduardo Camps y *Return of the Lazy Dungeon Master*), sin copiar entradas de ninguno.
