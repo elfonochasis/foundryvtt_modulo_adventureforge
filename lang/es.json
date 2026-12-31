@@ -5616,6 +5616,14 @@
         "groundHall": "Planta baja",
         "topHall": "Sala de la cima",
         "greatCave": "Gran caverna"
+      },
+      "WallLabel": "Muros",
+      "AnyWall": "Según el tema",
+      "Wall": {
+        "stone": "Piedra labrada",
+        "natural": "Roca natural",
+        "earth": "Tierra",
+        "ice": "Hielo"
       }
     },
     "Integration": {

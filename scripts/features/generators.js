@@ -414,7 +414,7 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "dungeon": {
-      const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme, terrain: opts.terrain, levels: opts.levels });
+      const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme, terrain: opts.terrain, levels: opts.levels, wall: opts.wall });
       const levels = allLevels(d), many = levels.length > 1;
       const roomField = l => r => ({ key: `room${l.level}-${r.n}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${cap(r.type)}`, value: roomLines(r, l).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: ["entrance", "arrival"].includes(r.role) ? "" : r.role });
       out = {
@@ -898,7 +898,15 @@ export function planPreviewSVG(plan, { size = 12 } = {}) {
   }
   // Ríos y caminos: del centro al borde compartido con el vecino
   const at = new Map(pts.map(p => [`${p.c.q},${p.c.r}`, p]));
-  const lines = (prop, style) => pts.flatMap(({ c, x, y }) => (c[prop] ?? []).map(d => { const n = at.get(`${c.q + HEX_DIRS[d][0]},${c.r + HEX_DIRS[d][1]}`); return n ? `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${((x + n.x) / 2).toFixed(1)}" y2="${((y + n.y) / 2).toFixed(1)}" ${style}/>` : ""; })).join("");
+  // Curvas que cruzan cada casilla de lado a lado; el punto de control movido en cada una hace los meandros (como en el mapa del reino)
+  const lines = (prop, style) => pts.map(({ c, x, y }) => {
+    const mids = (c[prop] ?? []).map(d => at.get(`${c.q + HEX_DIRS[d][0]},${c.r + HEX_DIRS[d][1]}`)).filter(Boolean).map(n => `${((x + n.x) / 2).toFixed(1)},${((y + n.y) / 2).toFixed(1)}`);
+    if (!mids.length) return "";
+    const h = (((c.q * 73856093) ^ (c.r * 19349663)) >>> 0) % 997 / 997, k2 = (h * 7.31) % 1;
+    const cx = (x + (h - 0.5) * size * 0.45).toFixed(1), cy = (y + (k2 - 0.5) * size * 0.45).toFixed(1);
+    const d = mids.length === 1 ? `M${cx},${cy}Q${x.toFixed(1)},${y.toFixed(1)} ${mids[0]}` : mids.slice(1).map(m => `M${mids[0]}Q${cx},${cy} ${m}`).join("");
+    return `<path d="${d}" fill="none" ${style}/>`;
+  }).join("");
   body += lines("rivers", `stroke="#2f6fb3" stroke-width="2" stroke-linecap="round"`) + lines("roads", `stroke="#6b4a2a" stroke-width="1.2" stroke-dasharray="2 1.5"`);
   for (const { c, x, y } of pts) if (c.town) body += `<rect x="${(x - 2).toFixed(1)}" y="${(y - 2).toFixed(1)}" width="4" height="4" fill="#f0e2c0" stroke="#000" stroke-width="0.6"/>`;
   for (const th of plan.threats) {

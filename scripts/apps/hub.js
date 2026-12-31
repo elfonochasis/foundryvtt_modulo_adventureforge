@@ -39,7 +39,7 @@ import { BattleSim } from "./battle-sim.js";
 import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
-import { DUNGEON_SIZES, DUNGEON_THEMES } from "../features/dungeon.js";
+import { DUNGEON_SIZES, DUNGEON_THEMES, WALL_STYLES } from "../features/dungeon.js";
 import { GENERATORS, GEN_GROUPS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
 import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES, clockView, spendTime, addTimer, removeTimer } from "../features/exploration.js";
 import { WIZARDS, Wizard } from "./wizard.js";
@@ -631,6 +631,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           history: g.history.map((h, index) => ({ index, title: h.title, label: h.label, img: h.img })),
           needsTerrain: ["encounter", "poi", "scene", "chase", "dungeon"].includes(g.kind), needsSeason: g.kind === "weather", needsDungeon: g.kind === "dungeon", roleLabels: Object.fromEntries(["entrance", "guard", "puzzle", "secret", "treasure", "boss"].map(k => [k, t(`Dungeon.Role.${k}`)])),
           dsizes: [{ value: "", label: t("Dungeon.AnySize") }, ...Object.keys(DUNGEON_SIZES).map(k => ({ value: k, label: t(`Dungeon.Size.${k}`), selected: k === g.dsize }))],
+          dwalls: [{ value: "", label: t("Dungeon.AnyWall") }, ...WALL_STYLES.map(k => ({ value: k, label: t(`Dungeon.Wall.${k}`), selected: k === g.dwall }))],
           dlevels: [1, 2, 3].map(n => ({ value: n, label: n === 1 ? t("Dungeon.AnyLevels") : t("Dungeon.LevelsOpt", { n }), selected: n === Number(g.dlevels || 1) })),
           dthemes: [{ value: "", label: t("Dungeon.AnyTheme") }, ...DUNGEON_THEMES.map(k => ({ value: k, label: t(`Dungeon.ThemeName.${k}`), selected: k === g.dtheme }))], needsWealth: g.kind === "pockets", needsPlace: g.kind === "search",
           wealths: [{ value: "", label: t("Gen.AnyWealth") }, ...["poor", "modest", "rich", "noble"].map(k => ({ value: k, label: t(`Gen.Wealth.${k}`), selected: k === g.wealth }))],
@@ -1409,7 +1410,7 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
   static async #genRoll(event, target) {
     const g = this._gen;
     if (target.dataset.kind) g.kind = target.dataset.kind;
-    const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0, wealth: g.wealth || undefined, place: g.place || undefined, size: g.dsize || undefined, theme: g.dtheme || undefined, levels: Number(g.dlevels) || 1 });
+    const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0, wealth: g.wealth || undefined, place: g.place || undefined, size: g.dsize || undefined, theme: g.dtheme || undefined, levels: Number(g.dlevels) || 1, wall: g.dwall || undefined });
     g.result = res;
     g.history = [res, ...g.history].slice(0, 8);
     this.render();

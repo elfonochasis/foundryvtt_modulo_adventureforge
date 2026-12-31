@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.44.0
+### Muros, puertas, agua y luces en las mazmorras
+
+- **Estilos de muro a tinta:**
+  - piedra labrada, con sillares por fuera del muro y dovelas en las salas redondas;
+  - roca natural, con haces de trazos y piedras sueltas;
+  - tierra, punteada;
+  - hielo, con grietas rectas que se ramifican.
+- El estilo sale del tema y del terreno (tundra: hielo; pantano, bosque y llanura: tierra), o se elige en el generador con el nuevo selector «Muros».
+- **Puertas en el hueco del muro de la sala,** con jambas, también en la escena de Foundry. Las secretas se ven como muro en el fondo de la escena.
+- **Mobiliario según el papel de la sala:** cofre, trono o nido, pedestal y antorchas, más fuentes, bancos, armeros y hongos.
+- **Agua, lava y hielo con orilla blanda,** que crecen por la sala sin tapar mobiliario ni pasillos; dibujo de lava con burbujas y de hielo con grietas.
+- **Escena de Foundry:** columnas, estatuas, rocas y fuentes tapan la vista, y hay luces en antorchas, braseros, círculos mágicos, hongos y lava.
+- **Mapa del mundo:** ríos y caminos en curvas que serpentean, en el mapa del reino y en la vista previa del asistente.
+- **Corregido:**
+  - unas cloacas podían quedar partidas en dos islas sin camino entre ellas;
+  - varios planos en la misma página (niveles, historial) podían mezclar sus máscaras de dibujo.
+
 ## 2.43.0
 ### Mazmorras a tinta
 

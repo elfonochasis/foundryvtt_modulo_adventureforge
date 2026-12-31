@@ -656,12 +656,14 @@ export class RealmMap extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     for (const kind of ["rivers", "roads"]) for (const ter of list) {
       if (!ter[kind]?.length || hiddenDetail.has(ter.id)) continue;
       const p = hexToPixel(ter.q, ter.r, SIZE);
-      for (const d of ter[kind]) {
-        const dir = HEX_DIRS[d];
-        if (!dir) continue;
-        const n = hexToPixel(ter.q + dir[0], ter.r + dir[1], SIZE);
-        this.#el("line", { x1: p.x, y1: p.y, x2: (p.x + n.x) / 2, y2: (p.y + n.y) / 2, class: kind === "rivers" ? "af-rm-river" : "af-rm-road" }, gR);
-      }
+      const dirs = ter[kind].filter(d => HEX_DIRS[d]);
+      if (!dirs.length) continue;
+      const mid = d => { const n = hexToPixel(ter.q + HEX_DIRS[d][0], ter.r + HEX_DIRS[d][1], SIZE); return `${((p.x + n.x) / 2).toFixed(1)},${((p.y + n.y) / 2).toFixed(1)}`; };
+      // Curvas que entran y salen por el centro de cada lado; el punto de control, algo movido en cada casilla, hace los meandros
+      const h = (((ter.q * 73856093) ^ (ter.r * 19349663)) >>> 0) % 997 / 997, k2 = (h * 7.31) % 1;
+      const cx = (p.x + (h - 0.5) * SIZE * 0.45).toFixed(1), cy = (p.y + (k2 - 0.5) * SIZE * 0.45).toFixed(1);
+      const d = dirs.length === 1 ? `M${cx},${cy}Q${p.x.toFixed(1)},${p.y.toFixed(1)} ${mid(dirs[0])}` : dirs.slice(1).map(b => `M${mid(dirs[0])}Q${cx},${cy} ${mid(b)}`).join("");
+      this.#el("path", { d, class: kind === "rivers" ? "af-rm-river" : "af-rm-road" }, gR);
     }
     for (const ter of list) if (ter.town && !capitals.has(ter.id) && !hiddenDetail.has(ter.id)) {
       const p = hexToPixel(ter.q, ter.r, SIZE);

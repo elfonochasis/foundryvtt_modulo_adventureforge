@@ -5616,6 +5616,14 @@
         "groundHall": "Ground floor",
         "topHall": "Top chamber",
         "greatCave": "Great cavern"
+      },
+      "WallLabel": "Walls",
+      "AnyWall": "By theme",
+      "Wall": {
+        "stone": "Dressed stone",
+        "natural": "Natural rock",
+        "earth": "Earth",
+        "ice": "Ice"
       }
     },
     "Integration": {

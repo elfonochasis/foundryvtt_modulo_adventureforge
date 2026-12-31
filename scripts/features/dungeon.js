@@ -36,6 +36,17 @@ const SHAPES = {
 const WIDE = new Set(["crypt", "temple", "fortress", "tower"]);
 /** ¿Es suelo? 1 sala, 2 pasillo, 3 agua (4 es una columna y cuenta como muro). */
 const isFloor = v => v === 1 || v === 2 || v === 3;
+/** Estilos de muro a tinta: piedra labrada (sillares), roca natural, tierra y hielo. */
+export const WALL_STYLES = ["stone", "natural", "earth", "ice"];
+const WALL_BY_THEME = { crypt: "stone", temple: "stone", fortress: "stone", tower: "stone", sewer: "stone", mine: "earth", cave: "natural", lair: "natural" };
+/** La piedra labrada no cambia; la roca y la tierra se vuelven hielo en la tundra y tierra en los terrenos blandos. */
+export function wallStyleFor(theme, terrain) {
+  const base = WALL_BY_THEME[theme] ?? "stone";
+  if (base === "stone") return base;
+  if (terrain === "tundra") return "ice";
+  return ["swamp", "forest", "jungle", "farmland", "plains"].includes(terrain) ? "earth" : base;
+}
+const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const EMPTY = /^(vacía|vacío|empty|nada|nothing)$/i;
 
@@ -166,6 +177,14 @@ const LAYOUTS = {
     const parent = rooms.map((_, i) => i), find = a => (parent[a] === a ? a : (parent[a] = find(parent[a])));
     for (const e of all.sort(() => rng() - 0.5)) { const [a, b] = e.map(find); if (a !== b) { parent[a] = b; tree.add(e); } }
     for (const e of all) if (tree.has(e) || rng() < 0.5) edges.push(e);
+    // Islas que dejan las celdas vacías de la retícula: se unen por el par de cámaras más cercano
+    for (let guard = 0; guard < rooms.length && new Set(rooms.map(r => find(r.id))).size > 1; guard++) {
+      const root = find(rooms[0].id);
+      let best = null;
+      for (const a of rooms) if (find(a.id) === root) for (const b of rooms) if (find(b.id) !== root) { const dd = Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy); if (!best || dd < best[2]) best = [a.id, b.id, dd]; }
+      edges.push([best[0], best[1]]);
+      parent[find(best[1])] = root;
+    }
     // Lo que quedó suelto se une a la cámara más cercana
     for (const r of rooms) if (!edges.some(e => e.includes(r.id)) && rooms.length > 1) edges.push([r.id, rooms.filter(o => o.id !== r.id).sort((a, b) => Math.abs(a.cx - r.cx) + Math.abs(a.cy - r.cy) - Math.abs(b.cx - r.cx) - Math.abs(b.cy - r.cy))[0].id]);
     const entry = rooms.reduce((m, r) => (r.x + r.y < m.x + m.y ? r : m), rooms[0]);
@@ -211,7 +230,7 @@ const LAYOUTS = {
 /* ---------------- Plano ---------------- */
 
 /** Mazmorra completa (con sus niveles, si se piden). */
-export function dungeonPlan(rng = Math.random, { size = null, theme = null, terrain = null, levels = 1 } = {}) {
+export function dungeonPlan(rng = Math.random, { size = null, theme = null, terrain = null, levels = 1, wall = null } = {}) {
   const terrainKey = THEMES_BY_TERRAIN[terrain] ? terrain : null;
   const pool = terrainKey ? THEMES_BY_TERRAIN[terrainKey] : DUNGEON_THEMES;
   const themeKey = DUNGEON_THEMES.includes(theme) ? theme : pool[Math.floor(rng() * pool.length)];
@@ -220,7 +239,7 @@ export function dungeonPlan(rng = Math.random, { size = null, theme = null, terr
   for (let i = 0; i < n; i++) {
     // Los niveles hondos de una cripta o un templo acaban en cuevas: la roca manda
     const th = i > 0 && ["crypt", "temple", "fortress"].includes(themeKey) && rng() < 0.5 ? "cave" : themeKey;
-    plans.push(levelPlan(rng, { size, theme: th, terrain: terrainKey, level: i + 1, last: i === n - 1 }));
+    plans.push(levelPlan(rng, { size, theme: th, terrain: terrainKey, level: i + 1, last: i === n - 1, wall: WALL_STYLES.includes(wall) ? wall : wallStyleFor(th, terrainKey) }));
   }
   const top = plans[0];
   top.levels = plans.slice(1);
@@ -228,7 +247,7 @@ export function dungeonPlan(rng = Math.random, { size = null, theme = null, terr
   return top;
 }
 
-function levelPlan(rng, { size, theme: themeKey, terrain, level, last }) {
+function levelPlan(rng, { size, theme: themeKey, terrain, level, last, wall = "stone" }) {
   const sizeKey = DUNGEON_SIZES[size] ? size : ["small", "average", "average", "large"][Math.floor(rng() * 4)];
   const [W, H, dice] = DUNGEON_SIZES[sizeKey];
   const want = rollDice(dice, rng);
@@ -334,6 +353,9 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last }) {
     const [ax, ay] = d.vertical ? [d.x, d.y + 1] : [d.x + 1, d.y], [bx, by] = d.vertical ? [d.x, d.y - 1] : [d.x - 1, d.y];
     if (grid[ay]?.[ax] === 2 && owner[ay][ax] === -1 && !doors.has(`${ax},${ay}`)) d.span = 2;
     else if (grid[by]?.[bx] === 2 && owner[by][bx] === -1 && !doors.has(`${bx},${by}`)) { d.span = 2; d.x = bx; d.y = by; }
+    // La puerta va en el hueco del muro de la sala, no en mitad del pasillo (side: hacia qué lado está la sala)
+    const [sx, sy] = d.vertical ? [1, 0] : [0, 1];
+    d.side = (owner[d.y + sy]?.[d.x + sx] ?? -1) >= 0 ? 1 : (owner[d.y - sy]?.[d.x - sx] ?? -1) >= 0 ? -1 : 0;
   }
   const doorCells = new Set([...doors.values()].flatMap(d => d.span === 2 ? [`${d.x},${d.y}`, d.vertical ? `${d.x},${d.y + 1}` : `${d.x + 1},${d.y}`] : [`${d.x},${d.y}`]));
   const rockAt = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && grid[y][x] === 0 && owner[y][x] === -1;
@@ -357,8 +379,8 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last }) {
     }
   }
   // Mobiliario según el tema y escombros por el suelo (sólo dibujo; no estorban el paso en la escena)
-  const PROPS = { crypt: ["sarcophagus", "sarcophagus", "statue", "bones"], temple: ["altar", "statue", "brazier"], fortress: ["table", "crates", "barrels", "bed"],
-    mine: ["crates", "barrels", "cart"], sewer: ["grate", "barrels"], tower: ["table", "books", "circle"], cave: ["bones", "boulder"], lair: ["bones", "boulder", "nest"] };
+  const PROPS = { crypt: ["sarcophagus", "sarcophagus", "statue", "bones"], temple: ["altar", "statue", "brazier", "pews", "fountain"], fortress: ["table", "crates", "barrels", "bed", "rack"],
+    mine: ["crates", "barrels", "cart"], sewer: ["grate", "barrels"], tower: ["table", "books", "circle"], cave: ["bones", "boulder", "mushrooms"], lair: ["bones", "boulder", "nest"] };
   const inner = (r, x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => grid[y + dy]?.[x + dx] === 1 && owner[y + dy][x + dx] === r.id);
   const rubble = [];
   for (const r of rooms) {
@@ -404,22 +426,63 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last }) {
   if (mid.length) role.set(mid[Math.floor(mid.length / 2)].id, "puzzle");
   const guard = order.find(r => !role.has(r.id) && r.depth === 1); if (guard) role.set(guard.id, "guard");
 
-  // Agua, lava o hielo según el terreno (y siempre agua en las cloacas)
-  const liquid = L.channels ? "water" : LIQUID[terrain] ?? null;
-  if (liquid && !L.channels) for (const r of rooms) {
-    if (role.get(r.id) === "entrance" || role.get(r.id) === "arrival" || r.w < 4 || r.h < 3 || rng() > 0.35) continue;
-    // Una charca o un reguero que deja al menos el borde de la sala transitable
-    const px = r.x + 1 + Math.floor(rng() * Math.max(1, r.w - 3)), py = r.y + 1 + Math.floor(rng() * Math.max(1, r.h - 2));
-    const pw = Math.max(1, Math.min(r.w - 2, 1 + Math.floor(rng() * 3))), ph = Math.max(1, Math.min(r.h - 2, 1 + Math.floor(rng() * 2)));
-    const props = new Set((r.props ?? []).map(([, x, y]) => `${r.x + x},${r.y + y}`));
-    for (let j = py; j < Math.min(py + ph, r.y + r.h - 1); j++) for (let i = px; i < Math.min(px + pw, r.x + r.w - 1); i++) if (grid[j][i] === 1 && owner[j][i] === r.id && !props.has(`${i},${j}`)) grid[j][i] = 3;
-    r.liquid = true;
+  // Mobiliario que cuenta qué es la sala: cofre del tesoro, trono o nido del jefe, pedestal de la prueba
+  const used = r => new Set(r.props.map(([, x, y]) => `${r.x + x},${r.y + y}`));
+  const placeIn = (r, kind, prefer = null) => {
+    const taken = used(r);
+    const free = [];
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (inner(r, x, y) && !taken.has(`${x},${y}`) && (x !== r.cx || y !== r.cy)) free.push([x, y]);
+    if (!free.length) return;
+    const [x, y] = prefer && free.some(([a, b]) => a === prefer[0] && b === prefer[1]) ? prefer : free[Math.floor(rng() * free.length)];
+    r.props.push([kind, x - r.x, y - r.y]);
+  };
+  const crafted = !ORGANIC.has(themeKey);
+  for (const r of rooms) {
+    const ro = role.get(r.id);
+    if (ro === "treasure") placeIn(r, "chest");
+    if (ro === "boss") placeIn(r, crafted ? "throne" : "nest", [r.cx, r.y + 1]);
+    if (ro === "puzzle") placeIn(r, "pedestal");
+    if (ro === "secret") placeIn(r, "chest");
+    // Antorchas en mitad de las paredes (luz en la escena); más en fortalezas y templos
+    const pTorch = { fortress: 0.85, temple: 0.8, tower: 0.6, crypt: 0.35, mine: 0.5, sewer: 0.2 }[themeKey] ?? 0;
+    if (ro === "entrance" || rng() < pTorch) {
+      const taken = used(r);
+      const spots = [[r.cx, r.y, 0], [r.cx, r.y + r.h - 1, 2], [r.x, r.cy, 3], [r.x + r.w - 1, r.cy, 1]].slice(0, r.w >= 7 || r.h >= 7 ? 4 : 2);
+      for (const [x, y, dir] of spots) {
+        const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir];
+        if (grid[y]?.[x] !== 1 || owner[y][x] !== r.id || isFloor(grid[y + dy]?.[x + dx] ?? 0) || taken.has(`${x},${y}`)) continue;
+        if (DIR4.some(([a, b]) => grid[y + b]?.[x + a] === 2 || doorCells.has(`${x + a},${y + b}`))) continue;
+        r.props.push(["torch", x - r.x, y - r.y, dir]);
+      }
+    }
   }
 
+  // Agua, lava o hielo según el terreno (y siempre agua en las cloacas): charcas de borde irregular que crecen
+  // casilla a casilla, sin tapar mobiliario ni la boca de los pasillos
+  const liquid = L.channels ? "water" : LIQUID[terrain] ?? null;
+  const puddle = (r, frac) => {
+    const taken = used(r);
+    const ok = (i, j) => grid[j]?.[i] === 1 && owner[j][i] === r.id && !taken.has(`${i},${j}`) && !DIR4.some(([a, b]) => grid[j + b]?.[i + a] === 2 || doorCells.has(`${i + a},${j + b}`));
+    const pool = [];
+    for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) if (ok(i, j)) pool.push([i, j]);
+    if (pool.length < 2) return;
+    const target = Math.max(2, Math.round(pool.length * frac));
+    const blob = [pool[Math.floor(rng() * pool.length)]], inB = new Set([blob[0].join()]);
+    for (let it = 0; it < target * 12 && blob.length < target; it++) {
+      const [i, j] = blob[Math.floor(rng() * blob.length)], [a, b] = DIR4[Math.floor(rng() * 4)];
+      if (!inB.has(`${i + a},${j + b}`) && ok(i + a, j + b)) { inB.add(`${i + a},${j + b}`); blob.push([i + a, j + b]); }
+    }
+    for (const [i, j] of blob) grid[j][i] = 3;
+    r.liquid = true;
+  };
+  if (liquid && !L.channels) for (const r of rooms) {
+    if (role.get(r.id) === "entrance" || role.get(r.id) === "arrival" || r.w < 4 || r.h < 3 || rng() > 0.35) continue;
+    puddle(r, 0.2 + rng() * 0.3);
+  }
   // Si el terreno pide agua y ninguna sala la ha recibido, la más grande se encharca
   if (liquid && !L.channels && !rooms.some(r => r.liquid)) {
     const big = rooms.filter(r => !["entrance", "arrival"].includes(role.get(r.id))).sort((a, b) => b.w * b.h - a.w * a.h)[0];
-    if (big) for (let j = big.y + 1; j < big.y + big.h - 1; j++) for (let i = big.x + 1; i < big.x + big.w - 1; i++) if (grid[j][i] === 1 && owner[j][i] === big.id && (i + j) % 3 !== 0 && i !== big.cx && j !== big.cy) { grid[j][i] = 3; big.liquid = true; }
+    if (big) puddle(big, 0.5);
   }
 
   // Facciones: dos grupos se reparten la mazmorra desde dos salas lejanas entre sí
@@ -484,7 +547,7 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last }) {
   }));
   const rubbleOut = rubble.map(([x, y]) => [+(x - ox).toFixed(2), +(y - oy).toFixed(2)]);
   return {
-    v: 2, size: sizeKey, theme: themeKey, layout: layoutKind, terrain, level, W: NW, H: NH, liquid, floors: L.floors ?? 0, floorW: L.floorW ?? 0, floorX: 1 - ox,
+    v: 2, size: sizeKey, theme: themeKey, layout: layoutKind, terrain, level, W: NW, H: NH, liquid, wall, floors: L.floors ?? 0, floorW: L.floorW ?? 0, floorX: 1 - ox,
     grid: cropped, soft, rubble: rubbleOut, doors: [...doors.values()].map(({ edge: e, ...d }) => d),
     stairs: stairs.map(([a, b]) => [rooms.find(r => r.id === a).n, rooms.find(r => r.id === b).n]),
     rooms: rooms.map(({ cx, cy, ...r }) => ({ ...r, cx, cy })),
@@ -544,14 +607,16 @@ export const allLevels = d => [d, ...(d.levels ?? [])];
 
 /* ---------------- Plano SVG ---------------- */
 
+let svgSeq = 0;
 const INK = "#161412", PAPER = "#fbfaf6", SHADE = "#cbc7be", GRIDC = "#c4bfb3";
-const LIQUID_FILL = { water: "#b9c8d0", lava: "#e4b79c", ice: "#e7eff2" };
+const LIQUID_FILL = { water: "#c3cfd5", lava: "#e3c0aa", ice: "#eef3f5" };
 /** Azar fijo por casilla: el mismo plano se dibuja siempre igual. */
 const hsh = (x, y, k = 0) => { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k, 1442695041)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; };
 
 /** Segmentos de muro entre suelo y roca, unidos cuando siguen en línea. */
 export function wallSegments(d) {
-  const floor = (x, y) => isFloor(d.grid[y]?.[x] ?? 0);
+  // Las columnas no cuentan aquí: van como obstáculos pequeños en obstacleSegments
+  const floor = (x, y) => { const v = d.grid[y]?.[x] ?? 0; return isFloor(v) || v === 4; };
   const segs = [];
   for (let y = 0; y <= d.H; y++) {
     let start = null;
@@ -571,6 +636,34 @@ export function wallSegments(d) {
   }
   return segs;
 }
+
+/** Obstáculos que tapan la vista en la escena: columnas, estatuas, rocas y fuentes (un cuadrado pequeño cada uno). */
+export function obstacleSegments(d) {
+  const out = [];
+  const sq = (x, y, a, b) => out.push([x + a, y + a, x + b, y + a], [x + b, y + a, x + b, y + b], [x + b, y + b, x + a, y + b], [x + a, y + b, x + a, y + a]);
+  for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) if (d.grid[y][x] === 4) sq(x, y, 0.18, 0.82);
+  for (const r of d.rooms) for (const [k, x, y] of r.props ?? []) if (["statue", "boulder", "fountain"].includes(k)) sq(r.x + x, r.y + y, 0.2, 0.8);
+  return out;
+}
+
+/** Fuentes de luz del plano, en casillas: antorchas, braseros, círculos, hongos y lava. */
+export function lightSources(d) {
+  const out = [];
+  for (const r of d.rooms) for (const [k, x, y, dir] of r.props ?? []) {
+    const cx = r.x + x + 0.5, cy = r.y + y + 0.5;
+    if (k === "torch") { const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir ?? 0]; out.push({ kind: "torch", x: cx + dx * 0.3, y: cy + dy * 0.3 }); }
+    else if (["brazier", "circle", "mushrooms"].includes(k)) out.push({ kind: k, x: cx, y: cy });
+  }
+  if (d.liquid === "lava") for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) if (d.grid[y][x] === 3 && x % 3 === 1 && y % 3 === 1) out.push({ kind: "lava", x: x + 0.5, y: y + 0.5 });
+  return out;
+}
+
+/** Cómo luce cada fuente en Foundry: luz viva y tenue en casillas, color y animación. */
+const LIGHT_LOOK = {
+  torch: { bright: 1, dim: 3.5, color: "#ff9d4a", animation: "torch" }, brazier: { bright: 2, dim: 4.5, color: "#ff8a3a", animation: "torch" },
+  circle: { bright: 0.5, dim: 2.5, color: "#9a6bff", animation: "pulse" }, mushrooms: { bright: 0.3, dim: 2, color: "#7fd18a", animation: "pulse" },
+  lava: { bright: 1, dim: 3, color: "#ff5a1f", animation: "fog" }
+};
 
 /**
  * Contorno de las cuevas por «marching squares» entre centros de casilla, con el corte movido al azar:
@@ -600,7 +693,7 @@ export function caveOutline(d) {
 }
 
 /** Mobiliario a tinta en la casilla (x, y), con c = tamaño de casilla. */
-function propSVG(kind, x, y, c, salt) {
+function propSVG(kind, x, y, c, salt, dir = 0) {
   const X = v => (x + v) * c, Y = v => (y + v) * c, sw = c * 0.06, st = `fill="${PAPER}" stroke="${INK}" stroke-width="${sw.toFixed(2)}"`;
   const rot = hsh(x, y, salt) < 0.5;
   const R = (a, b, w, h, extra = "") => rot ? `<rect x="${X(b)}" y="${Y(a)}" width="${h * c}" height="${w * c}" ${st}${extra}/>` : `<rect x="${X(a)}" y="${Y(b)}" width="${w * c}" height="${h * c}" ${st}${extra}/>`;
@@ -621,6 +714,18 @@ function propSVG(kind, x, y, c, salt) {
     case "books": return R(0.05, 0.3, 0.9, 0.4) + [0.2, 0.35, 0.5, 0.65, 0.8].map(v => L(v, 0.3, v, 0.7)).join("");
     case "circle": return C(0.5, 0.5, 0.46) + C(0.5, 0.5, 0.36);
     case "nest": return C(0.5, 0.5, 0.38) + C(0.5, 0.5, 0.22) + L(0.2, 0.5, 0.8, 0.5);
+    case "chest": return R(0.18, 0.28, 0.64, 0.44) + L(0.18, 0.42, 0.82, 0.42) + `<rect x="${X(0.45)}" y="${Y(0.4)}" width="${c * 0.1}" height="${c * 0.12}" fill="${INK}"/>`;
+    case "throne": return R(0.15, 0.08, 0.7, 0.22) + R(0.22, 0.3, 0.56, 0.5) + R(0.12, 0.3, 0.12, 0.45) + R(0.76, 0.3, 0.12, 0.45);
+    case "pedestal": return R(0.2, 0.2, 0.6, 0.6) + C(0.5, 0.5, 0.17);
+    case "rack": return R(0.05, 0.55, 0.9, 0.18) + [0.2, 0.4, 0.6, 0.8].map(v => L(v, 0.55, v + 0.08, 0.12)).join("");
+    case "pews": return R(0.06, 0.16, 0.88, 0.22) + R(0.06, 0.6, 0.88, 0.22);
+    case "fountain": return C(0.5, 0.5, 0.44) + `<circle cx="${X(0.5)}" cy="${Y(0.5)}" r="${c * 0.32}" fill="#c3cfd5" stroke="${INK}" stroke-width="${sw.toFixed(2)}"/>` + C(0.5, 0.5, 0.09);
+    case "mushrooms": return C(0.3, 0.35, 0.12) + C(0.62, 0.3, 0.09) + C(0.55, 0.66, 0.14) + C(0.25, 0.7, 0.06);
+    case "torch": {
+      // En la pared: punto negro con rayos hacia la sala
+      const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir], tx = 0.5 + dx * 0.36, ty = 0.5 + dy * 0.36;
+      return `<circle cx="${X(tx)}" cy="${Y(ty)}" r="${c * 0.1}" fill="${INK}"/>` + [-0.6, 0, 0.6].map(a => { const ang = Math.atan2(-dy, -dx) + a; return L(tx + Math.cos(ang) * 0.16, ty + Math.sin(ang) * 0.16, tx + Math.cos(ang) * 0.3, ty + Math.sin(ang) * 0.3); }).join("");
+    }
     case "boulder": { const pts = Array.from({ length: 7 }, (_, k) => { const a = k / 7 * Math.PI * 2, rr = 0.3 + hsh(x, y, salt + k) * 0.14; return `${X(0.5 + Math.cos(a) * rr).toFixed(1)},${Y(0.5 + Math.sin(a) * rr).toFixed(1)}`; }).join(" "); return `<polygon points="${pts}" ${st}/>`; }
     default: return "";
   }
@@ -656,30 +761,74 @@ export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}
   // Cuevas: contorno quebrado (el mismo que usa la escena para los muros)
   const cave = caveOutline(d).pieces.map(pts => `M${pts.map(([a, b]) => `${n1(a * c)},${n1(b * c)}`).join("L")}z`).join("");
   const shapes = `<path d="${runs}${cave}"/>${blobs}`;
-  // Roca rayada: haces de tres trazos sobre una retícula fina, cada uno con su ángulo, sólo cerca del suelo
-  let hatch = "";
-  const step = 0.24;
+  // Textura de la roca según el estilo de muro, sólo cerca del suelo:
+  // piedra y roca natural, haces de tres trazos; tierra, punteado; hielo, grietas rectas que se ramifican
+  const style = WALL_STYLES.includes(d.wall) ? d.wall : d.soft?.some(row => row.includes(2)) ? "natural" : "stone";
+  const pebble = (x, y, rr, seed) => `<polygon points="${Array.from({ length: 6 }, (_, k) => { const a = k / 6 * Math.PI * 2 + seed * 6, q = rr * (0.7 + hsh(k, Math.round(seed * 1e4), 5) * 0.5); return `${n1((x + Math.cos(a) * q) * c)},${n1((y + Math.sin(a) * q) * c)}`; }).join(" ")}"/>`;
+  let hatch = "", dots = "", pebbles = "";
+  const step = style === "earth" ? 0.13 : style === "ice" ? 0.4 : 0.24, reach = style === "ice" ? 0.75 : 0.55;
   for (let v = 0; v < d.H; v += step) for (let u = 0; u < d.W; u += step) {
-    const px = u + (hsh(u * 10, v * 10, 7) - 0.5) * 0.12, py = v + (hsh(u * 10, v * 10, 8) - 0.5) * 0.12;
+    const h = k => hsh(Math.round(u * 100), Math.round(v * 100), k);
+    const px = u + (h(7) - 0.5) * step * 0.5, py = v + (h(8) - 0.5) * step * 0.5;
     const cx0 = Math.floor(px), cy0 = Math.floor(py);
     if (solid(cx0, cy0)) continue;
     let dist = 9;
     for (let y = cy0 - 2; y <= cy0 + 2; y++) for (let x = cx0 - 2; x <= cx0 + 2; x++) if (solid(x, y)) dist = Math.min(dist, Math.hypot(Math.max(x - px, 0, px - x - 1), Math.max(y - py, 0, py - y - 1)));
-    if (dist > 0.55 + hsh(u * 10, v * 10, 9) * 0.6) continue;
-    const a = hsh(u * 10, v * 10, 10) * Math.PI, ca = Math.cos(a), sa = Math.sin(a), Ll = 0.14 * (0.85 + hsh(u * 10, v * 10, 11) * 0.3);
+    if (dist > reach + h(9) * 0.6) continue;
+    if (style === "earth") {
+      const rr = c * (0.015 + h(10) * 0.035) * Math.max(0.3, 1.2 - dist * 0.6);
+      dots += `M${n1(px * c - rr)},${n1(py * c)}a${n1(rr)},${n1(rr)} 0 1,0 ${n1(rr * 2)},0a${n1(rr)},${n1(rr)} 0 1,0 ${n1(-rr * 2)},0`;
+      if (h(12) < 0.025) pebbles += pebble(px, py, 0.06 + h(13) * 0.06, h(14));
+      continue;
+    }
+    if (style === "ice") {
+      // Grietas en ángulos de 60º, a veces con una rama
+      const a = Math.floor(h(10) * 6) * Math.PI / 3 + (h(11) - 0.5) * 0.3, Ll = 0.18 + h(12) * 0.22;
+      const ex = px + Math.cos(a) * Ll, ey = py + Math.sin(a) * Ll;
+      hatch += `M${n1(px * c)},${n1(py * c)}L${n1(ex * c)},${n1(ey * c)}`;
+      if (h(13) < 0.45) { const b = a + (h(14) < 0.5 ? 1 : -1) * Math.PI / 3; hatch += `M${n1(ex * c)},${n1(ey * c)}l${n1(Math.cos(b) * Ll * 0.6 * c)},${n1(Math.sin(b) * Ll * 0.6 * c)}`; }
+      continue;
+    }
+    const a = h(10) * Math.PI, ca = Math.cos(a), sa = Math.sin(a), Ll = 0.14 * (0.85 + h(11) * 0.3);
     for (const k of [-1, 0, 1]) {
       const ox = -sa * k * 0.075, oy = ca * k * 0.075;
       hatch += `M${n1((px + ox - ca * Ll) * c)},${n1((py + oy - sa * Ll) * c)}l${n1(ca * Ll * 2 * c)},${n1(sa * Ll * 2 * c)}`;
     }
+    if (style === "natural" && h(12) < 0.04) pebbles += pebble(px, py, 0.05 + h(13) * 0.07, h(14));
   }
-  // Agua, lava o hielo
-  let liquid = "";
+  // Piedra labrada: una hilera de sillares por fuera de cada muro recto y un anillo de dovelas en las salas redondas
+  let blocks = "";
+  if (style === "stone") {
+    const rock = (x, y) => !solid(x, y);
+    const B = (x, y, w, hh) => { blocks += `M${n1(x * c)},${n1(y * c)}h${n1(w * c)}v${n1(hh * c)}h${n1(-w * c)}z`; };
+    for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) {
+      if (!solid(x, y) || soft(x, y) !== 0) continue;
+      const dep = 0.3 + hsh(x, y, 31) * 0.08, cut0 = 0.35 + hsh(x, y, 32) * 0.3;
+      if (rock(x, y - 1)) { B(x, y - dep, cut0, dep); B(x + cut0, y - dep, 1 - cut0, dep); }
+      if (rock(x, y + 1)) { B(x, y + 1, 1 - cut0, dep); B(x + 1 - cut0, y + 1, cut0, dep); }
+      if (rock(x - 1, y)) { B(x - dep, y, dep, cut0); B(x - dep, y + cut0, dep, 1 - cut0); }
+      if (rock(x + 1, y)) { B(x + 1, y, dep, 1 - cut0); B(x + 1, y + 1 - cut0, dep, cut0); }
+      // Esquinas salientes: el sillar de la esquina
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) if (rock(x + sx, y) && rock(x, y + sy) && rock(x + sx, y + sy)) B(sx < 0 ? x - 0.34 : x + 1, sy < 0 ? y - 0.34 : y + 1, 0.34, 0.34);
+    }
+    for (const r of d.rooms) if (r.shape === "round") {
+      const ox = r.x + r.w / 2, oy = r.y + r.h / 2, R0 = Math.min(r.w, r.h) / 2 + 0.1, R1 = R0 + 0.36, N = Math.max(12, Math.round(Math.PI * 2 * R0 / 0.55));
+      const P = (rr, a) => `${n1((ox + Math.cos(a) * rr) * c)},${n1((oy + Math.sin(a) * rr) * c)}`;
+      for (let k = 0; k < N; k++) { const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2; blocks += `M${P(R0, a0)}L${P(R1, a0)}L${P(R1, a1)}L${P(R0, a1)}z`; }
+    }
+  }
+  const HALO = { stone: SHADE, natural: SHADE, earth: "#dcd6c8", ice: "#dfe5e8" }[style];
+  // Agua, lava o hielo: charcas de orilla blanda (círculos unidos); en las cloacas, canales rectos
+  const flat = d.theme === "sewer";
+  let liqShapes = "";
   for (let y = 0; y < d.H; y++) {
     let run = null;
     for (let x = 0; x <= d.W; x++) {
       const on = x < d.W && d.grid[y][x] === 3;
+      if (on && !flat) liqShapes += `<circle cx="${n1((x + 0.5 + (hsh(x, y, 41) - 0.5) * 0.2) * c)}" cy="${n1((y + 0.5 + (hsh(x, y, 42) - 0.5) * 0.2) * c)}" r="${n1((0.6 + hsh(x, y, 43) * 0.14) * c)}"/>`;
+      if (!flat) continue;
       if (on && run === null) run = x;
-      if (!on && run !== null) { liquid += `M${run * c},${y * c}h${(x - run) * c}v${c}h${-(x - run) * c}z`; run = null; }
+      if (!on && run !== null) { liqShapes += `<rect x="${run * c}" y="${y * c}" width="${(x - run) * c}" height="${c}"/>`; run = null; }
     }
   }
   // Columnas: redondas en templos y torres, cuadradas en el resto
@@ -689,23 +838,36 @@ export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}
     cols += roundCols ? `<circle cx="${(x + 0.5) * c}" cy="${(y + 0.5) * c}" r="${c * 0.32}"/>` : `<rect x="${x * c + c * 0.18}" y="${y * c + c * 0.18}" width="${c * 0.64}" height="${c * 0.64}"/>`;
   }
   // Mobiliario y escombros
-  const props = d.rooms.flatMap(r => (r.props ?? []).map(([k, x, y], i) => propSVG(k, r.x + x, r.y + y, c, r.n * 7 + i))).join("");
+  const props = d.rooms.flatMap(r => (r.props ?? []).map(([k, x, y], i) => propSVG(k, r.x + x, r.y + y, c, r.n * 7 + i, r.props[i][3] ?? 0))).join("");
   const rubble = (d.rubble ?? []).map(([x, y], i) => {
     const pts = Array.from({ length: 5 }, (_, k) => { const a = k / 5 * Math.PI * 2 + hsh(i, k, 3), rr = (0.05 + hsh(i, k, 4) * 0.06); return `${n1((x + Math.cos(a) * rr) * c)},${n1((y + Math.sin(a) * rr) * c)}`; }).join(" ");
     return `<polygon points="${pts}"/>`;
   }).join("");
+  // Puertas en el hueco del muro de la sala, con jambas de piedra a los lados (en roca viva, sin jambas)
   const doorMark = dr => {
-    if (dr.kind === "arch") return "";
-    if (dr.kind === "secret" && !secrets) return "";
-    const span = dr.span ?? 1;
-    const cx = dr.vertical ? dr.x * c + c / 2 : dr.x * c + span * c / 2, cy = dr.vertical ? dr.y * c + span * c / 2 : dr.y * c + c / 2;
-    const l = c * (span - 0.25), s2 = c * 0.3;
-    const [w, h] = dr.vertical ? [s2, l] : [l, s2];
-    if (dr.kind === "secret") return `<text x="${cx}" y="${cy + c * 0.22}" font-size="${c * 0.62}" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Signika, sans-serif">S</text>`;
-    const base = `<rect x="${n1(cx - w / 2)}" y="${n1(cy - h / 2)}" width="${n1(w)}" height="${n1(h)}" fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.08)}"/>`;
-    if (dr.kind === "locked") return base + `<rect x="${n1(cx - c * 0.07)}" y="${n1(cy - c * 0.07)}" width="${n1(c * 0.14)}" height="${n1(c * 0.14)}" fill="${INK}"/>`;
-    if (dr.kind === "trapped") return base + `<path d="M${n1(cx - w / 2)},${n1(cy - h / 2)}L${n1(cx + w / 2)},${n1(cy + h / 2)}M${n1(cx + w / 2)},${n1(cy - h / 2)}L${n1(cx - w / 2)},${n1(cy + h / 2)}" stroke="${INK}" stroke-width="${n1(c * 0.06)}"/>`;
-    return base;
+    // En roca viva el muro es quebrado: la puerta se queda en mitad de la casilla, como en la escena
+    const rough = (d.soft?.[dr.y]?.[dr.x] ?? 0) === 2;
+    const span = dr.span ?? 1, side = rough ? 0 : dr.side ?? 0, k = ((dr.vertical ? dr.x : dr.y) + 0.5 + side * 0.5) * c;
+    const a0 = (dr.vertical ? dr.y : dr.x) * c, a1 = a0 + span * c, am = (a0 + a1) / 2;
+    const P = (a, o) => (dr.vertical ? [k + o, a] : [a, k + o]);
+    const box = (b0, b1, th, attrs) => { const [x0, y0] = P(b0, -th / 2), [x1, y1] = P(b1, th / 2); return `<rect x="${n1(Math.min(x0, x1))}" y="${n1(Math.min(y0, y1))}" width="${n1(Math.abs(x1 - x0))}" height="${n1(Math.abs(y1 - y0))}" ${attrs}/>`; };
+    const line = (b0, o0, b1, o1, w) => { const [x0, y0] = P(b0, o0), [x1, y1] = P(b1, o1); return `<line x1="${n1(x0)}" y1="${n1(y0)}" x2="${n1(x1)}" y2="${n1(y1)}" stroke="${INK}" stroke-width="${n1(w)}"/>`; };
+    const jambs = rough ? "" : box(a0 - c * 0.1, a0 + c * 0.12, c * 0.44, `fill="${INK}"`) + box(a1 - c * 0.12, a1 + c * 0.1, c * 0.44, `fill="${INK}"`);
+    if (dr.kind === "arch") return jambs;
+    if (dr.kind === "secret") {
+      // En la escena se ve como muro; en el plano del director, muro con una S del lado del pasillo
+      const wall = box(a0, a1, c * 0.24, `fill="${INK}"`);
+      if (rough) { const [tx, ty] = P(am, 0); return !secrets ? "" : `<text x="${n1(tx)}" y="${n1(ty + c * 0.2)}" font-size="${n1(c * 0.55)}" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Signika, sans-serif">S</text>`; }
+      if (!secrets) return wall;
+      const [tx, ty] = P(am, -side * c * 0.5);
+      return wall + `<text x="${n1(tx)}" y="${n1(ty + c * 0.2)}" font-size="${n1(c * 0.55)}" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Signika, sans-serif">S</text>`;
+    }
+    const th = c * 0.26;
+    let out = jambs + box(a0 + c * 0.12, a1 - c * 0.12, th, `fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.07)}"`);
+    if (span > 1) out += line(am, -th / 2, am, th / 2, c * 0.07);
+    if (dr.kind === "locked") out += box(am - c * 0.08, am + c * 0.08, c * 0.16, `fill="${INK}"`);
+    if (dr.kind === "trapped") out += line(am - c * 0.16, -th / 2, am + c * 0.16, th / 2, c * 0.06) + line(am - c * 0.16, th / 2, am + c * 0.16, -th / 2, c * 0.06);
+    return out;
   };
   // Escaleras: peldaños que se estrechan, en la esquina de la sala
   const stairRooms = d.rooms.filter(r => ["boss", "descent", "arrival"].includes(r.role) || r.stairsUp || r.stairsDown);
@@ -721,17 +883,26 @@ export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}
     const ring = r.role === "boss" ? "#8e2a1e" : r.faction === 1 ? "#24476b" : r.faction === 2 ? "#5e2f5e" : INK;
     return `<circle cx="${x}" cy="${y}" r="${rr}" fill="${PAPER}" stroke="${ring}" stroke-width="${n1(c * 0.09)}"/><text x="${x}" y="${n1(y + rr * 0.38)}" font-size="${n1(rr * 1.05)}" font-weight="700" text-anchor="middle" fill="${ring}" font-family="Signika, sans-serif">${r.n}</text>`;
   }).join("") : "";
-  const id = `afdg${Math.floor(hsh(d.W, d.H, d.rooms.length) * 1e6)}`;
+  // Id propio por dibujo: varios planos en la misma página (niveles, historial) no deben compartir máscaras
+  const id = `afdg${++svgSeq}x${Math.floor(hsh(d.W, d.H, d.rooms.length) * 1e4)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="af-dungeon-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeHTML(t("Dungeon.Map"))}">
 <defs><clipPath id="${id}-f">${shapes}</clipPath>
+${liqShapes ? `<filter id="${id}-goo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${n1(c * (flat ? 0.02 : 0.3))}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${flat ? "1 0" : "16 -7"}"/></filter>
+<filter id="${id}-gooo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${n1(c * (flat ? 0.02 : 0.3))}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${flat ? "1 0" : "16 -7"}"/><feMorphology operator="dilate" radius="${n1(c * 0.06)}"/></filter>
+<mask id="${id}-l" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="#fff" filter="url(#${id}-goo)">${liqShapes}</g></mask>
+<mask id="${id}-lo" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="#fff" filter="url(#${id}-gooo)">${liqShapes}</g></mask>` : ""}
 <pattern id="${id}-g" width="${c}" height="${c}" patternUnits="userSpaceOnUse"><path d="M${c},0H0V${c}" fill="none" stroke="${GRIDC}" stroke-width="${n1(c * 0.035)}"/></pattern>
-<pattern id="${id}-w" width="${c}" height="${c / 2}" patternUnits="userSpaceOnUse"><path d="M0,${c / 4}q${c / 4},${-c / 6} ${c / 2},0t${c / 2},0" fill="none" stroke="rgba(22,20,18,.35)" stroke-width="${n1(c * 0.045)}"/></pattern></defs>
+<pattern id="${id}-water" width="${c}" height="${c / 2}" patternUnits="userSpaceOnUse"><path d="M0,${c / 4}q${c / 4},${-c / 6} ${c / 2},0t${c / 2},0" fill="none" stroke="rgba(22,20,18,.35)" stroke-width="${n1(c * 0.045)}"/></pattern>
+<pattern id="${id}-lava" width="${c * 0.7}" height="${c * 0.7}" patternUnits="userSpaceOnUse"><circle cx="${n1(c * 0.2)}" cy="${n1(c * 0.25)}" r="${n1(c * 0.08)}" fill="none" stroke="rgba(22,20,18,.45)" stroke-width="${n1(c * 0.04)}"/><circle cx="${n1(c * 0.52)}" cy="${n1(c * 0.55)}" r="${n1(c * 0.05)}" fill="rgba(22,20,18,.4)"/></pattern>
+<pattern id="${id}-ice" width="${c}" height="${c}" patternUnits="userSpaceOnUse"><path d="M${n1(c * 0.1)},${n1(c * 0.8)}L${n1(c * 0.45)},${n1(c * 0.35)}L${n1(c * 0.9)},${n1(c * 0.25)}M${n1(c * 0.45)},${n1(c * 0.35)}L${n1(c * 0.55)},${n1(c * 0.05)}" fill="none" stroke="rgba(22,20,18,.3)" stroke-width="${n1(c * 0.035)}"/></pattern></defs>
 <rect width="${W}" height="${H}" fill="${PAPER}"/>
-<path d="${hatch}" stroke="${INK}" stroke-width="${n1(c * 0.05)}" stroke-linecap="round" fill="none"/>
-<g fill="${SHADE}" stroke="${SHADE}" stroke-width="${n1(c * 0.7)}" stroke-linejoin="round">${shapes}</g>
-<g fill="${INK}" stroke="${INK}" stroke-width="${n1(c * 0.24)}" stroke-linejoin="round">${shapes}</g>
+<path d="${hatch}" stroke="${INK}" stroke-width="${n1(c * (style === "ice" ? 0.04 : 0.05))}" stroke-linecap="round" fill="none"/>
+${dots ? `<path d="${dots}" fill="${INK}"/>` : ""}${pebbles ? `<g fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.04)}">${pebbles}</g>` : ""}
+<g fill="${HALO}" stroke="${HALO}" stroke-width="${n1(c * 0.7)}" stroke-linejoin="round">${shapes}</g>
+${blocks ? `<path d="${blocks}" fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.045)}"/>` : ""}
+<g fill="${INK}" stroke="${INK}" stroke-width="${n1(c * (style === "earth" ? 0.2 : 0.24))}" stroke-linejoin="round">${shapes}</g>
 <g fill="${PAPER}">${shapes}</g>
-${liquid ? `<path d="${liquid}" fill="${LIQUID_FILL[d.liquid] ?? LIQUID_FILL.water}"/><path d="${liquid}" fill="url(#${id}-w)"/>` : ""}
+${liqShapes ? `<g clip-path="url(#${id}-f)"><rect width="${W}" height="${H}" fill="${INK}" mask="url(#${id}-lo)"/><rect width="${W}" height="${H}" fill="${LIQUID_FILL[d.liquid] ?? LIQUID_FILL.water}" mask="url(#${id}-l)"/><rect width="${W}" height="${H}" fill="url(#${id}-${LIQUID_FILL[d.liquid] ? d.liquid : "water"})" mask="url(#${id}-l)"/></g>` : ""}
 <rect width="${W}" height="${H}" fill="url(#${id}-g)" clip-path="url(#${id}-f)"/>
 <g fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.1)}">${cols}</g>
 <g fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.035)}">${rubble}</g>
@@ -769,7 +940,7 @@ export const factionLine = d => d.factions?.length === 2 ? t("Dungeon.Factions",
 export function overviewHTML(d, title, mapSrc = "") {
   const fl = factionLine(d);
   return `${mapSrc ? `<p><img src="${mapSrc}" alt="${escapeHTML(title)}"></p>` : ""}<p>${escapeHTML(t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }))}</p>
-<ul><li><strong>${escapeHTML(t("Dungeon.Theme"))}:</strong> ${escapeHTML(t(`Dungeon.ThemeName.${d.theme}`))}</li>${d.terrain ? `<li><strong>${escapeHTML(t("Realm.Terrain"))}:</strong> ${escapeHTML(t(`Realm.TerrainName.${d.terrain}`))}</li>` : ""}<li><strong>${escapeHTML(t("Dungeon.Light"))}:</strong> ${escapeHTML(cap(d.light))}</li>
+<ul><li><strong>${escapeHTML(t("Dungeon.Theme"))}:</strong> ${escapeHTML(t(`Dungeon.ThemeName.${d.theme}`))}</li>${d.terrain ? `<li><strong>${escapeHTML(t("Realm.Terrain"))}:</strong> ${escapeHTML(t(`Realm.TerrainName.${d.terrain}`))}</li>` : ""}${d.wall ? `<li><strong>${escapeHTML(t("Dungeon.WallLabel"))}:</strong> ${escapeHTML(t(`Dungeon.Wall.${d.wall}`))}</li>` : ""}<li><strong>${escapeHTML(t("Dungeon.Light"))}:</strong> ${escapeHTML(cap(d.light))}</li>
 <li><strong>${escapeHTML(t("Dungeon.Sound"))}:</strong> ${escapeHTML(cap(d.sound))}</li><li><strong>${escapeHTML(t("Dungeon.Smell"))}:</strong> ${escapeHTML(cap(d.smell))}</li>${d.levelCount > 1 ? `<li><strong>${escapeHTML(t("Dungeon.LevelsLabel"))}:</strong> ${d.levelCount}</li>` : ""}</ul>
 ${fl ? `<h3>${escapeHTML(t("Dungeon.FactionsTitle"))}</h3><p>${escapeHTML(fl)}</p>` : ""}
 <h3>${escapeHTML(t("Dungeon.Wandering"))}</h3><p>${escapeHTML(t("Dungeon.WanderingRule"))}</p><ol>${d.wandering.map(w => `<li>${escapeHTML(cap(w))}</li>`).join("")}</ol>
@@ -812,10 +983,10 @@ export async function createDungeon(d, title, { scene = true, grid = 100 } = {})
     // Cuevas: muros siguiendo el contorno quebrado del dibujo; piedra labrada: muros rectos de la retícula
     const cave = caveOutline(l).segs;
     const base = cave.length ? cave : wallSegments(l);
-    const walls = base.map(([a, b, c, e]) => ({ c: [a, b, c, e].map(v => Math.round(v * grid)) }));
+    const walls = [...base, ...obstacleSegments(l)].map(([a, b, c, e]) => ({ c: [a, b, c, e].map(v => Math.round(v * grid)) }));
     for (const dr of l.doors) {
       if (dr.kind === "arch") continue;
-      const mx = dr.x * grid + grid / 2, my = dr.y * grid + grid / 2;
+      const off = (0.5 + ((l.soft?.[dr.y]?.[dr.x] ?? 0) === 2 ? 0 : dr.side ?? 0) * 0.5) * grid, mx = dr.x * grid + off, my = dr.y * grid + off;
       const sp = dr.span ?? 1;
       const c = dr.vertical ? [mx, dr.y * grid, mx, (dr.y + sp) * grid] : [dr.x * grid, my, (dr.x + sp) * grid, my];
       walls.push({ c, door: dr.kind === "secret" ? DOOR.SECRET : DOOR.DOOR, ds: dr.kind === "locked" ? STATE.LOCKED : STATE.CLOSED });
@@ -828,6 +999,10 @@ export async function createDungeon(d, title, { scene = true, grid = 100 } = {})
     });
     await sc.createEmbeddedDocuments("Wall", walls);
     await sc.createEmbeddedDocuments("Note", notes);
+    // Luces: antorchas, braseros, círculos mágicos, hongos y lava (radios en casillas, pasados a la unidad de la escena)
+    const unit = sc.grid?.distance ?? globalThis.canvas?.scene?.grid?.distance ?? 5;
+    const lights = lightSources(l).map(s => { const L = LIGHT_LOOK[s.kind]; return { x: Math.round(s.x * grid), y: Math.round(s.y * grid), walls: true, config: { bright: L.bright * unit, dim: L.dim * unit, color: L.color, alpha: 0.45, animation: { type: L.animation, speed: 3, intensity: 3 } } }; });
+    if (lights.length) await sc.createEmbeddedDocuments("AmbientLight", lights);
     scenes.push(sc);
   }
   return { journal, scene: scenes[0] ?? null, scenes };
