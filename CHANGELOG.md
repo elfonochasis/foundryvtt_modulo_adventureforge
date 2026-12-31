@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.45.0
+### Interiores, pisos que encajan y escenas con niveles
+
+- **Tres temas nuevos de interior: posada, mansión y prisión.**
+  - Las estancias se tocan con muros finos, sin roca entre ellas, y las mansiones y prisiones tienen un pasillo central.
+  - Cada estancia tiene una función según el piso: sala común, cocina junto al salón o el comedor, reservado, despensa, letrina, habitaciones, cuarto del posadero, baño, desván, recibidor, biblioteca, capilla, cuarto del servicio, dormitorios, despacho, galería, cuarto de los niños, sala de guardia, armería, celdas, sala de interrogatorios y pozo del olvido.
+  - Muebles nuevos: barra, chimenea, fogón, estantería, armario, escritorio, bañera, banco, alfombra y grilletes. Van contra la pared o en medio según lo que son, nunca delante de una puerta.
+  - Ventanas en las fachadas, puerta a la calle y rejas en las celdas, que en la escena dejan ver pero no pasar.
+  - Tablas propias de ocupantes, jefes y detalles en español e inglés.
+- **Pisos y niveles alineados:** la escalera de llegada de cada nivel cae sobre la de bajada del anterior, también en las mazmorras, donde se llega a la sala más cercana a esa escalera. Todos los niveles tienen el mismo tamaño.
+- **Foundry 14: una escena con un nivel por piso,** con muros, notas y luces en su nivel y una región de escalera que cambia de nivel. La posada y la mansión suben; las mazmorras y la prisión bajan. En Foundry 13, una escena por piso, como antes.
+- **Llaves:** cada puerta cerrada con llave tiene su llave en una sala a la que se llega antes.
+- Escaleras colocadas contra una pared y lejos de las puertas, y las charcas ya no las tapan.
+
 ## 2.44.0
 ### Muros, puertas, agua y luces en las mazmorras
 

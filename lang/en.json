@@ -5548,7 +5548,10 @@
         "fortress": "Fortress",
         "lair": "Lair",
         "sewer": "Sewers",
-        "tower": "Wizard's tower"
+        "tower": "Wizard's tower",
+        "tavern": "Inn",
+        "manor": "Manor",
+        "prison": "Prison"
       },
       "Role": {
         "entrance": "Entrance",
@@ -5615,7 +5618,32 @@
         "manhole": "Manhole shaft",
         "groundHall": "Ground floor",
         "topHall": "Top chamber",
-        "greatCave": "Great cavern"
+        "greatCave": "Great cavern",
+        "hall": "Hallway",
+        "common": "Common room",
+        "kitchen": "Kitchen",
+        "storage": "Storeroom",
+        "private": "Private room",
+        "privy": "Privy",
+        "guestroom": "Guest room",
+        "owner": "Innkeeper's room",
+        "bath": "Bath",
+        "attic": "Attic",
+        "foyer": "Entrance hall",
+        "dining": "Dining room",
+        "library": "Library",
+        "chapel": "Chapel",
+        "servants": "Servants' quarters",
+        "bedroom": "Bedroom",
+        "study": "Study",
+        "gallery": "Gallery",
+        "nursery": "Nursery",
+        "guardroom": "Guardroom",
+        "office": "Warden's office",
+        "armory": "Armory",
+        "cell": "Cell",
+        "interrogation": "Interrogation room",
+        "pit": "Oubliette"
       },
       "WallLabel": "Walls",
       "AnyWall": "By theme",
@@ -5623,8 +5651,11 @@
         "stone": "Dressed stone",
         "natural": "Natural rock",
         "earth": "Earth",
-        "ice": "Ice"
-      }
+        "ice": "Ice",
+        "building": "Building"
+      },
+      "KeyFor": "Key to room {rooms}",
+      "StairsRegion": "Stairs {a}–{b}"
     },
     "Integration": {
       "Title": "System integration",

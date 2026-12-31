@@ -89,6 +89,8 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
 
 ![Mazmorras generadas](docs/screenshots/dungeons.webp)
 
+![Interiores: posada, mansión y prisión, dos pisos cada una](docs/screenshots/interiores.webp)
+
 *Panel → Crear → Generadores → Mazmorra.* Elige el **tamaño** (pequeña, mediana, grande o enorme), el **tema** (cripta, cuevas, mina, templo, fortaleza, guarida, cloacas o torre de mago), el **terreno** donde está y cuántos **niveles** tiene (uno, dos o tres), o deja que salgan al azar.
 
 - **Cada tema tiene su arquitectura:**
@@ -102,6 +104,10 @@ El **panel del GM** agrupa las pestañas por tema: *Inicio*, *Escenario* (tienda
 - **Dos facciones** se reparten las salas desde dos bases alejadas, con su relación (en guerra, en tregua, una sirve a la otra…). En el plano, las salas de cada una llevan el número con un aro azul o morado.
 - **Varios niveles:** cada uno con su plano y su escena. Los de arriba terminan en una bajada guardada y empiezan en una llegada; el jefe está en el último. Los niveles hondos de una cripta, un templo o una fortaleza pueden acabar en cuevas.
 - **Plano a tinta, en blanco y negro:** la roca que rodea muros y pasillos va rayada a haces de trazos, con un halo gris de sombra; los muros son líneas negras gruesas y la cuadrícula sólo se ve en el suelo. Hay agua con ondas, columnas, escombros, escaleras y mobiliario según el tema: sarcófagos en la cripta, altares y braseros en el templo, mesas, camas, cajas y toneles en la fortaleza, carretillas en la mina, estanterías y círculos de invocación en la torre, rejillas en las cloacas, y huesos y rocas en las cuevas.
+- **Interiores de edificio:** posada, mansión y prisión. Las estancias se tocan con muros finos y cada una tiene su función según el piso: sala común con barra y chimenea, cocina junto al salón o el comedor, despensas, biblioteca, capilla, dormitorios arriba, celdas con reja que dan al pasillo, sala de interrogatorios, pozo del olvido. Los muebles van contra la pared o en medio según lo que son, y nunca delante de una puerta. Hay ventanas en las fachadas y puerta a la calle.
+- **Varios pisos o niveles que encajan:** la escalera de llegada cae justo encima o debajo de la de bajada del nivel anterior, en edificios y en mazmorras, y todos los niveles tienen el mismo tamaño.
+- **Una escena con varios niveles (Foundry 14):** cada piso es un nivel de la misma escena, con sus muros, notas y luces, y la escalera es una región que cambia de nivel. En Foundry 13 se crea una escena por piso.
+- **Llaves con sentido:** cada puerta cerrada con llave tiene su llave en una sala a la que se llega antes, y la sala lo dice.
 - **Cuatro estilos de muro, a tinta:** piedra labrada (una hilera de sillares por fuera del muro y dovelas en las salas redondas), roca natural (haces de trazos y piedras sueltas), tierra (punteado) y hielo (grietas rectas que se ramifican). Sale del tema y del terreno, o se elige en el generador.
 - **Puertas en el muro:** cada puerta está en el hueco del muro de la sala, con sus jambas, tanto en el dibujo como en la escena. Las secretas se ven como muro en el fondo de la escena y llevan una S en el plano del director.
 - **Mobiliario que cuenta la sala:** cofre en la sala del tesoro y en la secreta, trono o nido en la del jefe, pedestal en la de la prueba, antorchas en las paredes, fuentes y bancos en el templo, armeros en la fortaleza y hongos en las cuevas.

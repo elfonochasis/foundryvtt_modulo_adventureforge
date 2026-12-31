@@ -5548,7 +5548,10 @@
         "fortress": "Fortaleza",
         "lair": "Guarida",
         "sewer": "Cloacas",
-        "tower": "Torre de mago"
+        "tower": "Torre de mago",
+        "tavern": "Posada",
+        "manor": "Mansión",
+        "prison": "Prisión"
       },
       "Role": {
         "entrance": "Entrada",
@@ -5615,7 +5618,32 @@
         "manhole": "Pozo de registro",
         "groundHall": "Planta baja",
         "topHall": "Sala de la cima",
-        "greatCave": "Gran caverna"
+        "greatCave": "Gran caverna",
+        "hall": "Pasillo",
+        "common": "Sala común",
+        "kitchen": "Cocina",
+        "storage": "Despensa",
+        "private": "Reservado",
+        "privy": "Letrina",
+        "guestroom": "Habitación de huéspedes",
+        "owner": "Cuarto del posadero",
+        "bath": "Baño",
+        "attic": "Desván",
+        "foyer": "Recibidor",
+        "dining": "Comedor",
+        "library": "Biblioteca",
+        "chapel": "Capilla",
+        "servants": "Cuarto del servicio",
+        "bedroom": "Dormitorio",
+        "study": "Despacho",
+        "gallery": "Galería",
+        "nursery": "Cuarto de los niños",
+        "guardroom": "Sala de guardia",
+        "office": "Despacho del alcaide",
+        "armory": "Armería",
+        "cell": "Celda",
+        "interrogation": "Sala de interrogatorios",
+        "pit": "Pozo del olvido"
       },
       "WallLabel": "Muros",
       "AnyWall": "Según el tema",
@@ -5623,8 +5651,11 @@
         "stone": "Piedra labrada",
         "natural": "Roca natural",
         "earth": "Tierra",
-        "ice": "Hielo"
-      }
+        "ice": "Hielo",
+        "building": "Edificio"
+      },
+      "KeyFor": "Llave de la sala {rooms}",
+      "StairsRegion": "Escalera {a}–{b}"
     },
     "Integration": {
       "Title": "Integración con el sistema",

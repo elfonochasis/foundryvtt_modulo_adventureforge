@@ -82,7 +82,7 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 
 ## Todas las tablas
 
-395 tablas con 5789 entradas en español (y las mismas en inglés).
+407 tablas con 5888 entradas en español (y las mismas en inglés).
 
 | Tabla | Entradas | Ejemplo |
 |---|---|---|
@@ -157,12 +157,20 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `dungeon.lair.room` | 13 | guarida |
 | `dungeon.light` | 9 | oscuridad total |
 | `dungeon.loot` | 14 | nada |
+| `dungeon.manor.boss` | 6 | el señor de la casa, que pactó con un demonio |
+| `dungeon.manor.feature` | 10 | cuadros de antepasados |
+| `dungeon.manor.occupant` | 12 | vacía |
+| `dungeon.manor.room` | 5 | salón |
 | `dungeon.mine.boss` | 10 | lo que despertaron al cavar demasiado hondo |
 | `dungeon.mine.feature` | 18 | vigas podridas |
 | `dungeon.mine.occupant` | 10 | vacía |
 | `dungeon.mine.room` | 13 | galería |
 | `dungeon.motive` | 13 | por codicia |
 | `dungeon.occupant` | 8 | vacía |
+| `dungeon.prison.boss` | 6 | el alcaide y su guardia personal |
+| `dungeon.prison.feature` | 10 | cadenas oxidadas |
+| `dungeon.prison.occupant` | 12 | vacía |
+| `dungeon.prison.room` | 5 | celda |
 | `dungeon.puzzle` | 12 | palancas que hay que mover en orden |
 | `dungeon.relation` | 10 | están en guerra abierta por el control de la mazmorra |
 | `dungeon.room` | 15 | pasillo |
@@ -173,6 +181,10 @@ Los generadores están en **Panel → Generadores**. Cada uno tira en varias tab
 | `dungeon.sewer.room` | 14 | canal |
 | `dungeon.smell` | 11 | humedad |
 | `dungeon.sound` | 12 | goteo |
+| `dungeon.tavern.boss` | 6 | el posadero, que lleva años envenenando a sus huéspedes |
+| `dungeon.tavern.feature` | 10 | olor a guiso y a cerveza |
+| `dungeon.tavern.occupant` | 12 | vacía |
+| `dungeon.tavern.room` | 5 | sala común |
 | `dungeon.temple.boss` | 9 | el sumo sacerdote del culto |
 | `dungeon.temple.feature` | 18 | incienso viejo |
 | `dungeon.temple.occupant` | 13 | vacía |
