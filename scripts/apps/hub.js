@@ -39,8 +39,8 @@ import { BattleSim } from "./battle-sim.js";
 import { realmsView, getTerritories, territoryView, addTerrainPack } from "../features/realms.js";
 import { armiesView, getUnitTypes, contested, newArmy, recruit, orderMarch, haltArmy, addUnitPack } from "../features/armies.js";
 import { checkPicker, bindCheckPickers } from "./check-picker.js";
-import { DUNGEON_SIZES, DUNGEON_THEMES, WALL_STYLES } from "../features/dungeon.js";
-import { GENERATORS, GEN_GROUPS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS } from "../features/generators.js";
+import { DUNGEON_SIZES, DUNGEON_THEMES, WALL_STYLES, allLevels as allLevelsOf, rerollArea } from "../features/dungeon.js";
+import { GENERATORS, GEN_GROUPS, generate, postResult, createFromResult, listKeys, listEntries, saveListOverride, loadDefaults, POI_KINDS, dungeonParts } from "../features/generators.js";
 import { explorationView, setRole, saveParty, placeParty, setWeather, rollWeather, currentSeason, fogAll, TRAVEL_ROLES, clockView, spendTime, addTimer, removeTimer } from "../features/exploration.js";
 import { WIZARDS, Wizard } from "./wizard.js";
 import { getProfessions, profView, addCraftsPack, setProfXP } from "../features/professions.js";
@@ -370,6 +370,8 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
       genRoll: ForgeHub.#genRoll,
       genPost: async function () { if (this._gen?.result) await postResult(this._gen.result); },
       genCreate: ForgeHub.#genCreate,
+      dgMark: ForgeHub.#dgMark,
+      dgReroll: ForgeHub.#dgReroll,
       genHistory: function (event, target) { this._gen.result = this._gen.history[Number(target.dataset.index)]; this.render(); },
       genListSave: ForgeHub.#genListSave,
       genListReset: async function () { await saveListOverride(this._gen.listKey, null); this.render(); },
@@ -634,6 +636,9 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
           history: g.history.map((h, index) => ({ index, title: h.title, label: h.label, img: h.img })),
           needsTerrain: ["encounter", "poi", "scene", "chase", "dungeon"].includes(g.kind), needsSeason: g.kind === "weather", needsDungeon: g.kind === "dungeon", roleLabels: Object.fromEntries(["entrance", "guard", "puzzle", "secret", "treasure", "boss"].map(k => [k, t(`Dungeon.Role.${k}`)])),
           dsizes: [{ value: "", label: t("Dungeon.AnySize") }, ...Object.keys(DUNGEON_SIZES).map(k => ({ value: k, label: t(`Dungeon.Size.${k}`), selected: k === g.dsize }))],
+          // Rehacer una parte: salas que se pueden rehacer (no la entrada, la llegada, la bajada, el jefe ni las de escalera)
+          dgRooms: g.result?.kind === "dungeon" && g.result.data ? allLevelsOf(g.result.data).flatMap(l => l.rooms.filter(r => !["entrance", "arrival", "descent", "boss"].includes(r.role) && !r.stair).map(r => ({ value: `${l.level}:${r.n}`, label: `${allLevelsOf(g.result.data).length > 1 ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${r.type}` }))) : [],
+          dgMarked: !!this._dgRect, dgMarking: !!this._dgMarking,
           dwalls: [{ value: "", label: t("Dungeon.AnyWall") }, ...WALL_STYLES.map(k => ({ value: k, label: t(`Dungeon.Wall.${k}`), selected: k === g.dwall }))],
           dlevels: [1, 2, 3].map(n => ({ value: n, label: n === 1 ? t("Dungeon.AnyLevels") : t("Dungeon.LevelsOpt", { n }), selected: n === Number(g.dlevels || 1) })),
           dthemes: [{ value: "", label: t("Dungeon.AnyTheme") }, ...DUNGEON_THEMES.map(k => ({ value: k, label: t(`Dungeon.ThemeName.${k}`), selected: k === g.dtheme }))], needsWealth: g.kind === "pockets", needsPlace: g.kind === "search",
@@ -802,6 +807,29 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // Marcar una zona del plano de la mazmorra arrastrando (casillas de 20 unidades del SVG)
+    for (const box of this.element.querySelectorAll(".af-gen-visual .af-dg-level")) {
+      const svg = box.querySelector("svg");
+      if (!svg) continue;
+      if (this._dgMarking) box.closest(".af-gen-visual")?.classList.add("af-dg-marking");
+      const cellAt = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return [Math.floor(p.x / 20), Math.floor(p.y / 20)]; };
+      let start = null, mark = null;
+      const draw = (a, b) => {
+        const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]) + 1, h = Math.abs(a[1] - b[1]) + 1;
+        mark ??= svg.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "rect"));
+        Object.entries({ x: x * 20, y: y * 20, width: w * 20, height: h * 20, class: "af-dg-mark" }).forEach(([k, v]) => mark.setAttribute(k, v));
+        return { x, y, w, h };
+      };
+      if (this._dgRect?.level === Number(box.dataset.level)) draw([this._dgRect.x, this._dgRect.y], [this._dgRect.x + this._dgRect.w - 1, this._dgRect.y + this._dgRect.h - 1]);
+      svg.addEventListener("pointerdown", ev => { if (!this._dgMarking) return; start = cellAt(ev); svg.setPointerCapture(ev.pointerId); draw(start, start); });
+      svg.addEventListener("pointermove", ev => { if (start) draw(start, cellAt(ev)); });
+      svg.addEventListener("pointerup", ev => {
+        if (!start) return;
+        const r = draw(start, cellAt(ev)); start = null;
+        this._dgRect = { level: Number(box.dataset.level), ...r };
+        this.element.querySelector("[data-action=dgReroll][data-mode=area]")?.removeAttribute("disabled");
+      });
+    }
     // El menú lateral conserva su posición y deja visible la opción activa; el contenido empieza arriba al cambiar de pestaña
     if (this._resetContent) { const c = this.element.querySelector(".af-hub-content"); if (c) c.scrollTop = 0; this._resetContent = false; }
     this.element.querySelector(".af-tabs-vertical a.active")?.scrollIntoView?.({ block: "nearest" });
@@ -1416,6 +1444,37 @@ export class ForgeHub extends AFMixin(HandlebarsApplicationMixin(ApplicationV2))
     const res = await generate(g.kind, { terrain: g.terrain || undefined, season: Number(g.season) || 0, wealth: g.wealth || undefined, place: g.place || undefined, size: g.dsize || undefined, theme: g.dtheme || undefined, levels: Number(g.dlevels) || 1, wall: g.dwall || undefined });
     g.result = res;
     g.history = [res, ...g.history].slice(0, 8);
+    this.render();
+  }
+  /** Activa el modo de marcar zona: se arrastra sobre el plano. */
+  static #dgMark() {
+    this._dgMarking = !this._dgMarking;
+    this.element.querySelector(".af-gen-visual")?.classList.toggle("af-dg-marking", this._dgMarking);
+    if (this._dgMarking) ui.notifications.info(t("Dungeon.Reroll.MarkHint"));
+  }
+  /** Rehace la sala elegida o la zona marcada de la mazmorra del generador. */
+  static async #dgReroll(event, target) {
+    const res = this._gen?.result, d = res?.data;
+    if (!d || res.kind !== "dungeon") return;
+    const levels = allLevelsOf(d);
+    let level, rect;
+    if (target.dataset.mode === "room") {
+      const [lv, n] = String(this.element.querySelector("[name=dgRoom]")?.value ?? "").split(":").map(Number);
+      const r = levels.find(l => l.level === lv)?.rooms.find(x => x.n === n);
+      if (!r) return;
+      level = lv; rect = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 };
+    } else {
+      if (!this._dgRect) return ui.notifications.warn(t("Dungeon.Reroll.MarkFirst"));
+      ({ level, ...rect } = this._dgRect);
+    }
+    const i = levels.findIndex(l => l.level === level);
+    if (i < 0) return;
+    const nl = rerollArea(levels[i], rect);
+    if (i === 0) { nl.levels = d.levels; nl.levelCount = d.levelCount; res.data = nl; } else d.levels[i - 1] = nl;
+    Object.assign(res, dungeonParts(res.data));
+    const last = nl.rerolled.at(-1);
+    ui.notifications.info(t("Dungeon.Reroll.Done", { removed: last.removed.join(", ") || "—", added: last.added.join(", ") || "—" }));
+    this._dgRect = null; this._dgMarking = false;
     this.render();
   }
   static async #genCreate() {

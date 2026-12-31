@@ -5750,7 +5750,29 @@
         "building": "Edificio"
       },
       "KeyFor": "Llave de la sala {rooms}",
-      "StairsRegion": "Escalera {a}–{b}"
+      "StairsRegion": "Escalera {a}–{b}",
+      "DoorKind": {
+        "door": "puerta cerrada",
+        "open": "puerta abierta",
+        "locked": "puerta con llave",
+        "trapped": "puerta con trampa",
+        "secret": "puerta secreta",
+        "bars": "reja",
+        "arch": "vano abierto"
+      },
+      "RoomIndex": "Salas",
+      "NoExits": "ninguna",
+      "Reroll": {
+        "Title": "Rehacer una parte",
+        "Room": "Sala",
+        "RerollRoom": "Rehacer sala",
+        "Mark": "Marcar zona",
+        "MarkHint": "Arrastra sobre el plano para marcar la zona que quieres rehacer.",
+        "RerollArea": "Rehacer zona marcada",
+        "MarkFirst": "Marca antes una zona arrastrando sobre el plano.",
+        "Done": "Zona rehecha: se quitan las salas {removed} y entran {added}.",
+        "Hint": "Lo demás conserva su número y su contenido. La entrada, la llegada, la bajada, el jefe y las salas con escalera no se tocan."
+      }
     },
     "Integration": {
       "Title": "Integración con el sistema",

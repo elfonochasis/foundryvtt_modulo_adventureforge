@@ -78,6 +78,16 @@
             <header><img src="{{gen.result.img}}" alt=""><div><small>{{gen.result.label}}</small><h3>{{gen.result.title}}</h3></div></header>
             {{#if gen.result.text}}<p>{{gen.result.text}}</p>{{/if}}
             {{#if gen.result.html}}<div class="af-gen-visual">{{{gen.result.html}}}</div>{{/if}}
+            {{#if gen.dgRooms.length}}
+            <div class="af-dg-reroll" role="group" aria-label="{{localize 'AF.Dungeon.Reroll.Title'}}">
+              <strong>{{localize "AF.Dungeon.Reroll.Title"}}</strong>
+              <label>{{localize "AF.Dungeon.Reroll.Room"}} <select name="dgRoom">{{#each gen.dgRooms}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+              <button type="button" data-action="dgReroll" data-mode="room"><i class="fa-solid fa-rotate"></i> {{localize "AF.Dungeon.Reroll.RerollRoom"}}</button>
+              <button type="button" data-action="dgMark" aria-pressed="{{#if gen.dgMarking}}true{{else}}false{{/if}}"><i class="fa-solid fa-crosshairs"></i> {{localize "AF.Dungeon.Reroll.Mark"}}</button>
+              <button type="button" data-action="dgReroll" data-mode="area" {{#unless gen.dgMarked}}disabled{{/unless}}><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "AF.Dungeon.Reroll.RerollArea"}}</button>
+              <small class="af-hint">{{localize "AF.Dungeon.Reroll.Hint"}}</small>
+            </div>
+            {{/if}}
             <dl>{{#each gen.result.fields}}<dt>{{label}}{{#if role}} <span class="af-dg-role" data-role="{{role}}">{{lookup ../gen.roleLabels role}}</span>{{/if}}</dt><dd>{{value}}</dd>{{/each}}</dl>
             <footer>
               <button type="button" data-action="genPost"><i class="fa-solid fa-comment"></i> {{localize "AF.Gen.Post"}}</button>

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.49.0
+### Salas despejadas, puertas comprobadas, diario enlazado y rehacer una parte
+
+- **Las salas ya no llevan muebles ni objetos.** Sólo quedan las escaleras y, en el plano del director, el símbolo de cada trampa. Las antorchas siguen dando luz en la escena sin dibujarse.
+- **Cada puerta tiene muro a los dos lados:**
+  - antes de colocarla se comprueba que sus dos extremos toquen un muro y que haya paso a ambos lados;
+  - si no cabe, se prueba en mitad del pasillo y, si tampoco, queda como vano abierto;
+  - un vano mal colocado ya no puede volverse puerta secreta.
+- **Puertas en Foundry según lo que son:** cerradas, abiertas (una de cada cuatro empieza abierta, también dibujada así), con llave, secretas (se ven como muro en el fondo de la escena), rejas que dejan ver, vanos sin muro y ventanas que dejan pasar la vista y la luz.
+- **Diario enlazado:**
+  - cada sala dice a qué salas da y por qué puerta, con enlaces a sus páginas;
+  - el resumen trae un índice enlazado de todas las salas;
+  - la escena queda asociada al diario, y la nota de cada número lleva el nombre de la sala y abre su página.
+- **Rehacer una parte de la mazmorra** desde el generador: una sala de la lista o una zona marcada arrastrando sobre el plano. Lo demás conserva su número y su contenido.
+- Las salas de cueva que se salían de su rectángulo encuentran ya todas sus salidas.
+
 ## 2.48.0
 ### Mobiliario a tinta en las mazmorras
 

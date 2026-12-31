@@ -5750,7 +5750,29 @@
         "building": "Building"
       },
       "KeyFor": "Key to room {rooms}",
-      "StairsRegion": "Stairs {a}–{b}"
+      "StairsRegion": "Stairs {a}–{b}",
+      "DoorKind": {
+        "door": "closed door",
+        "open": "open door",
+        "locked": "locked door",
+        "trapped": "trapped door",
+        "secret": "secret door",
+        "bars": "bars",
+        "arch": "open archway"
+      },
+      "RoomIndex": "Rooms",
+      "NoExits": "none",
+      "Reroll": {
+        "Title": "Redo a part",
+        "Room": "Room",
+        "RerollRoom": "Redo room",
+        "Mark": "Mark area",
+        "MarkHint": "Drag over the plan to mark the area you want to redo.",
+        "RerollArea": "Redo marked area",
+        "MarkFirst": "First mark an area by dragging over the plan.",
+        "Done": "Area redone: rooms {removed} removed, {added} added.",
+        "Hint": "Everything else keeps its number and contents. The entrance, arrival, way down, boss and rooms with stairs are left alone."
+      }
     },
     "Integration": {
       "Title": "System integration",

@@ -2276,3 +2276,10 @@ svg.af-pt .af-city-iso text.af-h-label { font-size: 14px; }
 .af-rm-river { fill: none; stroke: #2f6fb3; stroke-width: 5; stroke-linecap: round; opacity: 0.9; }
 .af-rm-road { fill: none; stroke: #6b4a2a; stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linecap: round; opacity: 0.85; }
 .af-rm-town { fill: #f0e2c0; stroke: #2b2016; stroke-width: 1.5; }
+
+/* Rehacer una parte de la mazmorra */
+.adventure-forge .af-dg-reroll { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.5rem 0; }
+.adventure-forge .af-dg-reroll select { max-width: 16rem; }
+.adventure-forge .af-dg-reroll .af-hint { flex-basis: 100%; }
+.adventure-forge .af-gen-visual.af-dg-marking svg { cursor: crosshair; touch-action: none; }
+.adventure-forge .af-dg-mark { fill: rgba(200, 60, 40, 0.18); stroke: #c83c28; stroke-width: 3; stroke-dasharray: 8 5; pointer-events: none; }

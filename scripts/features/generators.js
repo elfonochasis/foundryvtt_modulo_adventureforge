@@ -465,16 +465,7 @@ export async function generate(kind, opts = {}) {
     case "dungeon": {
       if (globalThis.game?.modules) await loadDungeonArt();
       const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme, terrain: opts.terrain, levels: opts.levels, wall: opts.wall });
-      const levels = allLevels(d), many = levels.length > 1;
-      const roomField = l => r => ({ key: `room${l.level}-${r.n}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${cap(r.type)}`, value: roomLines(r, l).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: ["entrance", "arrival"].includes(r.role) ? "" : r.role });
-      out = {
-        title: roll("poi.dungeon", rng), text: t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }),
-        data: d, html: levels.map(l => `${many ? `<h4>${escapeHTML(t("Dungeon.LevelN", { n: l.level }))} · ${escapeHTML(t(`Dungeon.ThemeName.${l.theme}`))}</h4>` : ""}${dungeonSVG(l)}`).join(""),
-        fields: [
-          F("theme", t(`Dungeon.ThemeName.${d.theme}`) + (d.terrain ? ` · ${t(`Realm.TerrainName.${d.terrain}`)}` : "")), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
-          ...levels.flatMap(l => [...(factionLine(l) ? [{ key: `factions${l.level}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${t("Dungeon.FactionsTitle")}`, value: factionLine(l) }] : []), ...l.rooms.map(roomField(l))])
-        ]
-      };
+      out = { title: roll("poi.dungeon", rng), text: t("Dungeon.Story", { builder: d.builder, motive: d.motive, fate: d.fate }), data: d, ...dungeonParts(d) };
       break;
     }
     case "scene": {
@@ -686,6 +677,20 @@ export function poiFor(terrainKey, rng = Math.random) {
     danger: roll("poi.danger", rng), loot: roll("poi.loot", rng), discovered: false, visited: false, notes: ""
   };
 }
+/** Plano (un SVG por nivel, con su número de nivel para poder marcar zonas) y campos de una mazmorra. */
+export function dungeonParts(d) {
+  const F = (key, value) => ({ key, label: t(`Gen.Field.${key}`), value: String(value ?? "") });
+  const levels = allLevels(d), many = levels.length > 1;
+  const roomField = l => r => ({ key: `room${l.level}-${r.n}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${cap(r.type)}`, value: roomLines(r, l).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: ["entrance", "arrival"].includes(r.role) ? "" : r.role });
+  return {
+    html: levels.map(l => `<div class="af-dg-level" data-level="${l.level}">${many ? `<h4>${escapeHTML(t("Dungeon.LevelN", { n: l.level }))} · ${escapeHTML(t(`Dungeon.ThemeName.${l.theme}`))}</h4>` : ""}${dungeonSVG(l)}</div>`).join(""),
+    fields: [
+      F("theme", t(`Dungeon.ThemeName.${d.theme}`) + (d.terrain ? ` · ${t(`Realm.TerrainName.${d.terrain}`)}` : "")), F("atmosphere", [d.light, d.sound, d.smell].map(cap).join(" · ")),
+      ...levels.flatMap(l => [...(factionLine(l) ? [{ key: `factions${l.level}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${t("Dungeon.FactionsTitle")}`, value: factionLine(l) }] : []), ...l.rooms.map(roomField(l))])
+    ]
+  };
+}
+
 /** 2d6 de reacción: hostil con 2-3, recelosa hasta 6, neutral hasta 10, amistosa con 11-12. Devuelve "7 (Neutral)". */
 export function reactionRoll(rng = Math.random) {
   const n = 2 + Math.floor(rng() * 6) + Math.floor(rng() * 6);
