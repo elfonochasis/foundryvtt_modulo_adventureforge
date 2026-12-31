@@ -7,7 +7,7 @@
  */
 import { t, randomId, escapeHTML, setting } from "../core/utils.js";
 import { getList, saveList } from "../core/store.js";
-import { dungeonPlan, dungeonSVG, roomLines, allLevels, factionLine } from "./dungeon.js";
+import { dungeonPlan, dungeonSVG, roomLines, allLevels, factionLine, loadDungeonArt } from "./dungeon.js";
 import { TERRAIN_PACK, newTerritory, newRealm, hexKey, HEX_DIRS, REALM_BANNERS, addTerrainPack } from "./realms.js";
 const scaleDC = dc => Math.round((Number(dc) || 0) * (Number(setting("dcScale")) || 1) + (Number(setting("dcOffset")) || 0));
 
@@ -463,6 +463,7 @@ export async function generate(kind, opts = {}) {
       break;
     }
     case "dungeon": {
+      if (globalThis.game?.modules) await loadDungeonArt();
       const d = dungeonPlan(rng, { size: opts.size, theme: opts.theme, terrain: opts.terrain, levels: opts.levels, wall: opts.wall });
       const levels = allLevels(d), many = levels.length > 1;
       const roomField = l => r => ({ key: `room${l.level}-${r.n}`, label: `${many ? `${t("Dungeon.LevelShort", { n: l.level })} · ` : ""}${r.n}. ${cap(r.type)}`, value: roomLines(r, l).filter(([, v]) => v && !/^\d+$/.test(v)).map(([k, v]) => (k === t("Dungeon.Feature") ? v : `${k}: ${v.charAt(0).toLowerCase()}${v.slice(1)}`)).join(" · ") || "—", role: ["entrance", "arrival"].includes(r.role) ? "" : r.role });

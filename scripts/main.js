@@ -476,6 +476,8 @@ function resOwner(target, def = null) {
 
 Hooks.once("ready", async () => {
   initSocket();
+  // Piezas a tinta de las mazmorras: se cargan en segundo plano para los planos
+  import("./features/dungeon.js").then(m => m.loadDungeonArt()).catch(() => {});
   // Proveedores sin dependencias circulares: estancias y barco activo influyen en viaje y curación
   try {
     const [{ setTravelProviders }, { setHealingProvider }, wp, sh] = await Promise.all([import("./features/exploration.js"), import("./features/injuries.js"), import("./features/workplace.js"), import("./features/ships.js")]);

@@ -148,6 +148,10 @@ Los mapas se han generado leyendo cada imagen casilla a casilla: el terreno es e
 | Heroes of Might and Magic I–III, Civilization I–II | Mapa de bloques con relieve, sprites con contorno, pantalla de ciudad con castillo y ranuras | Mapa del reino y vistas de ciudad | ajuste `mapStyle` |
 | Mapa hexagonal 2,5D de referencia (imagen del usuario) | Paredes de tierra bajo los hexágonos y agua hundida | Mapa del reino | — |
 
+## Versión 2.48
+
+- **dungeondraft-dysonesque** (Thomas Seliger, GAL 1.0) y **Old School Map Symbols** (Mark Gosbell, CC0), de la biblioteca del usuario: las piezas de mobiliario y los símbolos del plano. No se usan los geomorfos hexagonales de la misma biblioteca, porque su licencia CC BY-SA obligaría a publicar lo derivado con esa licencia. El guion `generar_mazmorra.py` (librería dungeongen, MIT) no se integra: es Python y el generador del módulo ya cubre cuevas, muros y escenas.
+
 ## Versión 2.47
 
 - **West Marches Party Ledger y Player Journal** (Karl Otto Kristoffersen): contratados, rencillas y registro de caídos.

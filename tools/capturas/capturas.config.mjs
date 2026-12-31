@@ -178,6 +178,11 @@ export default {
     if (cofres.length) await foto("contenedores", async () => (await Promise.all(cofres.slice(0, 2).map(c => ventana(ForgeActorSheet, { _preview: true, _actorId: grupo[0].id }, { opciones: { document: c } })))).join(""));
     // Mazmorras generadas y su diario
     const D = await R("features/dungeon.js");
+    { // Piezas a tinta: en Foundry se cargan por HTTP; aquí, del disco
+      const fs = await import("node:fs");
+      const dir = new URL("../../assets/dungeon/", import.meta.url);
+      D.setDungeonArt(Object.fromEntries(D.ART_KINDS.filter(k => fs.existsSync(new URL(`${k}.webp`, dir))).map(k => [k, `data:image/webp;base64,${fs.readFileSync(new URL(`${k}.webp`, dir)).toString("base64")}`])));
+    }
     const azar = n => () => ((n = (n * 16807) % 2147483647) / 2147483647);
     // Una mazmorra de cada arquitectura, con su terreno (v2.42)
     const DG = [["crypt", "swamp"], ["temple", "jungle"], ["fortress", "hills"], ["mine", "mountains"], ["sewer", "city"], ["tower", "ruins"]];

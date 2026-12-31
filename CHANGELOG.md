@@ -1,9 +1,21 @@
 # Changelog
 
+## 2.48.0
+### Mobiliario a tinta en las mazmorras
+
+- **37 piezas dibujadas a mano** sustituyen a los símbolos geométricos del plano: sarcófagos, ataúdes, altares, estatuas, toneles, cajas, sacos, camas, mesas, estanterías, cofres, armarios, fuentes, chimeneas, alfombras, pozos, escaleras (de piedra, naturales o de caracol), estalagmitas, telarañas, jaulas y fosos.
+  - El mobiliario es de Thomas Seliger (GAL 1.0, con atribución) y los símbolos, de Mark Gosbell (CC0).
+  - Se incrustan en el SVG de cada plano, sólo las que usa, para que la escena de Foundry las muestre.
+  - Si no se pueden cargar, el plano usa los símbolos vectoriales de antes.
+- **Más mobiliario en las salas grandes:** una pieza por cada catorce casillas, hasta cinco. Las cuevas tienen estalagmitas y telarañas, y las criptas, ataúdes.
+- **Trampas marcadas** con el símbolo clásico en su casilla, sólo en el plano del director. La escena de los jugadores no las muestra.
+- Las estalagmitas tapan la vista en la escena, como las estatuas y las columnas.
+
 ## 2.47.1
 ### Textos pequeños
 
 - Ningún texto de las ventanas baja ya de 11 px: tablas de encuentros, casillas de filtro, matriz de fases, ajustes de los relojes y rondas de batalla. Los rótulos de los mapas no cambian: crecen con el zoom.
+
 ## 2.47.0
 ### Libro del grupo, cargos de expedición y estaciones
 

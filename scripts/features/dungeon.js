@@ -507,20 +507,20 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last, wall = "s
     }
   }
   // Mobiliario según el tema y escombros por el suelo (sólo dibujo; no estorban el paso en la escena)
-  const PROPS = { crypt: ["sarcophagus", "sarcophagus", "statue", "bones"], temple: ["altar", "statue", "brazier", "pews", "fountain"], fortress: ["table", "crates", "barrels", "bed", "rack"],
-    mine: ["crates", "barrels", "cart"], sewer: ["grate", "barrels"], tower: ["table", "books", "circle"], cave: ["bones", "boulder", "mushrooms"], lair: ["bones", "boulder", "nest"] };
+  const PROPS = { crypt: ["sarcophagus", "sarcophagus", "statue", "bones", "coffin"], temple: ["altar", "statue", "brazier", "pews", "fountain"], fortress: ["table", "crates", "barrels", "bed", "rack"],
+    mine: ["crates", "barrels", "cart", "sack"], sewer: ["grate", "barrels"], tower: ["table", "books", "circle"], cave: ["bones", "boulder", "mushrooms", "stalagmite", "stalagmites", "web"], lair: ["bones", "boulder", "nest", "web", "stalagmite"] };
   const inner = (r, x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => grid[y + dy]?.[x + dx] === 1 && owner[y + dy][x + dx] === r.id);
   const rubble = [];
   // Muebles de cada estancia de un edificio: contra la pared los que van a la pared, en medio las mesas
   const FURNISH = {
     common: [["bar", "wall"], ["hearth", "wall"], ["table", "in"], ["table", "in"], ["table", "in"], ["barrels", "wall"]], kitchen: [["stove", "wall"], ["table", "in"], ["barrels", "wall"], ["shelf", "wall"]],
-    storage: [["crates", "wall"], ["barrels", "wall"], ["crates", "wall"], ["shelf", "wall"]], private: [["table", "in"], ["hearth", "wall"]], privy: [["bench", "wall"]],
+    storage: [["crates", "wall"], ["barrels", "wall"], ["sack", "wall"], ["shelf", "wall"]], private: [["table", "in"], ["hearth", "wall"]], privy: [["bench", "wall"]],
     guestroom: [["bed", "wall"], ["chest", "wall"]], owner: [["bed", "wall"], ["desk", "wall"], ["chest", "wall"], ["wardrobe", "wall"]], bath: [["bath", "in"]], attic: [["crates", "wall"], ["bed", "wall"], ["barrels", "wall"]],
     foyer: [["rug", "in"], ["statue", "wall"]], dining: [["table", "in"], ["table", "in"], ["hearth", "wall"], ["wardrobe", "wall"]], library: [["shelf", "wall"], ["shelf", "wall"], ["shelf", "wall"], ["desk", "in"]],
     chapel: [["altar", "wall"], ["pews", "in"], ["pews", "in"]], servants: [["bed", "wall"], ["bed", "wall"], ["chest", "wall"]], bedroom: [["bed", "wall"], ["wardrobe", "wall"], ["chest", "wall"], ["rug", "in"]],
     study: [["desk", "wall"], ["shelf", "wall"], ["hearth", "wall"]], gallery: [["statue", "wall"], ["statue", "wall"], ["rug", "in"]], nursery: [["bed", "wall"], ["chest", "wall"]],
     guardroom: [["table", "in"], ["rack", "wall"], ["bench", "wall"]], office: [["desk", "wall"], ["shelf", "wall"], ["chest", "wall"]], armory: [["rack", "wall"], ["rack", "wall"], ["crates", "wall"]],
-    cell: [["shackles", "wall"], ["bench", "wall"]], interrogation: [["table", "in"], ["shackles", "wall"], ["brazier", "in"]], pit: [["grate", "in"]], hall: []
+    cell: [["shackles", "wall"], ["bench", "wall"], ["sack", "wall"]], interrogation: [["table", "in"], ["shackles", "wall"], ["brazier", "in"]], pit: [["pit", "in"]], hall: []
   };
   const furnish = r => {
     const taken = new Set();
@@ -544,7 +544,8 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last, wall = "s
     if (L.direct) { furnish(r); if (themeKey === "prison" && rng() < 0.3) rubble.push([r.x + rng() * r.w, r.y + rng() * r.h]); continue; }
     const spots = [];
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (inner(r, x, y) && (Math.abs(x - r.cx) > 0 || Math.abs(y - r.cy) > 0)) spots.push([x, y]);
-    const want = r.w * r.h >= 30 ? 2 : r.w * r.h >= 12 ? 1 : 0;
+    // Una pieza por cada catorce casillas de sala, hasta cinco
+    const want = Math.min(5, Math.floor(r.w * r.h / 14));
     const kinds = PROPS[themeKey] ?? ["crates"];
     for (let k = 0; k < want && spots.length; k++) {
       const [x, y] = spots.splice(Math.floor(rng() * spots.length), 1)[0];
@@ -703,6 +704,10 @@ function levelPlan(rng, { size, theme: themeKey, terrain, level, last, wall = "s
       r.trap = rng() < 0.5 ? roll("dungeon.trap", rng) : t("Dungeon.TrapCombo", { action: roll("dungeon.trap.action", rng), object: roll("dungeon.trap.object", rng), result: roll("dungeon.trap.result", rng) });
       const deep = (r.depth / Math.max(1, maxDepth) + (level - 1) * 0.35);
       r.trapLevel = deep > 0.7 && rng() < 0.6 ? "deadly" : deep > 0.3 || rng() < 0.3 ? "dangerous" : "setback";
+      // Dónde está la trampa: una casilla libre de la sala, marcada en el plano del director
+      const taken = used(r), spots = [];
+      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (grid[y][x] === 1 && owner[y][x] === r.id && !taken.has(`${x},${y}`) && (x !== r.cx || y !== r.cy)) spots.push([x, y]);
+      if (spots.length) { const [x, y] = spots[Math.floor(rng() * spots.length)]; r.trapAt = [x - r.x, y - r.y]; }
     } else r.trap = "";
     r.junk = rng() < 0.35 ? roll("dungeon.junk", rng) : "";
     r.puzzle = r.role === "puzzle" ? roll("dungeon.puzzle", rng) : "";
@@ -828,6 +833,32 @@ export const allLevels = d => [d, ...(d.levels ?? [])];
 /* ---------------- Plano SVG ---------------- */
 
 let svgSeq = 0;
+
+/**
+ * Piezas a tinta de assets/dungeon (Thomas Seliger, GAL 1.0; símbolos clásicos de Mark Gosbell, CC0). Se cargan una
+ * vez como data URI: un SVG usado de fondo en Foundry no puede cargar ficheros externos, así que van incrustadas.
+ * Sin cargar (o fuera de Foundry), el plano usa los símbolos vectoriales propios.
+ */
+export const ART_KINDS = ["sarcophagus", "altar", "statue", "barrels", "barrel", "crates", "crate2", "bed", "table", "table2", "shelf", "books", "chest", "wardrobe", "fountain", "hearth", "rug", "pedestal", "throne", "well", "stairs", "sack", "stool", "desk", "bowl", "stalagmite", "stalagmites", "web", "sinkhole", "boulder", "coffin", "cage", "pit", "grate", "stairsCave", "stairsSpiral", "bench", "trap"];
+const ART = {};
+let artPromise = null;
+export function loadDungeonArt(base = "modules/adventure-forge/assets/dungeon") {
+  if (artPromise) return artPromise;
+  if (typeof fetch !== "function" || typeof FileReader !== "function") return Promise.resolve(ART);
+  artPromise = Promise.all(ART_KINDS.map(async k => {
+    try {
+      const r = await fetch(`${base}/${k}.webp`);
+      if (!r.ok) return;
+      const blob = await r.blob();
+      ART[k] = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+    } catch { /* sin pieza: símbolo vectorial */ }
+  })).then(() => ART);
+  return artPromise;
+}
+/** Para pruebas o para piezas propias: { clave: dataURI }. */
+export const setDungeonArt = map => Object.assign(ART, map);
+/** Piezas que se pueden girar en cuartos de vuelta sin que se note raro. */
+const TURNABLE = new Set(["sarcophagus", "altar", "barrels", "barrel", "crates", "crate2", "bed", "table", "table2", "shelf", "books", "chest", "wardrobe", "rug", "sack", "desk", "coffin", "bench", "boulder", "stalagmites", "web"]);
 const INK = "#161412", PAPER = "#fbfaf6", SHADE = "#cbc7be", GRIDC = "#c4bfb3";
 const LIQUID_FILL = { water: "#c3cfd5", lava: "#e3c0aa", ice: "#eef3f5" };
 /** Azar fijo por casilla: el mismo plano se dibuja siempre igual. */
@@ -878,7 +909,7 @@ export function obstacleSegments(d) {
   const out = [];
   const sq = (x, y, a, b) => out.push([x + a, y + a, x + b, y + a], [x + b, y + a, x + b, y + b], [x + b, y + b, x + a, y + b], [x + a, y + b, x + a, y + a]);
   for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) if (d.grid[y][x] === 4) sq(x, y, 0.18, 0.82);
-  for (const r of d.rooms) for (const [k, x, y] of r.props ?? []) if (["statue", "boulder", "fountain"].includes(k)) sq(r.x + x, r.y + y, 0.2, 0.8);
+  for (const r of d.rooms) for (const [k, x, y] of r.props ?? []) if (["statue", "boulder", "fountain", "stalagmite", "stalagmites"].includes(k)) sq(r.x + x, r.y + y, 0.2, 0.8);
   return out;
 }
 
@@ -973,6 +1004,11 @@ function propSVG(kind, x, y, c, salt, dir = 0) {
       const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir], tx = 0.5 + dx * 0.36, ty = 0.5 + dy * 0.36;
       return `<circle cx="${X(tx)}" cy="${Y(ty)}" r="${c * 0.1}" fill="${INK}"/>` + [-0.6, 0, 0.6].map(a => { const ang = Math.atan2(-dy, -dx) + a; return L(tx + Math.cos(ang) * 0.16, ty + Math.sin(ang) * 0.16, tx + Math.cos(ang) * 0.3, ty + Math.sin(ang) * 0.3); }).join("");
     }
+    case "stalagmite": case "stalagmites": return C(0.5, 0.5, 0.3) + C(0.5, 0.5, 0.1);
+    case "web": return [0, 1, 2, 3].map(k => { const a = k * Math.PI / 4; return L(0.5 - Math.cos(a) * 0.42, 0.5 - Math.sin(a) * 0.42, 0.5 + Math.cos(a) * 0.42, 0.5 + Math.sin(a) * 0.42); }).join("") + `<circle cx="${X(0.5)}" cy="${Y(0.5)}" r="${c * 0.22}" fill="none" stroke="${INK}" stroke-width="${sw.toFixed(2)}"/>`;
+    case "coffin": return `<polygon points="${[[0.35, 0.06], [0.65, 0.06], [0.75, 0.3], [0.62, 0.94], [0.38, 0.94], [0.25, 0.3]].map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`).join(" ")}" ${st}/>`;
+    case "pit": return R(0.12, 0.12, 0.76, 0.76) + `<rect x="${X(0.3)}" y="${Y(0.3)}" width="${c * 0.4}" height="${c * 0.4}" fill="${INK}"/>`;
+    case "trap": return R(0.12, 0.12, 0.76, 0.76) + L(0.12, 0.12, 0.88, 0.88) + L(0.88, 0.12, 0.12, 0.88);
     case "boulder": { const pts = Array.from({ length: 7 }, (_, k) => { const a = k / 7 * Math.PI * 2, rr = 0.3 + hsh(x, y, salt + k) * 0.14; return `${X(0.5 + Math.cos(a) * rr).toFixed(1)},${Y(0.5 + Math.sin(a) * rr).toFixed(1)}`; }).join(" "); return `<polygon points="${pts}" ${st}/>`; }
     default: return "";
   }
@@ -986,6 +1022,9 @@ function propSVG(kind, x, y, c, salt, dir = 0) {
 export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}) {
   if (d.v !== 2) return "";
   const c = cell, W = d.W * c, H = d.H * c, n1 = v => +v.toFixed(1);
+  // Id propio por dibujo: varios planos en la misma página (niveles, historial) no deben compartir máscaras
+  const id = `afdg${++svgSeq}x${Math.floor(hsh(d.W, d.H, d.rooms.length) * 1e4)}`;
+
   const solid = (x, y) => { const v = d.grid[y]?.[x] ?? 0; return isFloor(v) || v === 4; };
   const soft = (x, y) => d.soft?.[y]?.[x] ?? 0;
   // Formas del suelo: tiras de casillas rectas, círculos de las salas redondas y burbujas de cueva
@@ -1101,7 +1140,25 @@ export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}
     cols += roundCols ? `<circle cx="${(x + 0.5) * c}" cy="${(y + 0.5) * c}" r="${c * 0.32}"/>` : `<rect x="${x * c + c * 0.18}" y="${y * c + c * 0.18}" width="${c * 0.64}" height="${c * 0.64}"/>`;
   }
   // Mobiliario y escombros
-  const props = d.rooms.flatMap(r => (r.props ?? []).map(([k, x, y], i) => propSVG(k, r.x + x, r.y + y, c, r.n * 7 + i, r.props[i][3] ?? 0))).join("");
+  // Mobiliario: la pieza a tinta si está cargada (girada en cuartos de vuelta si se puede) o el símbolo vectorial
+  const usedArt = new Set();
+  const artKey = (k, x, y) => {
+    if (k === "stairs") return d.soft?.[y]?.[x] === 2 ? "stairsCave" : d.theme === "tower" ? "stairsSpiral" : "stairs";
+    if (k === "barrels") return hsh(x, y, 51) < 0.5 ? "barrels" : "barrel";
+    if (k === "crates") return hsh(x, y, 52) < 0.5 ? "crates" : "crate2";
+    if (k === "table") return hsh(x, y, 53) < 0.7 ? "table" : "table2";
+    return k;
+  };
+  const piece = (k, x, y, salt, dir) => {
+    const a = artKey(k, x, y);
+    if (!ART[a]) return propSVG(k, x, y, c, salt, dir);
+    usedArt.add(a);
+    const rot = TURNABLE.has(a) ? Math.floor(hsh(x, y, salt + 61) * 4) * 90 : 0;
+    return `<use href="#${id}-a-${a}" transform="translate(${n1(x * c)},${n1(y * c)})${rot ? ` rotate(${rot},${n1(c / 2)},${n1(c / 2)})` : ""}"/>`;
+  };
+  const props = d.rooms.flatMap(r => (r.props ?? []).map(([k, x, y], i) => piece(k, r.x + x, r.y + y, r.n * 7 + i, r.props[i][3] ?? 0))).join("");
+  // Trampas: un foso en la casilla de la trampa, sólo en el plano del director
+  const traps = secrets ? d.rooms.filter(r => r.trapAt).map(r => piece("trap", r.x + r.trapAt[0], r.y + r.trapAt[1], r.n * 11, 0)).join("") : "";
   const rubble = (d.rubble ?? []).map(([x, y], i) => {
     const pts = Array.from({ length: 5 }, (_, k) => { const a = k / 5 * Math.PI * 2 + hsh(i, k, 3), rr = (0.05 + hsh(i, k, 4) * 0.06); return `${n1((x + Math.cos(a) * rr) * c)},${n1((y + Math.sin(a) * rr) * c)}`; }).join(" ");
     return `<polygon points="${pts}"/>`;
@@ -1142,10 +1199,9 @@ export function dungeonSVG(d, { cell = 20, numbers = true, secrets = true } = {}
     const ring = r.role === "boss" ? "#8e2a1e" : r.faction === 1 ? "#24476b" : r.faction === 2 ? "#5e2f5e" : INK;
     return `<circle cx="${x}" cy="${y}" r="${rr}" fill="${PAPER}" stroke="${ring}" stroke-width="${n1(c * 0.09)}"/><text x="${x}" y="${n1(y + rr * 0.38)}" font-size="${n1(rr * 1.05)}" font-weight="700" text-anchor="middle" fill="${ring}" font-family="Signika, sans-serif">${r.n}</text>`;
   }).join("") : "";
-  // Id propio por dibujo: varios planos en la misma página (niveles, historial) no deben compartir máscaras
-  const id = `afdg${++svgSeq}x${Math.floor(hsh(d.W, d.H, d.rooms.length) * 1e4)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="af-dungeon-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeHTML(t("Dungeon.Map"))}">
 <defs><clipPath id="${id}-f">${shapes}</clipPath>
+${[...usedArt].map(a => `<image id="${id}-a-${a}" href="${ART[a]}" x="${n1(c * 0.04)}" y="${n1(c * 0.04)}" width="${n1(c * 0.92)}" height="${n1(c * 0.92)}"/>`).join("")}
 ${liqShapes ? `<filter id="${id}-goo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${n1(c * (flat ? 0.02 : 0.3))}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${flat ? "1 0" : "16 -7"}"/></filter>
 <filter id="${id}-gooo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${n1(c * (flat ? 0.02 : 0.3))}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 ${flat ? "1 0" : "16 -7"}"/><feMorphology operator="dilate" radius="${n1(c * 0.06)}"/></filter>
 <mask id="${id}-l" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g fill="#fff" filter="url(#${id}-goo)">${liqShapes}</g></mask>
@@ -1166,7 +1222,7 @@ ${liqShapes ? `<g clip-path="url(#${id}-f)"><rect width="${W}" height="${H}" fil
 <g fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.1)}">${cols}</g>
 <g fill="${PAPER}" stroke="${INK}" stroke-width="${n1(c * 0.035)}">${rubble}</g>
 ${inner ? `<path d="${inner}" stroke="${INK}" stroke-width="${n1(c * 0.16)}" stroke-linecap="square" fill="none"/>` : ""}
-${props}${d.doors.map(doorMark).join("")}${floorsLbl}${nums}</svg>`;
+${props}${traps}${d.doors.map(doorMark).join("")}${floorsLbl}${nums}</svg>`;
 }
 
 /* ---------------- Texto ---------------- */
@@ -1217,6 +1273,7 @@ ${fl ? `<h3>${escapeHTML(t("Dungeon.FactionsTitle"))}</h3><p>${escapeHTML(fl)}</
  */
 export async function createDungeon(d, title, { scene = true, grid = 100 } = {}) {
   const levels = allLevels(d).map(l => ({ ...l, levelCount: d.levelCount ?? 1 }));
+  await loadDungeonArt();
   const srcs = [];
   if (scene) {
     const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
