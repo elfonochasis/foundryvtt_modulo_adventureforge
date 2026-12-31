@@ -69,7 +69,7 @@ const deathTime = actor => actor?.getFlag(MODULE_ID, "deathAt") ?? null;
 
 /** Marca la hora de la muerte (para la descomposición) si aún no la tiene. */
 export async function markDeath(actor) {
-  if (actor && deathTime(actor) === null && game.user.isGM) await actor.setFlag(MODULE_ID, "deathAt", game.time.worldTime);
+  if (actor && deathTime(actor) === null && game.user === game.users.activeGM) await actor.setFlag(MODULE_ID, "deathAt", game.time.worldTime);
 }
 
 /**
@@ -153,7 +153,7 @@ export async function addHarvestPack() {
 if (globalThis.Hooks) {
   Hooks.on("updateCombatant", (combatant, change) => { if (change?.defeated && enabled("harvest")) markDeath(combatant.actor); });
   Hooks.on("updateActor", actor => {
-    if (!game.user?.isGM || !enabled("harvest") || actor.hasPlayerOwner || deathTime(actor) !== null) return;
+    if (game.user !== game.users?.activeGM || !enabled("harvest") || actor.hasPlayerOwner || deathTime(actor) !== null) return;
     try { if (adapter().isDefeated(actor)) markDeath(actor); } catch { /* sistema sin PG legibles */ }
   });
 }
