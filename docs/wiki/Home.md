@@ -4,6 +4,8 @@
 ![Foundry v13–v14](https://img.shields.io/badge/Foundry-v13%20%E2%80%93%20v14-orange)
 [![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_modulo_adventureforge/total?label=descargas)](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases)
 
+Esta wiki explica **cómo funciona en Foundry VTT**: dónde está cada cosa, qué hace solo y cómo se configura. Las reglas del juego no se explican aquí: para eso están los manuales, que hacen falta para jugar.
+
 **Módulo para Foundry VTT v13 y v14** que añade a cualquier sistema de juego todo lo que rodea a la aventura: misiones, tiendas, cofres y botín, tablas, facciones, economía viva, relojes, calendarios, recursos, construcción de dominios, mapas de reinos al estilo 4X con ciudades, influencia y amenazas, exploración con niebla de guerra y viajes, corte y sucesos de reino, ejércitos con simulador de batallas, generadores aleatorios y asistentes paso a paso, tutoriales y ejemplos integrados, redes de personajes y mucho más.
 
 Funciona con **cualquier sistema** gracias a su adaptador genérico, y trae adaptadores nativos para **D&D 5e, Pathfinder 1e y 2e, La Marca del Este, Vieja Escuela e Hitos**. Cada parte se activa o desactiva por separado.
@@ -97,3 +99,4 @@ https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/releases/latest
   - [Generadores y tablas](Referencia-generadores-y-tablas.md)
 
 Esta wiki se genera con `tools/build-wiki.py`: las guías salen del README y las páginas de referencia, del propio código. Para corregirla, edita el README o el código.
+- [Traducir](Traducir.md)

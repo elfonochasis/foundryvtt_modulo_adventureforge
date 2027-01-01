@@ -73,3 +73,4 @@
   - [Ajustes](Referencia-ajustes.md)
   - [Funciones activables](Referencia-funciones-activables.md)
   - [Generadores y tablas](Referencia-generadores-y-tablas.md)
+- [Traducir](Traducir.md)

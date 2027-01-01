@@ -50,6 +50,8 @@ Después:
 
 ---
 
+La [wiki](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/wiki) explica cómo se usa el módulo en Foundry: la hoja, las tiradas, las herramientas del director y los ajustes.
+
 ## Inicio rápido en 5 minutos
 
 1. **Abre el panel del GM** con `Mayús+H` o con el botón *Panel del GM* (martillo) de los controles de token. La pestaña **Inicio** resume lo urgente de la partida.
@@ -1422,3 +1424,8 @@ Las capturas de `docs/screenshots` se generan sin Foundry: `npm install --no-sav
 - **Sprites y texturas del mapa en pixel art:** dibujados para este módulo (`scripts/apps/pixel-art.js`), sin imágenes de terceros.
 - **Capturas:** generadas con las plantillas y estilos reales del módulo. Algunos iconos de objetos y personajes de las capturas también son de game-icons.net.
 - **Iconos de la interfaz:** [Font Awesome](https://fontawesome.com), incluido en Foundry VTT.
+
+## Traducir
+
+Todo el texto del módulo está en `lang/es.json`. Para traducirlo, copia ese archivo como `lang/xx.json` (con el código del idioma), traduce los textos sin tocar las claves ni lo que va entre llaves, como `{nombre}`, y añádelo a `languages` en `module.json`. Los pasos y detalles están en la [wiki](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/wiki/Traducir). Las traducciones son bienvenidas como *pull request*.
+
