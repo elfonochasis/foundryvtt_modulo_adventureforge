@@ -52,7 +52,7 @@
       <button type="button" data-action="marchesPlan" data-op="add" {{#unless marches.canJoin}}disabled{{/unless}}><i class="fa-solid fa-plus"></i> {{localize "AF.Marches.Propose"}}</button>
     </div>
     {{#if marches.reports.length}}
-    <details class="af-ph-reports"><summary>{{localize "AF.Marches.LatestReports"}}</summary>
+    <details class="af-ph-reports" data-remember="reports"><summary>{{localize "AF.Marches.LatestReports"}}</summary>
       <ul>{{#each marches.reports}}<li><strong>{{#if goal}}{{goal}}{{else}}{{localize "AF.Marches.NoGoal"}}{{/if}}</strong> <small>· {{people}} · {{worldTitle}}</small>{{#if report}}<p>{{report}}</p>{{/if}}</li>{{/each}}</ul>
     </details>
     {{/if}}

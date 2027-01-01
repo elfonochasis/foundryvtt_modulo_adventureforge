@@ -459,7 +459,7 @@
                 {{#if done}}<small class="af-guild-result {{result}}">{{resultLabel}}</small>{{/if}}
               </li>{{else}}<li class="af-hint">{{localize "AF.Guild.NoMissions"}}</li>{{/each}}
             </ul>
-            {{#if log.length}}<details><summary>{{localize "AF.Guild.Log"}}</summary><ul class="af-rm-list">{{#each log}}<li>{{{text}}}</li>{{/each}}</ul></details>{{/if}}
+            {{#if log.length}}<details data-remember="guild-log"><summary>{{localize "AF.Guild.Log"}}</summary><ul class="af-rm-list">{{#each log}}<li>{{{text}}}</li>{{/each}}</ul></details>{{/if}}
           </div>
         </div>
       </section>
