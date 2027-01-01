@@ -1,6 +1,6 @@
 # Traducir
 
-Todo el texto del módulo está en [`lang/es.json`](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/blob/main/lang/es.json) y pasa por el sistema de idiomas de Foundry.
+El texto de la interfaz del módulo está en [`lang/es.json`](https://github.com/elfonochasis/foundryvtt_modulo_adventureforge/blob/main/lang/es.json) y pasa por el sistema de idiomas de Foundry. Las tablas de los generadores siguen en el código.
 
 1. Copia `lang/es.json` como `lang/xx.json`, con el código de tu idioma (`en`, `fr`, `de`…).
 2. Traduce los textos. No toques las claves ni lo que va entre llaves, como `{nombre}`: es lo que el módulo rellena.
