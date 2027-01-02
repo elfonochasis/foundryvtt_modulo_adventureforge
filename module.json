@@ -304,7 +304,7 @@
       "label": "Objetos · Vieja Escuela (ES)",
       "path": "packs/items-vieja-escuela-es",
       "type": "Item",
-      "system": "vieja-escuela",
+      "system": "vieja-escuela-ve",
       "ownership": {
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"
@@ -316,7 +316,7 @@
       "label": "Tiendas y cofres · Vieja Escuela (ES)",
       "path": "packs/shops-vieja-escuela-es",
       "type": "Actor",
-      "system": "vieja-escuela",
+      "system": "vieja-escuela-ve",
       "ownership": {
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"
@@ -481,7 +481,7 @@
       "label": "Items · Vieja Escuela (EN)",
       "path": "packs/items-vieja-escuela-en",
       "type": "Item",
-      "system": "vieja-escuela",
+      "system": "vieja-escuela-ve",
       "ownership": {
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"
@@ -493,7 +493,7 @@
       "label": "Shops and chests · Vieja Escuela (EN)",
       "path": "packs/shops-vieja-escuela-en",
       "type": "Actor",
-      "system": "vieja-escuela",
+      "system": "vieja-escuela-ve",
       "ownership": {
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"

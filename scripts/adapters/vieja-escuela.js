@@ -1,5 +1,5 @@
 /**
- * Adaptador para Vieja Escuela (sistema «vieja-escuela»).
+ * Adaptador para Vieja Escuela (sistema «vieja-escuela-ve»).
  * - Dinero en system.dinero.valor (un único número) salvo en ambientaciones con «nivel adquisitivo»,
  *   donde se usa el monedero del módulo. La moneda viene de la ambientación (mo, Ryō, $…).
  * - Precio en system.precio (texto: «10 mo») y cantidad en system.cantidad (sólo equipo).
@@ -8,7 +8,7 @@
 import { GenericAdapter } from "./generic.js";
 import { getProp, t, parseLooseNumber } from "../core/utils.js";
 
-const SYS = "vieja-escuela";
+const SYS = "vieja-escuela-ve";
 const ATTR = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
 
 export class ViejaEscuelaAdapter extends GenericAdapter {

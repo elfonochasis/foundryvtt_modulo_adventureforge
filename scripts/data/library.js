@@ -80,6 +80,8 @@ const SYSTEM_EXTRAS = {
   hitos: [["botiquin", "consumable", ["Botiquín de campaña", "Field medkit"], 30, 1, ["Útil para estabilizar a un herido.", "Useful for stabilising the wounded."], { use: "trinket" }]]
 };
 
+/** Id de Foundry del sistema, cuando no coincide con la clave de la biblioteca. */
+export const systemId = key => ({ "vieja-escuela": "vieja-escuela-ve" })[key] ?? key;
 export const LIBRARY_SYSTEMS = ["dnd5e", "pf1", "pf2e", "marca-del-este", "vieja-escuela", "hitos"];
 
 /** Definiciones de objeto para un sistema (genéricas + propias). */

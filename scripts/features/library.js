@@ -4,12 +4,12 @@
  * Opcionalmente copia los objetos a un compendio del mundo.
  */
 import { MODULE_ID, t, setting } from "../core/utils.js";
-import { LIBRARY_SYSTEMS, itemDefs, buildItem, SHOPS, CONTAINERS, QUESTS, TABLES, MACROS, pickLang as L } from "../data/library.js";
+import { LIBRARY_SYSTEMS, systemId, itemDefs, buildItem, SHOPS, CONTAINERS, QUESTS, TABLES, MACROS, pickLang as L } from "../data/library.js";
 
 export const LIBRARY_PARTS = ["items", "shops", "containers", "quests", "tables", "macros", "crafts", "realms", "war", "calendar"];
 const lang = () => ((game.i18n?.lang ?? "en").startsWith("es") ? "es" : "en");
 
-export const librarySystem = () => (LIBRARY_SYSTEMS.includes(game.system.id) ? game.system.id : "generic");
+export const librarySystem = () => LIBRARY_SYSTEMS.find(k => systemId(k) === game.system.id) ?? "generic";
 
 /** Datos de objeto de la biblioteca para el sistema del mundo. */
 export function libraryItems(system = librarySystem()) {

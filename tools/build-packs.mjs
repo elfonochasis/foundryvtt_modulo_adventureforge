@@ -126,7 +126,7 @@ fs.rmSync(SRC, { recursive: true, force: true });
 
 // module.json: compendios y carpetas
 const mj = JSON.parse(fs.readFileSync(path.join(ROOT, "module.json"), "utf8"));
-mj.packs = packs.map(p => ({ name: p.name, label: p.label, path: `packs/${p.name}`, type: p.type, ...(p.system ? { system: p.system } : {}), ownership: { PLAYER: "OBSERVER", ASSISTANT: "OWNER" }, flags: {} }));
+mj.packs = packs.map(p => ({ name: p.name, label: p.label, path: `packs/${p.name}`, type: p.type, ...(p.system ? { system: LIB.systemId(p.system) } : {}), ownership: { PLAYER: "OBSERVER", ASSISTANT: "OWNER" }, flags: {} }));
 mj.packFolders = LANGS.map(lang => ({ name: `${T[lang].folder} (${lang.toUpperCase()})`, sorting: "a", color: "#3b2a1a", packs: packs.filter(p => p.lang === lang).map(p => p.name) }));
 fs.writeFileSync(path.join(ROOT, "module.json"), JSON.stringify(mj, null, 2) + "\n");
 console.log(`packs: ${packs.length}`);
