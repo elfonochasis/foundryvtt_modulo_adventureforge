@@ -632,7 +632,8 @@ Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
   if (app.options?.actions && !app.options.actions.afNetworks) app.options.actions.afNetworks = open;
   controls.push({ icon: "fa-solid fa-diagram-project", label: "AF.Network.Title", action: "afNetworks", onClick: open });
 });
-Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
+// api: ok. Solo para sistemas de otros autores que sigan con fichas de la primera generación.
+Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => { // api: ok
   const actor = sheet.actor ?? sheet.document;
   if (!networkButtonVisible(actor)) return;
   buttons.unshift({ label: t("Network.Title"), class: "af-networks", icon: "fa-solid fa-diagram-project", onclick: () => NetworkEditor.openFor(actor) });
@@ -645,7 +646,6 @@ Hooks.on("drawToken", token => { if (enabled("markers")) drawMarker(token); });
 Hooks.on("canvasReady", () => { if (enabled("markers")) refreshMarkers(); });
 
 Hooks.on("getActorContextOptions", actorContextOptions);
-Hooks.on("getActorDirectoryEntryContext", (html, options) => actorContextOptions(null, options));
 
 /* ================= Arrastrar de una tienda/contenedor a la ficha ================= */
 

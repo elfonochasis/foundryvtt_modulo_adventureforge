@@ -1,6 +1,6 @@
 /* Hoja para Tiendas, Contenedores y Tablones (sustituye a la del sistema sólo en estos actores) */
 import {
-  t, tpl, round2, enrich, getDragData, isForge, candidateActors, defaultActor, parseValue, confirm,
+  t, borrar, tpl, round2, enrich, getDragData, isForge, candidateActors, defaultActor, parseValue, confirm,
   editImage, escapeHTML, itemTypeLabel, randomId, hourOfDay, formatDuration, secondsPerDay, worldTime
 } from "../core/utils.js";
 import { call } from "../core/socket.js";
@@ -546,7 +546,7 @@ export class ForgeActorSheet extends AFMixin(HandlebarsApplicationMixin(Document
   }
 
   static async #resetHaggle() {
-    await this.document.update({ [flagPath("shop", "haggle.-=results")]: null });
+    await this.document.update(borrar(flagPath("shop", "haggle"), "results"));
   }
 
   static async #restock() {

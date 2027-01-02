@@ -283,8 +283,11 @@ export function refreshApps(key) {
   if (pendingApps.size && !refreshTimer) refreshTimer = setTimeout(flushRefresh, 30);
 }
 
+/** Trozo de update que borra la clave `hoja` de `ruta`: { ...borrar("flags.x", "kind") }. */
+export const borrar = (ruta, hoja) => globalThis._del ? { [`${ruta}.${hoja}`]: _del } : { [`${ruta}.-=${hoja}`]: null }; // v13: «-=»
+
 export function saveJSON(data, filename) {
-  const fn = foundry.utils.saveDataToFile ?? globalThis.saveDataToFile;
+  const fn = foundry.utils.saveDataToFile;
   fn(JSON.stringify(data, null, 2), "application/json", filename);
 }
 

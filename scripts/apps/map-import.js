@@ -77,7 +77,7 @@ export class MapImport extends AFMixin(HandlebarsApplicationMixin(ApplicationV2)
   /* ---------------- Imagen ---------------- */
 
   static #pickFile() {
-    const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    const FP = foundry.applications.apps.FilePicker.implementation;
     if (!FP) return;
     new FP({ type: "image", current: this._src && !this._src.startsWith("data:") ? this._src : "", callback: path => this.#load(path) }).render({ force: true });
   }

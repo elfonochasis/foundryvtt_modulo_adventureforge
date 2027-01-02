@@ -1,5 +1,5 @@
 /* Interfaz sobre el lienzo y el directorio: HUD de token, marcadores de misión y menús contextuales */
-import { MODULE_ID, t, isForge, promptForm, escapeHTML, setting } from "../core/utils.js";
+import { MODULE_ID, borrar, t, isForge, promptForm, escapeHTML, setting } from "../core/utils.js";
 import { call } from "../core/socket.js";
 import { enabled } from "../core/features.js";
 import { forgeData, flagPath, convertActor } from "./forge.js";
@@ -91,7 +91,10 @@ function actorFromLi(li) {
 
 export function actorContextOptions(app, options) {
   if (!game.user.isGM) return;
-  const add = (name, icon, condition, callback) => options.push({ name, icon: `<i class="${icon}"></i>`, condition, callback });
+  const add = (name, icon, condition, callback) => options.push({
+    label: name, icon: `<i class="${icon}"></i>`, visible: condition, onClick: (_ev, li) => callback(li),
+    name, condition, callback // v13:
+  });
   const notForge = li => !isForge(actorFromLi(li));
   if (enabled("shops")) add("AF.Context.ToShop", "fa-solid fa-store", notForge, li => convertActor(actorFromLi(li), "shop"));
   if (enabled("containers")) add("AF.Context.ToContainer", "fa-solid fa-box", notForge, li => convertActor(actorFromLi(li), "container"));
@@ -102,7 +105,7 @@ export function actorContextOptions(app, options) {
   });
   add("AF.Context.Restore", "fa-solid fa-rotate-left", li => !!isForge(actorFromLi(li)) && setting("actorMode") !== "module", li => {
     const a = actorFromLi(li);
-    return a.update({ [`flags.${MODULE_ID}.-=kind`]: null, "flags.core.sheetClass": "" });
+    return a.update({ ...borrar(`flags.${MODULE_ID}`, "kind"), "flags.core.sheetClass": "" });
   });
 }
 

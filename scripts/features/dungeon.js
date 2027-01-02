@@ -1492,7 +1492,7 @@ export async function createDungeon(d, title, { scene = true, grid = 100 } = {})
   await loadDungeonArt();
   const srcs = [];
   if (scene) {
-    const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    const FP = foundry.applications.apps.FilePicker.implementation;
     const dir = `worlds/${game.world.id}/adventure-forge`;
     try { await FP.createDirectory("data", dir); } catch { /* ya existe */ }
     for (const l of levels) {
@@ -1515,7 +1515,7 @@ export async function createDungeon(d, title, { scene = true, grid = 100 } = {})
   });
   const journal = await JournalEntry.create({ _id: jid, name: title, pages, flags: { "adventure-forge": { generated: true, dungeon: true } } }, { keepId: true });
   if (!scene || !srcs.some(Boolean)) return { journal, scene: null, scenes: [] };
-  const DOOR = CONST.WALL_DOOR_TYPES ?? { NONE: 0, DOOR: 1, SECRET: 2 }, STATE = CONST.WALL_DOOR_STATES ?? { CLOSED: 0, OPEN: 1, LOCKED: 2 }, SENSE = CONST.WALL_SENSE_TYPES ?? { NONE: 0 };
+  const DOOR = CONST.WALL_DOOR_TYPES ?? { NONE: 0, DOOR: 1, SECRET: 2 }, STATE = CONST.WALL_DOOR_STATES ?? { CLOSED: 0, OPEN: 1, LOCKED: 2 }, SENSE = CONST.EDGE_SENSE_TYPES ?? CONST.WALL_SENSE_TYPES ?? /* v13: */ { NONE: 0 };
   // Si Foundry respetó los ids, se usan; si no (o en pruebas), se buscan por nombre
   const byName = new Map(journal.pages.contents.map(p => [p.name, p.id]));
   const pageOf = new Map(levels.flatMap(l => l.rooms.map(r => [roomName(r, l), journal.pages.contents.some(p => p.id === pageId.get(`${l.level}:${r.n}`)) ? pageId.get(`${l.level}:${r.n}`) : byName.get(roomName(r, l))])));

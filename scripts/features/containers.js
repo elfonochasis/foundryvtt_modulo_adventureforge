@@ -1,5 +1,5 @@
 /* Contenedores: cerraduras (varias, con herramienta o llave), trampas, mímicos, capacidad, ocultos y botín */
-import { t, setting, escapeHTML, randomId, resolveActor, promptQty, getSpeaker, isForge } from "../core/utils.js";
+import { t, borrar, setting, escapeHTML, randomId, resolveActor, promptQty, getSpeaker, isForge } from "../core/utils.js";
 import { registerHandler, call } from "../core/socket.js";
 import { callPre, callPost, logChat, chat, logActivity } from "../core/events.js";
 import { adapter } from "../adapters/index.js";
@@ -36,7 +36,7 @@ registerHandler("trapDamage", async ({ containerUuid, actorUuid, token, saved },
   if (!pend) throw new Error(t("Errors.NotFound"));
   const actor = actorUuid ? await resolveActor(actorUuid) : null;
   if (actor && !user.isGM && !actor.testUserPermission(user, "OWNER")) throw new Error(t("Errors.NotOwner"));
-  await cActor.update({ [flagPath("container", `trap.pending.-=${token}`)]: null });
+  await cActor.update(borrar(flagPath("container", "trap.pending"), token));
   if (!c.trap.damage) return;
   const roll = await new Roll(String(c.trap.damage), actor?.getRollData?.() ?? {}).evaluate();
   let dmg = roll.total;

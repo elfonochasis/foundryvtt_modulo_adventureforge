@@ -5,7 +5,7 @@
  *  - Revelar añade la maldición a la descripción; quitarla la borra.
  * Idea de las listas de maldiciones para objetos mágicos; textos propios.
  */
-import { t, escapeHTML, setting, MODULE_ID } from "../core/utils.js";
+import { t, borrar, escapeHTML, setting, MODULE_ID } from "../core/utils.js";
 import { chat } from "../core/events.js";
 import { enabled, opt } from "../core/features.js";
 
@@ -45,7 +45,7 @@ export async function liftCurse(item) {
   if (!curseOf(item)) return;
   const path = descPath(item);
   const desc = String(foundry.utils.getProperty(item, path) ?? "").replace(SECTION, "");
-  await item.update({ [path]: desc, [`flags.${MODULE_ID}.-=curse`]: null });
+  await item.update({ [path]: desc, ...borrar(`flags.${MODULE_ID}`, "curse") });
   await chat(t("Curse.Lifted", { item: escapeHTML(item.name) }), { actor: item.parent });
 }
 

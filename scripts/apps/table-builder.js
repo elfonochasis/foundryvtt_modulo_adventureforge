@@ -301,22 +301,14 @@ export class TableBuilder extends AFMixin(HandlebarsApplicationMixin(Application
     this.render();
   }
 
-  /** Resultado compatible con el esquema de TableResult de v13+ (documentUuid) o anterior. */
+  /** Resultado de tabla para una entrada. */
   #resultData(e, range) {
-    const fields = CONFIG.TableResult.documentClass.schema.fields;
-    const modern = "documentUuid" in fields;
     const T = CONST.TABLE_RESULT_TYPES;
     const flags = { [MODULE_ID]: { qty: e.qty || null, currency: e.currency || null, rarity: e.rarity || null, condition: e.condition || null } };
     const base = { img: e.img, weight: Math.max(0, Math.floor(e.weight) || 0), range, drawn: false, flags };
-    if (modern) {
-      return e.uuid
-        ? { ...base, type: T.DOCUMENT ?? "document", name: e.name, documentUuid: e.uuid }
-        : { ...base, type: T.TEXT ?? "text", name: e.name, description: e.name };
-    }
-    if (!e.uuid) return { ...base, type: T.TEXT ?? "text", text: e.name };
-    const parsed = foundry.utils.parseUuid(e.uuid);
-    if (parsed.collection?.metadata) return { ...base, type: T.COMPENDIUM ?? "pack", text: e.name, documentCollection: parsed.collection.collection, documentId: parsed.id };
-    return { ...base, type: T.DOCUMENT ?? "document", text: e.name, documentCollection: parsed.type ?? parsed.documentType, documentId: parsed.id };
+    return e.uuid
+      ? { ...base, type: T.DOCUMENT, name: e.name, documentUuid: e.uuid }
+      : { ...base, type: T.TEXT, name: e.name, description: e.name };
   }
 
   static async #save() {

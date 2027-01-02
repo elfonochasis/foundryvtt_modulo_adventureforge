@@ -12,11 +12,7 @@ import {
 /* ================= Tablas ================= */
 
 export function resultUuid(r) {
-  if (r.documentUuid) return r.documentUuid;
-  const coll = r.documentCollection, id = r.documentId;
-  if (!coll || !id) return null;
-  const pack = game.packs.get(coll);
-  return pack ? `Compendium.${coll}.${pack.documentName}.${id}` : `${coll}.${id}`;
+  return r.documentUuid || null;
 }
 
 export function resultName(r) {

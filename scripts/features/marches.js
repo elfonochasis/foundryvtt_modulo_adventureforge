@@ -41,7 +41,7 @@ export const getPlans = () => setting("marchesPlans") ?? [];
 
 export const slugify = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 export const sharedFile = (campaign = syncState().campaign) => slugify(campaign) ? `${slugify(campaign)}.json` : "";
-const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+const FP = () => foundry.applications.apps.FilePicker.implementation;
 
 /* ---------------- Fichero compartido ---------------- */
 
